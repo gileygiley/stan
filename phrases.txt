@@ -57,3 +57,4 @@ Pleasantries | My friend likes DJs
 Pleasantries | I was in Goldfinger
 Pleasantries | Is it going to snow soon? 
 Pleasantries | Do you know any millionaires? 
+Pleasantries | Happy New Year!
