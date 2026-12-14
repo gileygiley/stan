@@ -254,7 +254,7 @@
     <div class="topbar">
       <button id="backBtn" class="btn btn-sm hidden" type="button">← Home</button>
       <div style="display:flex; gap:8px; margin-left:auto;">
-        <button id="reloadPhrasesBtn" class="btn btn-sm" type="button">↻ Reload</button>
+        <button id="reloadPhrasesBtn" class="btn btn-sm" type="button">↻ Reload Phrases</button>
         <button id="fullscreenBtn" class="btn btn-sm" type="button">⛶ Full Screen</button>
       </div>
     </div>
@@ -293,7 +293,7 @@
       </div>
 
       <div id="sectionsGrid" class="sections-grid"></div>
-      <div id="loadStatus" class="status-note">Loading English phrases from phrases.txt...</div>
+      <div id="loadStatus" class="status-note">Loading phrases from text file...</div>
     </section>
 
     <!-- Section Flashcard View -->
@@ -311,7 +311,7 @@
 
         <div id="itBubble" class="speech-bubble">
           <div class="bubble-label">🇮🇹 Italiano</div>
-          <div id="itText" class="phrase-text">Translating...</div>
+          <div id="itText" class="phrase-text"></div>
           <div id="phoneticText" class="phonetic"></div>
         </div>
 
@@ -361,11 +361,9 @@
   </div>
 
   <script>
-    // Replace with your raw GitHub phrases.txt URL, e.g.:
-    // "https://raw.githubusercontent.com/<username>/<repo>/<branch>/phrases.txt"
+    // Replace with the public URL of your hosted phrases.txt file on Google Sites / Drive
     const PHRASES_TXT_URL = "phrases.txt";
     const SECTIONS = ["Drink", "Food", "Booking", "Skiing", "Numbers", "Pleasantries"];
-    const translationCache = new Map();
 
     let phrasesBySection = createEmptyDeck();
     let currentSection = null;
@@ -376,7 +374,7 @@
       return { Drink: [], Food: [], Booking: [], Skiing: [], Numbers: [], Pleasantries: [] };
     }
 
-    function parseEnglishPhrasesText(rawText) {
+    function parsePhrasesText(rawText) {
       const deck = createEmptyDeck();
       const lines = String(rawText || "").split(/\r?\n/);
 
@@ -384,111 +382,46 @@
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith("#")) return;
 
-        let sectionPart = "";
-        let englishPart = "";
+        const parts = trimmed.split("|").map((p) => p.trim());
+        if (parts.length < 3) return;
 
-        if (trimmed.includes("|")) {
-          const [s, e] = trimmed.split("|");
-          sectionPart = (s || "").trim();
-          englishPart = (e || "").trim();
-        } else if (trimmed.includes(":")) {
-          const colonIdx = trimmed.indexOf(":");
-          sectionPart = trimmed.slice(0, colonIdx).trim();
-          englishPart = trimmed.slice(colonIdx + 1).trim();
-        }
-
+        const [rawSection, en, it, phonetic = ""] = parts;
         const matchedSection = SECTIONS.find(
-          (s) => s.toLowerCase() === sectionPart.toLowerCase()
+          (s) => s.toLowerCase() === rawSection.toLowerCase()
         );
-        if (!matchedSection || !englishPart) return;
+        if (!matchedSection || !en || !it) return;
 
         deck[matchedSection].push({
           id: `${matchedSection.toLowerCase()}_${idx}`,
-          en: englishPart,
-          it: "",
-          phonetic: ""
+          en,
+          it,
+          phonetic
         });
       });
 
       return deck;
     }
 
-    function buildSimplePhonetic(text) {
-      return String(text || "")
-        .replace(/che/gi, "keh")
-        .replace(/chi/gi, "kee")
-        .replace(/gli/gi, "lyee")
-        .replace(/gn/gi, "ny")
-        .trim();
-    }
-
-    async function translateLive(englishText) {
-      const key = englishText.trim().toLowerCase();
-      if (translationCache.has(key)) {
-        return translationCache.get(key);
-      }
-
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=it&dt=t&q=${encodeURIComponent(englishText)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const translated = Array.isArray(data?.[0])
-            ? data[0].map((part) => part?.[0] || "").join("").trim()
-            : "";
-          if (translated) {
-            const pair = {
-              it: translated,
-              phonetic: buildSimplePhonetic(translated)
-            };
-            translationCache.set(key, pair);
-            return pair;
-          }
-        }
-      } catch (_) {
-        // Fallback if network or CORS is unavailable
-      }
-
-      return {
-        it: `${englishText} (live translation unavailable)`,
-        phonetic: buildSimplePhonetic(englishText)
-      };
-    }
-
-    async function loadPhrasesFromTxt() {
+    async function loadPhrasesFromFile() {
       const statusEl = document.getElementById("loadStatus");
-      statusEl.textContent = "Loading English phrases from phrases.txt...";
+      statusEl.textContent = "Loading phrases from text file...";
 
       try {
         const sep = PHRASES_TXT_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${PHRASES_TXT_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        phrasesBySection = parseEnglishPhrasesText(text);
+        phrasesBySection = parsePhrasesText(text);
 
         const total = SECTIONS.reduce((sum, s) => sum + phrasesBySection[s].length, 0);
-        statusEl.textContent = `Loaded ${total} English phrase${total === 1 ? "" : "s"}. Translating live...`;
+        statusEl.textContent = `Loaded ${total} phrase${total === 1 ? "" : "s"} from text file.`;
+      } catch (err) {
+        statusEl.textContent = `Could not load text file (${PHRASES_TXT_URL}). Check hosting URL and public access.`;
+      }
 
-        renderHome();
-        if (currentSection) {
-          await renderFlashcard();
-        }
-
-        for (const sec of SECTIONS) {
-          for (const card of phrasesBySection[sec]) {
-            const tr = await translateLive(card.en);
-            card.it = tr.it;
-            card.phonetic = tr.phonetic;
-          }
-        }
-
-        statusEl.textContent = `Loaded & live-translated ${total} phrase${total === 1 ? "" : "s"} from phrases.txt.`;
-        if (currentSection) {
-          await renderFlashcard();
-        }
-      } catch (_) {
-        statusEl.textContent = `Could not load phrases.txt (${PHRASES_TXT_URL}). Check your raw GitHub URL.`;
-        renderHome();
+      renderHome();
+      if (currentSection) {
+        renderFlashcard();
       }
     }
 
@@ -510,23 +443,23 @@
       });
     }
 
-    async function openSection(section) {
+    function openSection(section) {
       currentSection = section;
       currentIndex = 0;
       showItalian = true;
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("sectionView").classList.remove("hidden");
       document.getElementById("backBtn").classList.remove("hidden");
-      await renderFlashcard();
+      renderFlashcard();
     }
 
-    async function renderFlashcard() {
+    function renderFlashcard() {
       const list = phrasesBySection[currentSection] || [];
       if (!list.length) {
         document.getElementById("sectionTitle").textContent = currentSection;
         document.getElementById("cardCounter").textContent = "0 / 0";
         document.getElementById("enText").textContent = "No phrases in this section yet.";
-        document.getElementById("itText").textContent = "Add English lines to phrases.txt";
+        document.getElementById("itText").textContent = "Add lines to phrases.txt";
         document.getElementById("phoneticText").textContent = "";
         return;
       }
@@ -538,18 +471,9 @@
       document.getElementById("sectionTitle").textContent = currentSection;
       document.getElementById("cardCounter").textContent = `${currentIndex + 1} / ${list.length}`;
       document.getElementById("enText").textContent = card.en;
-      document.getElementById("itBubble").style.opacity = showItalian ? "1" : "0.2";
-
-      if (!card.it) {
-        document.getElementById("itText").textContent = "Translating live...";
-        document.getElementById("phoneticText").textContent = "";
-        const translated = await translateLive(card.en);
-        card.it = translated.it;
-        card.phonetic = translated.phonetic;
-      }
-
       document.getElementById("itText").textContent = card.it;
       document.getElementById("phoneticText").textContent = card.phonetic ? `/${card.phonetic}/` : "";
+      document.getElementById("itBubble").style.opacity = showItalian ? "1" : "0.2";
     }
 
     function getItalianVoice() {
@@ -561,7 +485,7 @@
     function speakItalian() {
       const list = phrasesBySection[currentSection] || [];
       const card = list[currentIndex];
-      if (!card || !card.it) return;
+      if (!card) return;
 
       if (!("speechSynthesis" in window)) {
         document.getElementById("voiceModal").classList.add("open");
@@ -594,10 +518,7 @@
     }
 
     document.getElementById("backBtn").addEventListener("click", renderHome);
-    document.getElementById("reloadPhrasesBtn").addEventListener("click", () => {
-      translationCache.clear();
-      loadPhrasesFromTxt();
-    });
+    document.getElementById("reloadPhrasesBtn").addEventListener("click", loadPhrasesFromFile);
     document.getElementById("prevBtn").addEventListener("click", () => {
       currentIndex -= 1;
       renderFlashcard();
@@ -651,7 +572,7 @@
       });
     }
 
-    loadPhrasesFromTxt();
+    loadPhrasesFromFile();
   </script>
 </body>
 </html>
