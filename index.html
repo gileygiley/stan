@@ -8,20 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#07131f" />
   <title>Stan's Best Italian Phrases</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-deep: #07131f;
-      --bg-mid: #0c2236;
-      --surface: rgba(14, 33, 52, 0.88);
-      --surface-elevated: rgba(20, 47, 74, 0.94);
-      --ice: #e6f4ff;
-      --frost: #94b8d4;
-      --cyan: #38bdf8;
-      --cyan-bright: #7dd3fc;
-      --emerald: #22c55e;
-      --amber: #fbbf24;
-      --border: rgba(125, 211, 252, 0.18);
-      --border-strong: rgba(125, 211, 252, 0.34);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -33,31 +22,34 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       min-height: 100dvh;
       overflow-x: hidden;
-      background:
-        radial-gradient(circle at 80% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 55%, #050d15 100%);
-      color: var(--ice);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f0f9ff;
+      background-color: #07131f;
     }
 
-    /* Subtle ski piste contour pattern */
-    body::before {
-      content: "";
+    /* Full-bleed Sestriere snowy mountain background with crisp alpine overlay */
+    .sestriere-bg {
       position: fixed;
       inset: 0;
-      pointer-events: none;
-      background-image: repeating-linear-gradient(
-        -22deg,
-        rgba(125, 211, 252, 0.025) 0px,
-        rgba(125, 211, 252, 0.025) 1px,
-        transparent 1px,
-        transparent 28px
-      );
       z-index: 0;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(7, 19, 31, 0.58) 0%,
+          rgba(9, 28, 46, 0.72) 52%,
+          rgba(5, 14, 24, 0.88) 100%
+        ),
+        url("image_generation_content/16250667879033459309"),
+        radial-gradient(circle at 75% 15%, rgba(125, 211, 252, 0.28), transparent 55%),
+        linear-gradient(160deg, #0f2942 0%, #07131f 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
     }
 
     .app-shell {
@@ -73,154 +65,19 @@
         calc(14px + var(--safe-left));
     }
 
-    /* Top utility bar without header title text */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 48px;
-      margin-bottom: 12px;
+    .glass-panel {
+      background: rgba(9, 25, 43, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 16px 34px rgba(2, 10, 18, 0.45);
     }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    .btn {
-      min-height: 48px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ice);
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-elevated);
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-sm {
-      min-height: 44px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-    }
-
-    .btn-cyan {
-      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-      color: #04131e;
-      border-color: rgba(186, 230, 253, 0.45);
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
-      color: #052211;
-      border-color: rgba(187, 247, 208, 0.4);
-    }
-
-    /* Full-screen launch banner */
-    .fs-banner {
-      background: linear-gradient(135deg, rgba(14, 42, 68, 0.95), rgba(9, 24, 41, 0.95));
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .fs-banner-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--cyan-bright);
-    }
-
-    .fs-banner-sub {
-      font-size: 0.82rem;
-      color: var(--frost);
-      line-height: 1.4;
-    }
-
-    .row-gap {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Alpine hero card with Stan & speech bubble */
-    .hero-card {
+    .speech-tail {
       position: relative;
-      overflow: hidden;
-      background: linear-gradient(155deg, rgba(18, 49, 79, 0.95) 0%, rgba(8, 22, 37, 0.96) 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: 24px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
-      display: grid;
-      grid-template-columns: 128px 1fr;
-      gap: 12px;
-      align-items: center;
     }
 
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      right: -24px;
-      bottom: -24px;
-      width: 140px;
-      height: 140px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 70%);
-      pointer-events: none;
-    }
-
-    .stan-frame {
-      width: 128px;
-      height: 136px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #102a43 0%, #07131e 100%);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    .speech-hero {
-      position: relative;
-      background: #f4faff;
-      color: #071524;
-      border-radius: 18px;
-      padding: 13px 14px;
-      font-size: 1.02rem;
-      font-weight: 800;
-      line-height: 1.32;
-      box-shadow: 0 10px 24px rgba(2, 10, 18, 0.45);
-    }
-
-    .speech-hero::before {
+    .speech-tail::before {
       content: "";
       position: absolute;
       left: -8px;
@@ -228,316 +85,110 @@
       transform: translateY(-50%);
       border-width: 8px 8px 8px 0;
       border-style: solid;
-      border-color: transparent #f4faff transparent transparent;
+      border-color: transparent rgba(248, 250, 252, 0.96) transparent transparent;
     }
 
-    .piste-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 8px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: var(--cyan-bright);
-      font-size: 0.73rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    /* 6 Section cards grid */
-    .sections-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .section-card {
-      min-height: 82px;
-      padding: 14px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: linear-gradient(160deg, rgba(17, 42, 68, 0.92), rgba(10, 25, 42, 0.92));
-      color: var(--ice);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .section-card:hover {
-      border-color: var(--cyan);
-      background: linear-gradient(160deg, rgba(22, 55, 89, 0.96), rgba(12, 31, 52, 0.96));
-    }
-
-    .section-card:active {
-      transform: scale(0.97);
-    }
-
-    .section-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .section-name {
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .section-emoji {
-      font-size: 1.15rem;
-    }
-
-    .section-meta {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--frost);
-    }
-
-    .status-bar {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(9, 25, 42, 0.75);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--frost);
-      line-height: 1.35;
-    }
-
-    /* Flashcard section view */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .section-heading {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .card-counter {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--cyan-bright);
-    }
-
-    .flashcard {
-      background: linear-gradient(165deg, rgba(17, 43, 70, 0.96), rgba(9, 23, 39, 0.98));
-      border: 1px solid var(--border-strong);
-      border-radius: 24px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+    .flashcard-area {
       touch-action: pan-y;
       user-select: none;
-    }
-
-    .bubble-box {
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 10px;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .bubble-en {
-      background: rgba(244, 250, 255, 0.96);
-      color: #071524;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-    }
-
-    .bubble-it {
-      background: linear-gradient(135deg, rgba(16, 62, 79, 0.95), rgba(11, 39, 58, 0.95));
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      color: var(--ice);
-    }
-
-    .bubble-it.hidden-answer {
-      opacity: 0.22;
-    }
-
-    .flag-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .bubble-en .flag-label {
-      color: #0f3b5e;
-    }
-
-    .bubble-it .flag-label {
-      color: var(--cyan-bright);
-    }
-
-    .phrase-main {
-      font-size: 1.18rem;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .phrase-phonetic {
-      margin-top: 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--cyan-bright);
-    }
-
-    .card-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .nav-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .swipe-hint {
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--frost);
-      margin-top: 8px;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 8, 16, 0.82);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #0d2237;
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-title {
-      margin: 0 0 6px;
-      font-size: 1.12rem;
-      font-weight: 800;
-    }
-
-    .modal-copy {
-      margin: 0 0 12px;
-      font-size: 0.86rem;
-      color: var(--frost);
-      line-height: 1.4;
-    }
-
-    .guide-box {
-      background: rgba(7, 19, 31, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 0.85rem;
-      line-height: 1.5;
-      color: var(--ice);
-      margin-bottom: 14px;
-    }
-
-    .hidden {
-      display: none !important;
     }
   </style>
 </head>
 <body>
+  <!-- Snowy mountain scene in Sestriere -->
+  <div class="sestriere-bg" aria-hidden="true"></div>
+
   <div class="app-shell">
-    <!-- Top bar: Back button on left when inside section; Reload + Full Screen on right -->
-    <header class="topbar">
-      <button id="backBtn" class="btn btn-sm hidden" type="button" aria-label="Back to sections">
+    <!-- Top utility bar -->
+    <header class="flex items-center justify-between gap-2 min-h-[48px] mb-3">
+      <button
+        id="backBtn"
+        type="button"
+        class="hidden min-h-[48px] px-3.5 py-2.5 rounded-2xl glass-panel text-sm font-bold text-sky-50 hover:border-sky-300/50 active:scale-[0.98] transition"
+      >
         ← Sections
       </button>
-      <div class="topbar-right">
-        <button id="reloadBtn" class="btn btn-sm" type="button" aria-label="Reload phrases">
+
+      <div class="flex items-center gap-2 ml-auto">
+        <button
+          id="reloadBtn"
+          type="button"
+          class="min-h-[48px] px-3.5 py-2.5 rounded-2xl glass-panel text-sm font-bold text-sky-50 hover:border-sky-300/50 active:scale-[0.98] transition"
+        >
           ↻ Reload
         </button>
-        <button id="fullscreenBtn" class="btn btn-sm" type="button" aria-label="Toggle full screen">
+        <button
+          id="fullscreenBtn"
+          type="button"
+          class="min-h-[48px] px-3.5 py-2.5 rounded-2xl glass-panel text-sm font-bold text-sky-50 hover:border-sky-300/50 active:scale-[0.98] transition"
+        >
           ⛶ Full Screen
         </button>
       </div>
     </header>
 
-    <!-- Dismissible full-screen prompt banner -->
-    <div id="fsBanner" class="fs-banner" role="region" aria-label="Full screen prompt">
+    <!-- Non-intrusive fullscreen prompt banner -->
+    <div
+      id="fsBanner"
+      role="region"
+      aria-label="Full screen prompt"
+      class="glass-panel rounded-3xl p-3.5 mb-4 flex flex-col gap-2.5"
+    >
       <div>
-        <div class="fs-banner-title">⛶ Slope-Side Full Screen</div>
-        <div class="fs-banner-sub">
-          Tap Go Full Screen for an edge-to-edge alpine view, or add to Home Screen on Android / iPhone.
+        <div class="text-sm font-extrabold text-sky-300">⛶ Full Screen Mode</div>
+        <div class="text-xs text-sky-100/85 leading-relaxed mt-0.5">
+          Tap Go Full Screen for a clean alpine view, or save to your Home Screen on Android or iPhone.
         </div>
       </div>
-      <div class="row-gap">
-        <button id="goFsBtn" class="btn btn-cyan btn-sm" type="button">Go Full Screen</button>
-        <button id="fsGuideBtn" class="btn btn-sm" type="button">Phone Guide</button>
-        <button id="dismissFsBtn" class="btn btn-sm" type="button">Dismiss</button>
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="goFsBtn"
+          type="button"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-extrabold hover:bg-sky-300 active:scale-[0.98] transition"
+        >
+          Go Full Screen
+        </button>
+        <button
+          id="fsGuideBtn"
+          type="button"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100 hover:border-sky-300/40 active:scale-[0.98] transition"
+        >
+          Phone Setup
+        </button>
+        <button
+          id="dismissFsBtn"
+          type="button"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100/80 hover:text-white active:scale-[0.98] transition"
+        >
+          Dismiss
+        </button>
       </div>
     </div>
 
     <!-- Home Screen -->
     <main id="homeView">
-      <section class="hero-card" aria-label="Stan alpine guide">
-        <div class="stan-frame">
-          <!-- Side-profile head & shoulders of Stan facing right, wearing green goggles over his eyes -->
-          <svg viewBox="0 0 150 160" width="124" height="132" role="img" aria-label="Stan side profile with green ski goggles over his eyes">
+      <section class="glass-panel rounded-3xl p-4 mb-4 grid grid-cols-[124px_1fr] gap-3 items-center">
+        <div class="w-[124px] h-[132px] rounded-2xl bg-slate-950/90 border border-sky-200/25 overflow-hidden flex items-center justify-center">
+          <!-- Side-profile head & shoulders of Stan facing right wearing green ski goggles over his eyes -->
+          <svg viewBox="0 0 150 160" width="120" height="128" role="img" aria-label="Stan side profile with green ski goggles over his eyes">
             <defs>
-              <linearGradient id="helmetGrad" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="stanHelmetGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#273649" />
                 <stop offset="100%" stop-color="#0b111a" />
               </linearGradient>
-              <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="stanLensGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#4ade80" />
                 <stop offset="55%" stop-color="#16a34a" />
                 <stop offset="100%" stop-color="#065f46" />
               </linearGradient>
-              <linearGradient id="jacketTeal" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="stanJacketGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#155e75" />
                 <stop offset="100%" stop-color="#082f49" />
               </linearGradient>
             </defs>
 
-            <!-- Dark teal & black ski jacket collar and shoulders -->
-            <path d="M16 160 C22 118, 52 104, 88 104 C120 104, 138 120, 142 160 Z" fill="url(#jacketTeal)" />
+            <!-- Jacket collar and shoulders -->
+            <path d="M16 160 C22 118, 52 104, 88 104 C120 104, 138 120, 142 160 Z" fill="url(#stanJacketGrad)" />
             <path d="M54 104 L76 160 L98 160 L82 104 Z" fill="#0d131c" stroke="#1e293b" stroke-width="2" />
             <path d="M44 114 C64 125, 98 125, 124 112" stroke="#09111a" stroke-width="6" fill="none" stroke-linecap="round" />
 
@@ -549,111 +200,191 @@
             <path d="M97 73 Q106 76 113 71" stroke="#3b1d14" stroke-width="2.3" fill="none" stroke-linecap="round" />
 
             <!-- Black ski helmet -->
-            <path d="M44 56 C43 22, 78 10, 109 24 C118 28, 123 37, 123 45 L53 54 Z" fill="url(#helmetGrad)" stroke="#334155" stroke-width="2" />
+            <path d="M44 56 C43 22, 78 10, 109 24 C118 28, 123 37, 123 45 L53 54 Z" fill="url(#stanHelmetGrad)" stroke="#334155" stroke-width="2" />
 
             <!-- Helmet strap with STAN text -->
             <rect x="45" y="40" width="54" height="14" rx="4" fill="#090d14" stroke="#475569" stroke-width="1.2" />
             <text x="72" y="50" fill="#f8fafc" font-size="9.5" font-weight="900" letter-spacing="0.8" text-anchor="middle" font-family="sans-serif">STAN</text>
 
-            <!-- Green-lens ski goggles worn directly over his eyes -->
+            <!-- Green ski goggles worn over his eyes -->
             <rect x="86" y="42" width="35" height="23" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="2" />
-            <rect x="89" y="45" width="29" height="17" rx="6" fill="url(#lensGrad)" />
+            <rect x="89" y="45" width="29" height="17" rx="6" fill="url(#stanLensGrad)" />
             <path d="M94 59 L105 48 M102 60 L112 50" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" opacity="0.7" />
             <line x1="80" y1="51" x2="86" y2="51" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
           </svg>
         </div>
 
-        <div>
-          <div class="speech-hero">
+        <button
+          id="stanBubbleBtn"
+          type="button"
+          title="Tap for another line from Stan"
+          class="speech-tail w-full text-left bg-slate-50/95 text-slate-950 rounded-2xl px-3.5 py-3 shadow-lg hover:bg-white active:scale-[0.99] transition"
+        >
+          <span id="stanBubbleText" class="block text-[15px] font-extrabold leading-snug">
             Here's Stan's best Italian phrases
-          </div>
-          <div class="piste-tag">⛷️ Dolomiti Phrasebook</div>
-        </div>
+          </span>
+          <span class="block text-[11px] font-semibold text-sky-700 mt-1.5">
+            Tap bubble for next line
+          </span>
+        </button>
       </section>
 
-      <section id="sectionsGrid" class="sections-grid" aria-label="Phrase sections"></section>
-      <div id="statusBar" class="status-bar">Loading phrases from phrases.txt...</div>
+      <!-- Six sections grid -->
+      <section id="sectionsGrid" class="grid grid-cols-2 gap-2.5" aria-label="Phrase sections"></section>
+
+      <!-- Status bar -->
+      <div id="statusBar" class="glass-panel rounded-2xl px-3.5 py-2.5 mt-3 text-xs font-medium text-sky-100/85">
+        Loading phrases...
+      </div>
     </main>
 
-    <!-- Section Flashcard View -->
+    <!-- Flashcard Section View -->
     <section id="sectionView" class="hidden" aria-label="Section flashcards">
-      <div class="section-header">
-        <h1 id="sectionTitle" class="section-heading">Drink</h1>
-        <span id="cardCounter" class="card-counter">1 / 1</span>
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <h1 id="sectionTitle" class="text-xl font-extrabold tracking-tight text-white m-0">Drink</h1>
+        <span id="cardCounter" class="glass-panel px-3 py-1 rounded-full text-xs font-bold text-sky-300">1 / 1</span>
       </div>
 
-      <div id="flashcard" class="flashcard">
-        <div class="bubble-box bubble-en">
-          <div class="flag-label">🇬🇧 English</div>
-          <div id="enPhrase" class="phrase-main"></div>
+      <div id="flashcard" class="flashcard-area glass-panel rounded-3xl p-4 mb-3">
+        <!-- English bubble -->
+        <div class="rounded-2xl bg-slate-50/95 text-slate-950 p-3.5 mb-2.5 shadow">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-1">
+            🇬🇧 English
+          </div>
+          <div id="enPhrase" class="text-lg font-extrabold leading-snug"></div>
         </div>
 
-        <div id="itBubble" class="bubble-box bubble-it">
-          <div class="flag-label">🇮🇹 Italiano</div>
-          <div id="itPhrase" class="phrase-main">Translating...</div>
-          <div id="itPhonetic" class="phrase-phonetic"></div>
+        <!-- Italian bubble -->
+        <div id="itBubble" class="rounded-2xl bg-sky-950/85 border border-sky-300/35 text-sky-50 p-3.5 mb-3 transition-opacity duration-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300 mb-1">
+            🇮🇹 Italiano
+          </div>
+          <div id="itPhrase" class="text-lg font-extrabold leading-snug">Translating...</div>
+          <div id="itPhonetic" class="text-sm font-semibold text-sky-300 mt-1"></div>
         </div>
 
-        <div class="card-controls">
-          <button id="toggleItBtn" class="btn btn-sm" type="button">👁 Toggle Italian</button>
-          <button id="listenBtn" class="btn btn-emerald btn-sm" type="button">🔊 Listen</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="toggleItBtn"
+            type="button"
+            class="min-h-[48px] px-3 py-2.5 rounded-2xl bg-slate-900/85 border border-sky-200/20 text-xs font-bold text-sky-100 hover:border-sky-300/45 active:scale-[0.98] transition"
+          >
+            👁 Toggle Italian
+          </button>
+          <button
+            id="listenBtn"
+            type="button"
+            class="min-h-[48px] px-3 py-2.5 rounded-2xl bg-emerald-400 text-slate-950 text-xs font-extrabold hover:bg-emerald-300 active:scale-[0.98] transition"
+          >
+            🔊 Listen
+          </button>
         </div>
       </div>
 
-      <div class="nav-row">
-        <button id="prevBtn" class="btn" type="button">← Prev</button>
-        <button id="nextBtn" class="btn btn-cyan" type="button">Next →</button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="prevBtn"
+          type="button"
+          class="min-h-[50px] px-4 py-2.5 rounded-2xl glass-panel text-sm font-bold text-sky-50 hover:border-sky-300/50 active:scale-[0.98] transition"
+        >
+          ← Prev
+        </button>
+        <button
+          id="nextBtn"
+          type="button"
+          class="min-h-[50px] px-4 py-2.5 rounded-2xl bg-sky-400 text-slate-950 text-sm font-extrabold hover:bg-sky-300 active:scale-[0.98] transition"
+        >
+          Next →
+        </button>
       </div>
-      <div class="swipe-hint">Swipe left or right on the card to move between phrases</div>
+
+      <p class="text-center text-xs text-sky-100/75 mt-2.5">
+        Swipe left or right on the card to switch phrases
+      </p>
     </section>
   </div>
 
-  <!-- Full-Screen Phone Guide Modal -->
-  <div id="fsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fsModalTitle">
-    <div class="modal-card">
-      <h2 id="fsModalTitle" class="modal-title">Full-Screen Setup</h2>
-      <p class="modal-copy">If your browser or embed frame blocks automatic full screen, use these steps:</p>
-      <div class="guide-box">
-        <strong>Android (Pixel / Chrome):</strong> Tap ⋮ in Chrome → <em>Add to Home screen</em> (or <em>Install app</em>) to launch full screen.<br /><br />
-        <strong>iPhone / iPad (Safari):</strong> Tap Share (⍐) → <em>Add to Home Screen</em> and open from your Home Screen.
+  <!-- Full-Screen Phone Setup Modal -->
+  <div id="fsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="fsModalTitle">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-5">
+      <h2 id="fsModalTitle" class="text-lg font-extrabold text-white mt-0 mb-1.5">Full-Screen Setup</h2>
+      <p class="text-xs text-sky-100/80 leading-relaxed mb-3">
+        If automatic full screen is restricted by your browser or embed container, follow these steps:
+      </p>
+      <div class="rounded-2xl bg-slate-950/75 border border-sky-200/15 p-3 text-xs text-sky-50 leading-relaxed mb-4">
+        <strong>Android (Pixel / Chrome):</strong> Tap ⋮ in Chrome → <em>Add to Home screen</em> (or <em>Install app</em>) to open full screen.<br /><br />
+        <strong>iPhone / iPad (Safari):</strong> Tap Share (⍐) → <em>Add to Home Screen</em> and launch from your Home Screen.
       </div>
-      <button id="closeFsModalBtn" class="btn btn-cyan btn-sm" style="width:100%;" type="button">Got it</button>
+      <button
+        id="closeFsModalBtn"
+        type="button"
+        class="w-full min-h-[46px] rounded-2xl bg-sky-400 text-slate-950 text-sm font-extrabold hover:bg-sky-300 transition"
+      >
+        Got it
+      </button>
     </div>
   </div>
 
   <!-- Italian Voice Setup Modal (Android & iPhone) -->
-  <div id="voiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
-    <div class="modal-card">
-      <h2 id="voiceModalTitle" class="modal-title">Italian Voice Needed</h2>
-      <p class="modal-copy">No Italian (<code>it</code> / <code>it-IT</code>) speech voice was found on this device.</p>
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-5">
+      <h2 id="voiceModalTitle" class="text-lg font-extrabold text-white mt-0 mb-1.5">Italian Voice Needed</h2>
+      <p class="text-xs text-sky-100/80 leading-relaxed mb-3">
+        No Italian (<code class="text-sky-300">it</code> / <code class="text-sky-300">it-IT</code>) speech voice was detected on this device. Install one to hear spoken Italian:
+      </p>
 
-      <div class="row-gap" style="margin-bottom:12px;">
-        <button id="androidTabBtn" class="btn btn-cyan btn-sm" style="flex:1;" type="button">Android (Pixel)</button>
-        <button id="iphoneTabBtn" class="btn btn-sm" style="flex:1;" type="button">iPhone</button>
+      <div class="flex gap-2 mb-3">
+        <button
+          id="androidTabBtn"
+          type="button"
+          class="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-extrabold transition"
+        >
+          Android (Pixel)
+        </button>
+        <button
+          id="iphoneTabBtn"
+          type="button"
+          class="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100 transition"
+        >
+          iPhone / iPad
+        </button>
       </div>
 
-      <div id="androidGuide" class="guide-box">
+      <div id="androidGuide" class="rounded-2xl bg-slate-950/75 border border-sky-200/15 p-3 text-xs text-sky-50 leading-relaxed mb-4">
         1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Text-to-speech output</strong>.<br />
         2. Tap the gear icon next to <strong>Speech services by Google</strong> → <strong>Install voice data</strong> → <strong>Italiano</strong>.<br />
-        3. Download an Italian voice, then return and tap <strong>Re-check Voice</strong>.
+        3. Download an Italian voice pack, then return here and tap <strong>Re-check Voice</strong>.
       </div>
 
-      <div id="iphoneGuide" class="guide-box hidden">
+      <div id="iphoneGuide" class="hidden rounded-2xl bg-slate-950/75 border border-sky-200/15 p-3 text-xs text-sky-50 leading-relaxed mb-4">
         1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Spoken Content</strong> → <strong>Voices</strong>.<br />
         2. Tap <strong>Italian</strong> and download a voice.<br />
         3. Return here and tap <strong>Re-check Voice</strong>.
       </div>
 
-      <div class="row-gap">
-        <button id="recheckVoiceBtn" class="btn btn-cyan btn-sm" style="flex:1;" type="button">Re-check Voice</button>
-        <button id="closeVoiceModalBtn" class="btn btn-sm" type="button">Close</button>
+      <div class="flex gap-2">
+        <button
+          id="recheckVoiceBtn"
+          type="button"
+          class="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-extrabold hover:bg-sky-300 transition"
+        >
+          Re-check Voice
+        </button>
+        <button
+          id="closeVoiceModalBtn"
+          type="button"
+          class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100"
+        >
+          Close
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    // Configurable path or URL to English-only phrases.txt ("Section | English phrase")
+    // Configurable text file paths
     const PHRASES_TXT_URL = "phrases.txt";
+    const STAN_TEXT_TXT_URL = "stan_text.txt";
 
     const SECTIONS = [
       { name: "Drink", emoji: "🍺" },
@@ -664,7 +395,44 @@
       { name: "Pleasantries", emoji: "👋" }
     ];
 
+    const FALLBACK_STAN_LINES = [
+      "Here's Stan's best Italian phrases",
+      "Fresh snow in Sestriere — keep your tips up!",
+      "Order like a local before hitting the next lift.",
+      "Tap any section to practice your Italian on the mountain."
+    ];
+
+    const DEFAULT_STARTER_PHRASES = {
+      Drink: [
+        "Two beers please",
+        "A large white wine please",
+        "Three coke zeros please"
+      ],
+      Food: [
+        "The bill please",
+        "A table for two please"
+      ],
+      Booking: [
+        "I have a reservation",
+        "What time is breakfast?"
+      ],
+      Skiing: [
+        "Where is the ski lift?",
+        "How is the snow today?"
+      ],
+      Numbers: [
+        "One, two, three",
+        "How much is it?"
+      ],
+      Pleasantries: [
+        "Good morning",
+        "Thank you very much"
+      ]
+    };
+
     const translationCache = new Map();
+    let stanLines = [...FALLBACK_STAN_LINES];
+    let currentStanLine = "";
     let deck = createEmptyDeck();
     let activeSection = null;
     let cardIndex = 0;
@@ -682,14 +450,66 @@
       };
     }
 
+    function parseNonCommentLines(rawText) {
+      return String(rawText || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"));
+    }
+
+    function pickRandomStanLine(excludeCurrent = true) {
+      if (!stanLines.length) {
+        currentStanLine = FALLBACK_STAN_LINES[0];
+      } else if (stanLines.length === 1) {
+        currentStanLine = stanLines[0];
+      } else {
+        const candidates = excludeCurrent
+          ? stanLines.filter((line) => line !== currentStanLine)
+          : stanLines;
+        const pool = candidates.length ? candidates : stanLines;
+        const idx = Math.floor(Math.random() * pool.length);
+        currentStanLine = pool[idx];
+      }
+      document.getElementById("stanBubbleText").textContent = currentStanLine;
+    }
+
+    async function loadStanLines() {
+      try {
+        const joiner = STAN_TEXT_TXT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${STAN_TEXT_TXT_URL}${joiner}v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const parsed = parseNonCommentLines(text);
+        if (parsed.length > 0) {
+          stanLines = parsed;
+        } else {
+          stanLines = [...FALLBACK_STAN_LINES];
+        }
+      } catch (_) {
+        stanLines = [...FALLBACK_STAN_LINES];
+      }
+      pickRandomStanLine(false);
+    }
+
+    function buildDeckFromDefaults() {
+      const built = createEmptyDeck();
+      SECTIONS.forEach((sec, sIdx) => {
+        const list = DEFAULT_STARTER_PHRASES[sec.name] || [];
+        built[sec.name] = list.map((en, idx) => ({
+          id: `default_${sIdx}_${idx}`,
+          en,
+          it: "",
+          phonetic: ""
+        }));
+      });
+      return built;
+    }
+
     function parseEnglishPhrases(rawText) {
       const parsed = createEmptyDeck();
-      const lines = String(rawText || "").split(/\r?\n/);
+      const lines = parseNonCommentLines(rawText);
 
-      lines.forEach((line, i) => {
-        const clean = line.trim();
-        if (!clean || clean.startsWith("#")) return;
-
+      lines.forEach((clean, i) => {
         let secRaw = "";
         let enRaw = "";
 
@@ -751,7 +571,7 @@
           }
         }
       } catch (_) {
-        // Fallback if offline or request blocked
+        // Fallback when offline or translation endpoint is unreachable
       }
 
       return {
@@ -763,39 +583,47 @@
     async function loadPhrases(clearCache = false) {
       if (clearCache) translationCache.clear();
       const statusEl = document.getElementById("statusBar");
-      statusEl.textContent = `Fetching ${PHRASES_TXT_URL}...`;
+      statusEl.textContent = "Updating phrases...";
 
+      let loadedFromExternal = false;
       try {
         const joiner = PHRASES_TXT_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${PHRASES_TXT_URL}${joiner}v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
         const txt = await res.text();
-        deck = parseEnglishPhrases(txt);
-
-        const total = SECTIONS.reduce((acc, s) => acc + deck[s.name].length, 0);
-        statusEl.textContent = `Loaded ${total} English phrase${total === 1 ? "" : "s"}. Translating live...`;
-        renderHome();
-
-        if (activeSection) {
-          await renderCard();
-        }
-
-        for (const s of SECTIONS) {
-          for (const item of deck[s.name]) {
-            const tr = await translateEnglishLive(item.en);
-            item.it = tr.it;
-            item.phonetic = tr.phonetic;
-          }
-        }
-
-        statusEl.textContent = `Ready: ${total} phrase${total === 1 ? "" : "s"} loaded from ${PHRASES_TXT_URL}.`;
-        if (activeSection) {
-          await renderCard();
+        const parsed = parseEnglishPhrases(txt);
+        const totalParsed = SECTIONS.reduce((acc, s) => acc + parsed[s.name].length, 0);
+        if (totalParsed > 0) {
+          deck = parsed;
+          loadedFromExternal = true;
+        } else {
+          deck = buildDeckFromDefaults();
         }
       } catch (_) {
-        statusEl.textContent = `Could not load ${PHRASES_TXT_URL}. Check that phrases.txt is hosted and accessible.`;
-        renderHome();
+        deck = buildDeckFromDefaults();
+      }
+
+      const total = SECTIONS.reduce((acc, s) => acc + deck[s.name].length, 0);
+      statusEl.textContent = loadedFromExternal
+        ? `${total} phrase${total === 1 ? "" : "s"} ready — translating live...`
+        : `${total} starter phrase${total === 1 ? "" : "s"} ready — translating live...`;
+
+      renderHome();
+      if (activeSection) {
+        await renderCard();
+      }
+
+      for (const s of SECTIONS) {
+        for (const item of deck[s.name]) {
+          const tr = await translateEnglishLive(item.en);
+          item.it = tr.it;
+          item.phonetic = tr.phonetic;
+        }
+      }
+
+      statusEl.textContent = `${total} phrase${total === 1 ? "" : "s"} ready in Sestriere deck.`;
+      if (activeSection) {
+        await renderCard();
       }
     }
 
@@ -811,13 +639,15 @@
         const count = (deck[sec.name] || []).length;
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "section-card";
+        card.className = "glass-panel rounded-2xl p-3.5 min-h-[82px] text-left flex flex-col justify-between hover:border-sky-300/60 active:scale-[0.98] transition";
         card.innerHTML = `
-          <div class="section-top">
-            <span class="section-name">${sec.name}</span>
-            <span class="section-emoji" aria-hidden="true">${sec.emoji}</span>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-base font-extrabold text-white">${sec.name}</span>
+            <span class="text-lg" aria-hidden="true">${sec.emoji}</span>
           </div>
-          <div class="section-meta">${count} phrase${count === 1 ? "" : "s"}</div>
+          <div class="text-xs font-semibold text-sky-200/80 mt-2">
+            ${count} phrase${count === 1 ? "" : "s"}
+          </div>
         `;
         card.addEventListener("click", () => openSection(sec.name));
         grid.appendChild(card);
@@ -852,7 +682,7 @@
       const current = items[cardIndex];
       document.getElementById("cardCounter").textContent = `${cardIndex + 1} / ${items.length}`;
       document.getElementById("enPhrase").textContent = current.en;
-      document.getElementById("itBubble").classList.toggle("hidden-answer", !italianVisible);
+      document.getElementById("itBubble").classList.toggle("opacity-25", !italianVisible);
 
       if (!current.it) {
         document.getElementById("itPhrase").textContent = "Translating live...";
@@ -882,13 +712,13 @@
       if (!current || !current.it) return;
 
       if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-        document.getElementById("voiceModal").classList.add("open");
+        openModal("voiceModal");
         return;
       }
 
       const itVoice = findItalianVoice();
       if (!itVoice) {
-        document.getElementById("voiceModal").classList.add("open");
+        openModal("voiceModal");
         return;
       }
 
@@ -900,38 +730,72 @@
       window.speechSynthesis.speak(utterance);
     }
 
+    function isFullScreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: standalone)").matches
+      );
+    }
+
+    function syncFullScreenButtonLabel() {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const btn = document.getElementById("fullscreenBtn");
+      btn.textContent = active ? "✕ Exit fullscreen" : "⛶ Full Screen";
+      if (isFullScreenActive()) {
+        document.getElementById("fsBanner").classList.add("hidden");
+      }
+    }
+
     async function requestFullScreenMode(showModalIfBlocked = false) {
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req && !document.fullscreenElement) {
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
         try {
           await req.call(el);
-          document.getElementById("fsBanner").classList.add("hidden");
+          syncFullScreenButtonLabel();
           return true;
         } catch (_) {
           if (showModalIfBlocked) {
-            document.getElementById("fsModal").classList.add("open");
+            openModal("fsModal");
           }
           return false;
         }
       }
-      if (showModalIfBlocked && !document.fullscreenElement) {
-        document.getElementById("fsModal").classList.add("open");
+      if (showModalIfBlocked && !isFullScreenActive()) {
+        openModal("fsModal");
       }
+      syncFullScreenButtonLabel();
       return false;
     }
 
     async function toggleFullScreenMode() {
-      if (document.fullscreenElement) {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
         try {
-          await document.exitFullscreen();
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFn) {
+            await exitFn.call(document);
+          }
         } catch (_) {}
+        syncFullScreenButtonLabel();
       } else {
         await requestFullScreenMode(true);
       }
     }
 
-    // Request full screen on first user interaction
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
     function handleFirstInteraction() {
       if (firstInteractionHandled) return;
       firstInteractionHandled = true;
@@ -940,8 +804,10 @@
 
     document.addEventListener("pointerdown", handleFirstInteraction, { once: true, passive: true });
     document.addEventListener("keydown", handleFirstInteraction, { once: true });
+    document.addEventListener("fullscreenchange", syncFullScreenButtonLabel);
+    document.addEventListener("webkitfullscreenchange", syncFullScreenButtonLabel);
 
-    // Swipe left/right on flashcard
+    // Swipe navigation on flashcard
     (function bindSwipe() {
       const cardEl = document.getElementById("flashcard");
       let startX = 0;
@@ -965,17 +831,19 @@
       }, { passive: true });
     })();
 
-    // UI button handlers
+    // UI event wiring
     document.getElementById("backBtn").addEventListener("click", renderHome);
-    document.getElementById("reloadBtn").addEventListener("click", () => loadPhrases(true));
+    document.getElementById("reloadBtn").addEventListener("click", async () => {
+      await Promise.all([loadStanLines(), loadPhrases(true)]);
+    });
+    document.getElementById("stanBubbleBtn").addEventListener("click", () => {
+      pickRandomStanLine(true);
+    });
+
     document.getElementById("fullscreenBtn").addEventListener("click", toggleFullScreenMode);
     document.getElementById("goFsBtn").addEventListener("click", () => requestFullScreenMode(true));
-    document.getElementById("fsGuideBtn").addEventListener("click", () => {
-      document.getElementById("fsModal").classList.add("open");
-    });
-    document.getElementById("closeFsModalBtn").addEventListener("click", () => {
-      document.getElementById("fsModal").classList.remove("open");
-    });
+    document.getElementById("fsGuideBtn").addEventListener("click", () => openModal("fsModal"));
+    document.getElementById("closeFsModalBtn").addEventListener("click", () => closeModal("fsModal"));
     document.getElementById("dismissFsBtn").addEventListener("click", () => {
       document.getElementById("fsBanner").classList.add("hidden");
     });
@@ -985,55 +853,55 @@
       italianVisible = true;
       renderCard();
     });
-
     document.getElementById("nextBtn").addEventListener("click", () => {
       cardIndex += 1;
       italianVisible = true;
       renderCard();
     });
-
     document.getElementById("toggleItBtn").addEventListener("click", () => {
       italianVisible = !italianVisible;
-      document.getElementById("itBubble").classList.toggle("hidden-answer", !italianVisible);
+      document.getElementById("itBubble").classList.toggle("opacity-25", !italianVisible);
     });
-
     document.getElementById("listenBtn").addEventListener("click", speakCurrentItalian);
 
-    // Voice modal controls
+    // Voice setup modal controls
     document.getElementById("androidTabBtn").addEventListener("click", () => {
-      document.getElementById("androidTabBtn").classList.add("btn-cyan");
-      document.getElementById("iphoneTabBtn").classList.remove("btn-cyan");
+      document.getElementById("androidTabBtn").className =
+        "flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-extrabold transition";
+      document.getElementById("iphoneTabBtn").className =
+        "flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100 transition";
       document.getElementById("androidGuide").classList.remove("hidden");
       document.getElementById("iphoneGuide").classList.add("hidden");
     });
 
     document.getElementById("iphoneTabBtn").addEventListener("click", () => {
-      document.getElementById("iphoneTabBtn").classList.add("btn-cyan");
-      document.getElementById("androidTabBtn").classList.remove("btn-cyan");
+      document.getElementById("iphoneTabBtn").className =
+        "flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-extrabold transition";
+      document.getElementById("androidTabBtn").className =
+        "flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-slate-900/80 border border-sky-200/20 text-xs font-bold text-sky-100 transition";
       document.getElementById("iphoneGuide").classList.remove("hidden");
       document.getElementById("androidGuide").classList.add("hidden");
     });
 
     document.getElementById("recheckVoiceBtn").addEventListener("click", () => {
       if (findItalianVoice()) {
-        document.getElementById("voiceModal").classList.remove("open");
+        closeModal("voiceModal");
         speakCurrentItalian();
       }
     });
-
-    document.getElementById("closeVoiceModalBtn").addEventListener("click", () => {
-      document.getElementById("voiceModal").classList.remove("open");
-    });
+    document.getElementById("closeVoiceModalBtn").addEventListener("click", () => closeModal("voiceModal"));
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.addEventListener("voiceschanged", () => {
         if (findItalianVoice()) {
-          document.getElementById("voiceModal").classList.remove("open");
+          closeModal("voiceModal");
         }
       });
     }
 
-    loadPhrases(false);
+    syncFullScreenButtonLabel();
+    pickRandomStanLine(false);
+    Promise.all([loadStanLines(), loadPhrases(false)]);
   </script>
 </body>
 </html>
