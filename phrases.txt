@@ -18,6 +18,9 @@ Food | It was delicious
 Food | No spicy food please
 Food | No cream please
 Food | The sauce on the side please
+Food | A plate of fries please 
+Food | Some mayonnaise/ketchup please
+Food | A bowl of plain pasta please
 
 # Booking
 Booking | A table for seven please
