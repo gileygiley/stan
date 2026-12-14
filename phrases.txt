@@ -1,6 +1,7 @@
 # Drink
 Drink | Two small/large beers please
-Drink | A large white wine please
+Drink | A white wine please
+Drink | Prosecco please
 Drink | Three coke zeros please
 Drink | Sparkling water please
 Drink | Still water please
