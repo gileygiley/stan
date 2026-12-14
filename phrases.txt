@@ -2,37 +2,44 @@
 Drink | Two beers please
 Drink | A large white wine please
 Drink | Three coke zeros please
-Drink | Sparkling or still water please
+Drink | Sparkling water please
+Drink | Still water please
 Drink | A hot chocolate please
+Drink | A jug of tap water please
 Drink | Cheers!
+Drink | Five shots please
 
 # Food
 Food | The bill please
+Food | Can you split the bill please
 Food | What do you recommend?
 Food | I am hungry
 Food | It was delicious
 Food | No spicy food please
+Food | No cream please
+Food | The sauce on the side please
 
 # Booking
-Booking | A table for two please
-Booking | I have a reservation
-Booking | Can we check in early?
-Booking | What time is breakfast?
-Booking | Where can we store our bags?
+Booking | A table for seven please
+Booking | I have a reservation for seven people
+Booking | Can we dry our gloves anywhere?
 
 # Skiing
 Skiing | Where is the ski lift?
 Skiing | Which run is this?
-Skiing | The snow is great today
-Skiing | Where is the ski rental?
+Skiing | I need a medic
+Skiing | I am lost
 Skiing | Watch out!
+Skiing | Please join the queue
+Skiing | No pushing please
+Skiing | Get off my skis before I push you over
+Skiing | I have a contagious disease, you may want the next lift
 
 # Numbers
 Numbers | One, two, three
 Numbers | Four, five, six
 Numbers | Seven, eight, nine, ten
-Numbers | Two people
-Numbers | How much is it?
+Numbers | Twenty, Fifty, Hundred
 
 # Pleasantries
 Pleasantries | Hello
@@ -40,3 +47,4 @@ Pleasantries | Good morning
 Pleasantries | Good evening
 Pleasantries | Thank you very much
 Pleasantries | Excuse me, please
+Pleasantries | My friend likes DJs
