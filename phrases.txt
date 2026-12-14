@@ -48,3 +48,6 @@ Pleasantries | Good evening
 Pleasantries | Thank you very much
 Pleasantries | Excuse me, please
 Pleasantries | My friend likes DJs
+Pleasantries | I was in Goldfinger
+Pleasantries | Is it going to snow soon? 
+Pleasantries | Do you know any millionaires? 
