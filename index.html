@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stan's Italian Phrases</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: rgba(255, 255, 255, 0.12);
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 48px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06202a;
+      border-color: transparent;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #052e16;
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .banner {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .banner-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stan-avatar {
+      width: 126px;
+      height: 126px;
+      border-radius: 16px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bubble {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-card {
+      min-height: 68px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .speech-bubble {
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+    }
+
+    .bubble-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .phrase-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .phonetic {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button id="backBtn" class="btn btn-sm hidden" type="button">← Home</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button id="reloadPhrasesBtn" class="btn btn-sm" type="button">↻ Reload</button>
+        <button id="fullscreenBtn" class="btn btn-sm" type="button">⛶ Full Screen</button>
+      </div>
+    </div>
+
+    <div id="fullscreenBanner" class="banner">
+      <div style="font-size:0.92rem; line-height:1.4;">
+        <strong>Full-screen tip:</strong> Tap Full Screen or add this page to your Home Screen for the best experience.
+      </div>
+      <div class="banner-row">
+        <button id="goFullscreenBtn" class="btn btn-primary btn-sm" type="button">Go Full Screen</button>
+        <button id="dismissBannerBtn" class="btn btn-sm" type="button">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Front / Home View -->
+    <section id="homeView">
+      <div class="hero">
+        <div class="stan-avatar" aria-label="Stan side profile">
+          <svg viewBox="0 0 140 140" width="122" height="122" role="img" aria-label="Stan side-on illustration">
+            <rect width="140" height="140" fill="#0b1220" />
+            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#134e5e" />
+            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#1e293b" />
+            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#e8b89a" />
+            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+            <circle cx="94" cy="48" r="2.4" fill="#0f172a" />
+            <path d="M88 61 Q97 64 103 59" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 48 C45 20, 74 10, 100 22 C108 26, 112 34, 112 40 L52 46 Z" fill="#1e293b" stroke="#475569" stroke-width="2" />
+            <rect x="86" y="20" width="26" height="14" rx="5" fill="#22c55e" stroke="#0f172a" stroke-width="2" />
+            <rect x="47" y="34" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="43" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div class="bubble">
+          Here's Stan's best Italian phrases
+        </div>
+      </div>
+
+      <div id="sectionsGrid" class="sections-grid"></div>
+      <div id="loadStatus" class="status-note">Loading English phrases from phrases.txt...</div>
+    </section>
+
+    <!-- Section Flashcard View -->
+    <section id="sectionView" class="hidden">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <h2 id="sectionTitle" style="margin:0; font-size:1.3rem;"></h2>
+        <span id="cardCounter" style="color:var(--muted); font-size:0.9rem;"></span>
+      </div>
+
+      <div id="flashcardBox" class="flashcard">
+        <div class="speech-bubble">
+          <div class="bubble-label">🇬🇧 English</div>
+          <div id="enText" class="phrase-text"></div>
+        </div>
+
+        <div id="itBubble" class="speech-bubble">
+          <div class="bubble-label">🇮🇹 Italiano</div>
+          <div id="itText" class="phrase-text">Translating...</div>
+          <div id="phoneticText" class="phonetic"></div>
+        </div>
+
+        <div class="actions-row">
+          <button id="flipBtn" class="btn btn-sm" type="button">🔄 Toggle Italian</button>
+          <button id="listenBtn" class="btn btn-success btn-sm" type="button">🔊 Listen</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button id="prevBtn" class="btn" style="flex:1;" type="button">← Prev</button>
+        <button id="nextBtn" class="btn" style="flex:1;" type="button">Next →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Italian Voice Setup Modal (Android & iPhone) -->
+  <div id="voiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="modal">
+      <h3 id="voiceModalTitle" style="margin-top:0;">Italian Voice Needed</h3>
+      <p style="font-size:0.92rem; color:var(--muted); margin-top:0;">
+        No Italian (<code>it-IT</code>) text-to-speech voice was found yet. Install one on your device:
+      </p>
+
+      <div class="tabs">
+        <button id="tabAndroid" class="btn btn-primary btn-sm" style="flex:1;" type="button">Android (Pixel)</button>
+        <button id="tabIphone" class="btn btn-sm" style="flex:1;" type="button">iPhone / iPad</button>
+      </div>
+
+      <div id="guideAndroid" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
+        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Text-to-speech output</strong>.<br />
+        2. Tap the gear icon by <strong>Speech services by Google</strong> → <strong>Install voice data</strong> → <strong>Italiano</strong>.<br />
+        3. Download the voice pack, then return here and tap <strong>Re-check Voices</strong>.
+      </div>
+
+      <div id="guideIphone" class="hidden" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
+        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Spoken Content</strong> → <strong>Voices</strong>.<br />
+        2. Tap <strong>Italian</strong> and download a voice.<br />
+        3. Return here and tap <strong>Re-check Voices</strong>.
+      </div>
+
+      <div class="banner-row">
+        <button id="recheckVoiceBtn" class="btn btn-primary btn-sm" style="flex:1;" type="button">Re-check Voices</button>
+        <button id="closeVoiceModalBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Replace with your raw GitHub phrases.txt URL, e.g.:
+    // "https://raw.githubusercontent.com/<username>/<repo>/<branch>/phrases.txt"
+    const PHRASES_TXT_URL = "phrases.txt";
+    const SECTIONS = ["Drink", "Food", "Booking", "Skiing", "Numbers", "Pleasantries"];
+    const translationCache = new Map();
+
+    let phrasesBySection = createEmptyDeck();
+    let currentSection = null;
+    let currentIndex = 0;
+    let showItalian = true;
+
+    function createEmptyDeck() {
+      return { Drink: [], Food: [], Booking: [], Skiing: [], Numbers: [], Pleasantries: [] };
+    }
+
+    function parseEnglishPhrasesText(rawText) {
+      const deck = createEmptyDeck();
+      const lines = String(rawText || "").split(/\r?\n/);
+
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+
+        let sectionPart = "";
+        let englishPart = "";
+
+        if (trimmed.includes("|")) {
+          const [s, e] = trimmed.split("|");
+          sectionPart = (s || "").trim();
+          englishPart = (e || "").trim();
+        } else if (trimmed.includes(":")) {
+          const colonIdx = trimmed.indexOf(":");
+          sectionPart = trimmed.slice(0, colonIdx).trim();
+          englishPart = trimmed.slice(colonIdx + 1).trim();
+        }
+
+        const matchedSection = SECTIONS.find(
+          (s) => s.toLowerCase() === sectionPart.toLowerCase()
+        );
+        if (!matchedSection || !englishPart) return;
+
+        deck[matchedSection].push({
+          id: `${matchedSection.toLowerCase()}_${idx}`,
+          en: englishPart,
+          it: "",
+          phonetic: ""
+        });
+      });
+
+      return deck;
+    }
+
+    function buildSimplePhonetic(text) {
+      return String(text || "")
+        .replace(/che/gi, "keh")
+        .replace(/chi/gi, "kee")
+        .replace(/gli/gi, "lyee")
+        .replace(/gn/gi, "ny")
+        .trim();
+    }
+
+    async function translateLive(englishText) {
+      const key = englishText.trim().toLowerCase();
+      if (translationCache.has(key)) {
+        return translationCache.get(key);
+      }
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=it&dt=t&q=${encodeURIComponent(englishText)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const translated = Array.isArray(data?.[0])
+            ? data[0].map((part) => part?.[0] || "").join("").trim()
+            : "";
+          if (translated) {
+            const pair = {
+              it: translated,
+              phonetic: buildSimplePhonetic(translated)
+            };
+            translationCache.set(key, pair);
+            return pair;
+          }
+        }
+      } catch (_) {
+        // Fallback if network or CORS is unavailable
+      }
+
+      return {
+        it: `${englishText} (live translation unavailable)`,
+        phonetic: buildSimplePhonetic(englishText)
+      };
+    }
+
+    async function loadPhrasesFromTxt() {
+      const statusEl = document.getElementById("loadStatus");
+      statusEl.textContent = "Loading English phrases from phrases.txt...";
+
+      try {
+        const sep = PHRASES_TXT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${PHRASES_TXT_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        phrasesBySection = parseEnglishPhrasesText(text);
+
+        const total = SECTIONS.reduce((sum, s) => sum + phrasesBySection[s].length, 0);
+        statusEl.textContent = `Loaded ${total} English phrase${total === 1 ? "" : "s"}. Translating live...`;
+
+        renderHome();
+        if (currentSection) {
+          await renderFlashcard();
+        }
+
+        for (const sec of SECTIONS) {
+          for (const card of phrasesBySection[sec]) {
+            const tr = await translateLive(card.en);
+            card.it = tr.it;
+            card.phonetic = tr.phonetic;
+          }
+        }
+
+        statusEl.textContent = `Loaded & live-translated ${total} phrase${total === 1 ? "" : "s"} from phrases.txt.`;
+        if (currentSection) {
+          await renderFlashcard();
+        }
+      } catch (_) {
+        statusEl.textContent = `Could not load phrases.txt (${PHRASES_TXT_URL}). Check your raw GitHub URL.`;
+        renderHome();
+      }
+    }
+
+    function renderHome() {
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("sectionView").classList.add("hidden");
+      document.getElementById("backBtn").classList.add("hidden");
+
+      const grid = document.getElementById("sectionsGrid");
+      grid.innerHTML = "";
+      SECTIONS.forEach((sec) => {
+        const total = (phrasesBySection[sec] || []).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "section-card";
+        btn.innerHTML = `<span>${sec}</span><span class="section-count">${total} phrase${total === 1 ? "" : "s"}</span>`;
+        btn.addEventListener("click", () => openSection(sec));
+        grid.appendChild(btn);
+      });
+    }
+
+    async function openSection(section) {
+      currentSection = section;
+      currentIndex = 0;
+      showItalian = true;
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("sectionView").classList.remove("hidden");
+      document.getElementById("backBtn").classList.remove("hidden");
+      await renderFlashcard();
+    }
+
+    async function renderFlashcard() {
+      const list = phrasesBySection[currentSection] || [];
+      if (!list.length) {
+        document.getElementById("sectionTitle").textContent = currentSection;
+        document.getElementById("cardCounter").textContent = "0 / 0";
+        document.getElementById("enText").textContent = "No phrases in this section yet.";
+        document.getElementById("itText").textContent = "Add English lines to phrases.txt";
+        document.getElementById("phoneticText").textContent = "";
+        return;
+      }
+
+      if (currentIndex >= list.length) currentIndex = list.length - 1;
+      if (currentIndex < 0) currentIndex = 0;
+
+      const card = list[currentIndex];
+      document.getElementById("sectionTitle").textContent = currentSection;
+      document.getElementById("cardCounter").textContent = `${currentIndex + 1} / ${list.length}`;
+      document.getElementById("enText").textContent = card.en;
+      document.getElementById("itBubble").style.opacity = showItalian ? "1" : "0.2";
+
+      if (!card.it) {
+        document.getElementById("itText").textContent = "Translating live...";
+        document.getElementById("phoneticText").textContent = "";
+        const translated = await translateLive(card.en);
+        card.it = translated.it;
+        card.phonetic = translated.phonetic;
+      }
+
+      document.getElementById("itText").textContent = card.it;
+      document.getElementById("phoneticText").textContent = card.phonetic ? `/${card.phonetic}/` : "";
+    }
+
+    function getItalianVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("it")) || null;
+    }
+
+    function speakItalian() {
+      const list = phrasesBySection[currentSection] || [];
+      const card = list[currentIndex];
+      if (!card || !card.it) return;
+
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceModal").classList.add("open");
+        return;
+      }
+
+      const voice = getItalianVoice();
+      if (!voice) {
+        document.getElementById("voiceModal").classList.add("open");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(card.it);
+      utter.lang = voice.lang || "it-IT";
+      utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function requestFullScreen() {
+      const docEl = document.documentElement;
+      try {
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        }
+      } catch (_) {
+        // Ignore iframe restrictions
+      }
+      document.getElementById("fullscreenBanner").classList.add("hidden");
+    }
+
+    document.getElementById("backBtn").addEventListener("click", renderHome);
+    document.getElementById("reloadPhrasesBtn").addEventListener("click", () => {
+      translationCache.clear();
+      loadPhrasesFromTxt();
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      currentIndex -= 1;
+      renderFlashcard();
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex += 1;
+      renderFlashcard();
+    });
+    document.getElementById("flipBtn").addEventListener("click", () => {
+      showItalian = !showItalian;
+      renderFlashcard();
+    });
+    document.getElementById("listenBtn").addEventListener("click", speakItalian);
+
+    document.getElementById("tabAndroid").addEventListener("click", () => {
+      document.getElementById("tabAndroid").classList.add("btn-primary");
+      document.getElementById("tabIphone").classList.remove("btn-primary");
+      document.getElementById("guideAndroid").classList.remove("hidden");
+      document.getElementById("guideIphone").classList.add("hidden");
+    });
+
+    document.getElementById("tabIphone").addEventListener("click", () => {
+      document.getElementById("tabIphone").classList.add("btn-primary");
+      document.getElementById("tabAndroid").classList.remove("btn-primary");
+      document.getElementById("guideIphone").classList.remove("hidden");
+      document.getElementById("guideAndroid").classList.add("hidden");
+    });
+
+    document.getElementById("recheckVoiceBtn").addEventListener("click", () => {
+      if (getItalianVoice()) {
+        document.getElementById("voiceModal").classList.remove("open");
+        speakItalian();
+      }
+    });
+
+    document.getElementById("closeVoiceModalBtn").addEventListener("click", () => {
+      document.getElementById("voiceModal").classList.remove("open");
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", requestFullScreen);
+    document.getElementById("goFullscreenBtn").addEventListener("click", requestFullScreen);
+    document.getElementById("dismissBannerBtn").addEventListener("click", () => {
+      document.getElementById("fullscreenBanner").classList.add("hidden");
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        if (getItalianVoice()) {
+          document.getElementById("voiceModal").classList.remove("open");
+        }
+      });
+    }
+
+    loadPhrasesFromTxt();
+  </script>
+</body>
+</html>

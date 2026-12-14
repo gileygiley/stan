@@ -1,0 +1,42 @@
+# Drink
+Drink | Two beers please
+Drink | A large white wine please
+Drink | Three coke zeros please
+Drink | Sparkling or still water please
+Drink | A hot chocolate please
+Drink | Cheers!
+
+# Food
+Food | The bill please
+Food | What do you recommend?
+Food | I am hungry
+Food | It was delicious
+Food | No spicy food please
+
+# Booking
+Booking | A table for two please
+Booking | I have a reservation
+Booking | Can we check in early?
+Booking | What time is breakfast?
+Booking | Where can we store our bags?
+
+# Skiing
+Skiing | Where is the ski lift?
+Skiing | Which run is this?
+Skiing | The snow is great today
+Skiing | Where is the ski rental?
+Skiing | Watch out!
+
+# Numbers
+Numbers | One, two, three
+Numbers | Four, five, six
+Numbers | Seven, eight, nine, ten
+Numbers | Two people
+Numbers | How much is it?
+
+# Pleasantries
+Pleasantries | Hello
+Pleasantries | Good morning
+Pleasantries | Good evening
+Pleasantries | Thank you very much
+Pleasantries | Excuse me, please
