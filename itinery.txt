@@ -1,0 +1,26 @@
+# Format: Day | Time | Activity
+# Days supported: Sat 26 Dec, Sun 27 Dec, Mon 28 Dec, Tue 29 Dec, Wed 30 Dec, Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan
+
+Sat 26 Dec | Travel | Arrive in Sestriere and check in
+Sat 26 Dec | Evening | Gear check and welcome drinks with Stan
+
+Sun 27 Dec | Morning | Warm-up runs around Sestriere
+Sun 27 Dec | Afternoon | Mountain lunch and cruising groomers
+
+Mon 28 Dec | Morning | Explore Via Lattea runs
+Mon 28 Dec | Afternoon | Après-ski in resort
+
+Tue 29 Dec | All Day | Ski day and phrasebook practice
+
+Wed 30 Dec | Morning | Lift-assisted runs
+Wed 30 Dec | Evening | Group dinner in town
+
+Thu 31 Dec | Daytime | Morning ski session
+Thu 31 Dec | Night | New Year's Eve celebration
+
+Fri 1 Jan | Morning | Easy New Year's Day turns
+Fri 1 Jan | Afternoon | Relax and recover
+
+Sat 2 Jan | All Day | Final full ski day in Sestriere
+
+Sun 3 Jan | Morning | Pack up and depart
