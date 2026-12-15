@@ -157,6 +157,15 @@
       margin-top: 4px;
     }
 
+    .section-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     .flashcard {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -191,6 +200,35 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 12px;
+    }
+
+    .all-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .all-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .all-en {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .all-tr {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 8px;
     }
 
     .modal-backdrop {
@@ -246,351 +284,4 @@
       <div class="hero">
         <div class="stan-avatar" aria-label="Stan with ski goggles">
           <svg viewBox="0 0 140 140" width="122" height="122" role="img" aria-label="Stan wearing green ski goggles">
-            <rect width="140" height="140" fill="#0b1220" />
-            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#134e5e" />
-            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#1e293b" />
-            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#e8b89a" />
-            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
-            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
-            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#475569" stroke-width="2" />
-            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
-            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
-            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
-            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
-          </svg>
-        </div>
-        <div id="stanBubble" class="bubble">Loading Stan...</div>
-      </div>
-
-      <div id="sectionsGrid" class="sections-grid"></div>
-    </section>
-
-    <section id="sectionView" class="hidden">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-        <h2 id="sectionTitle" style="margin:0; font-size:1.3rem;"></h2>
-        <span id="cardCounter" style="color:var(--muted); font-size:0.9rem;"></span>
-      </div>
-
-      <div id="flashcardBox" class="flashcard">
-        <div class="speech-bubble">
-          <div class="bubble-label">🇬🇧 English</div>
-          <div id="enText" class="phrase-text"></div>
-        </div>
-
-        <div id="targetBubble" class="speech-bubble">
-          <div id="targetLabel" class="bubble-label">🇮🇹 Italiano</div>
-          <div id="targetText" class="phrase-text">Translating...</div>
-        </div>
-
-        <div class="actions-row">
-          <button id="changeLangBtn" class="btn btn-sm" type="button">🌐 Change Language</button>
-          <button id="listenBtn" class="btn btn-success btn-sm" type="button">🔊 Listen</button>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button id="prevBtn" class="btn" style="flex:1;" type="button">← Prev</button>
-        <button id="nextBtn" class="btn" style="flex:1;" type="button">Next →</button>
-      </div>
-    </section>
-  </div>
-
-  <div id="voiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
-    <div class="modal">
-      <h3 id="voiceModalTitle" style="margin-top:0;">Voice Needed</h3>
-      <p id="voiceModalDesc" style="font-size:0.92rem; color:var(--muted); margin-top:0;">
-        No matching text-to-speech voice was found yet. Install one on your device:
-      </p>
-
-      <div class="tabs">
-        <button id="tabAndroid" class="btn btn-primary btn-sm" style="flex:1;" type="button">Android (Pixel)</button>
-        <button id="tabIphone" class="btn btn-sm" style="flex:1;" type="button">iPhone / iPad</button>
-      </div>
-
-      <div id="guideAndroid" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
-        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Text-to-speech output</strong>.<br />
-        2. Tap the gear icon by <strong>Speech services by Google</strong> → <strong>Install voice data</strong> → select the language.<br />
-        3. Download the voice pack, then return here and tap <strong>Re-check Voices</strong>.
-      </div>
-
-      <div id="guideIphone" class="hidden" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
-        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Spoken Content</strong> → <strong>Voices</strong>.<br />
-        2. Tap the language and download a voice.<br />
-        3. Return here and tap <strong>Re-check Voices</strong>.
-      </div>
-
-      <div class="banner-row">
-        <button id="recheckVoiceBtn" class="btn btn-primary btn-sm" style="flex:1;" type="button">Re-check Voices</button>
-        <button id="closeVoiceModalBtn" class="btn btn-sm" type="button">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PHRASES_TXT_URL = "phrases.txt";
-    const STAN_TXT_URL = "stan_text.txt";
-    const SECTIONS = ["Drink", "Food", "Booking", "Skiing", "Numbers", "Pleasantries"];
-    const LANGUAGES = [
-      { code: "it", label: "🇮🇹 Italiano", speechPrefix: "it", defaultLang: "it-IT" },
-      { code: "fr", label: "🇫🇷 Français", speechPrefix: "fr", defaultLang: "fr-FR" },
-      { code: "de", label: "🇩🇪 Deutsch", speechPrefix: "de", defaultLang: "de-DE" }
-    ];
-
-    const translationCache = new Map();
-    let phrasesBySection = createEmptyDeck();
-    let currentSection = null;
-    let currentIndex = 0;
-    let langIndex = 0;
-    let touchStartX = null;
-
-    function createEmptyDeck() {
-      return { Drink: [], Food: [], Booking: [], Skiing: [], Numbers: [], Pleasantries: [] };
-    }
-
-    function parseEnglishPhrasesText(rawText) {
-      const deck = createEmptyDeck();
-      String(rawText || "").split(/\r?\n/).forEach((line, idx) => {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) return;
-
-        let sectionPart = "";
-        let englishPart = "";
-        if (trimmed.includes("|")) {
-          const [s, e] = trimmed.split("|");
-          sectionPart = (s || "").trim();
-          englishPart = (e || "").trim();
-        } else if (trimmed.includes(":")) {
-          const colonIdx = trimmed.indexOf(":");
-          sectionPart = trimmed.slice(0, colonIdx).trim();
-          englishPart = trimmed.slice(colonIdx + 1).trim();
-        }
-
-        const matchedSection = SECTIONS.find(
-          (s) => s.toLowerCase() === sectionPart.toLowerCase()
-        );
-        if (!matchedSection || !englishPart) return;
-
-        deck[matchedSection].push({
-          id: `${matchedSection.toLowerCase()}_${idx}`,
-          en: englishPart,
-          translations: {}
-        });
-      });
-      return deck;
-    }
-
-    async function loadStanBubble() {
-      const bubbleEl = document.getElementById("stanBubble");
-      try {
-        const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const lines = (await res.text())
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"));
-        if (lines.length) {
-          bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
-          return;
-        }
-      } catch (_) {}
-      bubbleEl.textContent = "Here's Stan's best phrases for the slopes.";
-    }
-
-    async function translateLive(englishText, targetCode) {
-      const key = `${targetCode}:${englishText.trim().toLowerCase()}`;
-      if (translationCache.has(key)) return translationCache.get(key);
-
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetCode)}&dt=t&q=${encodeURIComponent(englishText)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const translated = Array.isArray(data?.[0])
-            ? data[0].map((part) => part?.[0] || "").join("").trim()
-            : "";
-          if (translated) {
-            translationCache.set(key, translated);
-            return translated;
-          }
-        }
-      } catch (_) {}
-
-      return `${englishText} (${targetCode})`;
-    }
-
-    async function loadPhrasesFromTxt() {
-      await loadStanBubble();
-
-      try {
-        const sep = PHRASES_TXT_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${PHRASES_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        phrasesBySection = parseEnglishPhrasesText(text);
-        renderHome();
-        if (currentSection) await renderFlashcard();
-      } catch (_) {
-        renderHome();
-      }
-    }
-
-    function renderHome() {
-      document.getElementById("homeView").classList.remove("hidden");
-      document.getElementById("sectionView").classList.add("hidden");
-      document.getElementById("homeLinkBtn").classList.remove("hidden");
-      document.getElementById("backBtn").classList.add("hidden");
-
-      const grid = document.getElementById("sectionsGrid");
-      grid.innerHTML = "";
-      SECTIONS.forEach((sec) => {
-        const total = (phrasesBySection[sec] || []).length;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "section-card";
-        btn.innerHTML = `<span>${sec}</span><span class="section-count">${total} phrase${total === 1 ? "" : "s"}</span>`;
-        btn.addEventListener("click", () => openSection(sec));
-        grid.appendChild(btn);
-      });
-    }
-
-    async function openSection(section) {
-      currentSection = section;
-      currentIndex = 0;
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("sectionView").classList.remove("hidden");
-      document.getElementById("homeLinkBtn").classList.add("hidden");
-      document.getElementById("backBtn").classList.remove("hidden");
-      await renderFlashcard();
-    }
-
-    async function renderFlashcard() {
-      const lang = LANGUAGES[langIndex];
-      document.getElementById("targetLabel").textContent = lang.label;
-
-      const list = phrasesBySection[currentSection] || [];
-      if (!list.length) {
-        document.getElementById("sectionTitle").textContent = currentSection;
-        document.getElementById("cardCounter").textContent = "0 / 0";
-        document.getElementById("enText").textContent = "No phrases in this section yet.";
-        document.getElementById("targetText").textContent = "No translation available.";
-        return;
-      }
-
-      if (currentIndex >= list.length) currentIndex = list.length - 1;
-      if (currentIndex < 0) currentIndex = 0;
-
-      const card = list[currentIndex];
-      document.getElementById("sectionTitle").textContent = currentSection;
-      document.getElementById("cardCounter").textContent = `${currentIndex + 1} / ${list.length}`;
-      document.getElementById("enText").textContent = card.en;
-
-      if (!card.translations[lang.code]) {
-        document.getElementById("targetText").textContent = "Translating...";
-        card.translations[lang.code] = await translateLive(card.en, lang.code);
-      }
-      document.getElementById("targetText").textContent = card.translations[lang.code];
-    }
-
-    function getVoiceForCurrentLang() {
-      if (!("speechSynthesis" in window)) return null;
-      const prefix = LANGUAGES[langIndex].speechPrefix.toLowerCase();
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
-    }
-
-    function speakTargetPhrase() {
-      const lang = LANGUAGES[langIndex];
-      const list = phrasesBySection[currentSection] || [];
-      const card = list[currentIndex];
-      const text = card?.translations?.[lang.code];
-      if (!text) return;
-
-      if (!("speechSynthesis" in window)) {
-        document.getElementById("voiceModal").classList.add("open");
-        return;
-      }
-
-      const voice = getVoiceForCurrentLang();
-      if (!voice) {
-        document.getElementById("voiceModal").classList.add("open");
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = voice.lang || lang.defaultLang;
-      utter.voice = voice;
-      window.speechSynthesis.speak(utter);
-    }
-
-    document.getElementById("backBtn").addEventListener("click", renderHome);
-    document.getElementById("reloadPhrasesBtn").addEventListener("click", () => {
-      translationCache.clear();
-      loadPhrasesFromTxt();
-    });
-    document.getElementById("prevBtn").addEventListener("click", () => {
-      currentIndex -= 1;
-      renderFlashcard();
-    });
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      currentIndex += 1;
-      renderFlashcard();
-    });
-    document.getElementById("changeLangBtn").addEventListener("click", () => {
-      langIndex = (langIndex + 1) % LANGUAGES.length;
-      renderFlashcard();
-    });
-    document.getElementById("listenBtn").addEventListener("click", speakTargetPhrase);
-
-    const flashcardEl = document.getElementById("flashcardBox");
-    flashcardEl.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].clientX;
-    }, { passive: true });
-    flashcardEl.addEventListener("touchend", (e) => {
-      if (touchStartX === null) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      touchStartX = null;
-      if (Math.abs(dx) > 45) {
-        currentIndex += dx < 0 ? 1 : -1;
-        renderFlashcard();
-      }
-    }, { passive: true });
-
-    document.getElementById("tabAndroid").addEventListener("click", () => {
-      document.getElementById("tabAndroid").classList.add("btn-primary");
-      document.getElementById("tabIphone").classList.remove("btn-primary");
-      document.getElementById("guideAndroid").classList.remove("hidden");
-      document.getElementById("guideIphone").classList.add("hidden");
-    });
-
-    document.getElementById("tabIphone").addEventListener("click", () => {
-      document.getElementById("tabIphone").classList.add("btn-primary");
-      document.getElementById("tabAndroid").classList.remove("btn-primary");
-      document.getElementById("guideIphone").classList.remove("hidden");
-      document.getElementById("guideAndroid").classList.add("hidden");
-    });
-
-    document.getElementById("recheckVoiceBtn").addEventListener("click", () => {
-      if (getVoiceForCurrentLang()) {
-        document.getElementById("voiceModal").classList.remove("open");
-        speakTargetPhrase();
-      }
-    });
-
-    document.getElementById("closeVoiceModalBtn").addEventListener("click", () => {
-      document.getElementById("voiceModal").classList.remove("open");
-    });
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.addEventListener("voiceschanged", () => {
-        if (getVoiceForCurrentLang()) {
-          document.getElementById("voiceModal").classList.remove("open");
-        }
-      });
-    }
-
-    loadPhrasesFromTxt();
-  </script>
-</body>
-</html>
+            <rect width="140" height="140" fill="#0b122
