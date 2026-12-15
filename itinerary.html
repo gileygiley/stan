@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stan's Tours — Itinerary</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.88);
+      --surface-2: rgba(51, 65, 85, 0.88);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.16);
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.82)),
+        url("sestriere.jpeg") center / cover fixed no-repeat,
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .profile-header {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .stan-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .day-btn {
+      min-height: 54px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .day-btn.past {
+      opacity: 0.45;
+      background: rgba(30, 41, 59, 0.45);
+      color: var(--muted);
+    }
+
+    .day-btn.active {
+      outline: 2px solid var(--accent);
+      opacity: 1;
+    }
+
+    .item-row {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .item-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .empty-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a class="btn" href="index.html">← Home</a>
+      <button id="reloadBtn" class="btn" type="button">↻ Reload</button>
+    </div>
+
+    <div class="card">
+      <div class="profile-header">
+        <div class="stan-avatar" aria-label="Stan profile picture">
+          <svg viewBox="0 0 140 140" width="80" height="80" role="img" aria-label="Stan wearing green ski goggles">
+            <rect width="140" height="140" fill="#0b1220" />
+            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#134e5e" />
+            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#1e293b" />
+            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#e8b89a" />
+            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#475569" stroke-width="2" />
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div>
+          <h1 style="margin:0; font-size:1.35rem;">Itinerary</h1>
+          <div style="font-size:0.88rem; color:var(--muted); margin-top:2px;">Sat 26 Dec – Sun 3 Jan</div>
+        </div>
+      </div>
+
+      <div id="daysGrid" class="days-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="selectedDayTitle" style="margin:0 0 6px; font-size:1.15rem;">Select a day</h2>
+      <div id="dayEntries"></div>
+    </div>
+  </div>
+
+  <script>
+    const ITINERARY_TXT_URL = "itinerary.txt";
+
+    const TRIP_DAYS = [
+      { label: "Sat 26 Dec", month: 11, day: 26 },
+      { label: "Sun 27 Dec", month: 11, day: 27 },
+      { label: "Mon 28 Dec", month: 11, day: 28 },
+      { label: "Tue 29 Dec", month: 11, day: 29 },
+      { label: "Wed 30 Dec", month: 11, day: 30 },
+      { label: "Thu 31 Dec", month: 11, day: 31 },
+      { label: "Fri 1 Jan", month: 0, day: 1 },
+      { label: "Sat 2 Jan", month: 0, day: 2 },
+      { label: "Sun 3 Jan", month: 0, day: 3 }
+    ];
+
+    let entriesByDay = {};
+    let selectedLabel = TRIP_DAYS[0].label;
+
+    function getTripDate(dInfo) {
+      const now = new Date();
+      const year = dInfo.month === 11
+        ? (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear())
+        : (now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear());
+      return new Date(year, dInfo.month, dInfo.day);
+    }
+
+    function isPastDay(dInfo) {
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      return getTripDate(dInfo) < todayStart;
+    }
+
+    function parseItinerary(rawText) {
+      const map = {};
+      TRIP_DAYS.forEach((d) => {
+        map[d.label.toLowerCase()] = [];
+      });
+
+      String(rawText || "").split(/\r?\n/).forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+        const parts = trimmed.split("|").map((p) => p.trim());
+        if (parts.length < 2) return;
+        const dayKey = parts[0].toLowerCase();
+        if (!map[dayKey]) return;
+
+        if (parts.length >= 3) {
+          map[dayKey].push({ time: parts[1], activity: parts.slice(2).join(" | ") });
+        } else {
+          map[dayKey].push({ time: "Schedule", activity: parts[1] });
+        }
+      });
+
+      return map;
+    }
+
+    function renderDays() {
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      TRIP_DAYS.forEach((dInfo) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn";
+        if (isPastDay(dInfo)) btn.classList.add("past");
+        if (dInfo.label === selectedLabel) btn.classList.add("active");
+        btn.textContent = dInfo.label;
+        btn.addEventListener("click", () => {
+          selectedLabel = dInfo.label;
+          renderDays();
+          renderSelectedDay();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSelectedDay() {
+      document.getElementById("selectedDayTitle").textContent = selectedLabel;
+      const container = document.getElementById("dayEntries");
+      const list = entriesByDay[selectedLabel.toLowerCase()] || [];
+      container.innerHTML = "";
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-note">Nothing scheduled for ${selectedLabel}.</div>`;
+        return;
+      }
+
+      list.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "item-row";
+        div.innerHTML = `<div class="item-time">${item.time}</div><div>${item.activity}</div>`;
+        container.appendChild(div);
+      });
+    }
+
+    async function loadItinerary() {
+      try {
+        const sep = ITINERARY_TXT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${ITINERARY_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        entriesByDay = parseItinerary(text);
+      } catch (_) {
+        entriesByDay = parseItinerary("");
+      }
+      renderDays();
+      renderSelectedDay();
+    }
+
+    document.getElementById("reloadBtn").addEventListener("click", loadItinerary);
+    loadItinerary();
+  </script>
+</body>
+</html>
