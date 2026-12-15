@@ -133,7 +133,9 @@
 
     .footer-actions {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
       margin-top: 12px;
     }
 
@@ -146,6 +148,7 @@
       color: var(--text);
       font-size: 0.95rem;
       font-weight: 600;
+      text-decoration: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -201,89 +204,11 @@
 
     <div class="footer-actions">
       <button id="fullscreenBtn" class="btn" type="button">⛶ Full Screen</button>
+      <a id="whereAreUAppLink" class="btn" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
     </div>
   </div>
 
   <script>
     const STAN_TXT_URL = "stan_text.txt";
     const QUOTE_INTERVAL_MS = 15000;
-
-    let stanLines = ["Welcome to Stan's Tours in Sestriere."];
-    let stanIndex = 0;
-    let quoteTimer = null;
-
-    function showStanQuote(idx) {
-      const bubbleEl = document.getElementById("stanBubble");
-      if (!bubbleEl || !stanLines.length) return;
-      stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
-      bubbleEl.textContent = stanLines[stanIndex];
-    }
-
-    function resetQuoteTimer() {
-      if (quoteTimer) clearInterval(quoteTimer);
-      quoteTimer = setInterval(() => {
-        showStanQuote(stanIndex + 1);
-      }, QUOTE_INTERVAL_MS);
-    }
-
-    function nextStanQuote() {
-      showStanQuote(stanIndex + 1);
-      resetQuoteTimer();
-    }
-
-    async function loadStanBubble() {
-      try {
-        const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const lines = (await res.text())
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"));
-        if (lines.length) {
-          stanLines = lines;
-          stanIndex = Math.floor(Math.random() * stanLines.length);
-        }
-      } catch (_) {
-        stanLines = ["Welcome to Stan's Tours in Sestriere."];
-        stanIndex = 0;
-      } finally {
-        showStanQuote(stanIndex);
-        resetQuoteTimer();
-      }
-    }
-
-    function updateFullscreenLabel() {
-      const btn = document.getElementById("fullscreenBtn");
-      if (!btn) return;
-      btn.textContent = document.fullscreenElement ? "✕ Exit fullscreen" : "⛶ Full Screen";
-    }
-
-    async function toggleFullScreen() {
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        } else if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-      } catch (_) {}
-      updateFullscreenLabel();
-    }
-
-    const bubbleEl = document.getElementById("stanBubble");
-    bubbleEl.addEventListener("click", nextStanQuote);
-    bubbleEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        nextStanQuote();
-      }
-    });
-
-    document.getElementById("fullscreenBtn").addEventListener("click", toggleFullScreen);
-    document.addEventListener("fullscreenchange", updateFullscreenLabel);
-
-    updateFullscreenLabel();
-    loadStanBubble();
-  </script>
-</body>
-</html>
+    const PLAY
