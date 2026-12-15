@@ -81,16 +81,15 @@
       color: #0b2545;
       border: 2px solid #bae6fd;
       border-radius: 18px;
-      padding: 10px 14px;
+      padding: 8px 14px;
       font-weight: 700;
       font-size: 1rem;
-      line-height: 1.3;
+      line-height: 1.28;
       width: 100%;
       height: 84px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      overflow-y: auto;
+      display: block;
+      align-content: center;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(5, 32, 58, 0.28);
     }
@@ -240,4 +239,61 @@
       const QUOTE_INTERVAL_MS = 15000;
 
       const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
-      const WHERE_ARE
+      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+
+      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
+      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+
+      let stanLines = ["Welcome to Stan's Tours in Sestriere."];
+      let hasLoadedTxt = false;
+      let stanIndex = 0;
+      let quoteTimer = null;
+
+      function fitBubbleText(el) {
+        if (!el) return;
+        requestAnimationFrame(() => {
+          let sizeRem = 1.0;
+          const minRem = 0.82;
+          el.style.fontSize = `${sizeRem}rem`;
+          while (el.scrollHeight > el.clientHeight && sizeRem > minRem) {
+            sizeRem = Math.round((sizeRem - 0.02) * 100) / 100;
+            el.style.fontSize = `${sizeRem}rem`;
+          }
+        });
+      }
+
+      function configureAppLinks() {
+        try {
+          const ua = navigator.userAgent || "";
+          const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+          const whereLink = document.getElementById("whereAreUAppLink");
+          if (whereLink) {
+            whereLink.href = isIOS ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
+          }
+
+          const viaLink = document.getElementById("vialatteaAppLink");
+          if (viaLink) {
+            viaLink.href = isIOS ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
+          }
+        } catch (_) {}
+      }
+
+      function showStanQuote(idx) {
+        const bubbleEl = document.getElementById("stanBubble");
+        if (!bubbleEl || !stanLines.length) return;
+        stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
+        bubbleEl.textContent = stanLines[stanIndex];
+        fitBubbleText(bubbleEl);
+      }
+
+      function resetQuoteTimer() {
+        if (quoteTimer) clearInterval(quoteTimer);
+        quoteTimer = setInterval(() => {
+          showStanQuote(stanIndex + 1);
+        }, QUOTE_INTERVAL_MS);
+      }
+
+      function nextStanQuote() {
+        showStanQuote(stanIndex + 1);
+        resetQuoteTimer();
