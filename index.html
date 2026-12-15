@@ -178,7 +178,7 @@
         </svg>
       </div>
       <h1>Stan's Tours</h1>
-      <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for next quote">Loading Stan...</div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for next quote">Welcome to Stan's Tours in Sestriere.</div>
     </section>
 
     <nav class="menu-grid" aria-label="Main menu">
@@ -214,7 +214,7 @@
 
     function showStanQuote(idx) {
       const bubbleEl = document.getElementById("stanBubble");
-      if (!stanLines.length) return;
+      if (!bubbleEl || !stanLines.length) return;
       stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
       bubbleEl.textContent = stanLines[stanIndex];
     }
@@ -243,19 +243,47 @@
         if (lines.length) {
           stanLines = lines;
           stanIndex = Math.floor(Math.random() * stanLines.length);
-          showStanQuote(stanIndex);
-          resetQuoteTimer();
-          return;
         }
-      } catch (_) {}
-      showStanQuote(0);
-      resetQuoteTimer();
+      } catch (_) {
+        stanLines = ["Welcome to Stan's Tours in Sestriere."];
+        stanIndex = 0;
+      } finally {
+        showStanQuote(stanIndex);
+        resetQuoteTimer();
+      }
     }
 
     function updateFullscreenLabel() {
       const btn = document.getElementById("fullscreenBtn");
+      if (!btn) return;
       btn.textContent = document.fullscreenElement ? "✕ Exit fullscreen" : "⛶ Full Screen";
     }
 
     async function toggleFullScreen() {
       try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+      updateFullscreenLabel();
+    }
+
+    const bubbleEl = document.getElementById("stanBubble");
+    bubbleEl.addEventListener("click", nextStanQuote);
+    bubbleEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        nextStanQuote();
+      }
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", toggleFullScreen);
+    document.addEventListener("fullscreenchange", updateFullscreenLabel);
+
+    updateFullscreenLabel();
+    loadStanBubble();
+  </script>
+</body>
+</html>
