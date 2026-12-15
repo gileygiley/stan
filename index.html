@@ -14,6 +14,7 @@
       --accent: #38e8ff;
       --border: rgba(224, 247, 255, 0.34);
       --radius: 18px;
+      --bubble-font: "Fredoka", "Comic Sans MS", "Trebuchet MS", cursive, sans-serif;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -75,14 +76,15 @@
     }
 
     .bubble {
+      font-family: var(--bubble-font);
       background: #ffffff;
       color: #0b2545;
       border: 2px solid #bae6fd;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px 14px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      line-height: 1.35;
+      font-weight: 600;
+      font-size: 1.04rem;
+      line-height: 1.38;
       width: 100%;
       box-shadow: 0 8px 20px rgba(5, 32, 58, 0.28);
     }
