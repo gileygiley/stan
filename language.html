@@ -15,7 +15,7 @@
       --accent-2: #34d399;
       --border: rgba(224, 247, 255, 0.34);
       --radius: 18px;
-      --bubble-font: "Fredoka", "Comic Sans MS", "Trebuchet MS", cursive, sans-serif;
+      --bubble-font: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -124,7 +124,7 @@
       border: 2px solid #bae6fd;
       border-radius: 18px;
       padding: 12px 14px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 1.04rem;
       line-height: 1.38;
       box-shadow: 0 8px 20px rgba(5, 32, 58, 0.25);
@@ -192,14 +192,14 @@
 
     .bubble-label {
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .phrase-text {
       font-size: 1.22rem;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.38;
     }
 
@@ -228,14 +228,14 @@
 
     .all-en {
       font-size: 0.98rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .all-tr {
       font-size: 1.18rem;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.38;
       margin-bottom: 8px;
     }
@@ -389,7 +389,7 @@
     const LANGUAGES = [
       { code: "it", label: "🇮🇹 Italiano", speechPrefix: "it", defaultLang: "it-IT" },
       { code: "fr", label: "🇫🇷 Français", speechPrefix: "fr", defaultLang: "fr-FR" },
-      { code: "de", label: "🇩🇪 Deutsch", speechPrefix: "de", defaultLang: "de-DE" }
+      { code: "de", label: "🇦🇹 Deutsch", speechPrefix: "de", defaultLang: "de-AT" }
     ];
 
     const FALLBACK_TEXT = `
@@ -463,15 +463,14 @@ Pleasantries | Thank you very much
       try {
         const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const lines = (await res.text())
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l && !l.startsWith("#"));
-          if (lines.length) {
-            bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
-            return;
-          }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const lines = (await res.text())
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"));
+        if (lines.length) {
+          bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
+          return;
         }
       } catch (_) {}
       bubbleEl.textContent = "Here's Stan's best phrases for the slopes.";
