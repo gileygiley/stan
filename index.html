@@ -84,10 +84,10 @@
       padding: 10px 14px;
       font-weight: 700;
       font-size: 1rem;
-      line-height: 1.32;
+      line-height: 1.3;
       width: 100%;
       height: 84px;
-      overflow-y: auto;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -240,54 +240,4 @@
       const QUOTE_INTERVAL_MS = 15000;
 
       const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
-      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
-
-      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
-      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
-
-      let stanLines = ["Welcome to Stan's Tours in Sestriere."];
-      let stanIndex = 0;
-      let quoteTimer = null;
-
-      function configureAppLinks() {
-        try {
-          const ua = navigator.userAgent || "";
-          const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-          const whereLink = document.getElementById("whereAreUAppLink");
-          if (whereLink) {
-            whereLink.href = isIOS ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
-          }
-
-          const viaLink = document.getElementById("vialatteaAppLink");
-          if (viaLink) {
-            viaLink.href = isIOS ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
-          }
-        } catch (_) {}
-      }
-
-      function showStanQuote(idx) {
-        const bubbleEl = document.getElementById("stanBubble");
-        if (!bubbleEl || !stanLines.length) return;
-        stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
-        bubbleEl.textContent = stanLines[stanIndex];
-      }
-
-      function resetQuoteTimer() {
-        if (quoteTimer) clearInterval(quoteTimer);
-        quoteTimer = setInterval(() => {
-          showStanQuote(stanIndex + 1);
-        }, QUOTE_INTERVAL_MS);
-      }
-
-      function nextStanQuote() {
-        showStanQuote(stanIndex + 1);
-        resetQuoteTimer();
-      }
-
-      async function loadStanBubble() {
-        try {
-          const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
-          const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const lines
+      const WHERE_ARE
