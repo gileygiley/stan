@@ -297,7 +297,7 @@
             <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
           </svg>
         </div>
-        <div id="stanBubble" class="bubble">Loading Stan...</div>
+        <div id="stanBubble" class="bubble">Here's Stan's best phrases for the slopes.</div>
       </div>
 
       <div id="sectionsGrid" class="sections-grid"></div>
@@ -383,6 +383,18 @@
       { code: "de", label: "🇩🇪 Deutsch", speechPrefix: "de", defaultLang: "de-DE" }
     ];
 
+    const FALLBACK_TEXT = `
+Drink | Two beers please
+Drink | A large white wine please
+Drink | Three coke zeros please
+Food | The bill please
+Food | What do you recommend?
+Booking | A table for two please
+Skiing | Where is the ski lift?
+Numbers | One, two, three
+Pleasantries | Thank you very much
+`;
+
     const translationCache = new Map();
     let phrasesBySection = createEmptyDeck();
     let activeSectionList = [];
@@ -442,14 +454,15 @@
       try {
         const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const lines = (await res.text())
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"));
-        if (lines.length) {
-          bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
-          return;
+        if (res.ok) {
+          const lines = (await res.text())
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith("#"));
+          if (lines.length) {
+            bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
+            return;
+          }
         }
       } catch (_) {}
       bubbleEl.textContent = "Here's Stan's best phrases for the slopes.";
@@ -460,8 +473,11 @@
       if (translationCache.has(key)) return translationCache.get(key);
 
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetCode)}&dt=t&q=${encodeURIComponent(englishText)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           const translated = Array.isArray(data?.[0])
@@ -474,26 +490,29 @@
         }
       } catch (_) {}
 
-      return `${englishText} (${targetCode})`;
+      return englishText;
     }
 
     async function loadPhrasesFromTxt() {
       await loadStanBubble();
 
+      let rawText = FALLBACK_TEXT;
       try {
         const sep = PHRASES_TXT_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${PHRASES_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        phrasesBySection = parseEnglishPhrasesText(text);
-        renderHome();
-        if (currentSection) {
-          activeSectionList = shuffleCopy(phrasesBySection[currentSection] || []);
-          currentIndex = 0;
-          await renderSectionView();
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt.trim()) rawText = txt;
         }
-      } catch (_) {
-        renderHome();
+      } catch (_) {}
+
+      phrasesBySection = parseEnglishPhrasesText(rawText);
+      renderHome();
+
+      if (currentSection) {
+        activeSectionList = shuffleCopy(phrasesBySection[currentSection] || []);
+        currentIndex = 0;
+        await renderSectionView();
       }
     }
 
@@ -532,9 +551,7 @@
       const lang = LANGUAGES[langIndex];
       document.getElementById("sectionTitle").textContent = currentSection;
       document.getElementById("targetLabel").textContent = lang.label;
-
-      const viewAllBtn = document.getElementById("viewAllBtn");
-      viewAllBtn.textContent = viewAll ? "🃏 Card View" : "☰ View All";
+      document.getElementById("viewAllBtn").textContent = viewAll ? "🃏 Card View" : "☰ View All";
 
       if (viewAll) {
         document.getElementById("singleCardMode").classList.add("hidden");
@@ -581,10 +598,15 @@
         return;
       }
 
-      for (const card of activeSectionList) {
-        if (!card.translations[lang.code]) {
-          card.translations[lang.code] = await translateLive(card.en, lang.code);
-        }
+      await Promise.all(
+        activeSectionList.map(async (card) => {
+          if (!card.translations[lang.code]) {
+            card.translations[lang.code] = await translateLive(card.en, lang.code);
+          }
+        })
+      );
+
+      activeSectionList.forEach((card) => {
         const item = document.createElement("div");
         item.className = "all-item";
 
@@ -606,7 +628,7 @@
         item.appendChild(trDiv);
         item.appendChild(listenBtn);
         container.appendChild(item);
-      }
+      });
     }
 
     function getVoiceForCurrentLang() {
@@ -714,6 +736,7 @@
       });
     }
 
+    renderHome();
     loadPhrasesFromTxt();
   </script>
 </body>
