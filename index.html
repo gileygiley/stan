@@ -68,13 +68,6 @@
       justify-content: center;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.7rem;
-      letter-spacing: -0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
     .bubble {
       font-family: var(--bubble-font);
       background: #ffffff;
@@ -186,6 +179,8 @@
           <rect width="140" height="140" fill="#0b2239" />
           <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
           <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+          <text x="38" y="124" fill="#ffffff" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+          <text x="112" y="124" fill="#ffffff" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
           <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
           <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
           <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
@@ -196,7 +191,6 @@
           <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
         </svg>
       </div>
-      <h1>Stan's Tours</h1>
       <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for next quote">Welcome to Stan's Tours in Sestriere.</div>
     </section>
 
@@ -244,56 +238,11 @@
       const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
       const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
 
-      let stanLines = ["Welcome to Stan's Tours in Sestriere."];
-      let hasLoadedTxt = false;
-      let stanIndex = 0;
-      let quoteTimer = null;
+      const DEFAULT_STAN_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for the next Stan tip."
+      ];
 
-      function fitBubbleText(el) {
-        if (!el) return;
-        requestAnimationFrame(() => {
-          let sizeRem = 1.0;
-          const minRem = 0.82;
-          el.style.fontSize = `${sizeRem}rem`;
-          while (el.scrollHeight > el.clientHeight && sizeRem > minRem) {
-            sizeRem = Math.round((sizeRem - 0.02) * 100) / 100;
-            el.style.fontSize = `${sizeRem}rem`;
-          }
-        });
-      }
-
-      function configureAppLinks() {
-        try {
-          const ua = navigator.userAgent || "";
-          const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-          const whereLink = document.getElementById("whereAreUAppLink");
-          if (whereLink) {
-            whereLink.href = isIOS ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
-          }
-
-          const viaLink = document.getElementById("vialatteaAppLink");
-          if (viaLink) {
-            viaLink.href = isIOS ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
-          }
-        } catch (_) {}
-      }
-
-      function showStanQuote(idx) {
-        const bubbleEl = document.getElementById("stanBubble");
-        if (!bubbleEl || !stanLines.length) return;
-        stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
-        bubbleEl.textContent = stanLines[stanIndex];
-        fitBubbleText(bubbleEl);
-      }
-
-      function resetQuoteTimer() {
-        if (quoteTimer) clearInterval(quoteTimer);
-        quoteTimer = setInterval(() => {
-          showStanQuote(stanIndex + 1);
-        }, QUOTE_INTERVAL_MS);
-      }
-
-      function nextStanQuote() {
-        showStanQuote(stanIndex + 1);
-        resetQuoteTimer();
+      let stanLines = [...DEFAULT_STAN_LINES
