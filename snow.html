@@ -136,6 +136,30 @@
       border-color: transparent;
     }
 
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 232, 255, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 232, 255, 0.35);
+    }
+
+    .status-pill.offline {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
     .weather-main {
       display: flex;
       align-items: baseline;
@@ -201,13 +225,26 @@
       font-size: 0.78rem;
       color: var(--muted);
       font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .depth-alt {
+      font-size: 0.68rem;
+      color: var(--muted);
+      opacity: 0.85;
       margin-bottom: 6px;
     }
 
     .depth-cm {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--accent);
+    }
+
+    .depth-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
     }
 
     .forecast-list {
@@ -288,45 +325,52 @@
     </section>
 
     <section class="card">
-      <h2 style="margin:0 0 10px; font-size:1.1rem;">Current Weather</h2>
+      <div class="section-header-row">
+        <h2 style="margin:0; font-size:1.1rem;">Current Weather</h2>
+        <span id="weatherStatus" class="status-pill">Loading…</span>
+      </div>
       <div class="weather-main">
-        <div id="currentTemp" class="temp-readout">3°C</div>
-        <div id="currentCondition" class="condition-label">clear</div>
+        <div id="currentTemp" class="temp-readout">—</div>
+        <div id="currentCondition" class="condition-label">Fetching…</div>
       </div>
       <div class="meta-grid">
         <div class="meta-box">
           <div class="meta-label">Wind</div>
-          <div id="currentWind" class="meta-val">2 mph</div>
+          <div id="currentWind" class="meta-val">—</div>
         </div>
         <div class="meta-box">
           <div class="meta-label">Humidity</div>
-          <div id="currentHumidity" class="meta-val">58%</div>
+          <div id="currentHumidity" class="meta-val">—</div>
         </div>
         <div class="meta-box">
-          <div class="meta-label">Precip</div>
-          <div id="currentPrecip" class="meta-val">0%</div>
+          <div class="meta-label">Freezing Lvl</div>
+          <div id="currentFreeze" class="meta-val">—</div>
         </div>
       </div>
 
-      <h2 style="margin:0 0 10px; font-size:1.1rem;">Snow Depths</h2>
+      <h2 style="margin:0 0 10px; font-size:1.1rem;">Modelled Snowpack</h2>
       <div class="depths-grid">
         <div class="depth-box">
-          <div class="depth-zone">Resort</div>
-          <div id="depthResort" class="depth-cm">30 cm</div>
+          <div class="depth-zone">Resort Base</div>
+          <div id="altResort" class="depth-alt">2,035 m</div>
+          <div id="depthResort" class="depth-cm">—</div>
         </div>
         <div class="depth-box">
           <div class="depth-zone">Mid Mountain</div>
-          <div id="depthMid" class="depth-cm">60 cm</div>
+          <div id="altMid" class="depth-alt">2,430 m</div>
+          <div id="depthMid" class="depth-cm">—</div>
         </div>
         <div class="depth-box">
-          <div class="depth-zone">Top of Mountain</div>
-          <div id="depthTop" class="depth-cm">90 cm</div>
+          <div class="depth-zone">Top Peak</div>
+          <div id="altTop" class="depth-alt">2,823 m</div>
+          <div id="depthTop" class="depth-cm">—</div>
         </div>
       </div>
+      <div id="depthNote" class="depth-note">Live Open-Meteo snow depth at resort base plus elevation-adjusted upper mountain estimates.</div>
     </section>
 
     <section class="card">
-      <h2 id="forecastHeading" style="margin:0 0 10px; font-size:1.1rem;">Forecast Through 2 Jan</h2>
+      <h2 id="forecastHeading" style="margin:0 0 10px; font-size:1.1rem;">16-Day Snow &amp; Weather Forecast</h2>
       <div id="forecastList" class="forecast-list"></div>
     </section>
   </div>
@@ -339,80 +383,70 @@
           name: "Sestriere",
           lat: 44.958,
           lon: 6.878,
-          bubble: "Home base in Sestriere — wide Olympic bowls and night skiing.",
-          resortDepth: "30 cm",
-          midDepth: "60 cm",
-          topDepth: "90 cm"
+          baseM: 2035,
+          topM: 2823,
+          bubble: "Home base in Sestriere — wide Olympic bowls and night skiing."
         },
         {
           id: "sauze",
           name: "Sauze d'Oulx",
           lat: 45.027,
           lon: 6.858,
-          bubble: "Tree-lined cruisers and lively après over in Sauze d'Oulx.",
-          resortDepth: "25 cm",
-          midDepth: "55 cm",
-          topDepth: "85 cm"
+          baseM: 1509,
+          topM: 2537,
+          bubble: "Tree-lined cruisers and lively après over in Sauze d'Oulx."
         },
         {
           id: "sansicario",
           name: "Sansicario",
           lat: 44.959,
           lon: 6.807,
-          bubble: "Sunny cruising runs across the valley in Sansicario.",
-          resortDepth: "28 cm",
-          midDepth: "58 cm",
-          topDepth: "88 cm"
+          baseM: 1700,
+          topM: 2700,
+          bubble: "Sunny cruising runs across the valley in Sansicario."
         },
         {
           id: "cesana",
           name: "Cesana",
           lat: 44.956,
           lon: 6.798,
-          bubble: "Valley link in Cesana connecting Sestriere toward Claviere and France.",
-          resortDepth: "22 cm",
-          midDepth: "52 cm",
-          topDepth: "82 cm"
+          baseM: 1354,
+          topM: 2570,
+          bubble: "Valley link in Cesana connecting Sestriere toward Claviere and France."
         },
         {
           id: "claviere",
           name: "Claviere",
           lat: 44.938,
           lon: 6.753,
-          bubble: "Right on the border at Claviere before crossing into France.",
-          resortDepth: "32 cm",
-          midDepth: "62 cm",
-          topDepth: "92 cm"
+          baseM: 1760,
+          topM: 2680,
+          bubble: "Right on the border at Claviere before crossing into France."
         },
         {
           id: "montgenevre",
           name: "Montgenèvre",
           lat: 44.931,
           lon: 6.722,
-          bubble: "French side unlocked! Bonjour from Montgenèvre.",
-          resortDepth: "35 cm",
-          midDepth: "65 cm",
-          topDepth: "95 cm"
+          baseM: 1860,
+          topM: 2700,
+          bubble: "French side unlocked! Bonjour from Montgenèvre."
         },
         {
           id: "pragelato",
           name: "Pragelato",
           lat: 45.015,
           lon: 6.942,
-          bubble: "Quieter panoramic slopes over in Pragelato.",
-          resortDepth: "24 cm",
-          midDepth: "54 cm",
-          topDepth: "84 cm"
+          baseM: 1524,
+          topM: 2700,
+          bubble: "Quieter panoramic slopes over in Pragelato."
         }
       ];
 
       const FALLBACK_DAYS = [
-        { day: "Tue 15 Dec", condition: "clear", precip: "0%", snowfall: "0 cm", high: "5°C", low: "-1°C" },
-        { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10%", snowfall: "1 cm", high: "3°C", low: "-3°C" },
-        { day: "Thu 17 Dec", condition: "cloudy", precip: "20%", snowfall: "3 cm", high: "-1°C", low: "-4°C" },
-        { day: "Fri 18 Dec", condition: "cloudy", precip: "25%", snowfall: "4 cm", high: "-3°C", low: "-4°C" },
-        { day: "Sat 19 Dec", condition: "snow", precip: "55%", snowfall: "10 cm", high: "-2°C", low: "-5°C" },
-        { day: "Sun 20 Dec", condition: "snow", precip: "75%", snowfall: "14 cm", high: "-2°C", low: "-5°C" }
+        { day: "Day 1", condition: "clear", precip: "0%", snowfall: "0 cm", high: "4°C", low: "-3°C" },
+        { day: "Day 2", condition: "partly sunny", precip: "10%", snowfall: "0 cm", high: "3°C", low: "-4°C" },
+        { day: "Day 3", condition: "snow showers", precip: "55%", snowfall: "8 cm", high: "-1°C", low: "-6°C" }
       ];
 
       let selectedResort = RESORTS[0];
@@ -431,151 +465,4 @@
 
       function formatSnowfallCm(val) {
         if (typeof val !== "number" || Number.isNaN(val)) return "0 cm";
-        const rounded = Math.round(val * 10) / 10;
-        return `${rounded} cm`;
-      }
-
-      function formatDayLabel(isoDate, fallbackIndex) {
-        try {
-          const dt = new Date(`${isoDate}T12:00:00`);
-          if (Number.isNaN(dt.getTime())) return FALLBACK_DAYS[fallbackIndex]?.day || `Day ${fallbackIndex + 1}`;
-          return dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-        } catch (_) {
-          return FALLBACK_DAYS[fallbackIndex]?.day || `Day ${fallbackIndex + 1}`;
-        }
-      }
-
-      function daysUntilJan2() {
-        const now = new Date();
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const targetYear = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-        const end = new Date(targetYear, 0, 2);
-        const diffDays = Math.round((end - start) / 86400000);
-        return Math.max(1, Math.min(16, diffDays + 1));
-      }
-
-      function renderResortButtons() {
-        const container = document.getElementById("resortSwitcher");
-        if (!container) return;
-        container.innerHTML = "";
-        RESORTS.forEach((r) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "resort-btn" + (r.id === selectedResort.id ? " active" : "");
-          btn.textContent = r.name;
-          btn.addEventListener("click", () => selectResort(r.id));
-          container.appendChild(btn);
-        });
-      }
-
-      function renderWeather(data) {
-        const setText = (id, val) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = val;
-        };
-
-        setText("resortHeading", `${selectedResort.name} Snow`);
-        setText("stanBubble", selectedResort.bubble);
-        setText("forecastHeading", `${selectedResort.name} Forecast Through 2 Jan`);
-
-        setText("currentTemp", data.temp);
-        setText("currentCondition", data.condition);
-        setText("currentWind", data.wind);
-        setText("currentHumidity", data.humidity);
-        setText("currentPrecip", data.precip);
-
-        setText("depthResort", selectedResort.resortDepth);
-        setText("depthMid", selectedResort.midDepth);
-        setText("depthTop", selectedResort.topDepth);
-
-        const listEl = document.getElementById("forecastList");
-        if (!listEl) return;
-        listEl.innerHTML = "";
-
-        const rows = Array.isArray(data.days) && data.days.length ? data.days : FALLBACK_DAYS;
-        rows.forEach((d, idx) => {
-          try {
-            const row = document.createElement("div");
-            row.className = "forecast-row";
-            row.innerHTML = `
-              <div>
-                <div class="forecast-day">${d.day || `Day ${idx + 1}`}</div>
-                <div class="forecast-sub">${d.condition || "clear"} · ${d.precip || "0%"}</div>
-                <div class="forecast-snow">❄️ New snow: ${d.snowfall || "0 cm"}</div>
-              </div>
-              <div class="forecast-temps">${d.high || "—"} / ${d.low || "—"}</div>
-            `;
-            listEl.appendChild(row);
-          } catch (_) {}
-        });
-      }
-
-      function getFallbackForResort() {
-        return {
-          temp: "3°C",
-          condition: "clear",
-          wind: "2 mph",
-          humidity: "58%",
-          precip: "0%",
-          days: FALLBACK_DAYS
-        };
-      }
-
-      async function loadLiveWeather() {
-        renderWeather(getFallbackForResort());
-        try {
-          const forecastDays = daysUntilJan2();
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedResort.lat}&longitude=${selectedResort.lon}&current=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&forecast_days=${forecastDays}&wind_speed_unit=mph&timezone=Europe%2FRome`;
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const json = await res.json();
-
-          const curr = json.current || {};
-          const daily = json.daily || {};
-          const times = Array.isArray(daily.time) ? daily.time : [];
-
-          const days = times.map((isoDate, idx) => {
-            const maxT = typeof daily.temperature_2m_max?.[idx] === "number" ? `${Math.round(daily.temperature_2m_max[idx])}°C` : "—";
-            const minT = typeof daily.temperature_2m_min?.[idx] === "number" ? `${Math.round(daily.temperature_2m_min[idx])}°C` : "—";
-            const pMax = typeof daily.precipitation_probability_max?.[idx] === "number" ? `${daily.precipitation_probability_max[idx]}%` : "0%";
-            const snowCm = formatSnowfallCm(daily.snowfall_sum?.[idx]);
-            return {
-              day: formatDayLabel(isoDate, idx),
-              condition: mapWeatherCode(daily.weather_code?.[idx]),
-              precip: pMax,
-              snowfall: snowCm,
-              high: maxT,
-              low: minT
-            };
-          });
-
-          renderWeather({
-            temp: typeof curr.temperature_2m === "number" ? `${Math.round(curr.temperature_2m)}°C` : "3°C",
-            condition: mapWeatherCode(curr.weather_code),
-            wind: typeof curr.wind_speed_10m === "number" ? `${Math.round(curr.wind_speed_10m)} mph` : "2 mph",
-            humidity: typeof curr.relative_humidity_2m === "number" ? `${Math.round(curr.relative_humidity_2m)}%` : "58%",
-            precip: typeof curr.precipitation_probability === "number" ? `${Math.round(curr.precipitation_probability)}%` : "0%",
-            days: days.length ? days : FALLBACK_DAYS
-          });
-        } catch (_) {
-          renderWeather(getFallbackForResort());
-        }
-      }
-
-      function selectResort(resortId) {
-        const found = RESORTS.find((r) => r.id === resortId);
-        if (!found) return;
-        selectedResort = found;
-        renderResortButtons();
-        loadLiveWeather();
-      }
-
-      const refreshBtn = document.getElementById("refreshBtn");
-      if (refreshBtn) refreshBtn.addEventListener("click", loadLiveWeather);
-
-      renderResortButtons();
-      loadLiveWeather();
-    })();
-  </script>
-</body>
-</html>
+        const rounded = Math.round(val * 10) /
