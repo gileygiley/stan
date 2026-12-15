@@ -212,6 +212,13 @@
       color: var(--muted);
     }
 
+    .forecast-snow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
     .forecast-temps {
       font-weight: 700;
       text-align: right;
@@ -308,12 +315,12 @@
       midDepth: "60 cm",
       topDepth: "90 cm",
       days: [
-        { day: "Tue 15 Dec", condition: "clear", precip: "0%", high: "5°C", low: "-1°C" },
-        { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10% snow", high: "3°C", low: "-3°C" },
-        { day: "Thu 17 Dec", condition: "cloudy", precip: "20% snow", high: "-1°C", low: "-4°C" },
-        { day: "Fri 18 Dec", condition: "cloudy", precip: "25% snow", high: "-3°C", low: "-4°C" },
-        { day: "Sat 19 Dec", condition: "snow", precip: "55% snow", high: "-2°C", low: "-5°C" },
-        { day: "Sun 20 Dec", condition: "snow", precip: "75% snow", high: "-2°C", low: "-5°C" }
+        { day: "Tue 15 Dec", condition: "clear", precip: "0%", snowfall: "0 cm", high: "5°C", low: "-1°C" },
+        { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10% snow", snowfall: "1 cm", high: "3°C", low: "-3°C" },
+        { day: "Thu 17 Dec", condition: "cloudy", precip: "20% snow", snowfall: "3 cm", high: "-1°C", low: "-4°C" },
+        { day: "Fri 18 Dec", condition: "cloudy", precip: "25% snow", snowfall: "4 cm", high: "-3°C", low: "-4°C" },
+        { day: "Sat 19 Dec", condition: "snow", precip: "55% snow", snowfall: "10 cm", high: "-2°C", low: "-5°C" },
+        { day: "Sun 20 Dec", condition: "snow", precip: "75% snow", snowfall: "14 cm", high: "-2°C", low: "-5°C" }
       ]
     };
 
@@ -327,6 +334,12 @@
       if (code >= 51 && code <= 67) return "rain";
       if (code >= 80 && code <= 82) return "showers";
       return "mostly cloudy";
+    }
+
+    function formatSnowfallCm(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) return "0 cm";
+      const rounded = Math.round(val * 10) / 10;
+      return `${rounded} cm`;
     }
 
     function renderWeather(data) {
@@ -349,6 +362,7 @@
           <div>
             <div class="forecast-day">${d.day}</div>
             <div class="forecast-sub">${d.condition} · ${d.precip}</div>
+            <div class="forecast-snow">❄️ New snow: ${d.snowfall}</div>
           </div>
           <div class="forecast-temps">${d.high} / ${d.low}</div>
         `;
@@ -358,7 +372,7 @@
 
     async function loadLiveWeather() {
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${SESTRIERE_LAT}&longitude=${SESTRIERE_LON}&current=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=Europe%2FRome`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${SESTRIERE_LAT}&longitude=${SESTRIERE_LON}&current=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&wind_speed_unit=mph&timezone=Europe%2FRome`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
@@ -371,10 +385,12 @@
           const maxT = typeof daily.temperature_2m_max?.[idx] === "number" ? `${Math.round(daily.temperature_2m_max[idx])}°C` : "—";
           const minT = typeof daily.temperature_2m_min?.[idx] === "number" ? `${Math.round(daily.temperature_2m_min[idx])}°C` : "—";
           const pMax = typeof daily.precipitation_probability_max?.[idx] === "number" ? `${daily.precipitation_probability_max[idx]}%` : "0%";
+          const snowCm = formatSnowfallCm(daily.snowfall_sum?.[idx]);
           return {
             day: label,
             condition: mapWeatherCode(daily.weather_code?.[idx]),
             precip: pMax,
+            snowfall: snowCm,
             high: maxT,
             low: minT
           };
