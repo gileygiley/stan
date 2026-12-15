@@ -332,83 +332,250 @@
   </div>
 
   <script>
-    const RESORTS = [
-      {
-        id: "sestriere",
-        name: "Sestriere",
-        lat: 44.958,
-        lon: 6.878,
-        bubble: "Home base in Sestriere — wide Olympic bowls and night skiing.",
-        resortDepth: "30 cm",
-        midDepth: "60 cm",
-        topDepth: "90 cm"
-      },
-      {
-        id: "sauze",
-        name: "Sauze d'Oulx",
-        lat: 45.027,
-        lon: 6.858,
-        bubble: "Tree-lined cruisers and lively après over in Sauze d'Oulx.",
-        resortDepth: "25 cm",
-        midDepth: "55 cm",
-        topDepth: "85 cm"
-      },
-      {
-        id: "sansicario",
-        name: "Sansicario",
-        lat: 44.959,
-        lon: 6.807,
-        bubble: "Sunny cruising runs across the valley in Sansicario.",
-        resortDepth: "28 cm",
-        midDepth: "58 cm",
-        topDepth: "88 cm"
-      },
-      {
-        id: "cesana",
-        name: "Cesana",
-        lat: 44.956,
-        lon: 6.798,
-        bubble: "Valley link in Cesana connecting Sestriere toward Claviere and France.",
-        resortDepth: "22 cm",
-        midDepth: "52 cm",
-        topDepth: "82 cm"
-      },
-      {
-        id: "claviere",
-        name: "Claviere",
-        lat: 44.938,
-        lon: 6.753,
-        bubble: "Right on the border at Claviere before crossing into France.",
-        resortDepth: "32 cm",
-        midDepth: "62 cm",
-        topDepth: "92 cm"
-      },
-      {
-        id: "montgenevre",
-        name: "Montgenèvre",
-        lat: 44.931,
-        lon: 6.722,
-        bubble: "French side unlocked! Bonjour from Montgenèvre.",
-        resortDepth: "35 cm",
-        midDepth: "65 cm",
-        topDepth: "95 cm"
-      },
-      {
-        id: "pragelato",
-        name: "Pragelato",
-        lat: 45.015,
-        lon: 6.942,
-        bubble: "Quieter panoramic slopes over in Pragelato.",
-        resortDepth: "24 cm",
-        midDepth: "54 cm",
-        topDepth: "84 cm"
-      }
-    ];
+    (function () {
+      const RESORTS = [
+        {
+          id: "sestriere",
+          name: "Sestriere",
+          lat: 44.958,
+          lon: 6.878,
+          bubble: "Home base in Sestriere — wide Olympic bowls and night skiing.",
+          resortDepth: "30 cm",
+          midDepth: "60 cm",
+          topDepth: "90 cm"
+        },
+        {
+          id: "sauze",
+          name: "Sauze d'Oulx",
+          lat: 45.027,
+          lon: 6.858,
+          bubble: "Tree-lined cruisers and lively après over in Sauze d'Oulx.",
+          resortDepth: "25 cm",
+          midDepth: "55 cm",
+          topDepth: "85 cm"
+        },
+        {
+          id: "sansicario",
+          name: "Sansicario",
+          lat: 44.959,
+          lon: 6.807,
+          bubble: "Sunny cruising runs across the valley in Sansicario.",
+          resortDepth: "28 cm",
+          midDepth: "58 cm",
+          topDepth: "88 cm"
+        },
+        {
+          id: "cesana",
+          name: "Cesana",
+          lat: 44.956,
+          lon: 6.798,
+          bubble: "Valley link in Cesana connecting Sestriere toward Claviere and France.",
+          resortDepth: "22 cm",
+          midDepth: "52 cm",
+          topDepth: "82 cm"
+        },
+        {
+          id: "claviere",
+          name: "Claviere",
+          lat: 44.938,
+          lon: 6.753,
+          bubble: "Right on the border at Claviere before crossing into France.",
+          resortDepth: "32 cm",
+          midDepth: "62 cm",
+          topDepth: "92 cm"
+        },
+        {
+          id: "montgenevre",
+          name: "Montgenèvre",
+          lat: 44.931,
+          lon: 6.722,
+          bubble: "French side unlocked! Bonjour from Montgenèvre.",
+          resortDepth: "35 cm",
+          midDepth: "65 cm",
+          topDepth: "95 cm"
+        },
+        {
+          id: "pragelato",
+          name: "Pragelato",
+          lat: 45.015,
+          lon: 6.942,
+          bubble: "Quieter panoramic slopes over in Pragelato.",
+          resortDepth: "24 cm",
+          midDepth: "54 cm",
+          topDepth: "84 cm"
+        }
+      ];
 
-    const FALLBACK_DAYS = [
-      { day: "Tue 15 Dec", condition: "clear", precip: "0%", snowfall: "0 cm", high: "5°C", low: "-1°C" },
-      { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10%", snowfall: "1 cm", high: "3°C", low: "-3°C" },
-      { day: "Thu 17 Dec", condition: "cloudy", precip: "20%", snowfall: "3 cm", high: "-1°C", low: "-4°C" },
-      { day: "Fri 18 Dec", condition: "cloudy", precip: "25%", snowfall: "4 cm", high: "-3°C", low: "-4°C" },
-      { day: "Sat 19 Dec", condition: "snow", precip: "55%", snowfall: "10 cm", high: "-2°C", low: "-5°C" },
-      { day: "Sun 20 Dec", condition: "snow", precip: "
+      const FALLBACK_DAYS = [
+        { day: "Tue 15 Dec", condition: "clear", precip: "0%", snowfall: "0 cm", high: "5°C", low: "-1°C" },
+        { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10%", snowfall: "1 cm", high: "3°C", low: "-3°C" },
+        { day: "Thu 17 Dec", condition: "cloudy", precip: "20%", snowfall: "3 cm", high: "-1°C", low: "-4°C" },
+        { day: "Fri 18 Dec", condition: "cloudy", precip: "25%", snowfall: "4 cm", high: "-3°C", low: "-4°C" },
+        { day: "Sat 19 Dec", condition: "snow", precip: "55%", snowfall: "10 cm", high: "-2°C", low: "-5°C" },
+        { day: "Sun 20 Dec", condition: "snow", precip: "75%", snowfall: "14 cm", high: "-2°C", low: "-5°C" }
+      ];
+
+      let selectedResort = RESORTS[0];
+
+      function mapWeatherCode(code) {
+        if (code === 0) return "clear";
+        if (code === 1 || code === 2) return "partly sunny";
+        if (code === 3) return "cloudy";
+        if (code === 45 || code === 48) return "fog";
+        if (code >= 71 && code <= 77) return "snow";
+        if (code >= 85 && code <= 86) return "snow showers";
+        if (code >= 51 && code <= 67) return "rain";
+        if (code >= 80 && code <= 82) return "showers";
+        return "mostly cloudy";
+      }
+
+      function formatSnowfallCm(val) {
+        if (typeof val !== "number" || Number.isNaN(val)) return "0 cm";
+        const rounded = Math.round(val * 10) / 10;
+        return `${rounded} cm`;
+      }
+
+      function formatDayLabel(isoDate, fallbackIndex) {
+        try {
+          const dt = new Date(`${isoDate}T12:00:00`);
+          if (Number.isNaN(dt.getTime())) return FALLBACK_DAYS[fallbackIndex]?.day || `Day ${fallbackIndex + 1}`;
+          return dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        } catch (_) {
+          return FALLBACK_DAYS[fallbackIndex]?.day || `Day ${fallbackIndex + 1}`;
+        }
+      }
+
+      function daysUntilJan2() {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const targetYear = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+        const end = new Date(targetYear, 0, 2);
+        const diffDays = Math.round((end - start) / 86400000);
+        return Math.max(1, Math.min(16, diffDays + 1));
+      }
+
+      function renderResortButtons() {
+        const container = document.getElementById("resortSwitcher");
+        if (!container) return;
+        container.innerHTML = "";
+        RESORTS.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "resort-btn" + (r.id === selectedResort.id ? " active" : "");
+          btn.textContent = r.name;
+          btn.addEventListener("click", () => selectResort(r.id));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderWeather(data) {
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setText("resortHeading", `${selectedResort.name} Snow`);
+        setText("stanBubble", selectedResort.bubble);
+        setText("forecastHeading", `${selectedResort.name} Forecast Through 2 Jan`);
+
+        setText("currentTemp", data.temp);
+        setText("currentCondition", data.condition);
+        setText("currentWind", data.wind);
+        setText("currentHumidity", data.humidity);
+        setText("currentPrecip", data.precip);
+
+        setText("depthResort", selectedResort.resortDepth);
+        setText("depthMid", selectedResort.midDepth);
+        setText("depthTop", selectedResort.topDepth);
+
+        const listEl = document.getElementById("forecastList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+
+        const rows = Array.isArray(data.days) && data.days.length ? data.days : FALLBACK_DAYS;
+        rows.forEach((d, idx) => {
+          try {
+            const row = document.createElement("div");
+            row.className = "forecast-row";
+            row.innerHTML = `
+              <div>
+                <div class="forecast-day">${d.day || `Day ${idx + 1}`}</div>
+                <div class="forecast-sub">${d.condition || "clear"} · ${d.precip || "0%"}</div>
+                <div class="forecast-snow">❄️ New snow: ${d.snowfall || "0 cm"}</div>
+              </div>
+              <div class="forecast-temps">${d.high || "—"} / ${d.low || "—"}</div>
+            `;
+            listEl.appendChild(row);
+          } catch (_) {}
+        });
+      }
+
+      function getFallbackForResort() {
+        return {
+          temp: "3°C",
+          condition: "clear",
+          wind: "2 mph",
+          humidity: "58%",
+          precip: "0%",
+          days: FALLBACK_DAYS
+        };
+      }
+
+      async function loadLiveWeather() {
+        renderWeather(getFallbackForResort());
+        try {
+          const forecastDays = daysUntilJan2();
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedResort.lat}&longitude=${selectedResort.lon}&current=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&forecast_days=${forecastDays}&wind_speed_unit=mph&timezone=Europe%2FRome`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+
+          const curr = json.current || {};
+          const daily = json.daily || {};
+          const times = Array.isArray(daily.time) ? daily.time : [];
+
+          const days = times.map((isoDate, idx) => {
+            const maxT = typeof daily.temperature_2m_max?.[idx] === "number" ? `${Math.round(daily.temperature_2m_max[idx])}°C` : "—";
+            const minT = typeof daily.temperature_2m_min?.[idx] === "number" ? `${Math.round(daily.temperature_2m_min[idx])}°C` : "—";
+            const pMax = typeof daily.precipitation_probability_max?.[idx] === "number" ? `${daily.precipitation_probability_max[idx]}%` : "0%";
+            const snowCm = formatSnowfallCm(daily.snowfall_sum?.[idx]);
+            return {
+              day: formatDayLabel(isoDate, idx),
+              condition: mapWeatherCode(daily.weather_code?.[idx]),
+              precip: pMax,
+              snowfall: snowCm,
+              high: maxT,
+              low: minT
+            };
+          });
+
+          renderWeather({
+            temp: typeof curr.temperature_2m === "number" ? `${Math.round(curr.temperature_2m)}°C` : "3°C",
+            condition: mapWeatherCode(curr.weather_code),
+            wind: typeof curr.wind_speed_10m === "number" ? `${Math.round(curr.wind_speed_10m)} mph` : "2 mph",
+            humidity: typeof curr.relative_humidity_2m === "number" ? `${Math.round(curr.relative_humidity_2m)}%` : "58%",
+            precip: typeof curr.precipitation_probability === "number" ? `${Math.round(curr.precipitation_probability)}%` : "0%",
+            days: days.length ? days : FALLBACK_DAYS
+          });
+        } catch (_) {
+          renderWeather(getFallbackForResort());
+        }
+      }
+
+      function selectResort(resortId) {
+        const found = RESORTS.find((r) => r.id === resortId);
+        if (!found) return;
+        selectedResort = found;
+        renderResortButtons();
+        loadLiveWeather();
+      }
+
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.addEventListener("click", loadLiveWeather);
+
+      renderResortButtons();
+      loadLiveWeather();
+    })();
+  </script>
+</body>
+</html>
