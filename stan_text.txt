@@ -1,7 +1,7 @@
 # The app picks a line at random on load and whenever Stan's bubble is tapped.
 
 # Jokes
-Why do Italians make great cross-country skiers? Because they always know how to pasta the competition—and they never skip a good pesto stop!
+Why do Italians make great cross-country skiers? Because they always know how to pasta the competition!
 What do you call an Italian skier who takes forever at the mountain lodge? Espresso-ly late for the next chairlift.
 My Italian mate tried to carve a sharper turn on the slopes, yelled "Mamma mia!", and ended up looking like a dropped scoop of gelato.
 In Italy, "après-ski" isn't just a drink after the runs—it's a full-time commitment to pizza, wine, and debating whose turn it is to buy the next round.
@@ -19,4 +19,9 @@ Let it snow...
 Skiing is a dance, and the mountain always leads
 Skiing is the next best thing to having wings
 Skiers do it standing up. Snowboarders do it sideways.
+Pasta la vista, baby.
+I cannoli say yes to more pizza.
+Don't be so fusilli!
+I'm totally pasta-tively happy right now.
+Why did the Roman catch a cold? Because he was Julius Sneezer.
         
