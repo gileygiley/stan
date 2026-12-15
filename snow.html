@@ -111,6 +111,31 @@
       box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
     }
 
+    .resort-switch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .resort-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .resort-btn.active {
+      background: var(--accent);
+      color: #05263b;
+      border-color: transparent;
+    }
+
     .weather-main {
       display: flex;
       align-items: baseline;
@@ -251,9 +276,14 @@
           </svg>
         </div>
         <div>
-          <h1 style="margin:0; font-size:1.35rem;">Sestriere Snow</h1>
-          <div class="bubble">Fresh snow report and conditions for Sestriere.</div>
+          <h1 id="resortHeading" style="margin:0; font-size:1.35rem;">Sestriere Snow</h1>
+          <div id="stanBubble" class="bubble">Switch resorts to check Via Lattea snow and weather.</div>
         </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Via Lattea Ski Links from Sestriere</div>
+        <div id="resortSwitcher" class="resort-switch-grid"></div>
       </div>
     </section>
 
@@ -266,7 +296,7 @@
       <div class="meta-grid">
         <div class="meta-box">
           <div class="meta-label">Wind</div>
-          <div id="currentWind" class="meta-val">2 mph W</div>
+          <div id="currentWind" class="meta-val">2 mph</div>
         </div>
         <div class="meta-box">
           <div class="meta-label">Humidity</div>
@@ -290,4 +320,95 @@
         </div>
         <div class="depth-box">
           <div class="depth-zone">Top of Mountain</div>
-          <div id="depthTop" class="depth-cm
+          <div id="depthTop" class="depth-cm">90 cm</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="forecastHeading" style="margin:0 0 10px; font-size:1.1rem;">Forecast Through 2 Jan</h2>
+      <div id="forecastList" class="forecast-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const RESORTS = [
+      {
+        id: "sestriere",
+        name: "Sestriere",
+        lat: 44.958,
+        lon: 6.878,
+        bubble: "Home base in Sestriere — wide Olympic bowls and night skiing.",
+        resortDepth: "30 cm",
+        midDepth: "60 cm",
+        topDepth: "90 cm"
+      },
+      {
+        id: "sauze",
+        name: "Sauze d'Oulx",
+        lat: 45.027,
+        lon: 6.858,
+        bubble: "Tree-lined cruisers and lively après over in Sauze d'Oulx.",
+        resortDepth: "25 cm",
+        midDepth: "55 cm",
+        topDepth: "85 cm"
+      },
+      {
+        id: "sansicario",
+        name: "Sansicario",
+        lat: 44.959,
+        lon: 6.807,
+        bubble: "Sunny cruising runs across the valley in Sansicario.",
+        resortDepth: "28 cm",
+        midDepth: "58 cm",
+        topDepth: "88 cm"
+      },
+      {
+        id: "cesana",
+        name: "Cesana",
+        lat: 44.956,
+        lon: 6.798,
+        bubble: "Valley link in Cesana connecting Sestriere toward Claviere and France.",
+        resortDepth: "22 cm",
+        midDepth: "52 cm",
+        topDepth: "82 cm"
+      },
+      {
+        id: "claviere",
+        name: "Claviere",
+        lat: 44.938,
+        lon: 6.753,
+        bubble: "Right on the border at Claviere before crossing into France.",
+        resortDepth: "32 cm",
+        midDepth: "62 cm",
+        topDepth: "92 cm"
+      },
+      {
+        id: "montgenevre",
+        name: "Montgenèvre",
+        lat: 44.931,
+        lon: 6.722,
+        bubble: "French side unlocked! Bonjour from Montgenèvre.",
+        resortDepth: "35 cm",
+        midDepth: "65 cm",
+        topDepth: "95 cm"
+      },
+      {
+        id: "pragelato",
+        name: "Pragelato",
+        lat: 45.015,
+        lon: 6.942,
+        bubble: "Quieter panoramic slopes over in Pragelato.",
+        resortDepth: "24 cm",
+        midDepth: "54 cm",
+        topDepth: "84 cm"
+      }
+    ];
+
+    const FALLBACK_DAYS = [
+      { day: "Tue 15 Dec", condition: "clear", precip: "0%", snowfall: "0 cm", high: "5°C", low: "-1°C" },
+      { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10%", snowfall: "1 cm", high: "3°C", low: "-3°C" },
+      { day: "Thu 17 Dec", condition: "cloudy", precip: "20%", snowfall: "3 cm", high: "-1°C", low: "-4°C" },
+      { day: "Fri 18 Dec", condition: "cloudy", precip: "25%", snowfall: "4 cm", high: "-3°C", low: "-4°C" },
+      { day: "Sat 19 Dec", condition: "snow", precip: "55%", snowfall: "10 cm", high: "-2°C", low: "-5°C" },
+      { day: "Sun 20 Dec", condition: "snow", precip: "
