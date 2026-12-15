@@ -14,6 +14,7 @@
       --accent: #38e8ff;
       --border: rgba(224, 247, 255, 0.34);
       --radius: 18px;
+      --bubble-font: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -45,7 +46,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      min-height: 48px;
     }
 
     .btn {
@@ -67,8 +69,6 @@
     }
 
     .card {
-      position: relative;
-      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -80,16 +80,15 @@
 
     .profile-header {
       display: grid;
-      grid-template-columns: 84px 1fr;
+      grid-template-columns: 92px 1fr;
       gap: 12px;
       align-items: center;
-      margin-bottom: 14px;
     }
 
     .stan-avatar {
-      width: 84px;
-      height: 84px;
-      border-radius: 14px;
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
       background: #0b2239;
       border: 2px solid var(--accent);
       overflow: hidden;
@@ -98,145 +97,56 @@
       justify-content: center;
     }
 
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .bubble {
+      font-family: var(--bubble-font);
+      background: #ffffff;
+      color: #0b2545;
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      margin-top: 6px;
+      box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
     }
 
-    .day-btn {
-      min-height: 54px;
-      padding: 8px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
+    .itinerary-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
+      gap: 10px;
     }
 
-    .day-btn.past {
-      opacity: 0.45;
-      background: rgba(14, 68, 108, 0.45);
-      color: var(--muted);
-    }
-
-    .day-btn.active {
-      outline: 2px solid var(--accent);
-      opacity: 1;
-    }
-
-    .item-row {
+    .day-card {
       background: var(--surface-2);
-      border: 1px solid rgba(224, 247, 255, 0.2);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-
-    .item-time {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .empty-note {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .fireworks-stage {
-      position: relative;
-      min-height: 88px;
+      border: 1px solid rgba(224, 247, 255, 0.24);
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 58, 138, 0.85));
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      padding: 12px;
-      margin-bottom: 10px;
-      overflow: hidden;
+      padding: 12px 14px;
+    }
+
+    .day-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
-    .fireworks-title {
-      position: relative;
-      z-index: 2;
-      font-weight: 800;
+    .day-title {
       font-size: 1rem;
-      color: #fef08a;
+      font-weight: 800;
+      color: var(--accent);
     }
 
-    .spark {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      animation: burst 1.5s infinite ease-out;
+    .flight-badge {
+      font-size: 1.05rem;
+      line-height: 1;
     }
 
-    .spark:nth-child(2) {
-      top: 18%;
-      left: 68%;
-      background: #fde047;
-      animation-delay: 0s;
-    }
-
-    .spark:nth-child(3) {
-      top: 55%;
-      left: 78%;
-      background: #38bdf8;
-      animation-delay: 0.35s;
-    }
-
-    .spark:nth-child(4) {
-      top: 28%;
-      left: 88%;
-      background: #f472b6;
-      animation-delay: 0.7s;
-    }
-
-    .spark:nth-child(5) {
-      top: 65%;
-      left: 58%;
-      background: #4ade80;
-      animation-delay: 1.05s;
-    }
-
-    @keyframes burst {
-      0% {
-        transform: scale(0.3);
-        opacity: 1;
-        box-shadow:
-          0 -14px 0 -2px currentColor,
-          10px -10px 0 -2px currentColor,
-          14px 0 0 -2px currentColor,
-          10px 10px 0 -2px currentColor,
-          0 14px 0 -2px currentColor,
-          -10px 10px 0 -2px currentColor,
-          -14px 0 0 -2px currentColor,
-          -10px -10px 0 -2px currentColor;
-      }
-      100% {
-        transform: scale(1.65);
-        opacity: 0;
-        box-shadow:
-          0 -22px 0 -3px currentColor,
-          16px -16px 0 -3px currentColor,
-          22px 0 0 -3px currentColor,
-          16px 16px 0 -3px currentColor,
-          0 22px 0 -3px currentColor,
-          -16px 16px 0 -3px currentColor,
-          -22px 0 0 -3px currentColor,
-          -16px -16px 0 -3px currentColor;
-      }
+    .day-detail {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.35;
     }
   </style>
 </head>
@@ -244,16 +154,18 @@
   <div class="app">
     <div class="topbar">
       <a class="btn" href="index.html">← Home</a>
-      <button id="reloadBtn" class="btn" type="button">↻ Reload</button>
+      <a class="btn" href="snow.html">🌨️ Snow</a>
     </div>
 
-    <div class="card">
+    <section class="card">
       <div class="profile-header">
         <div class="stan-avatar" aria-label="Stan profile picture">
-          <svg viewBox="0 0 140 140" width="80" height="80" role="img" aria-label="Stan wearing green ski goggles">
+          <svg viewBox="0 0 140 140" width="88" height="88" role="img" aria-label="Stan wearing green ski goggles">
             <rect width="140" height="140" fill="#0b2239" />
             <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
             <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+            <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+            <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
             <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
             <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
             <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
@@ -265,141 +177,80 @@
           </svg>
         </div>
         <div>
-          <h1 style="margin:0; font-size:1.35rem;">Itinerary</h1>
-          <div style="font-size:0.88rem; color:var(--muted); margin-top:2px;">Sat 26 Dec – Sun 3 Jan</div>
+          <h1 style="margin:0; font-size:1.35rem;">Sestriere Itinerary</h1>
+          <div class="bubble">Sat 26 Dec – Sun 3 Jan trip plan.</div>
         </div>
       </div>
+    </section>
 
-      <div id="daysGrid" class="days-grid"></div>
-    </div>
+    <section class="card">
+      <div class="itinerary-list">
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Sat 26 Dec</span>
+          </div>
+          <div class="day-detail">Arrival &amp; Sestriere check-in</div>
+        </article>
 
-    <div class="card">
-      <div id="nyeFireworks" class="fireworks-stage" style="display:none;" aria-hidden="true">
-        <div class="fireworks-title">🎆 Happy New Year's Eve! 🎇</div>
-        <span class="spark" style="color:#fde047;"></span>
-        <span class="spark" style="color:#38bdf8;"></span>
-        <span class="spark" style="color:#f472b6;"></span>
-        <span class="spark" style="color:#4ade80;"></span>
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Sun 27 Dec</span>
+            <span class="flight-badge" role="img" aria-label="Flight">✈️</span>
+          </div>
+          <div class="day-detail">Flight day &amp; resort settle-in</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Mon 28 Dec</span>
+          </div>
+          <div class="day-detail">Via Lattea warm-up &amp; Sestriere runs</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Tue 29 Dec</span>
+          </div>
+          <div class="day-detail">Ski day across Sestriere &amp; Sauze d'Oulx</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Wed 30 Dec</span>
+          </div>
+          <div class="day-detail">Mountain tour via Sansicario &amp; Cesana</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Thu 31 Dec</span>
+          </div>
+          <div class="day-detail">New Year's Eve skiing &amp; celebrations</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Fri 1 Jan</span>
+          </div>
+          <div class="day-detail">New Year's Day slopes &amp; relaxation</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Sat 2 Jan</span>
+            <span class="flight-badge" role="img" aria-label="Flight">✈️</span>
+          </div>
+          <div class="day-detail">Return flight &amp; travel day</div>
+        </article>
+
+        <article class="day-card">
+          <div class="day-header">
+            <span class="day-title">Sun 3 Jan</span>
+          </div>
+          <div class="day-detail">Trip wrap-up</div>
+        </article>
       </div>
-      <h2 id="selectedDayTitle" style="margin:0 0 6px; font-size:1.15rem;">Select a day</h2>
-      <div id="dayEntries"></div>
-    </div>
+    </section>
   </div>
-
-  <script>
-    const ITINERARY_TXT_URL = "itinerary.txt";
-
-    const TRIP_DAYS = [
-      { label: "Sat 26 Dec", month: 11, day: 26 },
-      { label: "Sun 27 Dec", month: 11, day: 27 },
-      { label: "Mon 28 Dec", month: 11, day: 28 },
-      { label: "Tue 29 Dec", month: 11, day: 29 },
-      { label: "Wed 30 Dec", month: 11, day: 30 },
-      { label: "Thu 31 Dec", month: 11, day: 31 },
-      { label: "Fri 1 Jan", month: 0, day: 1 },
-      { label: "Sat 2 Jan", month: 0, day: 2 },
-      { label: "Sun 3 Jan", month: 0, day: 3 }
-    ];
-
-    let entriesByDay = {};
-    let selectedLabel = TRIP_DAYS[0].label;
-
-    function getTripDate(dInfo) {
-      const now = new Date();
-      const year = dInfo.month === 11
-        ? (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear())
-        : (now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear());
-      return new Date(year, dInfo.month, dInfo.day);
-    }
-
-    function isPastDay(dInfo) {
-      const today = new Date();
-      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      return getTripDate(dInfo) < todayStart;
-    }
-
-    function parseItinerary(rawText) {
-      const map = {};
-      TRIP_DAYS.forEach((d) => {
-        map[d.label.toLowerCase()] = [];
-      });
-
-      String(rawText || "").split(/\r?\n/).forEach((line) => {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) return;
-        const parts = trimmed.split("|").map((p) => p.trim());
-        if (parts.length < 2) return;
-        const dayKey = parts[0].toLowerCase();
-        if (!map[dayKey]) return;
-
-        if (parts.length >= 3) {
-          map[dayKey].push({ time: parts[1], activity: parts.slice(2).join(" | ") });
-        } else {
-          map[dayKey].push({ time: "Schedule", activity: parts[1] });
-        }
-      });
-
-      return map;
-    }
-
-    function renderDays() {
-      const grid = document.getElementById("daysGrid");
-      grid.innerHTML = "";
-
-      TRIP_DAYS.forEach((dInfo) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-btn";
-        if (isPastDay(dInfo)) btn.classList.add("past");
-        if (dInfo.label === selectedLabel) btn.classList.add("active");
-        btn.textContent = dInfo.label === "Thu 31 Dec" ? `🎆 ${dInfo.label}` : dInfo.label;
-        btn.addEventListener("click", () => {
-          selectedLabel = dInfo.label;
-          renderDays();
-          renderSelectedDay();
-        });
-        grid.appendChild(btn);
-      });
-    }
-
-    function renderSelectedDay() {
-      document.getElementById("selectedDayTitle").textContent = selectedLabel;
-      const fireworksEl = document.getElementById("nyeFireworks");
-      fireworksEl.style.display = selectedLabel === "Thu 31 Dec" ? "flex" : "none";
-
-      const container = document.getElementById("dayEntries");
-      const list = entriesByDay[selectedLabel.toLowerCase()] || [];
-      container.innerHTML = "";
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty-note">Nothing scheduled for ${selectedLabel}.</div>`;
-        return;
-      }
-
-      list.forEach((item) => {
-        const div = document.createElement("div");
-        div.className = "item-row";
-        div.innerHTML = `<div class="item-time">${item.time}</div><div>${item.activity}</div>`;
-        container.appendChild(div);
-      });
-    }
-
-    async function loadItinerary() {
-      try {
-        const sep = ITINERARY_TXT_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${ITINERARY_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        entriesByDay = parseItinerary(text);
-      } catch (_) {
-        entriesByDay = parseItinerary("");
-      }
-      renderDays();
-      renderSelectedDay();
-    }
-
-    document.getElementById("reloadBtn").addEventListener("click", loadItinerary);
-    loadItinerary();
-  </script>
 </body>
 </html>
