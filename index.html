@@ -91,6 +91,13 @@
       transform: scale(0.99);
     }
 
+    .bubble-status {
+      font-size: 0.72rem;
+      color: #fde68a;
+      margin-top: -6px;
+      display: none;
+    }
+
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -192,6 +199,7 @@
         </svg>
       </div>
       <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for next quote">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="bubbleStatus" class="bubble-status"></div>
     </section>
 
     <nav class="menu-grid" aria-label="Main menu">
@@ -211,109 +219,4 @@
         <span aria-hidden="true">→</span>
       </a>
 
-      <a class="menu-card" href="snow.html">
-        <div>
-          <div class="menu-title">🌨️ Snow</div>
-          <div class="menu-sub">Sestriere weather &amp; snow depths</div>
-        </div>
-        <span aria-hidden="true">→</span>
-      </a>
-    </nav>
-
-    <div class="footer-actions">
-      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
-      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
-      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full Screen" title="Full Screen">⛶</button>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const STAN_TXT_URL = "stan_text.txt";
-      const QUOTE_INTERVAL_MS = 15000;
-
-      const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
-      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
-
-      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
-      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
-
-      const DEFAULT_STAN_LINES = [
-        "Welcome to Stan's Tours in Sestriere.",
-        "Check the Snow tab for Via Lattea conditions and new snowfall.",
-        "Practise Italian, French, and German phrases in Lingo before lunch.",
-        "Tap this bubble anytime for the next Stan tip."
-      ];
-
-      let stanLines = [...DEFAULT_STAN_LINES];
-      let hasLoadedTxt = false;
-      let stanIndex = 0;
-      let quoteTimer = null;
-
-      function fitBubbleText(el) {
-        if (!el) return;
-        requestAnimationFrame(() => {
-          let sizeRem = 1.0;
-          const minRem = 0.82;
-          el.style.fontSize = `${sizeRem}rem`;
-          while (el.scrollHeight > el.clientHeight && sizeRem > minRem) {
-            sizeRem = Math.round((sizeRem - 0.02) * 100) / 100;
-            el.style.fontSize = `${sizeRem}rem`;
-          }
-        });
-      }
-
-      function configureAppLinks() {
-        try {
-          const ua = navigator.userAgent || "";
-          const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-          const whereLink = document.getElementById("whereAreUAppLink");
-          if (whereLink) {
-            whereLink.href = isIOS ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
-          }
-
-          const viaLink = document.getElementById("vialatteaAppLink");
-          if (viaLink) {
-            viaLink.href = isIOS ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
-          }
-        } catch (_) {}
-      }
-
-      function showStanQuote(idx) {
-        const bubbleEl = document.getElementById("stanBubble");
-        if (!bubbleEl || !stanLines.length) return;
-        stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
-        bubbleEl.textContent = stanLines[stanIndex];
-        fitBubbleText(bubbleEl);
-      }
-
-      function resetQuoteTimer() {
-        if (quoteTimer) clearInterval(quoteTimer);
-        quoteTimer = setInterval(() => {
-          showStanQuote(stanIndex + 1);
-        }, QUOTE_INTERVAL_MS);
-      }
-
-      function nextStanQuote() {
-        showStanQuote(stanIndex + 1);
-        resetQuoteTimer();
-      }
-
-      async function loadStanBubble() {
-        try {
-          const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
-          const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          if (/^\s*<!DOCTYPE|^\s*<html/i.test(text)) {
-            throw new Error("Received HTML instead of text");
-          }
-          const lines = text
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l && !l.startsWith("#"));
-          if (lines.length) {
-            stanLines = lines;
-            hasLoadedTxt = true;
-            stanIndex = Math.floor
+      <a
