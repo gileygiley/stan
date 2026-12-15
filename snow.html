@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stan's Tours — Snow</title>
+  <style>
+    :root {
+      --bg: #0c2d48;
+      --surface: rgba(14, 68, 108, 0.84);
+      --surface-2: rgba(24, 104, 156, 0.9);
+      --text: #ffffff;
+      --muted: #d8f3ff;
+      --accent: #38e8ff;
+      --border: rgba(224, 247, 255, 0.34);
+      --radius: 18px;
+      --bubble-font: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
+        url("sestriere.jpeg") center / cover fixed no-repeat,
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 48px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 22px rgba(5, 32, 58, 0.28);
+    }
+
+    .profile-header {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stan-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
+      background: #0b2239;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bubble {
+      font-family: var(--bubble-font);
+      background: #ffffff;
+      color: #0b2545;
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      margin-top: 6px;
+      box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .temp-readout {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .condition-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: capitalize;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .meta-box {
+      background: var(--surface-2);
+      border: 1px solid rgba(224, 247, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .meta-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .depths-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .depth-box {
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 232, 255, 0.35);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .depth-zone {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .depth-cm {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .forecast-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forecast-row {
+      background: var(--surface-2);
+      border: 1px solid rgba(224, 247, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .forecast-day {
+      font-weight: 700;
+    }
+
+    .forecast-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .forecast-temps {
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a class="btn" href="index.html">← Home</a>
+      <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
+    </div>
+
+    <section class="card">
+      <div class="profile-header">
+        <div class="stan-avatar" aria-label="Stan profile picture">
+          <svg viewBox="0 0 140 140" width="88" height="88" role="img" aria-label="Stan wearing green ski goggles">
+            <rect width="140" height="140" fill="#0b2239" />
+            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
+            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
+            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div>
+          <h1 style="margin:0; font-size:1.35rem;">Sestriere Snow</h1>
+          <div class="bubble">Fresh snow report and conditions for Sestriere.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px; font-size:1.1rem;">Current Weather</h2>
+      <div class="weather-main">
+        <div id="currentTemp" class="temp-readout">3°C</div>
+        <div id="currentCondition" class="condition-label">clear</div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Wind</div>
+          <div id="currentWind" class="meta-val">2 mph W</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Humidity</div>
+          <div id="currentHumidity" class="meta-val">58%</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Precip</div>
+          <div id="currentPrecip" class="meta-val">0%</div>
+        </div>
+      </div>
+
+      <h2 style="margin:0 0 10px; font-size:1.1rem;">Snow Depths</h2>
+      <div class="depths-grid">
+        <div class="depth-box">
+          <div class="depth-zone">Resort</div>
+          <div id="depthResort" class="depth-cm">30 cm</div>
+        </div>
+        <div class="depth-box">
+          <div class="depth-zone">Mid Mountain</div>
+          <div id="depthMid" class="depth-cm">60 cm</div>
+        </div>
+        <div class="depth-box">
+          <div class="depth-zone">Top of Mountain</div>
+          <div id="depthTop" class="depth-cm">90 cm</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px; font-size:1.1rem;">Upcoming Forecast</h2>
+      <div id="forecastList" class="forecast-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const SESTRIERE_LAT = 44.958;
+    const SESTRIERE_LON = 6.878;
+
+    const FALLBACK_WEATHER = {
+      temp: "3°C",
+      condition: "clear",
+      wind: "2 mph W",
+      humidity: "58%",
+      precip: "0%",
+      resortDepth: "30 cm",
+      midDepth: "60 cm",
+      topDepth: "90 cm",
+      days: [
+        { day: "Tue 15 Dec", condition: "clear", precip: "0%", high: "5°C", low: "-1°C" },
+        { day: "Wed 16 Dec", condition: "mostly cloudy", precip: "10% snow", high: "3°C", low: "-3°C" },
+        { day: "Thu 17 Dec", condition: "cloudy", precip: "20% snow", high: "-1°C", low: "-4°C" },
+        { day: "Fri 18 Dec", condition: "cloudy", precip: "25% snow", high: "-3°C", low: "-4°C" },
+        { day: "Sat 19 Dec", condition: "snow", precip: "55% snow", high: "-2°C", low: "-5°C" },
+        { day: "Sun 20 Dec", condition: "snow", precip: "75% snow", high: "-2°C", low: "-5°C" }
+      ]
+    };
+
+    function mapWeatherCode(code) {
+      if (code === 0) return "clear";
+      if (code === 1 || code === 2) return "partly sunny";
+      if (code === 3) return "cloudy";
+      if (code === 45 || code === 48) return "fog";
+      if (code >= 71 && code <= 77) return "snow";
+      if (code >= 85 && code <= 86) return "snow showers";
+      if (code >= 51 && code <= 67) return "rain";
+      if (code >= 80 && code <= 82) return "showers";
+      return "mostly cloudy";
+    }
+
+    function renderWeather(data) {
+      document.getElementById("currentTemp").textContent = data.temp;
+      document.getElementById("currentCondition").textContent = data.condition;
+      document.getElementById("currentWind").textContent = data.wind;
+      document.getElementById("currentHumidity").textContent = data.humidity;
+      document.getElementById("currentPrecip").textContent = data.precip;
+
+      document.getElementById("depthResort").textContent = data.resortDepth;
+      document.getElementById("depthMid").textContent = data.midDepth;
+      document.getElementById("depthTop").textContent = data.topDepth;
+
+      const listEl = document.getElementById("forecastList");
+      listEl.innerHTML = "";
+      data.days.forEach((d) => {
+        const row = document.createElement("div");
+        row.className = "forecast-row";
+        row.innerHTML = `
+          <div>
+            <div class="forecast-day">${d.day}</div>
+            <div class="forecast-sub">${d.condition} · ${d.precip}</div>
+          </div>
+          <div class="forecast-temps">${d.high} / ${d.low}</div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadLiveWeather() {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${SESTRIERE_LAT}&longitude=${SESTRIERE_LON}&current=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=Europe%2FRome`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const curr = json.current || {};
+        const daily = json.daily || {};
+        const days = (daily.time || []).slice(0, 6).map((isoDate, idx) => {
+          const dt = new Date(`${isoDate}T12:00:00`);
+          const label = dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          const maxT = typeof daily.temperature_2m_max?.[idx] === "number" ? `${Math.round(daily.temperature_2m_max[idx])}°C` : "—";
+          const minT = typeof daily.temperature_2m_min?.[idx] === "number" ? `${Math.round(daily.temperature_2m_min[idx])}°C` : "—";
+          const pMax = typeof daily.precipitation_probability_max?.[idx] === "number" ? `${daily.precipitation_probability_max[idx]}%` : "0%";
+          return {
+            day: label,
+            condition: mapWeatherCode(daily.weather_code?.[idx]),
+            precip: pMax,
+            high: maxT,
+            low: minT
+          };
+        });
+
+        renderWeather({
+          temp: typeof curr.temperature_2m === "number" ? `${Math.round(curr.temperature_2m)}°C` : FALLBACK_WEATHER.temp,
+          condition: mapWeatherCode(curr.weather_code),
+          wind: typeof curr.wind_speed_10m === "number" ? `${Math.round(curr.wind_speed_10m)} mph` : FALLBACK_WEATHER.wind,
+          humidity: typeof curr.relative_humidity_2m === "number" ? `${Math.round(curr.relative_humidity_2m)}%` : FALLBACK_WEATHER.humidity,
+          precip: typeof curr.precipitation_probability === "number" ? `${Math.round(curr.precipitation_probability)}%` : FALLBACK_WEATHER.precip,
+          resortDepth: FALLBACK_WEATHER.resortDepth,
+          midDepth: FALLBACK_WEATHER.midDepth,
+          topDepth: FALLBACK_WEATHER.topDepth,
+          days: days.length ? days : FALLBACK_WEATHER.days
+        });
+      } catch (_) {
+        renderWeather(FALLBACK_WEATHER);
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadLiveWeather);
+    renderWeather(FALLBACK_WEATHER);
+    loadLiveWeather();
+  </script>
+</body>
+</html>
