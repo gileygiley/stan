@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#07131f" />
   <title>Stan's Tours</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
+      --bg: #0f172a;
+      --surface: rgba(30, 41, 59, 0.88);
+      --surface-2: rgba(51, 65, 85, 0.9);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.16);
+      --radius: 18px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
@@ -22,121 +23,218 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.82)),
+        url("sestriere.jpeg") center / cover fixed no-repeat,
+        var(--bg);
+      color: var(--text);
       min-height: 100dvh;
-      overflow-x: hidden;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f0f9ff;
-      background-color: #07131f;
+      padding: calc(16px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
     }
 
-    .sestriere-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-image:
-        linear-gradient(
-          180deg,
-          rgba(7, 19, 31, 0.58) 0%,
-          rgba(9, 28, 46, 0.72) 52%,
-          rgba(5, 14, 24, 0.88) 100%
-        ),
-        url("image_generation_content/16250667879033459309"),
-        radial-gradient(circle at 75% 15%, rgba(125, 211, 252, 0.28), transparent 55%),
-        linear-gradient(160deg, #0f2942 0%, #07131f 100%);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
+    .app {
       max-width: 440px;
       margin: 0 auto;
-      padding:
-        calc(16px + var(--safe-top))
-        calc(14px + var(--safe-right))
-        calc(28px + var(--safe-bottom))
-        calc(14px + var(--safe-left));
     }
 
-    .glass-panel {
-      background: rgba(9, 25, 43, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      box-shadow: 0 16px 34px rgba(2, 10, 18, 0.45);
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .stan-avatar {
+      width: 128px;
+      height: 128px;
+      border-radius: 18px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .bubble {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.35;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      backdrop-filter: blur(8px);
+    }
+
+    .menu-card:active {
+      transform: scale(0.98);
+    }
+
+    .menu-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .menu-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
 <body>
-  <div class="sestriere-bg" aria-hidden="true"></div>
-
-  <div class="app-shell">
-    <section class="glass-panel rounded-3xl p-5 mb-5 flex flex-col items-center text-center">
-      <div class="w-[128px] h-[136px] rounded-2xl bg-slate-950/90 border border-sky-200/25 overflow-hidden flex items-center justify-center mb-3">
-        <!-- Side-profile head & shoulders of Stan facing right wearing green ski goggles over his eyes -->
-        <svg viewBox="0 0 150 160" width="124" height="132" role="img" aria-label="Stan side profile with green ski goggles over his eyes">
-          <defs>
-            <linearGradient id="stanHelmetGradHome" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#273649" />
-              <stop offset="100%" stop-color="#0b111a" />
-            </linearGradient>
-            <linearGradient id="stanLensGradHome" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4ade80" />
-              <stop offset="55%" stop-color="#16a34a" />
-              <stop offset="100%" stop-color="#065f46" />
-            </linearGradient>
-            <linearGradient id="stanJacketGradHome" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#155e75" />
-              <stop offset="100%" stop-color="#082f49" />
-            </linearGradient>
-          </defs>
-
-          <path d="M16 160 C22 118, 52 104, 88 104 C120 104, 138 120, 142 160 Z" fill="url(#stanJacketGradHome)" />
-          <path d="M54 104 L76 160 L98 160 L82 104 Z" fill="#0d131c" stroke="#1e293b" stroke-width="2" />
-          <path d="M44 114 C64 125, 98 125, 124 112" stroke="#09111a" stroke-width="6" fill="none" stroke-linecap="round" />
-
-          <path d="M54 52 C54 29, 78 20, 98 28 C110 33, 115 44, 115 54 L126 65 C128 68, 125 72, 118 73 L115 74 C116 83, 112 93, 102 98 C91 103, 72 102, 62 92 C54 84, 54 66, 54 52 Z" fill="#eab99a" />
-          <path d="M82 72 C94 73, 107 71, 115 67 C115 80, 110 91, 100 96 C89 101, 73 99, 66 90 C71 84, 77 78, 82 72 Z" fill="#64748b" />
-          <path d="M97 73 Q106 76 113 71" stroke="#3b1d14" stroke-width="2.3" fill="none" stroke-linecap="round" />
-
-          <path d="M44 56 C43 22, 78 10, 109 24 C118 28, 123 37, 123 45 L53 54 Z" fill="url(#stanHelmetGradHome)" stroke="#334155" stroke-width="2" />
-
-          <rect x="45" y="40" width="54" height="14" rx="4" fill="#090d14" stroke="#475569" stroke-width="1.2" />
-          <text x="72" y="50" fill="#f8fafc" font-size="9.5" font-weight="900" letter-spacing="0.8" text-anchor="middle" font-family="sans-serif">STAN</text>
-
-          <rect x="86" y="42" width="35" height="23" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="2" />
-          <rect x="89" y="45" width="29" height="17" rx="6" fill="url(#stanLensGradHome)" />
-          <path d="M94 59 L105 48 M102 60 L112 50" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-          <line x1="80" y1="51" x2="86" y2="51" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
+  <div class="app">
+    <section class="hero">
+      <div class="stan-avatar" aria-label="Stan profile picture">
+        <svg viewBox="0 0 140 140" width="124" height="124" role="img" aria-label="Stan wearing green ski goggles">
+          <rect width="140" height="140" fill="#0b1220" />
+          <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#134e5e" />
+          <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#1e293b" />
+          <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#e8b89a" />
+          <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+          <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+          <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+          <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+          <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
         </svg>
       </div>
-
-      <h1 class="text-2xl font-extrabold tracking-tight text-white m-0">Stan's Tours</h1>
+      <h1>Stan's Tours</h1>
+      <div id="stanBubble" class="bubble">Loading Stan...</div>
     </section>
 
-    <nav aria-label="Main menu" class="flex flex-col gap-3.5">
-      <a
-        href="itinery.html"
-        class="glass-panel rounded-3xl p-5 min-h-[76px] flex items-center justify-between text-white hover:border-sky-300/60 active:scale-[0.99] transition no-underline"
-      >
-        <span class="text-lg font-extrabold">Itinery</span>
-        <span class="text-xl font-extrabold text-sky-300" aria-hidden="true">→</span>
+    <nav class="menu-grid" aria-label="Main menu">
+      <a class="menu-card" href="itinery.html">
+        <div>
+          <div class="menu-title">Itinery</div>
+          <div class="menu-sub">Sat 26 Dec – Sun 3 Jan schedule</div>
+        </div>
+        <span aria-hidden="true">→</span>
       </a>
 
-      <a
-        href="language.html"
-        class="glass-panel rounded-3xl p-5 min-h-[76px] flex items-center justify-between text-white hover:border-sky-300/60 active:scale-[0.99] transition no-underline"
-      >
-        <span class="text-lg font-extrabold">Lingo</span>
-        <span class="text-xl font-extrabold text-sky-300" aria-hidden="true">→</span>
+      <a class="menu-card" href="language.html">
+        <div>
+          <div class="menu-title">Lingo</div>
+          <div class="menu-sub">Italian, French &amp; German flashcards</div>
+        </div>
+        <span aria-hidden="true">→</span>
       </a>
     </nav>
+
+    <div class="footer-actions">
+      <button id="fullscreenBtn" class="btn" type="button">⛶ Full Screen</button>
+    </div>
   </div>
+
+  <script>
+    const STAN_TXT_URL = "stan_text.txt";
+
+    async function loadStanBubble() {
+      const bubbleEl = document.getElementById("stanBubble");
+      try {
+        const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const lines = (await res.text())
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"));
+        if (lines.length) {
+          bubbleEl.textContent = lines[Math.floor(Math.random() * lines.length)];
+          return;
+        }
+      } catch (_) {}
+      bubbleEl.textContent = "Welcome to Stan's Tours in Sestriere.";
+    }
+
+    function updateFullscreenLabel() {
+      const btn = document.getElementById("fullscreenBtn");
+      btn.textContent = document.fullscreenElement ? "✕ Exit fullscreen" : "⛶ Full Screen";
+    }
+
+    async function toggleFullScreen() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+      updateFullscreenLabel();
+    }
+
+    document.getElementById("fullscreenBtn").addEventListener("click", toggleFullScreen);
+    document.addEventListener("fullscreenchange", updateFullscreenLabel);
+
+    updateFullscreenLabel();
+    loadStanBubble();
+  </script>
 </body>
 </html>
