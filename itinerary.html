@@ -372,14 +372,26 @@
       container.innerHTML = "";
 
       if (!list.length) {
-        container.innerHTML = `<div class="empty-note">Nothing scheduled for ${selectedLabel}.</div>`;
+        const empty = document.createElement("div");
+        empty.className = "empty-note";
+        empty.textContent = `Nothing scheduled for ${selectedLabel}.`;
+        container.appendChild(empty);
         return;
       }
 
       list.forEach((item) => {
         const div = document.createElement("div");
         div.className = "item-row";
-        div.innerHTML = `<div class="item-time">${item.time}</div><div>${item.activity}</div>`;
+
+        const timeDiv = document.createElement("div");
+        timeDiv.className = "item-time";
+        timeDiv.textContent = item.time;
+
+        const actDiv = document.createElement("div");
+        actDiv.textContent = item.activity;
+
+        div.appendChild(timeDiv);
+        div.appendChild(actDiv);
         container.appendChild(div);
       });
     }
