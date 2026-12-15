@@ -219,4 +219,197 @@
         <span aria-hidden="true">→</span>
       </a>
 
-      <a
+      <a class="menu-card" href="snow.html">
+        <div>
+          <div class="menu-title">🌨️ Snow</div>
+          <div class="menu-sub">Sestriere weather &amp; snow depths</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <div class="footer-actions">
+      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full Screen" title="Full Screen">⛶</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAN_TXT_CANDIDATES = ["stan_text.txt", "Stan_text.txt"];
+      const QUOTE_INTERVAL_MS = 15000;
+
+      const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
+      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+
+      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
+      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+
+      const DEFAULT_STAN_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for the next Stan tip."
+      ];
+
+      let stanLines = [...DEFAULT_STAN_LINES];
+      let hasLoadedTxt = false;
+      let stanIndex = 0;
+      let quoteTimer = null;
+
+      function setStatusNote(msg) {
+        const el = document.getElementById("bubbleStatus");
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.style.display = "block";
+        } else {
+          el.textContent = "";
+          el.style.display = "none";
+        }
+      }
+
+      function fitBubbleText(el) {
+        if (!el) return;
+        requestAnimationFrame(() => {
+          let sizeRem = 1.0;
+          const minRem = 0.82;
+          el.style.fontSize = `${sizeRem}rem`;
+          while (el.scrollHeight > el.clientHeight && sizeRem > minRem) {
+            sizeRem = Math.round((sizeRem - 0.02) * 100) / 100;
+            el.style.fontSize = `${sizeRem}rem`;
+          }
+        });
+      }
+
+      function configureAppLinks() {
+        try {
+          const ua = navigator.userAgent || "";
+          const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+          const whereLink = document.getElementById("whereAreUAppLink");
+          if (whereLink) {
+            whereLink.href = isIOS ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
+          }
+
+          const viaLink = document.getElementById("vialatteaAppLink");
+          if (viaLink) {
+            viaLink.href = isIOS ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
+          }
+        } catch (_) {}
+      }
+
+      function showStanQuote(idx) {
+        const bubbleEl = document.getElementById("stanBubble");
+        if (!bubbleEl || !stanLines.length) return;
+        stanIndex = ((idx % stanLines.length) + stanLines.length) % stanLines.length;
+        bubbleEl.textContent = stanLines[stanIndex];
+        fitBubbleText(bubbleEl);
+      }
+
+      function resetQuoteTimer() {
+        if (quoteTimer) clearInterval(quoteTimer);
+        quoteTimer = setInterval(() => {
+          showStanQuote(stanIndex + 1);
+        }, QUOTE_INTERVAL_MS);
+      }
+
+      function nextStanQuote() {
+        showStanQuote(stanIndex + 1);
+        resetQuoteTimer();
+      }
+
+      async function fetchStanFile(filename) {
+        const url = new URL(filename, window.location.href);
+        url.searchParams.set("v", String(Date.now()));
+        const res = await fetch(url.toString());
+        if (!res.ok) throw new Error(`${filename}: HTTP ${res.status}`);
+        const raw = (await res.text()).replace(/^\uFEFF/, "");
+        if (/^\s*<!DOCTYPE|^\s*<html/i.test(raw)) {
+          throw new Error(`${filename}: returned HTML instead of text`);
+        }
+        const lines = raw
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"));
+        if (!lines.length) {
+          throw new Error(`${filename}: file is empty`);
+        }
+        return lines;
+      }
+
+      async function loadStanBubble() {
+        let lastError = "";
+        try {
+          if (window.location.protocol === "file:") {
+            throw new Error("Opened via file:// (browsers block loading .txt locally)");
+          }
+          for (const filename of STAN_TXT_CANDIDATES) {
+            try {
+              const lines = await fetchStanFile(filename);
+              stanLines = lines;
+              hasLoadedTxt = true;
+              stanIndex = Math.floor(Math.random() * stanLines.length);
+              setStatusNote("");
+              return;
+            } catch (err) {
+              lastError = err && err.message ? err.message : String(err);
+            }
+          }
+          throw new Error(lastError || "Could not load stan_text.txt");
+        } catch (err) {
+          if (!hasLoadedTxt) {
+            stanLines = [...DEFAULT_STAN_LINES];
+            stanIndex = 0;
+          }
+          setStatusNote(`Using default quotes (${err && err.message ? err.message : "load failed"})`);
+        } finally {
+          showStanQuote(stanIndex);
+          resetQuoteTimer();
+        }
+      }
+
+      function updateFullscreenIcon() {
+        const btn = document.getElementById("fullscreenBtn");
+        if (!btn) return;
+        const isFull = Boolean(document.fullscreenElement);
+        btn.textContent = isFull ? "✕" : "⛶";
+        btn.setAttribute("aria-label", isFull ? "Exit fullscreen" : "Full Screen");
+        btn.setAttribute("title", isFull ? "Exit fullscreen" : "Full Screen");
+      }
+
+      async function toggleFullScreen() {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+        updateFullscreenIcon();
+      }
+
+      const bubbleEl = document.getElementById("stanBubble");
+      if (bubbleEl) {
+        bubbleEl.addEventListener("click", nextStanQuote);
+        bubbleEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            nextStanQuote();
+          }
+        });
+      }
+
+      const fsBtn = document.getElementById("fullscreenBtn");
+      if (fsBtn) fsBtn.addEventListener("click", toggleFullScreen);
+      document.addEventListener("fullscreenchange", updateFullscreenIcon);
+      window.addEventListener("resize", () => fitBubbleText(document.getElementById("stanBubble")));
+
+      configureAppLinks();
+      updateFullscreenIcon();
+      loadStanBubble();
+    })();
+  </script>
+</body>
+</html>
