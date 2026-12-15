@@ -427,7 +427,10 @@ Pleasantries | Thank you very much
 
     function parseEnglishPhrasesText(rawText) {
       const deck = createEmptyDeck();
-      String(rawText || "").split(/\r?\n/).forEach((line, idx) => {
+      const textStr = String(rawText || "");
+      if (textStr.trim().startsWith("<")) return deck;
+
+      textStr.split(/\r?\n/).forEach((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith("#")) return;
 
@@ -454,7 +457,9 @@ Pleasantries | Thank you very much
           translations: {}
         });
       });
-      return deck;
+
+      const hasAny = SECTIONS.some((s) => deck[s].length > 0);
+      return hasAny ? deck : parseEnglishPhrasesText(FALLBACK_TEXT);
     }
 
     async function translateLive(englishText, targetCode) {
@@ -524,4 +529,223 @@ Pleasantries | Thank you very much
       if (currentSection) {
         activeSectionList = shuffleCopy(phrasesBySection[currentSection] || []);
         currentIndex = 0;
-        await renderSectionView
+        await renderSectionView();
+      }
+    }
+
+    async function openSection(section) {
+      currentSection = section;
+      activeSectionList = shuffleCopy(phrasesBySection[section] || []);
+      currentIndex = 0;
+      viewAll = false;
+      document.getElementById("homeView")?.classList.add("hidden");
+      document.getElementById("sectionView")?.classList.remove("hidden");
+      document.getElementById("homeLinkBtn")?.classList.add("hidden");
+      document.getElementById("backBtn")?.classList.remove("hidden");
+      await renderSectionView();
+    }
+
+    async function renderSectionView() {
+      const lang = LANGUAGES[langIndex];
+      const titleEl = document.getElementById("sectionTitle");
+      const labelEl = document.getElementById("targetLabel");
+      const viewAllBtn = document.getElementById("viewAllBtn");
+      if (titleEl) titleEl.textContent = currentSection;
+      if (labelEl) labelEl.textContent = lang.label;
+      if (viewAllBtn) viewAllBtn.textContent = viewAll ? "🃏 Card View" : "☰ View All";
+
+      if (viewAll) {
+        document.getElementById("singleCardMode")?.classList.add("hidden");
+        document.getElementById("allCardsMode")?.classList.remove("hidden");
+        const counterEl = document.getElementById("cardCounter");
+        if (counterEl) counterEl.textContent = `${activeSectionList.length} total`;
+        await renderAllPhrases();
+      } else {
+        document.getElementById("singleCardMode")?.classList.remove("hidden");
+        document.getElementById("allCardsMode")?.classList.add("hidden");
+        await renderFlashcard();
+      }
+    }
+
+    async function renderFlashcard() {
+      const lang = LANGUAGES[langIndex];
+      const counterEl = document.getElementById("cardCounter");
+      const enEl = document.getElementById("enText");
+      const trEl = document.getElementById("targetText");
+
+      if (!activeSectionList.length) {
+        if (counterEl) counterEl.textContent = "0 / 0";
+        if (enEl) enEl.textContent = "No phrases in this section yet.";
+        if (trEl) trEl.textContent = "No translation available.";
+        return;
+      }
+
+      if (currentIndex >= activeSectionList.length) currentIndex = activeSectionList.length - 1;
+      if (currentIndex < 0) currentIndex = 0;
+
+      const card = activeSectionList[currentIndex];
+      if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${activeSectionList.length}`;
+      if (enEl) enEl.textContent = card.en;
+
+      if (!card.translations[lang.code]) {
+        if (trEl) trEl.textContent = "Translating...";
+        card.translations[lang.code] = await translateLive(card.en, lang.code);
+      }
+      if (trEl) trEl.textContent = card.translations[lang.code];
+    }
+
+    async function renderAllPhrases() {
+      const lang = LANGUAGES[langIndex];
+      const container = document.getElementById("allCardsMode");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (!activeSectionList.length) {
+        container.innerHTML = `<div class="all-item">No phrases in this section yet.</div>`;
+        return;
+      }
+
+      await Promise.all(
+        activeSectionList.map(async (card) => {
+          if (!card.translations[lang.code]) {
+            card.translations[lang.code] = await translateLive(card.en, lang.code);
+          }
+        })
+      );
+
+      activeSectionList.forEach((card) => {
+        const item = document.createElement("div");
+        item.className = "all-item";
+
+        const enDiv = document.createElement("div");
+        enDiv.className = "all-en";
+        enDiv.textContent = `🇬🇧 ${card.en}`;
+
+        const trDiv = document.createElement("div");
+        trDiv.className = "all-tr";
+        trDiv.textContent = `${lang.label}: ${card.translations[lang.code]}`;
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className = "btn btn-success btn-sm";
+        listenBtn.textContent = "🔊 Listen";
+        listenBtn.addEventListener("click", () => speakText(card.translations[lang.code]));
+
+        item.appendChild(enDiv);
+        item.appendChild(trDiv);
+        item.appendChild(listenBtn);
+        container.appendChild(item);
+      });
+    }
+
+    function getVoiceForCurrentLang() {
+      if (!("speechSynthesis" in window)) return null;
+      const prefix = LANGUAGES[langIndex].speechPrefix.toLowerCase();
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+    }
+
+    function speakText(text) {
+      const lang = LANGUAGES[langIndex];
+      if (!text) return;
+
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceModal")?.classList.add("open");
+        return;
+      }
+
+      const voice = getVoiceForCurrentLang();
+      if (!voice) {
+        document.getElementById("voiceModal")?.classList.add("open");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = voice.lang || lang.defaultLang;
+      utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakTargetPhrase() {
+      const lang = LANGUAGES[langIndex];
+      const card = activeSectionList[currentIndex];
+      speakText(card?.translations?.[lang.code]);
+    }
+
+    document.getElementById("backBtn")?.addEventListener("click", renderHome);
+    document.getElementById("reloadPhrasesBtn")?.addEventListener("click", () => {
+      translationCache.clear();
+      loadPhrasesFromTxt();
+    });
+    document.getElementById("prevBtn")?.addEventListener("click", () => {
+      currentIndex -= 1;
+      renderFlashcard();
+    });
+    document.getElementById("nextBtn")?.addEventListener("click", () => {
+      currentIndex += 1;
+      renderFlashcard();
+    });
+    document.getElementById("changeLangBtn")?.addEventListener("click", () => {
+      langIndex = (langIndex + 1) % LANGUAGES.length;
+      renderSectionView();
+    });
+    document.getElementById("viewAllBtn")?.addEventListener("click", () => {
+      viewAll = !viewAll;
+      renderSectionView();
+    });
+    document.getElementById("listenBtn")?.addEventListener("click", speakTargetPhrase);
+
+    const flashcardEl = document.getElementById("flashcardBox");
+    flashcardEl?.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    flashcardEl?.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 45) {
+        currentIndex += dx < 0 ? 1 : -1;
+        renderFlashcard();
+      }
+    }, { passive: true });
+
+    document.getElementById("tabAndroid")?.addEventListener("click", () => {
+      document.getElementById("tabAndroid")?.classList.add("btn-primary");
+      document.getElementById("tabIphone")?.classList.remove("btn-primary");
+      document.getElementById("guideAndroid")?.classList.remove("hidden");
+      document.getElementById("guideIphone")?.classList.add("hidden");
+    });
+
+    document.getElementById("tabIphone")?.addEventListener("click", () => {
+      document.getElementById("tabIphone")?.classList.add("btn-primary");
+      document.getElementById("tabAndroid")?.classList.remove("btn-primary");
+      document.getElementById("guideIphone")?.classList.remove("hidden");
+      document.getElementById("guideAndroid")?.classList.add("hidden");
+    });
+
+    document.getElementById("recheckVoiceBtn")?.addEventListener("click", () => {
+      if (getVoiceForCurrentLang()) {
+        document.getElementById("voiceModal")?.classList.remove("open");
+        speakTargetPhrase();
+      }
+    });
+
+    document.getElementById("closeVoiceModalBtn")?.addEventListener("click", () => {
+      document.getElementById("voiceModal")?.classList.remove("open");
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        if (getVoiceForCurrentLang()) {
+          document.getElementById("voiceModal")?.classList.remove("open");
+        }
+      });
+    }
+
+    phrasesBySection = parseEnglishPhrasesText(FALLBACK_TEXT);
+    renderHome();
+    loadPhrasesFromTxt();
+  </script>
+</body>
+</html>
