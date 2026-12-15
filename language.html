@@ -203,13 +203,6 @@
       line-height: 1.38;
     }
 
-    .translate-note {
-      font-size: 0.76rem;
-      color: #fde68a;
-      margin-top: 6px;
-      display: none;
-    }
-
     .actions-row {
       display: flex;
       gap: 8px;
@@ -305,4 +298,454 @@
             <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
             <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
             <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
-            <path d="M88 67 Q96 70 102
+            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div id="stanBubble" class="bubble">Click a category to learn another language</div>
+      </div>
+
+      <div id="sectionsGrid" class="sections-grid"></div>
+    </section>
+
+    <section id="sectionView" class="hidden">
+      <div class="section-controls">
+        <div style="display:flex; align-items:baseline; gap:10px;">
+          <h2 id="sectionTitle" style="margin:0; font-size:1.3rem;"></h2>
+          <span id="cardCounter" style="color:var(--muted); font-size:0.9rem;"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="changeLangBtn" class="btn btn-sm" type="button">🌐 Change Language</button>
+          <button id="viewAllBtn" class="btn btn-sm" type="button">☰ View All</button>
+        </div>
+      </div>
+
+      <div id="singleCardMode">
+        <div id="flashcardBox" class="flashcard">
+          <div class="speech-bubble">
+            <div class="bubble-label">🇬🇧 English</div>
+            <div id="enText" class="phrase-text"></div>
+          </div>
+
+          <div id="targetBubble" class="speech-bubble">
+            <div id="targetLabel" class="bubble-label">🇮🇹 Italiano</div>
+            <div id="targetText" class="phrase-text">Translating...</div>
+          </div>
+
+          <div class="actions-row">
+            <button id="listenBtn" class="btn btn-success btn-sm" type="button">🔊 Listen</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button id="prevBtn" class="btn" style="flex:1;" type="button">← Prev</button>
+          <button id="nextBtn" class="btn" style="flex:1;" type="button">Next →</button>
+        </div>
+      </div>
+
+      <div id="allCardsMode" class="all-list hidden"></div>
+    </section>
+  </div>
+
+  <div id="voiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="modal">
+      <h3 id="voiceModalTitle" style="margin-top:0;">Voice Needed</h3>
+      <p id="voiceModalDesc" style="font-size:0.92rem; color:var(--muted); margin-top:0;">
+        No matching text-to-speech voice was found yet. Install one on your device:
+      </p>
+
+      <div class="tabs">
+        <button id="tabAndroid" class="btn btn-primary btn-sm" style="flex:1;" type="button">Android (Pixel)</button>
+        <button id="tabIphone" class="btn btn-sm" style="flex:1;" type="button">iPhone / iPad</button>
+      </div>
+
+      <div id="guideAndroid" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
+        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Text-to-speech output</strong>.<br />
+        2. Tap the gear icon by <strong>Speech services by Google</strong> → <strong>Install voice data</strong> → select the language.<br />
+        3. Download the voice pack, then return here and tap <strong>Re-check Voices</strong>.
+      </div>
+
+      <div id="guideIphone" class="hidden" style="font-size:0.88rem; line-height:1.45; margin-bottom:14px;">
+        1. Open <strong>Settings</strong> → <strong>Accessibility</strong> → <strong>Spoken Content</strong> → <strong>Voices</strong>.<br />
+        2. Tap the language and download a voice.<br />
+        3. Return here and tap <strong>Re-check Voices</strong>.
+      </div>
+
+      <div class="banner-row">
+        <button id="recheckVoiceBtn" class="btn btn-primary btn-sm" style="flex:1;" type="button">Re-check Voices</button>
+        <button id="closeVoiceModalBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PHRASES_TXT_URL = "phrases.txt";
+    const SECTIONS = ["Drink", "Food", "Booking", "Skiing", "Numbers", "Pleasantries"];
+    const LANGUAGES = [
+      { code: "it", label: "🇮🇹 Italiano", speechPrefix: "it", defaultLang: "it-IT" },
+      { code: "fr", label: "🇫🇷 Français", speechPrefix: "fr", defaultLang: "fr-FR" },
+      { code: "de", label: "🇦🇹 Deutsch", speechPrefix: "de", defaultLang: "de-AT" }
+    ];
+
+    const FALLBACK_TEXT = `
+Drink | Two beers please
+Drink | A large white wine please
+Drink | Three coke zeros please
+Food | The bill please
+Food | What do you recommend?
+Booking | A table for two please
+Skiing | Where is the ski lift?
+Numbers | One, two, three
+Pleasantries | Thank you very much
+`;
+
+    const translationCache = new Map();
+    let phrasesBySection = createEmptyDeck();
+    let activeSectionList = [];
+    let currentSection = null;
+    let currentIndex = 0;
+    let langIndex = 0;
+    let viewAll = false;
+    let touchStartX = null;
+
+    function createEmptyDeck() {
+      return { Drink: [], Food: [], Booking: [], Skiing: [], Numbers: [], Pleasantries: [] };
+    }
+
+    function shuffleCopy(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function parseEnglishPhrasesText(rawText) {
+      const deck = createEmptyDeck();
+      const textStr = String(rawText || "");
+      if (textStr.trim().startsWith("<")) return deck;
+
+      textStr.split(/\r?\n/).forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+
+        let sectionPart = "";
+        let englishPart = "";
+        if (trimmed.includes("|")) {
+          const [s, e] = trimmed.split("|");
+          sectionPart = (s || "").trim();
+          englishPart = (e || "").trim();
+        } else if (trimmed.includes(":")) {
+          const colonIdx = trimmed.indexOf(":");
+          sectionPart = trimmed.slice(0, colonIdx).trim();
+          englishPart = trimmed.slice(colonIdx + 1).trim();
+        }
+
+        const matchedSection = SECTIONS.find(
+          (s) => s.toLowerCase() === sectionPart.toLowerCase()
+        );
+        if (!matchedSection || !englishPart) return;
+
+        deck[matchedSection].push({
+          id: `${matchedSection.toLowerCase()}_${idx}`,
+          en: englishPart,
+          translations: {}
+        });
+      });
+
+      const hasAny = SECTIONS.some((s) => deck[s].length > 0);
+      return hasAny ? deck : parseEnglishPhrasesText(FALLBACK_TEXT);
+    }
+
+    async function translateLive(englishText, targetCode) {
+      const key = `${targetCode}:${englishText.trim().toLowerCase()}`;
+      if (translationCache.has(key)) return translationCache.get(key);
+
+      try {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetCode)}&dt=t&q=${encodeURIComponent(englishText)}`;
+        const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const translated = Array.isArray(data?.[0])
+            ? data[0].map((part) => part?.[0] || "").join("").trim()
+            : "";
+          if (translated) {
+            translationCache.set(key, translated);
+            return translated;
+          }
+        }
+      } catch (_) {}
+
+      return englishText;
+    }
+
+    function renderHome() {
+      document.getElementById("homeView")?.classList.remove("hidden");
+      document.getElementById("sectionView")?.classList.add("hidden");
+      document.getElementById("homeLinkBtn")?.classList.remove("hidden");
+      document.getElementById("backBtn")?.classList.add("hidden");
+
+      const grid = document.getElementById("sectionsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      SECTIONS.forEach((sec) => {
+        const total = (phrasesBySection[sec] || []).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "section-card";
+        btn.innerHTML = `<span>${sec}</span><span class="section-count">${total} phrase${total === 1 ? "" : "s"}</span>`;
+        btn.addEventListener("click", () => openSection(sec));
+        grid.appendChild(btn);
+      });
+    }
+
+    async function loadPhrasesFromTxt() {
+      let rawText = FALLBACK_TEXT;
+      try {
+        const sep = PHRASES_TXT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${PHRASES_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.trim()) rawText = txt;
+        }
+      } catch (_) {}
+
+      try {
+        phrasesBySection = parseEnglishPhrasesText(rawText);
+      } catch (_) {
+        phrasesBySection = parseEnglishPhrasesText(FALLBACK_TEXT);
+      } finally {
+        renderHome();
+      }
+
+      if (currentSection) {
+        activeSectionList = shuffleCopy(phrasesBySection[currentSection] || []);
+        currentIndex = 0;
+        await renderSectionView();
+      }
+    }
+
+    async function openSection(section) {
+      currentSection = section;
+      activeSectionList = shuffleCopy(phrasesBySection[section] || []);
+      currentIndex = 0;
+      viewAll = false;
+      document.getElementById("homeView")?.classList.add("hidden");
+      document.getElementById("sectionView")?.classList.remove("hidden");
+      document.getElementById("homeLinkBtn")?.classList.add("hidden");
+      document.getElementById("backBtn")?.classList.remove("hidden");
+      await renderSectionView();
+    }
+
+    async function renderSectionView() {
+      const lang = LANGUAGES[langIndex];
+      const titleEl = document.getElementById("sectionTitle");
+      const labelEl = document.getElementById("targetLabel");
+      const viewAllBtn = document.getElementById("viewAllBtn");
+      if (titleEl) titleEl.textContent = currentSection;
+      if (labelEl) labelEl.textContent = lang.label;
+      if (viewAllBtn) viewAllBtn.textContent = viewAll ? "🃏 Card View" : "☰ View All";
+
+      if (viewAll) {
+        document.getElementById("singleCardMode")?.classList.add("hidden");
+        document.getElementById("allCardsMode")?.classList.remove("hidden");
+        const counterEl = document.getElementById("cardCounter");
+        if (counterEl) counterEl.textContent = `${activeSectionList.length} total`;
+        await renderAllPhrases();
+      } else {
+        document.getElementById("singleCardMode")?.classList.remove("hidden");
+        document.getElementById("allCardsMode")?.classList.add("hidden");
+        await renderFlashcard();
+      }
+    }
+
+    async function renderFlashcard() {
+      const lang = LANGUAGES[langIndex];
+      const counterEl = document.getElementById("cardCounter");
+      const enEl = document.getElementById("enText");
+      const trEl = document.getElementById("targetText");
+
+      if (!activeSectionList.length) {
+        if (counterEl) counterEl.textContent = "0 / 0";
+        if (enEl) enEl.textContent = "No phrases in this section yet.";
+        if (trEl) trEl.textContent = "No translation available.";
+        return;
+      }
+
+      if (currentIndex >= activeSectionList.length) currentIndex = activeSectionList.length - 1;
+      if (currentIndex < 0) currentIndex = 0;
+
+      const card = activeSectionList[currentIndex];
+      if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${activeSectionList.length}`;
+      if (enEl) enEl.textContent = card.en;
+
+      if (!card.translations[lang.code]) {
+        if (trEl) trEl.textContent = "Translating...";
+        card.translations[lang.code] = await translateLive(card.en, lang.code);
+      }
+      if (trEl) trEl.textContent = card.translations[lang.code];
+    }
+
+    async function renderAllPhrases() {
+      const lang = LANGUAGES[langIndex];
+      const container = document.getElementById("allCardsMode");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (!activeSectionList.length) {
+        container.innerHTML = `<div class="all-item">No phrases in this section yet.</div>`;
+        return;
+      }
+
+      await Promise.all(
+        activeSectionList.map(async (card) => {
+          if (!card.translations[lang.code]) {
+            card.translations[lang.code] = await translateLive(card.en, lang.code);
+          }
+        })
+      );
+
+      activeSectionList.forEach((card) => {
+        const item = document.createElement("div");
+        item.className = "all-item";
+
+        const enDiv = document.createElement("div");
+        enDiv.className = "all-en";
+        enDiv.textContent = `🇬🇧 ${card.en}`;
+
+        const trDiv = document.createElement("div");
+        trDiv.className = "all-tr";
+        trDiv.textContent = `${lang.label}: ${card.translations[lang.code]}`;
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className = "btn btn-success btn-sm";
+        listenBtn.textContent = "🔊 Listen";
+        listenBtn.addEventListener("click", () => speakText(card.translations[lang.code]));
+
+        item.appendChild(enDiv);
+        item.appendChild(trDiv);
+        item.appendChild(listenBtn);
+        container.appendChild(item);
+      });
+    }
+
+    function getVoiceForCurrentLang() {
+      if (!("speechSynthesis" in window)) return null;
+      const prefix = LANGUAGES[langIndex].speechPrefix.toLowerCase();
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+    }
+
+    function speakText(text) {
+      const lang = LANGUAGES[langIndex];
+      if (!text) return;
+
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceModal")?.classList.add("open");
+        return;
+      }
+
+      const voice = getVoiceForCurrentLang();
+      if (!voice) {
+        document.getElementById("voiceModal")?.classList.add("open");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = voice.lang || lang.defaultLang;
+      utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakTargetPhrase() {
+      const lang = LANGUAGES[langIndex];
+      const card = activeSectionList[currentIndex];
+      speakText(card?.translations?.[lang.code]);
+    }
+
+    document.getElementById("backBtn")?.addEventListener("click", renderHome);
+    document.getElementById("reloadPhrasesBtn")?.addEventListener("click", () => {
+      translationCache.clear();
+      loadPhrasesFromTxt();
+    });
+    document.getElementById("prevBtn")?.addEventListener("click", () => {
+      currentIndex -= 1;
+      renderFlashcard();
+    });
+    document.getElementById("nextBtn")?.addEventListener("click", () => {
+      currentIndex += 1;
+      renderFlashcard();
+    });
+    document.getElementById("changeLangBtn")?.addEventListener("click", () => {
+      langIndex = (langIndex + 1) % LANGUAGES.length;
+      renderSectionView();
+    });
+    document.getElementById("viewAllBtn")?.addEventListener("click", () => {
+      viewAll = !viewAll;
+      renderSectionView();
+    });
+    document.getElementById("listenBtn")?.addEventListener("click", speakTargetPhrase);
+
+    const flashcardEl = document.getElementById("flashcardBox");
+    flashcardEl?.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    flashcardEl?.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 45) {
+        currentIndex += dx < 0 ? 1 : -1;
+        renderFlashcard();
+      }
+    }, { passive: true });
+
+    document.getElementById("tabAndroid")?.addEventListener("click", () => {
+      document.getElementById("tabAndroid")?.classList.add("btn-primary");
+      document.getElementById("tabIphone")?.classList.remove("btn-primary");
+      document.getElementById("guideAndroid")?.classList.remove("hidden");
+      document.getElementById("guideIphone")?.classList.add("hidden");
+    });
+
+    document.getElementById("tabIphone")?.addEventListener("click", () => {
+      document.getElementById("tabIphone")?.classList.add("btn-primary");
+      document.getElementById("tabAndroid")?.classList.remove("btn-primary");
+      document.getElementById("guideIphone")?.classList.remove("hidden");
+      document.getElementById("guideAndroid")?.classList.add("hidden");
+    });
+
+    document.getElementById("recheckVoiceBtn")?.addEventListener("click", () => {
+      if (getVoiceForCurrentLang()) {
+        document.getElementById("voiceModal")?.classList.remove("open");
+        speakTargetPhrase();
+      }
+    });
+
+    document.getElementById("closeVoiceModalBtn")?.addEventListener("click", () => {
+      document.getElementById("voiceModal")?.classList.remove("open");
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        if (getVoiceForCurrentLang()) {
+          document.getElementById("voiceModal")?.classList.remove("open");
+        }
+      });
+    }
+
+    phrasesBySection = parseEnglishPhrasesText(FALLBACK_TEXT);
+    renderHome();
+    loadPhrasesFromTxt();
+  </script>
+</body>
+</html>
