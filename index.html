@@ -81,11 +81,16 @@
       color: #0b2545;
       border: 2px solid #bae6fd;
       border-radius: 18px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       font-weight: 700;
-      font-size: 1.04rem;
-      line-height: 1.38;
+      font-size: 1rem;
+      line-height: 1.32;
       width: 100%;
+      height: 84px;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(5, 32, 58, 0.28);
     }
@@ -285,62 +290,4 @@
           const sep = STAN_TXT_URL.includes("?") ? "&" : "?";
           const res = await fetch(`${STAN_TXT_URL}${sep}v=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const lines = (await res.text())
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l && !l.startsWith("#"));
-          if (lines.length) {
-            stanLines = lines;
-            stanIndex = Math.floor(Math.random() * stanLines.length);
-          }
-        } catch (_) {
-          stanLines = ["Welcome to Stan's Tours in Sestriere."];
-          stanIndex = 0;
-        } finally {
-          showStanQuote(stanIndex);
-          resetQuoteTimer();
-        }
-      }
-
-      function updateFullscreenIcon() {
-        const btn = document.getElementById("fullscreenBtn");
-        if (!btn) return;
-        const isFull = Boolean(document.fullscreenElement);
-        btn.textContent = isFull ? "✕" : "⛶";
-        btn.setAttribute("aria-label", isFull ? "Exit fullscreen" : "Full Screen");
-        btn.setAttribute("title", isFull ? "Exit fullscreen" : "Full Screen");
-      }
-
-      async function toggleFullScreen() {
-        try {
-          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            await document.documentElement.requestFullscreen();
-          } else if (document.fullscreenElement && document.exitFullscreen) {
-            await document.exitFullscreen();
-          }
-        } catch (_) {}
-        updateFullscreenIcon();
-      }
-
-      const bubbleEl = document.getElementById("stanBubble");
-      if (bubbleEl) {
-        bubbleEl.addEventListener("click", nextStanQuote);
-        bubbleEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            nextStanQuote();
-          }
-        });
-      }
-
-      const fsBtn = document.getElementById("fullscreenBtn");
-      if (fsBtn) fsBtn.addEventListener("click", toggleFullScreen);
-      document.addEventListener("fullscreenchange", updateFullscreenIcon);
-
-      configureAppLinks();
-      updateFullscreenIcon();
-      loadStanBubble();
-    })();
-  </script>
-</body>
-</html>
+          const lines
