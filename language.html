@@ -193,12 +193,6 @@
       margin-top: 12px;
     }
 
-    .status-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -269,7 +263,6 @@
       </div>
 
       <div id="sectionsGrid" class="sections-grid"></div>
-      <div id="loadStatus" class="status-note">Loading phrases...</div>
     </section>
 
     <section id="sectionView" class="hidden">
@@ -427,8 +420,6 @@
     }
 
     async function loadPhrasesFromTxt() {
-      const statusEl = document.getElementById("loadStatus");
-      statusEl.textContent = "Loading phrases...";
       await loadStanBubble();
 
       try {
@@ -437,13 +428,9 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         phrasesBySection = parseEnglishPhrasesText(text);
-
-        const total = SECTIONS.reduce((sum, s) => sum + phrasesBySection[s].length, 0);
-        statusEl.textContent = `${total} phrase${total === 1 ? "" : "s"} ready.`;
         renderHome();
         if (currentSection) await renderFlashcard();
       } catch (_) {
-        statusEl.textContent = "Could not load phrases.";
         renderHome();
       }
     }
@@ -486,7 +473,7 @@
         document.getElementById("sectionTitle").textContent = currentSection;
         document.getElementById("cardCounter").textContent = "0 / 0";
         document.getElementById("enText").textContent = "No phrases in this section yet.";
-        document.getElementById("targetText").textContent = "Add lines to phrases.txt";
+        document.getElementById("targetText").textContent = "No translation available.";
         return;
       }
 
