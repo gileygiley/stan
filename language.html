@@ -15,6 +15,7 @@
       --accent-2: #34d399;
       --border: rgba(224, 247, 255, 0.34);
       --radius: 18px;
+      --bubble-font: "Fredoka", "Comic Sans MS", "Trebuchet MS", cursive, sans-serif;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -117,14 +118,15 @@
     }
 
     .bubble {
+      font-family: var(--bubble-font);
       background: #ffffff;
       color: #0b2545;
       border: 2px solid #bae6fd;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px 14px;
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.35;
+      font-weight: 600;
+      font-size: 1.04rem;
+      line-height: 1.38;
       box-shadow: 0 8px 20px rgba(5, 32, 58, 0.25);
     }
 
@@ -180,24 +182,25 @@
     }
 
     .speech-bubble {
+      font-family: var(--bubble-font);
       background: var(--surface-2);
       border: 1px solid rgba(224, 247, 255, 0.22);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       margin: 10px 0;
     }
 
     .bubble-label {
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .phrase-text {
-      font-size: 1.2rem;
-      font-weight: 700;
-      line-height: 1.35;
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.38;
     }
 
     .actions-row {
@@ -215,24 +218,25 @@
     }
 
     .all-item {
+      font-family: var(--bubble-font);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 18px;
       padding: 14px;
       backdrop-filter: blur(8px);
     }
 
     .all-en {
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 500;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
     .all-tr {
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.35;
+      font-size: 1.18rem;
+      font-weight: 600;
+      line-height: 1.38;
       margin-bottom: 8px;
     }
 
