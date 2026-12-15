@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Stan's Tours — Itinerary</title>
+  <title>Stan's Tours</title>
   <style>
     :root {
       --bg: #0c2d48;
       --surface: rgba(14, 68, 108, 0.84);
-      --surface-2: rgba(24, 104, 156, 0.9);
+      --surface-2: rgba(29, 112, 162, 0.88);
       --text: #ffffff;
       --muted: #d8f3ff;
       --accent: #38e8ff;
@@ -33,7 +33,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+      padding: calc(16px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
     }
 
     .app {
@@ -41,54 +41,25 @@
       margin: 0 auto;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      min-height: 48px;
-    }
-
-    .btn {
-      min-height: 44px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      backdrop-filter: blur(8px);
-    }
-
-    .card {
+    .hero {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 10px 22px rgba(5, 32, 58, 0.28);
-    }
-
-    .profile-header {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      text-align: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 24px rgba(5, 32, 58, 0.32);
     }
 
     .stan-avatar {
-      width: 92px;
-      height: 92px;
-      border-radius: 16px;
+      width: 128px;
+      height: 128px;
+      border-radius: 18px;
       background: #0b2239;
       border: 2px solid var(--accent);
       overflow: hidden;
@@ -103,147 +74,192 @@
       color: #0b2545;
       border: 2px solid #bae6fd;
       border-radius: 18px;
-      padding: 10px 12px;
+      padding: 8px 14px;
       font-weight: 700;
-      font-size: 0.96rem;
-      line-height: 1.35;
-      margin-top: 6px;
-      box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
+      font-size: 1rem;
+      line-height: 1.28;
+      width: 100%;
+      height: 84px;
+      overflow-y: auto;
+      display: block;
+      align-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(5, 32, 58, 0.28);
     }
 
-    .itinerary-list {
+    .bubble:active {
+      transform: scale(0.99);
+    }
+
+    .bubble-status {
+      font-size: 0.72rem;
+      color: #fde68a;
+      margin-top: -6px;
+      display: none;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      color: var(--text);
+      text-decoration: none;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 18px rgba(5, 32, 58, 0.25);
     }
 
-    .day-card {
-      background: var(--surface-2);
-      border: 1px solid rgba(224, 247, 255, 0.24);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .menu-card:active {
+      transform: scale(0.98);
     }
 
-    .day-header {
+    .menu-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .menu-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .footer-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-top: 12px;
     }
 
-    .day-title {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .day-detail {
-      font-size: 0.9rem;
+    .btn {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       color: var(--text);
-      line-height: 1.35;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-app {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .btn-icon {
+      width: 48px;
+      min-width: 48px;
+      padding: 10px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <a class="btn" href="index.html">← Home</a>
-      <a class="btn" href="snow.html">🌨️ Snow</a>
-    </div>
+    <section class="hero">
+      <div class="stan-avatar" aria-label="Stan profile picture">
+        <svg viewBox="0 0 140 140" width="124" height="124" role="img" aria-label="Stan wearing green ski goggles">
+          <rect width="140" height="140" fill="#0b2239" />
+          <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
+          <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+          <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+          <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
+          <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
+          <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+          <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+          <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+          <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+          <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+        </svg>
+      </div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for next quote">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="bubbleStatus" class="bubble-status"></div>
+    </section>
 
-    <section class="card">
-      <div class="profile-header">
-        <div class="stan-avatar" aria-label="Stan profile picture">
-          <svg viewBox="0 0 140 140" width="88" height="88" role="img" aria-label="Stan wearing green ski goggles">
-            <rect width="140" height="140" fill="#0b2239" />
-            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
-            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
-            <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
-            <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
-            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
-            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
-            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
-            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
-            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
-            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
-            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
-          </svg>
-        </div>
+    <nav class="menu-grid" aria-label="Main menu">
+      <a class="menu-card" href="itinerary.html">
         <div>
-          <h1 style="margin:0; font-size:1.35rem;">Sestriere Itinerary</h1>
-          <div class="bubble">Sat 26 Dec – Sun 3 Jan trip plan.</div>
+          <div class="menu-title">❄️ Itinerary</div>
+          <div class="menu-sub">Sat 26 Dec – Sun 3 Jan schedule</div>
         </div>
-      </div>
-    </section>
+        <span aria-hidden="true">→</span>
+      </a>
 
-    <section class="card">
-      <div class="itinerary-list">
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sat 26 Dec</span>
-          </div>
-          <div class="day-detail">Arrival &amp; Sestriere check-in</div>
-        </article>
+      <a class="menu-card" href="language.html">
+        <div>
+          <div class="menu-title">🎿 Lingo</div>
+          <div class="menu-sub">Italian, French &amp; German flashcards</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
 
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sun 27 Dec</span>
-          </div>
-          <div class="day-detail">Flight day &amp; resort settle-in</div>
-        </article>
+      <a class="menu-card" href="snow.html">
+        <div>
+          <div class="menu-title">🌨️ Snow</div>
+          <div class="menu-sub">Sestriere weather &amp; snow depths</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
 
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Mon 28 Dec</span>
-          </div>
-          <div class="day-detail">Via Lattea warm-up &amp; Sestriere runs</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Tue 29 Dec</span>
-          </div>
-          <div class="day-detail">Ski day across Sestriere &amp; Sauze d'Oulx</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Wed 30 Dec</span>
-          </div>
-          <div class="day-detail">Mountain tour via Sansicario &amp; Cesana</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Thu 31 Dec</span>
-          </div>
-          <div class="day-detail">New Year's Eve skiing &amp; celebrations</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Fri 1 Jan</span>
-          </div>
-          <div class="day-detail">New Year's Day slopes &amp; relaxation</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sat 2 Jan</span>
-          </div>
-          <div class="day-detail">Return flight &amp; travel day</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sun 3 Jan</span>
-          </div>
-          <div class="day-detail">Trip wrap-up</div>
-        </article>
-      </div>
-    </section>
+    <div class="footer-actions">
+      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full Screen" title="Full Screen">⛶</button>
+    </div>
   </div>
-</body>
-</html>
+
+  <script>
+    (function () {
+      const STAN_TXT_CANDIDATES = ["stan_text.txt", "Stan_text.txt"];
+      const QUOTE_INTERVAL_MS = 15000;
+
+      const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
+      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+
+      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
+      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+
+      const DEFAULT_STAN_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for the next Stan tip."
+      ];
+
+      let stanLines = [...DEFAULT_STAN_LINES];
+      let hasLoadedTxt = false;
+      let stanIndex = 0;
+      let quoteTimer = null;
+
+      function setStatusNote(msg) {
+        const el = document.getElementById("bubbleStatus");
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
