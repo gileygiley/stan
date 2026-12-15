@@ -124,23 +124,11 @@
       padding: 12px 14px;
     }
 
-    .day-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
     .day-title {
       font-size: 1rem;
       font-weight: 800;
       color: var(--accent);
-    }
-
-    .flight-badge {
-      font-size: 1.05rem;
-      line-height: 1;
+      margin-bottom: 4px;
     }
 
     .day-detail {
@@ -154,7 +142,7 @@
   <div class="app">
     <div class="topbar">
       <a class="btn" href="index.html">← Home</a>
-      <a class="btn" href="snow.html">🌨️ Snow</a>
+      <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
     </div>
 
     <section class="card">
@@ -184,73 +172,87 @@
     </section>
 
     <section class="card">
-      <div class="itinerary-list">
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sat 26 Dec</span>
-          </div>
-          <div class="day-detail">Arrival &amp; Sestriere check-in</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sun 27 Dec</span>
-            <span class="flight-badge" role="img" aria-label="Flight">✈️</span>
-          </div>
-          <div class="day-detail">Flight day &amp; resort settle-in</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Mon 28 Dec</span>
-          </div>
-          <div class="day-detail">Via Lattea warm-up &amp; Sestriere runs</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Tue 29 Dec</span>
-          </div>
-          <div class="day-detail">Ski day across Sestriere &amp; Sauze d'Oulx</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Wed 30 Dec</span>
-          </div>
-          <div class="day-detail">Mountain tour via Sansicario &amp; Cesana</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Thu 31 Dec</span>
-          </div>
-          <div class="day-detail">New Year's Eve skiing &amp; celebrations</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Fri 1 Jan</span>
-          </div>
-          <div class="day-detail">New Year's Day slopes &amp; relaxation</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sat 2 Jan</span>
-            <span class="flight-badge" role="img" aria-label="Flight">✈️</span>
-          </div>
-          <div class="day-detail">Return flight &amp; travel day</div>
-        </article>
-
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-title">Sun 3 Jan</span>
-          </div>
-          <div class="day-detail">Trip wrap-up</div>
-        </article>
-      </div>
+      <div id="itineraryList" class="itinerary-list"></div>
     </section>
   </div>
+
+  <script>
+    (function () {
+      const ITINERARY_TXT_URL = "itinerary.txt";
+
+      const FALLBACK_ITEMS = [
+        { day: "Sat 26 Dec", detail: "Arrival & Sestriere check-in" },
+        { day: "Sun 27 Dec", detail: "Flight day & resort settle-in" },
+        { day: "Mon 28 Dec", detail: "Via Lattea warm-up & Sestriere runs" },
+        { day: "Tue 29 Dec", detail: "Ski day across Sestriere & Sauze d'Oulx" },
+        { day: "Wed 30 Dec", detail: "Mountain tour via Sansicario & Cesana" },
+        { day: "Thu 31 Dec", detail: "New Year's Eve skiing & celebrations" },
+        { day: "Fri 1 Jan", detail: "New Year's Day slopes & relaxation" },
+        { day: "Sat 2 Jan", detail: "Return flight & travel day" },
+        { day: "Sun 3 Jan", detail: "Trip wrap-up" }
+      ];
+
+      function renderItems(items) {
+        const listEl = document.getElementById("itineraryList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+        items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "day-card";
+          card.innerHTML = `
+            <div class="day-title">${item.day}</div>
+            <div class="day-detail">${item.detail}</div>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      function parseItineraryText(raw) {
+        const lines = raw
+          .replace(/^\uFEFF/, "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"));
+
+        const parsed = [];
+        lines.forEach((line) => {
+          const sepIndex = line.indexOf("|");
+          if (sepIndex !== -1) {
+            const day = line.slice(0, sepIndex).trim();
+            const detail = line.slice(sepIndex + 1).trim();
+            if (day || detail) {
+              parsed.push({ day: day || "Day", detail: detail || "" });
+            }
+          } else {
+            parsed.push({ day: line, detail: "" });
+          }
+        });
+        return parsed;
+      }
+
+      async function loadItinerary() {
+        try {
+          const url = new URL(ITINERARY_TXT_URL, window.location.href);
+          url.searchParams.set("v", String(Date.now()));
+          const res = await fetch(url.toString());
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (/^\s*<!DOCTYPE|^\s*<html/i.test(text)) {
+            throw new Error("Received HTML instead of text");
+          }
+          const items = parseItineraryText(text);
+          renderItems(items.length ? items : FALLBACK_ITEMS);
+        } catch (_) {
+          renderItems(FALLBACK_ITEMS);
+        }
+      }
+
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.addEventListener("click", loadItinerary);
+
+      renderItems(FALLBACK_ITEMS);
+      loadItinerary();
+    })();
+  </script>
 </body>
 </html>
