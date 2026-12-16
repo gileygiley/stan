@@ -171,6 +171,10 @@
       transform: scale(0.99);
     }
 
+    .cam-link.is-hidden {
+      display: none;
+    }
+
     .cam-title {
       font-size: 0.96rem;
       font-weight: 700;
@@ -187,10 +191,6 @@
       font-weight: 800;
       color: var(--accent);
       white-space: nowrap;
-    }
-
-    .hidden {
-      display: none !important;
     }
   </style>
 </head>
@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 id="camHeading" style="margin:0; font-size:1.35rem;">Sestriere Webcams</h1>
-          <div id="camBubble" class="bubble">Tap any webcam link below to view the live feed.</div>
+          <div id="camBubble" class="bubble">Sestriere cams — Borgata, Fraiteve, Banchetta &amp; slopes.</div>
         </div>
       </div>
 
@@ -241,7 +241,7 @@
     </section>
 
     <section class="card">
-      <h2 id="camListHeading" style="margin:0 0 8px; font-size:1.1rem;">Via Lattea Webcams</h2>
+      <h2 id="camListHeading" style="margin:0 0 8px; font-size:1.1rem;">Sestriere Webcams</h2>
       <div class="apology-note">
         Sorry—live webcam previews cannot be displayed here due to technical restrictions set by the webcam owners. Tap any link below to open the webcam directly.
       </div>
@@ -316,16 +316,49 @@
 
   <script>
     (function () {
-      try {
-        var buttons = document.querySelectorAll(".resort-btn");
-        var links = document.querySelectorAll(".cam-link");
+      var BUBBLES = {
+        sestriere: "Sestriere cams — Borgata, Fraiteve, Banchetta & slopes.",
+        sauze: "Sauze d'Oulx cams — Monte Triplex & Monte Fraiteve.",
+        sansicario: "Sansicario cams — Roccia Rotonda & Monte Fraiteve.",
+        cesana: "Cesana cams — Colle Bercia & Roccia Rotonda above the valley.",
+        claviere: "Claviere cam — Colle Bercia near the French border.",
+        montgenevre: "Montgenevre cams — Front de Neige, Col & summits.",
+        pragelato: "Pragelato cam — Area Banchetta overlooking the valley."
+      };
+
+      function applyFilter(resortId) {
+        var switcher = document.getElementById("resortSwitcher");
+        var links = document.querySelectorAll("#camsList .cam-link");
         var heading = document.getElementById("camHeading");
         var listHeading = document.getElementById("camListHeading");
+        var bubble = document.getElementById("camBubble");
 
-        function filterResort(resortId) {
+        if (switcher) {
+          var buttons = switcher.querySelectorAll(".resort-btn");
           for (var i = 0; i < buttons.length; i++) {
-            var b = buttons[i];
-            if (b.getAttribute("data-resort") === resortId) {
-              b.className = "resort-btn active";
-              if (heading) heading.textContent = b.textContent + " Webcams";
-              if (listHeading) listHeading.textContent = b.textContent + "
+            var btn = buttons[i];
+            var isMatch = btn.getAttribute("data-resort") === resortId;
+            btn.classList.toggle("active", isMatch);
+            if (isMatch) {
+              var label = (btn.textContent || "").trim();
+              if (heading) heading.textContent = label + " Webcams";
+              if (listHeading) listHeading.textContent = label + " Webcams";
+            }
+          }
+        }
+
+        if (bubble && BUBBLES[resortId]) {
+          bubble.textContent = BUBBLES[resortId];
+        }
+
+        for (var j = 0; j < links.length; j++) {
+          var link = links[j];
+          var rawList = (link.getAttribute("data-resorts") || "").split(",");
+          var supported = false;
+          for (var k = 0; k < rawList.length; k++) {
+            if (rawList[k].trim() === resortId) {
+              supported = true;
+              break;
+            }
+          }
+          link.classList.toggle("is-
