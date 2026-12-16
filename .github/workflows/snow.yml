@@ -1,1 +1,28 @@
+name: Update snow depths
 
+on:
+  schedule:
+    - cron: "20 5,9,13,17 * * *"   # four times a day (UTC)
+  workflow_dispatch:                 # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/update-snow.mjs
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain snow-depths.json)" ]; then
+            git config user.name "snow-bot"
+            git config user.email "snow-bot@users.noreply.github.com"
+            git add snow-depths.json
+            git commit -m "Update snow depths"
+            git push
+          fi
