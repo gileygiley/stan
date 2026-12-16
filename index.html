@@ -240,4 +240,101 @@
     </nav>
 
     <div class="footer-actions">
-      <a id="whereAreUAppLink" class
+      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full Screen" title="Full Screen">⛶</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAN_TXT_CANDIDATES = ["stan_text.txt", "Stan_text.txt"];
+      const QUOTE_INTERVAL_MS = 15000;
+
+      const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
+      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+
+      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
+      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+
+      const DEFAULT_STAN_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for another Stan line."
+      ];
+
+      let stanLines = [...DEFAULT_STAN_LINES];
+      let currentIndex = -1;
+      let quoteTimer = null;
+
+      function setStatusNote(msg) {
+        const el = document.getElementById("bubbleStatus");
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.style.display = "block";
+        } else {
+          el.textContent = "";
+          el.style.display = "none";
+        }
+      }
+
+      function parseStanLines(rawText) {
+        const text = String(rawText || "");
+        if (text.trim().startsWith("<")) return [];
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith("#"));
+      }
+
+      function pickRandomIndex() {
+        if (stanLines.length <= 1) return 0;
+        let next = Math.floor(Math.random() * stanLines.length);
+        if (next === currentIndex) {
+          next = (next + 1 + Math.floor(Math.random() * (stanLines.length - 1))) % stanLines.length;
+        }
+        return next;
+      }
+
+      function showRandomQuote() {
+        const bubbleEl = document.getElementById("stanBubble");
+        if (!bubbleEl || !stanLines.length) return;
+        currentIndex = pickRandomIndex();
+        bubbleEl.textContent = stanLines[currentIndex];
+      }
+
+      function resetQuoteTimer() {
+        if (quoteTimer) clearInterval(quoteTimer);
+        quoteTimer = setInterval(showRandomQuote, QUOTE_INTERVAL_MS);
+      }
+
+      async function loadStanLines() {
+        for (const candidate of STAN_TXT_CANDIDATES) {
+          try {
+            const sep = candidate.includes("?") ? "&" : "?";
+            const res = await fetch(`${candidate}${sep}v=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) continue;
+            const raw = await res.text();
+            const parsed = parseStanLines(raw);
+            if (parsed.length) {
+              stanLines = parsed;
+              setStatusNote("");
+              showRandomQuote();
+              resetQuoteTimer();
+              return;
+            }
+          } catch (_) {}
+        }
+        setStatusNote("Offline mode — using built-in Stan quotes");
+        showRandomQuote();
+        resetQuoteTimer();
+      }
+
+      function configureStoreLinks() {
+        const ua = navigator.userAgent || "";
+        const isApple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const whereLink = document.getElementById("whereAreUAppLink");
+        const viaLink = document.getElementById("vialatteaAppLink");
+        if (whereLink) whereLink.href = isApple ? WHERE_ARE_U_IOS_URL : WHERE_ARE
