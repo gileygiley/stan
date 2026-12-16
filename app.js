@@ -52,6 +52,7 @@
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
     { id: "plan", href: "itinerary.html", label: "Plan", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
     { id: "snow", href: "snow.html", label: "Snow", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" },
+    { id: "eat", href: "eat.html", label: "Eat", icon: "M6 3v7a2 2 0 002 2v9M10 3v7a2 2 0 01-2 2M8 3v6M17 21V3c-2.2 1.4-3.5 4-3.5 7.5H17" },
     { id: "cams", href: "webcam.html", label: "Cams", icon: "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" },
     { id: "lingo", href: "language.html", label: "Lingo", icon: "M4 5h16v11H9l-5 4z" }
   ];

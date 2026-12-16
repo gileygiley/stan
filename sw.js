@@ -1,7 +1,7 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-tours-v7";
+const CACHE = "stans-tours-v8";
 const SHELL = [
-  "./", "index.html", "itinerary.html", "language.html", "snow.html", "webcam.html",
+  "./", "index.html", "itinerary.html", "language.html", "snow.html", "webcam.html", "eat.html",
   "styles.css", "app.js", "snow-data.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "sestriere.jpeg", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
   "itinerary.txt", "phrases.txt", "stan_text.txt", "translations.json", "snow-depths.json"
