@@ -38,7 +38,7 @@
     (() => {
       const { $, esc } = Stan;
       const CENTRE = { lat: 44.9578, lon: 6.8794, label: "Sestriere centre" };
-      const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+      const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
       const RADII = [1000, 3000, 8000];
       const WANT = 5;
       const CACHE_KEY = "stans-eat-v1";
@@ -68,22 +68,39 @@
 
       // ---------- data ----------
       function query(lat, lon, r) {
-        return `[out:json][timeout:20];(
+        return `[out:json][timeout:25][maxsize:33554432];(
           nwr["amenity"~"^(bar|pub|biergarten)$"]["name"](around:${r},${lat},${lon});
           nwr["amenity"~"^(restaurant|cafe|fast_food|ice_cream)$"]["name"](around:${r},${lat},${lon});
-        );out center tags 200;`;
+        );out center tags 150;`;
       }
+      // Public Overpass servers are often overloaded, so ask all of them at once and use the first good answer.
       async function overpass(lat, lon, r) {
-        let lastErr;
-        for (const base of ENDPOINTS) {
-          const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 14000);
+        const body = "data=" + encodeURIComponent(query(lat, lon, r));
+        const ctrls = [];
+        const attempt = async (base) => {
+          const ctrl = new AbortController();
+          ctrls.push(ctrl);
+          const timer = setTimeout(() => ctrl.abort(), 25000);
+          const host = new URL(base).hostname;
           try {
-            const res = await fetch(base + "?data=" + encodeURIComponent(query(lat, lon, r)), { signal: ctrl.signal });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return (await res.json()).elements || [];
-          } catch (e) { lastErr = e; } finally { clearTimeout(timer); }
+            const res = await fetch(base, { method: "POST", body, signal: ctrl.signal, headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+            if (!res.ok) throw new Error(`${host}: HTTP ${res.status}`);
+            const json = await res.json();
+            if (!json || !Array.isArray(json.elements)) throw new Error(`${host}: bad reply`);
+            if (json.remark && /error|timed out|out of memory/i.test(json.remark) && !json.elements.length) throw new Error(`${host}: ${json.remark.slice(0, 60)}`);
+            return json.elements;
+          } catch (e) {
+            throw new Error(e.name === "AbortError" ? `${host}: timed out` : (e.message.startsWith(host) ? e.message : `${host}: ${e.message}`));
+          } finally { clearTimeout(timer); }
+        };
+        try {
+          const out = await Promise.any(ENDPOINTS.map(attempt));
+          ctrls.forEach((c) => c.abort());
+          return out;
+        } catch (agg) {
+          const e = new Error((agg.errors || [agg]).map((x) => x.message).join(" · "));
+          throw e;
         }
-        throw lastErr;
       }
       function normalise(el) {
         const t = el.tags || {};
@@ -172,10 +189,13 @@
           const keep = [...merged.values()].map((p) => ({ ...p, d: distance(me, p) })).sort((a, b) => a.d - b.d).slice(0, 300).map(({ d, ...p }) => p);
           saveCache(keep);
           render(places, "");
-        } catch (_) {
+        } catch (err) {
           if (my !== seq) return;
           if (cached && cached.places.length) render(cached.places, "⚠️ Couldn't reach the map service. Showing places saved earlier, with distances from where you are now.");
-          else $("#results").innerHTML = '<div class="card"><h2>Can\'t load places 📡</h2><p class="muted">No signal, or the map service is busy. Try again in a moment.</p></div>';
+          else {
+            $("#results").innerHTML = `<div class="card"><h2>Can't load places 📡</h2><p class="muted">No signal, or the free map servers are busy. They're often overloaded, so a retry usually works.</p><button id="retryBtn" class="btn btn-primary" type="button">↻ Try again</button><p class="fine" style="margin:10px 0 0;font-family:monospace">${esc(err.message || "")}</p></div>`;
+            $("#retryBtn").addEventListener("click", () => { Stan.buzz(10); busy = false; search(); });
+          }
         } finally { busy = false; }
       }
 
