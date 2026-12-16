@@ -60,7 +60,8 @@
     const bar = document.createElement("header");
     bar.className = "appbar";
     bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Stan's Tours</span></a>
-      <button id="themeBtn" class="icon-btn" type="button"></button>`;
+      <div class="row"><button id="snowBtn" class="icon-btn" type="button"></button>
+      <button id="themeBtn" class="icon-btn" type="button"></button></div>`;
     app.prepend(bar);
     $("#themeBtn").addEventListener("click", () => { Stan.buzz(10); applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true); });
   }
@@ -73,9 +74,13 @@
   tabbar.addEventListener("click", (e) => { if (e.target.closest(".tab")) Stan.buzz(8); });
   applyTheme(root.dataset.theme || "dark", false);
 
-  // ---------- Snowfall (pauses when hidden, skipped for reduced motion) ----------
+  // ---------- Snowfall (optional: toggle in the top bar; off by default for reduced-motion users) ----------
   Stan.setSnow = () => {};
-  if (!reduceMotion) {
+  let snowPref = null;
+  try { snowPref = localStorage.getItem("stans-snow"); } catch (_) {}
+  let snowOn = snowPref ? snowPref === "on" : !reduceMotion;
+  Stan.setSnowEnabled = () => {};
+  {
     const c = document.createElement("canvas");
     c.className = "snow-canvas";
     c.setAttribute("aria-hidden", "true");
@@ -113,13 +118,38 @@
         if (light) ctx.stroke();
       }
     };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const start = () => { if (snowOn && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    Stan.setSnowEnabled = (on) => {
+      snowOn = on;
+      c.style.display = on ? "" : "none";
+      if (on) start(); else { stop(); ctx.clearRect(0, 0, w, h); }
+    };
     Stan.setSnow = (n, windPush = 0) => { target = Math.max(0, Math.min(140, n)); wind = windPush; };
     resize();
     addEventListener("resize", resize);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-    start();
+    Stan.setSnowEnabled(snowOn);
+  }
+  // Toggle button (top bar)
+  const snowBtn = $("#snowBtn");
+  if (snowBtn) {
+    const paint = () => {
+      snowBtn.textContent = "❄️";
+      snowBtn.style.opacity = snowOn ? "1" : ".45";
+      snowBtn.setAttribute("aria-pressed", snowOn);
+      snowBtn.setAttribute("aria-label", snowOn ? "Turn falling snow off" : "Turn falling snow on");
+      snowBtn.title = snowOn ? "Falling snow: on" : "Falling snow: off";
+    };
+    paint();
+    snowBtn.addEventListener("click", () => {
+      Stan.buzz(10);
+      snowOn = !snowOn;
+      try { localStorage.setItem("stans-snow", snowOn ? "on" : "off"); } catch (_) {}
+      Stan.setSnowEnabled(snowOn);
+      paint();
+      Stan.toast(snowOn ? "Snowfall on ❄️" : "Snowfall off");
+    });
   }
 
   // ---------- Confetti ----------

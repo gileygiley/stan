@@ -149,8 +149,11 @@
           const phrases = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && l.includes("|")).map((l) => l.slice(l.indexOf("|") + 1).trim());
           const day = Math.floor(Date.now() / 864e5);
           const langs = [{ c: "it", n: "🇮🇹 Italiano", v: "it" }, { c: "fr", n: "🇫🇷 Français", v: "fr" }, { c: "de", n: "🇦🇹 Deutsch", v: "de" }];
+          // Italian unless you've picked another language on the Lingo page
+          let li = 0;
+          try { const sv = +localStorage.getItem("stans-lang"); if (sv >= 0 && sv < langs.length) li = sv; } catch (_) {}
           for (let k = 0; k < phrases.length; k++) {
-            const en = phrases[(day + k) % phrases.length], lang = langs[day % 3];
+            const en = phrases[(day + k) % phrases.length], lang = langs[li];
             const text = tr[lang.c] && tr[lang.c][en.toLowerCase()];
             if (!text) continue;
             $("#phraseEn").textContent = en;
