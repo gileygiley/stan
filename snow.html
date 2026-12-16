@@ -13,16 +13,12 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0c2d48;
-      background-image:
-        linear-gradient(rgba(14, 116, 176, 0.42), rgba(9, 44, 78, 0.72)),
-        url("sestriere.jpeg"),
-        url("sestriere.jpg");
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
+      background:
+        linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
+        url("sestriere.jpeg") center / cover fixed no-repeat,
+        #0c2d48;
       color: #ffffff;
-      min-height: 100vh;
+      min-height: 100dvh;
       padding: 16px 14px 28px;
     }
 
@@ -45,7 +41,7 @@
       padding: 8px 14px;
       border-radius: 12px;
       border: 1px solid rgba(224, 247, 255, 0.34);
-      background: rgba(14, 68, 108, 0.9);
+      background: rgba(14, 68, 108, 0.88);
       color: #ffffff;
       font-size: 0.9rem;
       font-weight: 600;
@@ -60,11 +56,11 @@
       min-height: 36px;
       padding: 6px 10px;
       font-size: 0.8rem;
-      background: rgba(24, 104, 156, 0.95);
+      background: rgba(24, 104, 156, 0.92);
     }
 
     .card {
-      background: rgba(14, 68, 108, 0.88);
+      background: rgba(14, 68, 108, 0.86);
       border: 1px solid rgba(224, 247, 255, 0.34);
       border-radius: 18px;
       padding: 16px;
@@ -170,7 +166,6 @@
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
-      list-style: none;
     }
 
     .links-list {
@@ -231,4 +226,83 @@
             <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
             <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
             <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div>
+          <h1 style="margin:0; font-size:1.35rem;">Via Lattea Snow</h1>
+          <div class="bubble">Sestriere &amp; Via Lattea snow depths + live forecast links.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="depth-header">
+          <div style="font-size:0.85rem; font-weight:700; color:#d8f3ff;">
+            Sestriere Base Depth <span class="static-badge">STATIC · 16 DEC 2026</span>
+          </div>
+          <a class="btn btn-sm" href="https://www.vialattea.it/en/snow-report/" target="_blank" rel="noopener noreferrer">Official Report ↗</a>
+        </div>
+        <div class="snow-metrics">
+          <div class="metric"><div class="metric-val">20 cm</div><div class="metric-lbl">Village (Static)</div></div>
+          <div class="metric"><div class="metric-val">30 cm</div><div class="metric-lbl">Mid (Static)</div></div>
+          <div class="metric"><div class="metric-val">40 cm</div><div class="metric-lbl">Top (Static)</div></div>
+        </div>
+      </div>
+
+      <details class="resort-box">
+        <summary>Linked Resorts Static Base Depths (16 Dec 2026)</summary>
+        <div style="margin-top:10px; font-size:0.84rem; line-height:1.5; color:#d8f3ff;">
+          <div><strong>Sauze d'Oulx:</strong> 20 cm Village · 30 cm Mid · 40 cm Top (Static)</div>
+          <div><strong>Sansicario:</strong> 20 cm Village · 30 cm Mid · 40 cm Top (Static)</div>
+          <div><strong>Cesana:</strong> 20 cm Village · 30 cm Mid · 40 cm Top (Static)</div>
+          <div><strong>Claviere:</strong> 20 cm Village · 30 cm Mid · 40 cm Top (Static)</div>
+          <div><strong>Pragelato:</strong> 20 cm Village · 30 cm Mid · 40 cm Top (Static)</div>
+          <div><strong>Montgenèvre:</strong> 60 cm Village · 75 cm Mid · 90 cm Top (Static)</div>
+        </div>
+      </details>
+
+      <div class="status-line">Base depths above are static reference figures (last verified 16 Dec 2026). Open the live links below for current mountain forecasts and piste reports.</div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px; font-size:1.1rem;">Live Mountain Forecasts &amp; Reports</h2>
+      <div class="links-list">
+        <a class="forecast-link" href="https://www.vialattea.it/en/snow-report/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="f-day">Via Lattea Official Snow &amp; Lift Report</div>
+            <div class="f-desc">vialattea.it · Open lifts, pistes &amp; official base depths</div>
+          </div>
+          <span class="f-action">Open ↗</span>
+        </a>
+
+        <a class="forecast-link" href="https://www.snow-forecast.com/resorts/Sestriere/6day/mid" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="f-day">Sestriere 6-Day Mountain Forecast</div>
+            <div class="f-desc">snow-forecast.com · Freezing level, wind &amp; snowfall</div>
+          </div>
+          <span class="f-action">Open ↗</span>
+        </a>
+
+        <a class="forecast-link" href="https://www.bergfex.com/sestriere/schneebericht/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="f-day">Bergfex Sestriere / Via Lattea Snow Report</div>
+            <div class="f-desc">bergfex.com · Daily snow depths &amp; 9-day forecast</div>
+          </div>
+          <span class="f-action">Open ↗</span>
+        </a>
+
+        <a class="forecast-link" href="https://montgenevre.com/hiver/en-direct/ouverture-des-pistes" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="f-day">Montgenèvre Live Piste &amp; Snow Report</div>
+            <div class="f-desc">montgenevre.com · French side lift &amp; snow status</div>
+          </div>
+          <span class="f-action">Open ↗</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
