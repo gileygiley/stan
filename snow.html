@@ -228,7 +228,7 @@
   <div class="app">
     <div class="topbar">
       <a class="btn" href="index.html">← Home</a>
-      <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
+      <button id="refreshBtn" class="btn" type="button" onclick="loadLiveWeather()">↻ Refresh</button>
     </div>
 
     <section class="card">
@@ -260,44 +260,7 @@
 
       <div style="margin-top:14px;">
         <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Via Lattea Ski Links from Sestriere</div>
-        <div id="resortSwitcher" class="resort-switch-grid"></div>
-      </div>
-
-      <div style="margin-top:14px;">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">
-          Snow Depth (Village / Mid / Top) <span id="depthBadge" class="mode-badge">OPEN-METEO</span>
-        </div>
-        <div class="snow-metrics">
-          <div class="metric">
-            <div id="resortDepth" class="metric-val">—</div>
-            <div id="resortDepthLbl" class="metric-lbl">Village</div>
-          </div>
-          <div class="metric">
-            <div id="midDepth" class="metric-val">—</div>
-            <div id="midDepthLbl" class="metric-lbl">Mid</div>
-          </div>
-          <div class="metric">
-            <div id="topDepth" class="metric-val">—</div>
-            <div id="topDepthLbl" class="metric-lbl">Top</div>
-          </div>
-        </div>
-        <div id="depthSourceNote" class="status-line">Querying Open-Meteo hourly snowpack at village, mid, and summit elevations…</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 id="forecastHeading" style="margin:0 0 10px; font-size:1.1rem;">Sestriere Live Forecast</h2>
-      <div id="forecastList" class="forecast-list"></div>
-    </section>
-  </div>
-
-  <script>
-    (function () {
-      const RESORTS = [
-        {
-          id: "sestriere",
-          name: "Sestriere",
-          note: "Sestriere (2,035 m) — live weather & snowpack.",
-          points: {
-            village: { lat: 44.9569, lon: 6.8794, elev: 2035, fallback: "20 cm" },
-            mid:     { lat: 44.9
+        <div id="resortSwitcher" class="resort-switch-grid">
+          <button type="button" class="resort-btn active" data-resort="sestriere" onclick="selectResort('sestriere')">Sestriere</button>
+          <button type="button" class="resort-btn" data-resort="sauze" onclick="selectResort('sauze')">Sauze d'Oulx</button>
+          <button type="button" class="resort-btn" data-resort="sansicario" onclick="selectResort('sansicario')">
