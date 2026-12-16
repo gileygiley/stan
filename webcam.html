@@ -29,7 +29,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
         linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
-        url("sestriere.jpeg") center / cover fixed no-repeat,
+        url("sestriere.jpg") center / cover fixed no-repeat,
         var(--bg);
       color: var(--text);
       min-height: 100dvh;
@@ -147,15 +147,9 @@
       border: 1px solid rgba(224, 247, 255, 0.25);
       border-radius: 14px;
       overflow: hidden;
-      cursor: pointer;
       text-align: left;
-      padding: 0;
       color: var(--text);
       width: 100%;
-    }
-
-    .cam-card:active {
-      transform: scale(0.99);
     }
 
     .cam-preview-wrap {
@@ -164,30 +158,37 @@
       aspect-ratio: 16 / 9;
       background: #081d30;
       overflow: hidden;
+      cursor: pointer;
     }
 
-    .cam-img {
+    .cam-backdrop {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      filter: brightness(0.75);
     }
 
-    .cam-fallback-note {
+    .cam-overlay-badge {
       position: absolute;
       inset: 0;
-      display: none;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       padding: 12px;
       text-align: center;
-      font-size: 0.84rem;
-      color: var(--muted);
-      background: rgba(8, 29, 48, 0.85);
+      background: rgba(6, 26, 44, 0.45);
     }
 
-    .cam-card.is-fallback .cam-fallback-note {
-      display: flex;
+    .cam-pill {
+      background: var(--accent);
+      color: #05263b;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
     }
 
     .cam-meta {
@@ -209,11 +210,11 @@
       margin-top: 2px;
     }
 
-    .cam-expand-hint {
+    .cam-open-btn {
+      min-height: 36px;
+      padding: 6px 10px;
       font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      white-space: nowrap;
+      border-radius: 10px;
     }
 
     .fullscreen-modal {
@@ -253,15 +254,21 @@
       background: #081d30;
       border: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 16px;
+      text-align: center;
+      gap: 12px;
     }
 
-    .modal-img {
+    .modal-frame {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      display: block;
+      border: 0;
+      flex: 1;
+      border-radius: 10px;
+      background: #081d30;
     }
 
     .modal-actions {
@@ -276,7 +283,7 @@
   <div class="app">
     <div class="topbar">
       <a class="btn" href="index.html">← Home</a>
-      <button id="refreshCamsBtn" class="btn" type="button">↻ Refresh</button>
+      <a class="btn" href="snow.html">🌨️ Snow</a>
     </div>
 
     <section class="card">
@@ -300,7 +307,7 @@
         </div>
         <div>
           <h1 id="camHeading" style="margin:0; font-size:1.35rem;">Sestriere Webcams</h1>
-          <div id="camBubble" class="bubble">Tap any webcam preview to view it full screen.</div>
+          <div id="camBubble" class="bubble">Tap any webcam card to open full screen.</div>
         </div>
       </div>
 
@@ -311,7 +318,7 @@
     </section>
 
     <section class="card">
-      <h2 id="camListHeading" style="margin:0 0 10px; font-size:1.1rem;">Sestriere Live Previews</h2>
+      <h2 id="camListHeading" style="margin:0 0 10px; font-size:1.1rem;">Sestriere Webcams</h2>
       <div id="camsGrid" class="cams-grid"></div>
     </section>
   </div>
@@ -322,11 +329,16 @@
       <button id="closeModalBtn" class="btn" type="button">✕ Close</button>
     </div>
     <div id="modalStage" class="modal-stage">
-      <img id="modalCamImg" class="modal-img" alt="Full screen webcam view" />
+      <iframe id="modalFrame" class="modal-frame" title="Live Webcam Feed" loading="lazy"></iframe>
+      <div id="modalFallbackBox" style="display:none; flex-direction:column; align-items:center; gap:10px;">
+        <div style="font-size:0.95rem; font-weight:700;">External webcam blocks embedded preview</div>
+        <div style="font-size:0.84rem; color:var(--muted);">Tap below to open the live webcam directly in your browser.</div>
+        <a id="modalDirectBtn" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Live Webcam ↗</a>
+      </div>
     </div>
     <div class="modal-actions">
       <span id="modalCamSource" style="font-size:0.8rem; color:var(--muted);"></span>
-      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Source ↗</a>
+      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Live Cam ↗</a>
     </div>
   </div>
 
@@ -336,115 +348,130 @@
         {
           id: "sestriere",
           name: "Sestriere",
-          bubble: "Sestriere cams — Borgata, Fraiteve, and Sises views.",
+          bubble: "Sestriere cams — Borgata, Fraiteve, Banchetta & Roccia Rotonda.",
           cams: [
             {
-              title: "Sestriere — Borgata & Slopes",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/sestriere1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Sestriere — Via Lattea Official Cams",
+              sub: "vialattea.it",
+              url: "https://www.vialattea.it/webcam/"
             },
             {
-              title: "Sestriere — Sises / Banchetta",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/sestriere2.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Sestriere — OnTheSnow Live Cams",
+              sub: "Area Banchetta, Roccia Rotonda & Tappeti Jolly",
+              url: "https://www.onthesnow.co.uk/piemonte/sestriere/webcams"
+            },
+            {
+              title: "Sestriere — Skiresort Webcam Directory",
+              sub: "Via Lattea slope & summit views",
+              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
             }
           ]
         },
         {
           id: "sauze",
           name: "Sauze d'Oulx",
-          bubble: "Sauze d'Oulx cams — Sportinia and mountain bowls.",
+          bubble: "Sauze d'Oulx cams — Sportinia and mountain slopes.",
           cams: [
             {
-              title: "Sauze d'Oulx — Sportinia",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/sauze1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Sauze d'Oulx — Local Webcams",
+              sub: "sauzedoulx.net",
+              url: "https://sauzedoulx.net/en/webcams/"
             },
             {
-              title: "Sauze d'Oulx — Village & Slopes",
-              sub: "Sauze d'Oulx Webcam",
-              img: "https://sauzedoulx.net/webcam/sauze.jpg",
-              sourceUrl: "https://sauzedoulx.net/webcam/"
+              title: "Sauze d'Oulx — OnTheSnow Live Cams",
+              sub: "onthesnow.co.uk",
+              url: "https://www.onthesnow.co.uk/piemonte/sauze-doulx/webcams"
             }
           ]
         },
         {
           id: "sansicario",
           name: "Sansicario",
-          bubble: "Sansicario cams — high alpine links across the valley.",
+          bubble: "Sansicario cams — high alpine links across Via Lattea.",
           cams: [
             {
-              title: "Sansicario — Fraiteve / Slopes",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/sansicario1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Via Lattea — Sansicario & Fraiteve Cams",
+              sub: "vialattea.it",
+              url: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Via Lattea — Skiresort Cams",
+              sub: "skiresort.it",
+              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
             }
           ]
         },
         {
           id: "cesana",
           name: "Cesana",
-          bubble: "Cesana cam — valley junction toward Sestriere and Claviere.",
+          bubble: "Cesana cam — valley link toward Sestriere and Claviere.",
           cams: [
             {
-              title: "Cesana Torinese — Valley Link",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/cesana1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Cesana Torinese — Via Lattea Cams",
+              sub: "vialattea.it",
+              url: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Cesana Torinese — Skiresort Cams",
+              sub: "skiresort.it",
+              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
             }
           ]
         },
         {
           id: "claviere",
           name: "Claviere",
-          bubble: "Claviere cam — border slopes heading toward France.",
+          bubble: "Claviere cam — right on the border toward Montgenèvre.",
           cams: [
             {
-              title: "Claviere — Border Slopes",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/claviere1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Claviere — Via Lattea Cams",
+              sub: "vialattea.it",
+              url: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Claviere — Skiresort Cams",
+              sub: "skiresort.it",
+              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
             }
           ]
         },
         {
           id: "montgenevre",
           name: "Montgenèvre",
-          bubble: "Montgenèvre cam — French side across the border.",
+          bubble: "Montgenèvre cams — Front de Neige, Col & summits on the French side.",
           cams: [
             {
-              title: "Montgenèvre — Slopes & Village",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/monginevro1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Montgenèvre — Official Tourism Webcams",
+              sub: "go-montgenevre.com",
+              url: "https://www.go-montgenevre.com/fr/montgenevre/webcam"
+            },
+            {
+              title: "Montgenèvre — Skipass Live Webcams",
+              sub: "Front de Neige, Col & Rocher de l'Aigle",
+              url: "https://skipass.montgenevre.com/en/webcams"
             }
           ]
         },
         {
           id: "pragelato",
           name: "Pragelato",
-          bubble: "Pragelato cam — panoramic runs over the valley.",
+          bubble: "Pragelato cams — slopes and views across the valley.",
           cams: [
             {
-              title: "Pragelato — Ski Area",
-              sub: "Via Lattea Webcam",
-              img: "https://www.vialattea.it/webcam/pragelato1.jpg",
-              sourceUrl: "https://www.vialattea.it/webcam/"
+              title: "Pragelato — Via Lattea Cams",
+              sub: "vialattea.it",
+              url: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Pragelato — Skiresort Cams",
+              sub: "skiresort.it",
+              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
             }
           ]
         }
       ];
 
       let selectedResort = RESORT_CAMS[0];
-      let cacheBuster = Date.now();
-
-      function withCacheBust(url) {
-        const sep = url.includes("?") ? "&" : "?";
-        return `${url}${sep}t=${cacheBuster}`;
-      }
 
       function renderResortButtons() {
         const container = document.getElementById("resortSwitcher");
@@ -461,121 +488,4 @@
       }
 
       function renderCams() {
-        const heading = document.getElementById("camHeading");
-        const bubble = document.getElementById("camBubble");
-        const listHeading = document.getElementById("camListHeading");
-        const grid = document.getElementById("camsGrid");
-
-        if (heading) heading.textContent = `${selectedResort.name} Webcams`;
-        if (bubble) bubble.textContent = selectedResort.bubble;
-        if (listHeading) listHeading.textContent = `${selectedResort.name} Live Previews`;
-        if (!grid) return;
-
-        grid.innerHTML = "";
-        selectedResort.cams.forEach((cam) => {
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "cam-card";
-
-          const wrap = document.createElement("div");
-          wrap.className = "cam-preview-wrap";
-
-          const img = document.createElement("img");
-          img.className = "cam-img";
-          img.alt = cam.title;
-          img.loading = "lazy";
-          img.src = withCacheBust(cam.img);
-
-          const note = document.createElement("div");
-          note.className = "cam-fallback-note";
-          note.textContent = "Preview unavailable — tap to open source or view backdrop";
-
-          img.addEventListener("error", () => {
-            card.classList.add("is-fallback");
-            img.src = "sestriere.jpeg";
-          });
-
-          wrap.appendChild(img);
-          wrap.appendChild(note);
-
-          const meta = document.createElement("div");
-          meta.className = "cam-meta";
-          meta.innerHTML = `
-            <div>
-              <div class="cam-title">${cam.title}</div>
-              <div class="cam-sub">${cam.sub}</div>
-            </div>
-            <span class="cam-expand-hint">Full Screen ⤢</span>
-          `;
-
-          card.appendChild(wrap);
-          card.appendChild(meta);
-          card.addEventListener("click", () => openFullScreenCam(cam));
-          grid.appendChild(card);
-        });
-      }
-
-      async function openFullScreenCam(cam) {
-        const modal = document.getElementById("camModal");
-        const modalTitle = document.getElementById("modalCamTitle");
-        const modalImg = document.getElementById("modalCamImg");
-        const modalSource = document.getElementById("modalCamSource");
-        const sourceLink = document.getElementById("openCamSourceLink");
-
-        if (!modal || !modalImg) return;
-        if (modalTitle) modalTitle.textContent = cam.title;
-        if (modalSource) modalSource.textContent = cam.sub;
-        if (sourceLink) sourceLink.href = cam.sourceUrl;
-
-        modalImg.onerror = () => {
-          modalImg.src = "sestriere.jpeg";
-        };
-        modalImg.src = withCacheBust(cam.img);
-        modal.classList.add("open");
-
-        try {
-          if (!document.fullscreenElement && modal.requestFullscreen) {
-            await modal.requestFullscreen();
-          }
-        } catch (_) {}
-      }
-
-      async function closeFullScreenCam() {
-        const modal = document.getElementById("camModal");
-        if (modal) modal.classList.remove("open");
-        try {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            await document.exitFullscreen();
-          }
-        } catch (_) {}
-      }
-
-      function selectResort(resortId) {
-        const found = RESORT_CAMS.find((r) => r.id === resortId);
-        if (!found) return;
-        selectedResort = found;
-        renderResortButtons();
-        renderCams();
-      }
-
-      function refreshCams() {
-        cacheBuster = Date.now();
-        renderCams();
-      }
-
-      const refreshBtn = document.getElementById("refreshCamsBtn");
-      if (refreshBtn) refreshBtn.addEventListener("click", refreshCams);
-
-      const closeBtn = document.getElementById("closeModalBtn");
-      if (closeBtn) closeBtn.addEventListener("click", closeFullScreenCam);
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeFullScreenCam();
-      });
-
-      renderResortButtons();
-      renderCams();
-    })();
-  </script>
-</body>
-</html>
+        const
