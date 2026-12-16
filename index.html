@@ -188,4 +188,177 @@
         <svg viewBox="0 0 140 140" width="124" height="124" role="img" aria-label="Stan wearing green ski goggles">
           <rect width="140" height="140" fill="#0b2239" />
           <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
-          <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#1
+          <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+          <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+          <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
+          <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
+          <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+          <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+          <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+          <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+          <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+        </svg>
+      </div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" title="Tap for a random Stan quote">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="bubbleStatus" class="bubble-status"></div>
+    </section>
+
+    <nav class="menu-grid" aria-label="Main menu">
+      <a class="menu-card" href="itinerary.html">
+        <div>
+          <div class="menu-title">❄️ Itinerary</div>
+          <div class="menu-sub">Sat 26 Dec – Sun 3 Jan schedule</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
+
+      <a class="menu-card" href="language.html">
+        <div>
+          <div class="menu-title">🎿 Lingo</div>
+          <div class="menu-sub">Italian, French &amp; German flashcards</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
+
+      <a class="menu-card" href="snow.html">
+        <div>
+          <div class="menu-title">🌨️ Snow</div>
+          <div class="menu-sub">Sestriere weather &amp; snow conditions</div>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <div class="footer-actions">
+      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full Screen" title="Full Screen">⛶</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAN_TXT_CANDIDATES = ["stan_text.txt", "Stan_text.txt"];
+      const QUOTE_INTERVAL_MS = 15000;
+
+      const WHERE_ARE_U_ANDROID_URL = "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
+      const WHERE_ARE_U_IOS_URL = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+
+      const VIALATTEA_ANDROID_URL = "https://play.google.com/store/apps/details?id=com.spotlio.vialattea";
+      const VIALATTEA_IOS_URL = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+
+      const DEFAULT_STAN_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for another Stan line."
+      ];
+
+      let stanLines = [...DEFAULT_STAN_LINES];
+      let currentIndex = -1;
+      let quoteTimer = null;
+
+      function setStatusNote(msg) {
+        const el = document.getElementById("bubbleStatus");
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.style.display = "block";
+        } else {
+          el.textContent = "";
+          el.style.display = "none";
+        }
+      }
+
+      function parseStanLines(rawText) {
+        const text = String(rawText || "");
+        if (text.trim().startsWith("<")) return [];
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith("#"));
+      }
+
+      function pickRandomIndex() {
+        if (stanLines.length <= 1) return 0;
+        let next = Math.floor(Math.random() * stanLines.length);
+        if (next === currentIndex) {
+          next = (next + 1 + Math.floor(Math.random() * (stanLines.length - 1))) % stanLines.length;
+        }
+        return next;
+      }
+
+      function showRandomQuote() {
+        const bubbleEl = document.getElementById("stanBubble");
+        if (!bubbleEl || !stanLines.length) return;
+        currentIndex = pickRandomIndex();
+        bubbleEl.textContent = stanLines[currentIndex];
+      }
+
+      function resetQuoteTimer() {
+        if (quoteTimer) clearInterval(quoteTimer);
+        quoteTimer = setInterval(showRandomQuote, QUOTE_INTERVAL_MS);
+      }
+
+      async function loadStanLines() {
+        for (const candidate of STAN_TXT_CANDIDATES) {
+          try {
+            const sep = candidate.includes("?") ? "&" : "?";
+            const res = await fetch(`${candidate}${sep}v=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) continue;
+            const raw = await res.text();
+            const parsed = parseStanLines(raw);
+            if (parsed.length) {
+              stanLines = parsed;
+              setStatusNote("");
+              showRandomQuote();
+              resetQuoteTimer();
+              return;
+            }
+          } catch (_) {}
+        }
+        setStatusNote("Offline mode — using built-in Stan quotes");
+        showRandomQuote();
+        resetQuoteTimer();
+      }
+
+      function configureStoreLinks() {
+        const ua = navigator.userAgent || "";
+        const isApple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const whereLink = document.getElementById("whereAreUAppLink");
+        const viaLink = document.getElementById("vialatteaAppLink");
+        if (whereLink) whereLink.href = isApple ? WHERE_ARE_U_IOS_URL : WHERE_ARE_U_ANDROID_URL;
+        if (viaLink) viaLink.href = isApple ? VIALATTEA_IOS_URL : VIALATTEA_ANDROID_URL;
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      const bubbleEl = document.getElementById("stanBubble");
+      bubbleEl?.addEventListener("click", () => {
+        showRandomQuote();
+        resetQuoteTimer();
+      });
+      bubbleEl?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          showRandomQuote();
+          resetQuoteTimer();
+        }
+      });
+
+      document.getElementById("fullscreenBtn")?.addEventListener("click", toggleFullscreen);
+
+      configureStoreLinks();
+      loadStanLines();
+    })();
+  </script>
+</body>
+</html>
