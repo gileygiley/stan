@@ -154,7 +154,7 @@
       gap: 10px;
     }
 
-    .cam-row {
+    .cam-link {
       background: var(--surface-2);
       border: 1px solid rgba(224, 247, 255, 0.25);
       border-radius: 14px;
@@ -163,10 +163,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      cursor: pointer;
+      color: var(--text);
+      text-decoration: none;
     }
 
-    .cam-row:active {
+    .cam-link:active {
       transform: scale(0.99);
     }
 
@@ -188,54 +189,8 @@
       white-space: nowrap;
     }
 
-    .fullscreen-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: #041320;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
-    }
-
-    .fullscreen-modal.open {
-      display: flex;
-    }
-
-    .modal-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .modal-stage {
-      flex: 1;
-      margin: 12px 0;
-      border-radius: 14px;
-      background: #081d30;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      gap: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -267,29 +222,110 @@
         </div>
         <div>
           <h1 id="camHeading" style="margin:0; font-size:1.35rem;">Sestriere Webcams</h1>
-          <div id="camBubble" class="bubble">Tap any webcam to open full screen.</div>
+          <div id="camBubble" class="bubble">Tap any webcam link below to view the live feed.</div>
         </div>
       </div>
 
       <div style="margin-top:14px;">
         <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Via Lattea Ski Links from Sestriere</div>
-        <div id="resortSwitcher" class="resort-switch-grid"></div>
+        <div id="resortSwitcher" class="resort-switch-grid">
+          <button type="button" class="resort-btn active" data-resort="sestriere">Sestriere</button>
+          <button type="button" class="resort-btn" data-resort="sauze">Sauze d'Oulx</button>
+          <button type="button" class="resort-btn" data-resort="sansicario">Sansicario</button>
+          <button type="button" class="resort-btn" data-resort="cesana">Cesana</button>
+          <button type="button" class="resort-btn" data-resort="claviere">Claviere</button>
+          <button type="button" class="resort-btn" data-resort="montgenevre">Montgenevre</button>
+          <button type="button" class="resort-btn" data-resort="pragelato">Pragelato</button>
+        </div>
       </div>
     </section>
 
     <section class="card">
-      <h2 id="camListHeading" style="margin:0 0 8px; font-size:1.1rem;">Sestriere Webcams</h2>
+      <h2 id="camListHeading" style="margin:0 0 8px; font-size:1.1rem;">Via Lattea Webcams</h2>
       <div class="apology-note">
-        Sorry—live webcam previews cannot be displayed here due to technical restrictions set by the webcam owners. Tap any camera below to open it full screen and launch the live feed.
+        Sorry—live webcam previews cannot be displayed here due to technical restrictions set by the webcam owners. Tap any link below to open the webcam directly.
       </div>
-      <div id="camsList" class="cams-list"></div>
+
+      <div id="camsList" class="cams-list">
+        <a class="cam-link" data-resorts="sestriere,sauze,sansicario,cesana,claviere,montgenevre,pragelato" href="https://www.vialattea.it/en/webcam/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Via Lattea Official Webcams</div>
+            <div class="cam-sub">vialattea.it · Sestriere &amp; linked resorts</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="sestriere,pragelato" href="https://tappetijolly.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Tappeti Jolly 360° (2,030 m)</div>
+            <div class="cam-sub">Panomax · Sestriere</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="sestriere,pragelato" href="https://areabanchetta.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Area Banchetta 360° (2,300 m)</div>
+            <div class="cam-sub">Panomax · Sestriere / Pragelato</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="sestriere,sauze,sansicario" href="https://montefraiteve.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Monte Fraiteve 360° (2,702 m)</div>
+            <div class="cam-sub">Panomax · Sestriere / Sauze / Sansicario</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="sauze" href="https://montetriplex.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Monte Triplex 360° (2,500 m)</div>
+            <div class="cam-sub">Panomax · Sauze d'Oulx</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="sansicario,cesana" href="https://rocciarotonda.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Roccia Rotonda 360° (2,359 m)</div>
+            <div class="cam-sub">Panomax · Sansicario / Cesana</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="cesana,claviere,montgenevre" href="https://collebercia.panomax.com/" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Colle Bercia 360° (2,293 m)</div>
+            <div class="cam-sub">Panomax · Cesana / Claviere / Border</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+
+        <a class="cam-link" data-resorts="montgenevre" href="https://montgenevre.com/hiver/en-direct/webcams-montgenevre" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="cam-title">Montgenevre Official Webcams</div>
+            <div class="cam-sub">montgenevre.com · French side</div>
+          </div>
+          <span class="cam-action">Open ↗</span>
+        </a>
+      </div>
     </section>
   </div>
 
-  <div id="camModal" class="fullscreen-modal" role="dialog" aria-modal="true" aria-labelledby="modalCamTitle">
-    <div class="modal-top">
-      <div id="modalCamTitle" class="modal-title">Webcam View</div>
-      <button id="closeModalBtn" class="btn" type="button">✕ Close</button>
-    </div>
-    <div class="modal-stage">
-      <div id="modalCamHeading
+  <script>
+    (function () {
+      try {
+        var buttons = document.querySelectorAll(".resort-btn");
+        var links = document.querySelectorAll(".cam-link");
+        var heading = document.getElementById("camHeading");
+        var listHeading = document.getElementById("camListHeading");
+
+        function filterResort(resortId) {
+          for (var i = 0; i < buttons.length; i++) {
+            var b = buttons[i];
+            if (b.getAttribute("data-resort") === resortId) {
+              b.className = "resort-btn active";
+              if (heading) heading.textContent = b.textContent + " Webcams";
+              if (listHeading) listHeading.textContent = b.textContent + "
