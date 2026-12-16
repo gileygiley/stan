@@ -30,6 +30,7 @@
       background:
         linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
         url("sestriere.jpg") center / cover fixed no-repeat,
+        url("sestriere.jpeg") center / cover fixed no-repeat,
         var(--bg);
       color: var(--text);
       min-height: 100dvh;
@@ -66,10 +67,6 @@
       justify-content: center;
       gap: 6px;
       backdrop-filter: blur(8px);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
     }
 
     .card {
@@ -140,70 +137,30 @@
       border-color: transparent;
     }
 
-    .cams-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .cams-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .cam-card {
+    .cam-row {
       background: var(--surface-2);
       border: 1px solid rgba(224, 247, 255, 0.25);
       border-radius: 14px;
-      overflow: hidden;
-      color: var(--text);
-      width: 100%;
-    }
-
-    .cam-preview-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #081d30;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .cam-backdrop {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: brightness(0.72);
-    }
-
-    .cam-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px;
-      text-align: center;
-      background: rgba(6, 26, 44, 0.45);
-    }
-
-    .cam-pill {
-      background: var(--accent);
-      color: #05263b;
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .cam-meta {
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .cam-row:active {
+      transform: scale(0.99);
     }
 
     .cam-title {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 700;
     }
 
@@ -213,11 +170,10 @@
       margin-top: 2px;
     }
 
-    .cam-open-btn {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 10px;
+    .cam-action {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
       white-space: nowrap;
     }
 
@@ -250,35 +206,18 @@
     }
 
     .modal-stage {
-      position: relative;
       flex: 1;
       margin: 12px 0;
       border-radius: 14px;
-      overflow: hidden;
       background: #081d30;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-    }
-
-    .modal-frame {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      flex: 1;
-      background: #081d30;
-    }
-
-    .modal-fallback-bar {
-      padding: 10px 12px;
-      background: rgba(14, 68, 108, 0.92);
-      border-top: 1px solid var(--border);
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 12px;
     }
 
     .modal-actions {
@@ -291,13 +230,11 @@
 </head>
 <body>
   <div class="app">
-    <!-- Top navigation bar -->
     <div class="topbar">
       <a class="btn" href="index.html">← Home</a>
       <a class="btn" href="snow.html">🌨️ Snow</a>
     </div>
 
-    <!-- Stan profile header, speech bubble, and resort buttons -->
     <section class="card">
       <div class="profile-header">
         <div class="stan-avatar" aria-label="Stan profile picture">
@@ -319,7 +256,7 @@
         </div>
         <div>
           <h1 id="camHeading" style="margin:0; font-size:1.35rem;">Sestriere Webcams</h1>
-          <div id="camBubble" class="bubble">Tap any webcam preview to open full screen.</div>
+          <div id="camBubble" class="bubble">Tap any webcam to open full screen.</div>
         </div>
       </div>
 
@@ -329,61 +266,54 @@
       </div>
     </section>
 
-    <!-- Selected resort webcam preview cards -->
     <section class="card">
       <h2 id="camListHeading" style="margin:0 0 10px; font-size:1.1rem;">Sestriere Webcams</h2>
-      <div id="camsGrid" class="cams-grid"></div>
+      <div id="camsList" class="cams-list"></div>
     </section>
   </div>
 
-  <!-- Full-screen webcam modal -->
   <div id="camModal" class="fullscreen-modal" role="dialog" aria-modal="true" aria-labelledby="modalCamTitle">
     <div class="modal-top">
       <div id="modalCamTitle" class="modal-title">Webcam View</div>
       <button id="closeModalBtn" class="btn" type="button">✕ Close</button>
     </div>
     <div class="modal-stage">
-      <iframe id="modalFrame" class="modal-frame" title="Full Screen Webcam View" allowfullscreen></iframe>
-      <div class="modal-fallback-bar">
-        <span>Blank frame? Some sites block embedding.</span>
-        <a id="modalDirectBtn" class="btn cam-open-btn" href="https://tappetijolly.panomax.com/" target="_blank" rel="noopener noreferrer">Open Tab ↗</a>
-      </div>
+      <div id="modalCamHeading" style="font-size:1.15rem; font-weight:800;"></div>
+      <div id="modalCamDesc" style="font-size:0.9rem; color:var(--muted); max-width:340px; line-height:1.4;"></div>
+      <a id="modalDirectBtn" class="btn" href="https://www.vialattea.it/en/webcam/" target="_blank" rel="noopener noreferrer">Open Live Webcam ↗</a>
     </div>
     <div class="modal-actions">
       <span id="modalCamSource" style="font-size:0.8rem; color:var(--muted);"></span>
-      <a id="openCamSourceLink" class="btn" href="https://tappetijolly.panomax.com/" target="_blank" rel="noopener noreferrer">Open Live Cam ↗</a>
+      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/en/webcam/" target="_blank" rel="noopener noreferrer">Open Live Cam ↗</a>
     </div>
   </div>
 
   <script>
     (function () {
       try {
-        // Resort webcam definitions across Via Lattea and Montgenevre
         var RESORT_CAMS = [
           {
             id: "sestriere",
             name: "Sestriere",
-            bubble: "Sestriere cams — Tappeti Jolly, Area Banchetta & Monte Fraiteve.",
+            bubble: "Sestriere cams — Borgata, Fraiteve, Banchetta & slopes.",
             cams: [
+              {
+                title: "Sestriere — Via Lattea Official Cams",
+                sub: "vialattea.it",
+                desc: "Official Via Lattea live webcams for Sestriere.",
+                url: "https://www.vialattea.it/en/webcam/"
+              },
               {
                 title: "Tappeti Jolly (2,030 m)",
                 sub: "Panomax 360° · Sestriere Base",
+                desc: "360-degree panorama webcam at Tappeti Jolly in Sestriere.",
                 url: "https://tappetijolly.panomax.com/"
               },
               {
                 title: "Area Banchetta (2,300 m)",
                 sub: "Panomax 360° · Sestriere Slopes",
+                desc: "360-degree panorama webcam over Area Banchetta.",
                 url: "https://areabanchetta.panomax.com/"
-              },
-              {
-                title: "Monte Fraiteve (2,702 m)",
-                sub: "Panomax 360° · Summit Link",
-                url: "https://montefraiteve.panomax.com/"
-              },
-              {
-                title: "Via Lattea Official Webcams",
-                sub: "vialattea.it",
-                url: "https://www.vialattea.it/en/webcam/"
               }
             ]
           },
@@ -395,11 +325,13 @@
               {
                 title: "Monte Triplex (2,500 m)",
                 sub: "Panomax 360° · Sauze d'Oulx",
+                desc: "360-degree panorama webcam looking over Sauze d'Oulx.",
                 url: "https://montetriplex.panomax.com/"
               },
               {
                 title: "Monte Fraiteve (2,702 m)",
                 sub: "Panomax 360° · Sauze / Sestriere Link",
+                desc: "360-degree summit webcam connecting Sauze d'Oulx and Sestriere.",
                 url: "https://montefraiteve.panomax.com/"
               }
             ]
@@ -412,11 +344,13 @@
               {
                 title: "Roccia Rotonda (2,359 m)",
                 sub: "Panomax 360° · Sansicario",
+                desc: "360-degree panorama webcam over Sansicario.",
                 url: "https://rocciarotonda.panomax.com/"
               },
               {
                 title: "Monte Fraiteve (2,702 m)",
                 sub: "Panomax 360° · Sansicario / Sestriere Link",
+                desc: "360-degree summit webcam linking Sansicario and Sestriere.",
                 url: "https://montefraiteve.panomax.com/"
               }
             ]
@@ -429,11 +363,13 @@
               {
                 title: "Colle Bercia (2,293 m)",
                 sub: "Panomax 360° · Cesana / Claviere Link",
+                desc: "360-degree panorama webcam above Cesana.",
                 url: "https://collebercia.panomax.com/"
               },
               {
                 title: "Roccia Rotonda (2,359 m)",
                 sub: "Panomax 360° · Above Cesana",
+                desc: "360-degree panorama webcam overlooking the valley.",
                 url: "https://rocciarotonda.panomax.com/"
               }
             ]
@@ -441,11 +377,12 @@
           {
             id: "claviere",
             name: "Claviere",
-            bubble: "Claviere cam — Colle Bercia near the border.",
+            bubble: "Claviere cam — Colle Bercia near the French border.",
             cams: [
               {
                 title: "Colle Bercia (2,293 m)",
                 sub: "Panomax 360° · Claviere",
+                desc: "360-degree panorama webcam near Claviere.",
                 url: "https://collebercia.panomax.com/"
               }
             ]
@@ -453,16 +390,18 @@
           {
             id: "montgenevre",
             name: "Montgenevre",
-            bubble: "Montgenevre cams — Colle Bercia & official French resort feeds.",
+            bubble: "Montgenevre cams — Front de Neige, Col & summits.",
             cams: [
               {
-                title: "Montgenevre Official Webcams",
+                title: "Montgenevre Official Live Cams",
                 sub: "montgenevre.com",
+                desc: "Official live webcams for Montgenevre.",
                 url: "https://montgenevre.com/hiver/en-direct/webcams-montgenevre"
               },
               {
-                title: "Colle Bercia (2,293 m)",
-                sub: "Panomax 360° · Border Ridge",
+                title: "Colle Bercia Border View (2,293 m)",
+                sub: "Panomax 360° · Border Link",
+                desc: "360-degree panorama webcam overlooking the border link.",
                 url: "https://collebercia.panomax.com/"
               }
             ]
@@ -475,6 +414,7 @@
               {
                 title: "Area Banchetta (2,300 m)",
                 sub: "Panomax 360° · Pragelato / Sestriere Ridge",
+                desc: "360-degree panorama webcam along the ridge above Pragelato.",
                 url: "https://areabanchetta.panomax.com/"
               }
             ]
@@ -483,12 +423,10 @@
 
         var selectedResort = RESORT_CAMS[0];
 
-        // Render clickable resort filter buttons
         function renderResortButtons() {
           var container = document.getElementById("resortSwitcher");
           if (!container) return;
           container.innerHTML = "";
-
           for (var i = 0; i < RESORT_CAMS.length; i++) {
             (function (r) {
               var btn = document.createElement("button");
@@ -503,55 +441,25 @@
           }
         }
 
-        // Render webcam preview cards for the active resort
         function renderCams() {
           var heading = document.getElementById("camHeading");
           var bubble = document.getElementById("camBubble");
           var listHeading = document.getElementById("camListHeading");
-          var grid = document.getElementById("camsGrid");
+          var list = document.getElementById("camsList");
 
           if (heading) heading.textContent = selectedResort.name + " Webcams";
           if (bubble) bubble.textContent = selectedResort.bubble;
           if (listHeading) listHeading.textContent = selectedResort.name + " Webcams";
-          if (!grid) return;
+          if (!list) return;
 
-          grid.innerHTML = "";
-
+          list.innerHTML = "";
           for (var i = 0; i < selectedResort.cams.length; i++) {
             (function (cam) {
-              var card = document.createElement("div");
-              card.className = "cam-card";
-
-              var wrap = document.createElement("div");
-              wrap.className = "cam-preview-wrap";
-              wrap.onclick = function () {
+              var row = document.createElement("div");
+              row.className = "cam-row";
+              row.onclick = function () {
                 openFullScreenCam(cam);
               };
-
-              var img = document.createElement("img");
-              img.className = "cam-backdrop";
-              img.src = "sestriere.jpg";
-              img.alt = cam.title + " preview";
-
-              var overlay = document.createElement("div");
-              overlay.className = "cam-overlay";
-
-              var pill = document.createElement("span");
-              pill.className = "cam-pill";
-              pill.textContent = "Open Full Screen ⤢";
-
-              var subPreview = document.createElement("span");
-              subPreview.style.fontSize = "0.78rem";
-              subPreview.style.color = "#d8f3ff";
-              subPreview.textContent = cam.sub;
-
-              overlay.appendChild(pill);
-              overlay.appendChild(subPreview);
-              wrap.appendChild(img);
-              wrap.appendChild(overlay);
-
-              var meta = document.createElement("div");
-              meta.className = "cam-meta";
 
               var info = document.createElement("div");
               var titleEl = document.createElement("div");
@@ -563,38 +471,33 @@
               info.appendChild(titleEl);
               info.appendChild(subEl);
 
-              var openBtn = document.createElement("button");
-              openBtn.type = "button";
-              openBtn.className = "btn cam-open-btn";
-              openBtn.textContent = "Full Screen";
-              openBtn.onclick = function () {
-                openFullScreenCam(cam);
-              };
+              var actionEl = document.createElement("span");
+              actionEl.className = "cam-action";
+              actionEl.textContent = "Full Screen ⤢";
 
-              meta.appendChild(info);
-              meta.appendChild(openBtn);
-              card.appendChild(wrap);
-              card.appendChild(meta);
-              grid.appendChild(card);
+              row.appendChild(info);
+              row.appendChild(actionEl);
+              list.appendChild(row);
             })(selectedResort.cams[i]);
           }
         }
 
-        // Open full-screen modal and request browser fullscreen when available
         function openFullScreenCam(cam) {
           var modal = document.getElementById("camModal");
           var modalTitle = document.getElementById("modalCamTitle");
-          var modalFrame = document.getElementById("modalFrame");
+          var modalHeading = document.getElementById("modalCamHeading");
+          var modalDesc = document.getElementById("modalCamDesc");
+          var modalDirectBtn = document.getElementById("modalDirectBtn");
           var modalSource = document.getElementById("modalCamSource");
           var sourceLink = document.getElementById("openCamSourceLink");
-          var directBtn = document.getElementById("modalDirectBtn");
 
           if (!modal) return;
           if (modalTitle) modalTitle.textContent = cam.title;
+          if (modalHeading) modalHeading.textContent = cam.title;
+          if (modalDesc) modalDesc.textContent = cam.desc;
           if (modalSource) modalSource.textContent = cam.sub;
           if (sourceLink) sourceLink.href = cam.url;
-          if (directBtn) directBtn.href = cam.url;
-          if (modalFrame) modalFrame.src = cam.url;
+          if (modalDirectBtn) modalDirectBtn.href = cam.url;
 
           modal.className = "fullscreen-modal open";
 
@@ -606,13 +509,9 @@
           } catch (_) {}
         }
 
-        // Close full-screen modal and exit fullscreen if active
         function closeFullScreenCam() {
           var modal = document.getElementById("camModal");
-          var modalFrame = document.getElementById("modalFrame");
           if (modal) modal.className = "fullscreen-modal";
-          if (modalFrame) modalFrame.src = "about:blank";
-
           try {
             if (document.fullscreenElement && document.exitFullscreen) {
               var ex = document.exitFullscreen();
@@ -621,7 +520,6 @@
           } catch (_) {}
         }
 
-        // Switch active resort and re-render controls and preview cards
         function selectResort(resortId) {
           for (var i = 0; i < RESORT_CAMS.length; i++) {
             if (RESORT_CAMS[i].id === resortId) {
