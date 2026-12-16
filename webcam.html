@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stan's Tours — Webcams</title>
+  <style>
+    :root {
+      --bg: #0c2d48;
+      --surface: rgba(14, 68, 108, 0.84);
+      --surface-2: rgba(24, 104, 156, 0.9);
+      --text: #ffffff;
+      --muted: #d8f3ff;
+      --accent: #38e8ff;
+      --border: rgba(224, 247, 255, 0.34);
+      --radius: 18px;
+      --bubble-font: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
+        url("sestriere.jpeg") center / cover fixed no-repeat,
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 48px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 22px rgba(5, 32, 58, 0.28);
+    }
+
+    .profile-header {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stan-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
+      background: #0b2239;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bubble {
+      font-family: var(--bubble-font);
+      background: #ffffff;
+      color: #0b2545;
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      margin-top: 6px;
+      box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
+    }
+
+    .resort-switch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .resort-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .resort-btn.active {
+      background: var(--accent);
+      color: #05263b;
+      border-color: transparent;
+    }
+
+    .cams-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .cam-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(224, 247, 255, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .cam-card:active {
+      transform: scale(0.99);
+    }
+
+    .cam-preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #081d30;
+      overflow: hidden;
+    }
+
+    .cam-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-fallback-note {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: rgba(8, 29, 48, 0.85);
+    }
+
+    .cam-card.is-fallback .cam-fallback-note {
+      display: flex;
+    }
+
+    .cam-meta {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cam-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .cam-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cam-expand-hint {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .fullscreen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #041320;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+    }
+
+    .fullscreen-modal.open {
+      display: flex;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-stage {
+      position: relative;
+      flex: 1;
+      margin: 12px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #081d30;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a class="btn" href="index.html">← Home</a>
+      <button id="refreshCamsBtn" class="btn" type="button">↻ Refresh</button>
+    </div>
+
+    <section class="card">
+      <div class="profile-header">
+        <div class="stan-avatar" aria-label="Stan profile picture">
+          <svg viewBox="0 0 140 140" width="88" height="88" role="img" aria-label="Stan wearing green ski goggles">
+            <rect width="140" height="140" fill="#0b2239" />
+            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
+            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+            <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+            <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
+            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
+            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.2" />
+            <path d="M52 44 L83 45" stroke="#0f172a" stroke-width="3" />
+            <rect x="47" y="28" width="44" height="12" rx="3" fill="#0f172a" />
+            <text x="69" y="37" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle" font-family="sans-serif">STAN</text>
+          </svg>
+        </div>
+        <div>
+          <h1 id="camHeading" style="margin:0; font-size:1.35rem;">Sestriere Webcams</h1>
+          <div id="camBubble" class="bubble">Tap any webcam preview to view it full screen.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Via Lattea Ski Links from Sestriere</div>
+        <div id="resortSwitcher" class="resort-switch-grid"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="camListHeading" style="margin:0 0 10px; font-size:1.1rem;">Sestriere Live Previews</h2>
+      <div id="camsGrid" class="cams-grid"></div>
+    </section>
+  </div>
+
+  <div id="camModal" class="fullscreen-modal" role="dialog" aria-modal="true" aria-labelledby="modalCamTitle">
+    <div class="modal-top">
+      <div id="modalCamTitle" class="modal-title">Webcam View</div>
+      <button id="closeModalBtn" class="btn" type="button">✕ Close</button>
+    </div>
+    <div id="modalStage" class="modal-stage">
+      <img id="modalCamImg" class="modal-img" alt="Full screen webcam view" />
+    </div>
+    <div class="modal-actions">
+      <span id="modalCamSource" style="font-size:0.8rem; color:var(--muted);"></span>
+      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Source ↗</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RESORT_CAMS = [
+        {
+          id: "sestriere",
+          name: "Sestriere",
+          bubble: "Sestriere cams — Borgata, Fraiteve, and Sises views.",
+          cams: [
+            {
+              title: "Sestriere — Borgata & Slopes",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/sestriere1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Sestriere — Sises / Banchetta",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/sestriere2.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        },
+        {
+          id: "sauze",
+          name: "Sauze d'Oulx",
+          bubble: "Sauze d'Oulx cams — Sportinia and mountain bowls.",
+          cams: [
+            {
+              title: "Sauze d'Oulx — Sportinia",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/sauze1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            },
+            {
+              title: "Sauze d'Oulx — Village & Slopes",
+              sub: "Sauze d'Oulx Webcam",
+              img: "https://sauzedoulx.net/webcam/sauze.jpg",
+              sourceUrl: "https://sauzedoulx.net/webcam/"
+            }
+          ]
+        },
+        {
+          id: "sansicario",
+          name: "Sansicario",
+          bubble: "Sansicario cams — high alpine links across the valley.",
+          cams: [
+            {
+              title: "Sansicario — Fraiteve / Slopes",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/sansicario1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        },
+        {
+          id: "cesana",
+          name: "Cesana",
+          bubble: "Cesana cam — valley junction toward Sestriere and Claviere.",
+          cams: [
+            {
+              title: "Cesana Torinese — Valley Link",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/cesana1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        },
+        {
+          id: "claviere",
+          name: "Claviere",
+          bubble: "Claviere cam — border slopes heading toward France.",
+          cams: [
+            {
+              title: "Claviere — Border Slopes",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/claviere1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        },
+        {
+          id: "montgenevre",
+          name: "Montgenèvre",
+          bubble: "Montgenèvre cam — French side across the border.",
+          cams: [
+            {
+              title: "Montgenèvre — Slopes & Village",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/monginevro1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        },
+        {
+          id: "pragelato",
+          name: "Pragelato",
+          bubble: "Pragelato cam — panoramic runs over the valley.",
+          cams: [
+            {
+              title: "Pragelato — Ski Area",
+              sub: "Via Lattea Webcam",
+              img: "https://www.vialattea.it/webcam/pragelato1.jpg",
+              sourceUrl: "https://www.vialattea.it/webcam/"
+            }
+          ]
+        }
+      ];
+
+      let selectedResort = RESORT_CAMS[0];
+      let cacheBuster = Date.now();
+
+      function withCacheBust(url) {
+        const sep = url.includes("?") ? "&" : "?";
+        return `${url}${sep}t=${cacheBuster}`;
+      }
+
+      function renderResortButtons() {
+        const container = document.getElementById("resortSwitcher");
+        if (!container) return;
+        container.innerHTML = "";
+        RESORT_CAMS.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "resort-btn" + (r.id === selectedResort.id ? " active" : "");
+          btn.textContent = r.name;
+          btn.addEventListener("click", () => selectResort(r.id));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderCams() {
+        const heading = document.getElementById("camHeading");
+        const bubble = document.getElementById("camBubble");
+        const listHeading = document.getElementById("camListHeading");
+        const grid = document.getElementById("camsGrid");
+
+        if (heading) heading.textContent = `${selectedResort.name} Webcams`;
+        if (bubble) bubble.textContent = selectedResort.bubble;
+        if (listHeading) listHeading.textContent = `${selectedResort.name} Live Previews`;
+        if (!grid) return;
+
+        grid.innerHTML = "";
+        selectedResort.cams.forEach((cam) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "cam-card";
+
+          const wrap = document.createElement("div");
+          wrap.className = "cam-preview-wrap";
+
+          const img = document.createElement("img");
+          img.className = "cam-img";
+          img.alt = cam.title;
+          img.loading = "lazy";
+          img.src = withCacheBust(cam.img);
+
+          const note = document.createElement("div");
+          note.className = "cam-fallback-note";
+          note.textContent = "Preview unavailable — tap to open source or view backdrop";
+
+          img.addEventListener("error", () => {
+            card.classList.add("is-fallback");
+            img.src = "sestriere.jpeg";
+          });
+
+          wrap.appendChild(img);
+          wrap.appendChild(note);
+
+          const meta = document.createElement("div");
+          meta.className = "cam-meta";
+          meta.innerHTML = `
+            <div>
+              <div class="cam-title">${cam.title}</div>
+              <div class="cam-sub">${cam.sub}</div>
+            </div>
+            <span class="cam-expand-hint">Full Screen ⤢</span>
+          `;
+
+          card.appendChild(wrap);
+          card.appendChild(meta);
+          card.addEventListener("click", () => openFullScreenCam(cam));
+          grid.appendChild(card);
+        });
+      }
+
+      async function openFullScreenCam(cam) {
+        const modal = document.getElementById("camModal");
+        const modalTitle = document.getElementById("modalCamTitle");
+        const modalImg = document.getElementById("modalCamImg");
+        const modalSource = document.getElementById("modalCamSource");
+        const sourceLink = document.getElementById("openCamSourceLink");
+
+        if (!modal || !modalImg) return;
+        if (modalTitle) modalTitle.textContent = cam.title;
+        if (modalSource) modalSource.textContent = cam.sub;
+        if (sourceLink) sourceLink.href = cam.sourceUrl;
+
+        modalImg.onerror = () => {
+          modalImg.src = "sestriere.jpeg";
+        };
+        modalImg.src = withCacheBust(cam.img);
+        modal.classList.add("open");
+
+        try {
+          if (!document.fullscreenElement && modal.requestFullscreen) {
+            await modal.requestFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      async function closeFullScreenCam() {
+        const modal = document.getElementById("camModal");
+        if (modal) modal.classList.remove("open");
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      function selectResort(resortId) {
+        const found = RESORT_CAMS.find((r) => r.id === resortId);
+        if (!found) return;
+        selectedResort = found;
+        renderResortButtons();
+        renderCams();
+      }
+
+      function refreshCams() {
+        cacheBuster = Date.now();
+        renderCams();
+      }
+
+      const refreshBtn = document.getElementById("refreshCamsBtn");
+      if (refreshBtn) refreshBtn.addEventListener("click", refreshCams);
+
+      const closeBtn = document.getElementById("closeModalBtn");
+      if (closeBtn) closeBtn.addEventListener("click", closeFullScreenCam);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeFullScreenCam();
+      });
+
+      renderResortButtons();
+      renderCams();
+    })();
+  </script>
+</body>
+</html>
