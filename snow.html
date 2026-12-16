@@ -72,7 +72,26 @@
       const dayName = (iso, i) => i === 0 ? "Today" : new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" });
       const fmt = (v) => (v == null ? "–" : v);
 
-      function render(d) {
+      function depthCard(d, rep) {
+        if (!rep) return `<section class="card"><h2 style="margin-bottom:6px">Snow depth</h2>
+          <p class="muted" style="margin:0">No resort-reported depth for ${esc(d.name)} yet. Check the official report below for what's on the ground.</p></section>`;
+        const cols = [["Lower", rep.lower], ["Mid", rep.mid], ["Upper", rep.upper]].filter((c) => c[1] != null);
+        const days = SnowData.age(rep.reported);
+        const stale = days != null && days >= 3;
+        const when = rep.reported ? new Date(rep.reported + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "unknown date";
+        return `<section class="card">
+          <div class="card-title"><h2>Snow depth</h2><span class="badge" style="${stale ? "" : "background:var(--good);color:#052e1a"}">${stale ? "⚠️ " + days + " days old" : "Resort reported"}</span></div>
+          <div class="levels" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(([n, v]) => `
+            <div class="level">
+              <div class="lv-name">${n}</div>
+              <div class="stake" aria-hidden="true"><i data-h="${Math.min(100, (v / 150) * 100)}"></i></div>
+              <div class="lv-depth">${v}<small style="font-size:.6em"> cm</small></div>
+            </div>`).join("")}</div>
+          <p class="fine" style="margin:12px 0 0">Reported ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day. Lower/upper are the resort's own measuring points.</p>
+        </section>`;
+      }
+
+      function render(d, rep) {
         const powder = d.snow.next24 >= 10;
         const lv = d.levels;
         content.innerHTML = `
@@ -93,19 +112,7 @@
             </div>
           </section>
 
-          <section class="card">
-            <div class="card-title"><h2>Snow depth</h2><span class="fine">${esc(d.name)}</span></div>
-            <div class="levels">${lv.map((l) => `
-              <div class="level">
-                <div class="lv-name">${l.name}</div>
-                <div class="lv-elev">${l.elev} m</div>
-                <div class="stake" aria-hidden="true"><i data-h="${l.depthCm == null ? 0 : Math.min(100, (l.depthCm / 150) * 100)}"></i></div>
-                <div class="lv-depth">${fmt(l.depthCm)}<small style="font-size:.6em"> cm</small></div>
-                <div class="lv-temp">${l.temp}°C</div>
-              </div>`).join("")}</div>
-          </section>
-
-          ${new URLSearchParams(location.search).has("debug") ? `<section class="card"><h2 style="margin-bottom:8px">Debug</h2><div class="fine" style="font-family:monospace">${lv.map((l) => `${l.name}: raw snow_depth = ${l.rawM} m → ${l.depthCm} cm · asked ${l.elev} m, API used ${l.apiElev} m`).join("<br>")}</div></section>` : ""}
+          ${depthCard(d, rep)}
           <section class="card">
             <h2 style="margin-bottom:10px">Snowfall</h2>
             <div class="snowchips">
@@ -138,15 +145,17 @@
 
       async function load(fresh) {
         const my = ++seq;
+        const rep = await SnowData.report(resortId);
+        if (my !== seq) return;
         const cached = SnowData.peek(resortId);
-        if (cached) { render(cached.data); setStatus({ t: cached.t, source: "cache" }); }
+        if (cached) { render(cached.data, rep); setStatus({ t: cached.t, source: "cache" }); }
         else content.innerHTML = '<div class="card"><div class="skel" style="height:96px"></div></div><div class="card"><div class="skel" style="height:200px"></div></div>';
         statusEl.textContent = cached ? statusEl.textContent : "Loading…";
         refreshBtn.disabled = true;
         try {
           const res = await SnowData.get(resortId, fresh || !!cached && Date.now() - cached.t > 20 * 60000);
           if (my !== seq) return;
-          render(res.data); setStatus(res);
+          render(res.data, rep); setStatus(res);
         } catch (_) {
           if (my !== seq) return;
           if (!cached) content.innerHTML = '<div class="card"><h2>Can\'t reach live data 📡</h2><p class="muted">No signal, or the weather service is busy. Try again in a moment, or use the official reports below.</p></div>';

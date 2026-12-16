@@ -126,16 +126,18 @@
       })();
 
       // ----- Snow mini-card -----
+      let rep = null;
       const renderSnow = (d, note) => {
         $("#snowBody").innerHTML = `<div class="countdown"><div style="font-size:2.8rem">${d.now.icon}</div>
           <div class="stat-row" style="flex:1">
             <div class="stat"><b>${d.now.temp}°</b><span>Mid temp</span></div>
-            <div class="stat"><b>${d.levels[1].depthCm ?? "–"}</b><span>cm depth</span></div>
+            <div class="stat"><b>${rep && rep.upper != null ? rep.upper : "–"}</b><span>cm upper</span></div>
             <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
           </div></div>${note ? `<div class="fine" style="margin-top:8px">${esc(note)}</div>` : ""}`;
         Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
       };
       const cached = SnowData.peek("sestriere");
+      SnowData.report("sestriere").then((r) => { rep = r; const c = SnowData.peek("sestriere"); if (c) renderSnow(c.data); });
       if (cached) renderSnow(cached.data);
       SnowData.get("sestriere").then((r) => renderSnow(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : ""))
         .catch(() => { if (!cached) $("#snowBody").innerHTML = '<div class="muted">Snow data unavailable offline. Tap for links.</div>'; });

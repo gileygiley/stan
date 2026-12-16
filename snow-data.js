@@ -1,5 +1,6 @@
 // Live snow + weather for the Via Lattea resorts, from Open-Meteo (https://open-meteo.com, CC BY 4.0).
-// Values are weather-model estimates at each elevation, NOT official piste measurements.
+// Weather/snowfall come from the model. Snow DEPTH comes from snow-depths.json (resort-reported, refreshed by a GitHub Action);
+// the model's own snow_depth returned 0 m in the Alps so it is not used.
 (() => {
   "use strict";
 
@@ -39,7 +40,7 @@
     return "https://api.open-meteo.com/v1/forecast" +
       `?latitude=${lat}&longitude=${lon}&elevation=${r.elev.join(",")}` +
       "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snowfall,is_day" +
-      "&hourly=snow_depth,snowfall,freezing_level_height" +
+      "&hourly=snowfall,freezing_level_height" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max" +
       "&timezone=Europe%2FRome&forecast_days=7&past_days=2&wind_speed_unit=kmh";
   }
@@ -50,8 +51,7 @@
       const hourKey = r.current.time.slice(0, 13);
       let i = r.hourly.time.findIndex((t) => t.startsWith(hourKey));
       if (i < 0) i = Math.min(r.hourly.time.length - 1, 48 + new Date().getHours());
-      const depthM = r.hourly.snow_depth ? r.hourly.snow_depth[i] : null;
-      return { r, i, name: LEVEL_NAMES[k], elev: resort.elev[k], temp: Math.round(r.current.temperature_2m), depthCm: depthM == null ? null : Math.round(depthM * 100), rawM: depthM, apiElev: r.elevation };
+      return { r, i, name: LEVEL_NAMES[k], elev: resort.elev[k], temp: Math.round(r.current.temperature_2m) };
     });
     const mid = levels[1] || levels[0];
     const { r, i } = mid;
@@ -74,7 +74,7 @@
     return {
       id: resort.id,
       name: resort.name,
-      levels: levels.map((l) => ({ name: l.name, elev: l.elev, temp: l.temp, depthCm: l.depthCm, rawM: l.rawM, apiElev: l.apiElev })),
+      levels: levels.map((l) => ({ name: l.name, elev: l.elev, temp: l.temp })),
       now: {
         code, icon: info.icon, text: info.text, snowing: info.snow || (r.current.snowfall || 0) > 0,
         temp: Math.round(r.current.temperature_2m), feels: Math.round(r.current.apparent_temperature),
@@ -102,7 +102,7 @@
     return "Decent conditions. Get out there!";
   }
 
-  const key = (id) => `stans-snow-v2:${id}`;
+  const key = (id) => `stans-snow-v3:${id}`;
   function readCache(id) {
     try { return JSON.parse(localStorage.getItem(key(id)) || "null"); } catch (_) { return null; }
   }
@@ -137,6 +137,19 @@
     }
   }
 
+  // Resort-reported depths, saved by scripts/update-snow.mjs. Same-origin, so it works offline via the service worker.
+  async function report(id) {
+    try {
+      const res = await fetch("snow-depths.json", { cache: "no-store" });
+      if (!res.ok) return null;
+      const j = await res.json();
+      const r = j.resorts && j.resorts[id];
+      if (!r || (r.lower == null && r.upper == null)) return null;
+      return { ...r, source: j.source, fetched: j.updated };
+    } catch (_) { return null; }
+  }
+  const age = (iso) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso + "T12:00:00")) / 864e5)) : null);
+
   const peek = (id) => readCache(id);
   const ago = (t) => {
     const m = Math.round((Date.now() - t) / 60000);
@@ -146,5 +159,5 @@
     return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
   };
 
-  window.SnowData = { RESORTS, WMO, get, peek, vibe, ago };
+  window.SnowData = { RESORTS, WMO, get, peek, vibe, ago, report, age };
 })();
