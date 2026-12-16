@@ -171,10 +171,6 @@
       transform: scale(0.99);
     }
 
-    .cam-link.is-hidden {
-      display: none;
-    }
-
     .cam-title {
       font-size: 0.96rem;
       font-weight: 700;
@@ -229,13 +225,13 @@
       <div style="margin-top:14px;">
         <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Via Lattea Ski Links from Sestriere</div>
         <div id="resortSwitcher" class="resort-switch-grid">
-          <button type="button" class="resort-btn active" data-resort="sestriere">Sestriere</button>
-          <button type="button" class="resort-btn" data-resort="sauze">Sauze d'Oulx</button>
-          <button type="button" class="resort-btn" data-resort="sansicario">Sansicario</button>
-          <button type="button" class="resort-btn" data-resort="cesana">Cesana</button>
-          <button type="button" class="resort-btn" data-resort="claviere">Claviere</button>
-          <button type="button" class="resort-btn" data-resort="montgenevre">Montgenevre</button>
-          <button type="button" class="resort-btn" data-resort="pragelato">Pragelato</button>
+          <button type="button" class="resort-btn active" data-resort="sestriere" onclick="selectResort('sestriere', 'Sestriere')">Sestriere</button>
+          <button type="button" class="resort-btn" data-resort="sauze" onclick="selectResort('sauze', 'Sauze d\'Oulx')">Sauze d'Oulx</button>
+          <button type="button" class="resort-btn" data-resort="sansicario" onclick="selectResort('sansicario', 'Sansicario')">Sansicario</button>
+          <button type="button" class="resort-btn" data-resort="cesana" onclick="selectResort('cesana', 'Cesana')">Cesana</button>
+          <button type="button" class="resort-btn" data-resort="claviere" onclick="selectResort('claviere', 'Claviere')">Claviere</button>
+          <button type="button" class="resort-btn" data-resort="montgenevre" onclick="selectResort('montgenevre', 'Montgenevre')">Montgenevre</button>
+          <button type="button" class="resort-btn" data-resort="pragelato" onclick="selectResort('pragelato', 'Pragelato')">Pragelato</button>
         </div>
       </div>
     </section>
@@ -315,50 +311,53 @@
   </div>
 
   <script>
-    (function () {
-      var BUBBLES = {
-        sestriere: "Sestriere cams — Borgata, Fraiteve, Banchetta & slopes.",
-        sauze: "Sauze d'Oulx cams — Monte Triplex & Monte Fraiteve.",
-        sansicario: "Sansicario cams — Roccia Rotonda & Monte Fraiteve.",
-        cesana: "Cesana cams — Colle Bercia & Roccia Rotonda above the valley.",
-        claviere: "Claviere cam — Colle Bercia near the French border.",
-        montgenevre: "Montgenevre cams — Front de Neige, Col & summits.",
-        pragelato: "Pragelato cam — Area Banchetta overlooking the valley."
-      };
+    var RESORT_BUBBLES = {
+      sestriere: "Sestriere cams — Borgata, Fraiteve, Banchetta & slopes.",
+      sauze: "Sauze d'Oulx cams — Monte Triplex & Monte Fraiteve.",
+      sansicario: "Sansicario cams — Roccia Rotonda & Monte Fraiteve.",
+      cesana: "Cesana cams — Colle Bercia & Roccia Rotonda above the valley.",
+      claviere: "Claviere cam — Colle Bercia near the French border.",
+      montgenevre: "Montgenevre cams — Front de Neige, Col & summits.",
+      pragelato: "Pragelato cam — Area Banchetta overlooking the valley."
+    };
 
-      function applyFilter(resortId) {
-        var switcher = document.getElementById("resortSwitcher");
-        var links = document.querySelectorAll("#camsList .cam-link");
-        var heading = document.getElementById("camHeading");
-        var listHeading = document.getElementById("camListHeading");
-        var bubble = document.getElementById("camBubble");
+    function selectResort(resortId, label) {
+      var heading = document.getElementById("camHeading");
+      var listHeading = document.getElementById("camListHeading");
+      var bubble = document.getElementById("camBubble");
+      var switcher = document.getElementById("resortSwitcher");
+      var links = document.querySelectorAll("#camsList .cam-link");
 
-        if (switcher) {
-          var buttons = switcher.querySelectorAll(".resort-btn");
-          for (var i = 0; i < buttons.length; i++) {
-            var btn = buttons[i];
-            var isMatch = btn.getAttribute("data-resort") === resortId;
-            btn.classList.toggle("active", isMatch);
-            if (isMatch) {
-              var label = (btn.textContent || "").trim();
-              if (heading) heading.textContent = label + " Webcams";
-              if (listHeading) listHeading.textContent = label + " Webcams";
-            }
+      if (heading) heading.textContent = label + " Webcams";
+      if (listHeading) listHeading.textContent = label + " Webcams";
+      if (bubble && RESORT_BUBBLES[resortId]) {
+        bubble.textContent = RESORT_BUBBLES[resortId];
+      }
+
+      if (switcher) {
+        var btns = switcher.querySelectorAll(".resort-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = btns[i].getAttribute("data-resort") === resortId
+            ? "resort-btn active"
+            : "resort-btn";
+        }
+      }
+
+      for (var j = 0; j < links.length; j++) {
+        var allowed = (links[j].getAttribute("data-resorts") || "").split(",");
+        var match = false;
+        for (var k = 0; k < allowed.length; k++) {
+          if (allowed[k].trim() === resortId) {
+            match = true;
+            break;
           }
         }
+        links[j].style.display = match ? "flex" : "none";
+      }
+    }
 
-        if (bubble && BUBBLES[resortId]) {
-          bubble.textContent = BUBBLES[resortId];
-        }
-
-        for (var j = 0; j < links.length; j++) {
-          var link = links[j];
-          var rawList = (link.getAttribute("data-resorts") || "").split(",");
-          var supported = false;
-          for (var k = 0; k < rawList.length; k++) {
-            if (rawList[k].trim() === resortId) {
-              supported = true;
-              break;
-            }
-          }
-          link.classList.toggle("is-
+    selectResort("sestriere", "Sestriere");
+  </script>
+</body>
+</html>
+```[cite: 3]
