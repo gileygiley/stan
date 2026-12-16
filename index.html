@@ -133,7 +133,8 @@
             <div class="stat"><b>${d.now.temp}°</b><span>Mid temp</span></div>
             <div class="stat"><b>${rep && rep.upper != null ? rep.upper : "–"}</b><span>cm upper</span></div>
             <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
-          </div></div>${note ? `<div class="fine" style="margin-top:8px">${esc(note)}</div>` : ""}`;
+          </div></div>${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)}</span></div>` : ""}
+          ${note ? `<div class="fine" style="margin-top:8px">${esc(note)}</div>` : ""}`;
         Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
       };
       const cached = SnowData.peek("sestriere");

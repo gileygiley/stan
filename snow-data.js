@@ -40,7 +40,7 @@
     return "https://api.open-meteo.com/v1/forecast" +
       `?latitude=${lat}&longitude=${lon}&elevation=${r.elev.join(",")}` +
       "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snowfall,is_day" +
-      "&hourly=snowfall,freezing_level_height" +
+      "&hourly=snowfall,freezing_level_height,temperature_2m,wind_gusts_10m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max" +
       "&timezone=Europe%2FRome&forecast_days=7&past_days=2&wind_speed_unit=kmh";
   }
@@ -86,8 +86,57 @@
         next72: sum(r.hourly.snowfall, i + 1, i + 72)
       },
       freezing: fl == null ? null : Math.round(fl / 10) * 10,
+      tip: tipFor(r),
       daily
     };
+  }
+
+
+  // Best-time-to-ski tip from the mid-mountain hourly forecast for lift hours (09:00–16:00 resort time).
+  // After 15:00 it looks at tomorrow instead.
+  const pad = (n) => String(n).padStart(2, "0");
+  function tipFor(r) {
+    const nowH = +r.current.time.slice(11, 13);
+    let date = r.current.time.slice(0, 10), label = "Today";
+    if (nowH >= 15) {
+      const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
+      date = d.toISOString().slice(0, 10); label = "Tomorrow";
+    }
+    const h = r.hourly, base = h.time.findIndex((t) => t === date + "T00:00");
+    if (base < 0 || !h.wind_gusts_10m || !h.weather_code) return null;
+    const hours = [];
+    for (let hr = 9; hr <= 16; hr++) {
+      const k = base + hr;
+      const gust = Math.round(h.wind_gusts_10m[k] || 0), code = h.weather_code[k], temp = h.temperature_2m[k], snow = h.snowfall[k] || 0;
+      const fog = code === 45 || code === 48, rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82), storm = code >= 95;
+      let score = 0, why = null;
+      if (storm) { score += 4; why = "thunderstorms"; }
+      if (gust >= 60) { score += 4; why = `gusts up to ${gust} km/h`; } else if (gust >= 45) { score += 2; why = why || `gusts up to ${gust} km/h`; } else if (gust >= 30) score += 1;
+      if (fog) { score += 3; why = why || "fog"; }
+      if (rain) { score += 3; why = why || "rain"; }
+      if (snow >= 1) { score += 1.5; why = why || "heavy snow"; } else if (snow >= 0.2) score += .5;
+      if (temp >= 3) { score += 1; why = why || "mild, soft snow"; }
+      if (temp <= -15) { score += 1; why = why || "very cold"; }
+      hours.push({ hr, score, why, code, snow, temp, gust });
+    }
+    const W = 3;
+    let best = 0, bestSum = Infinity;
+    for (let a = 0; a + W <= hours.length; a++) {
+      const sum = hours.slice(a, a + W).reduce((x, y) => x + y.score, 0);
+      if (sum < bestSum) { bestSum = sum; best = a; }
+    }
+    const win = hours.slice(best, best + W), start = win[0].hr, end = win[W - 1].hr + 1;
+    const calm = hours.every((x) => x.score < 1);
+    const sunny = win.filter((x) => x.code <= 1).length >= 2;
+    const fresh = hours.reduce((x, y) => x + y.snow, 0) >= 1;
+    let text;
+    if (calm) text = `${label}: good skiing all day${sunny ? " — bluebird" : ""}${fresh ? ", with fresh snow falling" : ""}.`;
+    else {
+      const trouble = hours.find((x, i) => (i < best || i >= best + W) && x.score >= 2 && x.why);
+      text = `${label}: best skiing ${pad(start)}:00–${pad(end)}:00${sunny ? " (sunny)" : ""}.`;
+      if (trouble) text += ` ${trouble.hr > end - 1 ? "Watch for" : "Earlier:"} ${trouble.why} ${trouble.hr > end - 1 ? "from" : "around"} ${pad(trouble.hr)}:00.`;
+    }
+    return { label, text, start, end };
   }
 
   // One-line "Stan says" summary
@@ -102,7 +151,7 @@
     return "Decent conditions. Get out there!";
   }
 
-  const key = (id) => `stans-snow-v3:${id}`;
+  const key = (id) => `stans-snow-v4:${id}`;
   function readCache(id) {
     try { return JSON.parse(localStorage.getItem(key(id)) || "null"); } catch (_) { return null; }
   }

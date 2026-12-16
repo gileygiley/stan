@@ -105,6 +105,7 @@
               </div>
             </div>
             <div class="bubble" style="margin-top:14px">${esc(SnowData.vibe(d))}</div>
+            ${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)} <span class="fine">(resort time)</span></span></div>` : ""}
             <div class="stat-row" style="margin-top:12px">
               <div class="stat"><b>${d.now.wind}</b><span>km/h wind</span></div>
               <div class="stat"><b>${d.now.gust}</b><span>km/h gusts</span></div>
