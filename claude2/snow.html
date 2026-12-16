@@ -105,6 +105,7 @@
               </div>`).join("")}</div>
           </section>
 
+          ${new URLSearchParams(location.search).has("debug") ? `<section class="card"><h2 style="margin-bottom:8px">Debug</h2><div class="fine" style="font-family:monospace">${lv.map((l) => `${l.name}: raw snow_depth = ${l.rawM} m → ${l.depthCm} cm · asked ${l.elev} m, API used ${l.apiElev} m`).join("<br>")}</div></section>` : ""}
           <section class="card">
             <h2 style="margin-bottom:10px">Snowfall</h2>
             <div class="snowchips">

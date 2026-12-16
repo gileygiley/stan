@@ -51,7 +51,7 @@
       let i = r.hourly.time.findIndex((t) => t.startsWith(hourKey));
       if (i < 0) i = Math.min(r.hourly.time.length - 1, 48 + new Date().getHours());
       const depthM = r.hourly.snow_depth ? r.hourly.snow_depth[i] : null;
-      return { r, i, name: LEVEL_NAMES[k], elev: resort.elev[k], temp: Math.round(r.current.temperature_2m), depthCm: depthM == null ? null : Math.round(depthM * 100) };
+      return { r, i, name: LEVEL_NAMES[k], elev: resort.elev[k], temp: Math.round(r.current.temperature_2m), depthCm: depthM == null ? null : Math.round(depthM * 100), rawM: depthM, apiElev: r.elevation };
     });
     const mid = levels[1] || levels[0];
     const { r, i } = mid;
@@ -74,7 +74,7 @@
     return {
       id: resort.id,
       name: resort.name,
-      levels: levels.map((l) => ({ name: l.name, elev: l.elev, temp: l.temp, depthCm: l.depthCm })),
+      levels: levels.map((l) => ({ name: l.name, elev: l.elev, temp: l.temp, depthCm: l.depthCm, rawM: l.rawM, apiElev: l.apiElev })),
       now: {
         code, icon: info.icon, text: info.text, snowing: info.snow || (r.current.snowfall || 0) > 0,
         temp: Math.round(r.current.temperature_2m), feels: Math.round(r.current.apparent_temperature),
@@ -102,7 +102,7 @@
     return "Decent conditions. Get out there!";
   }
 
-  const key = (id) => `stans-snow-v1:${id}`;
+  const key = (id) => `stans-snow-v2:${id}`;
   function readCache(id) {
     try { return JSON.parse(localStorage.getItem(key(id)) || "null"); } catch (_) { return null; }
   }
