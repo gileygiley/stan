@@ -227,12 +227,11 @@
 
       // ---------- Speech ----------
       const voiceFor = () => ("speechSynthesis" in window) ? (speechSynthesis.getVoices() || []).find((v) => v.lang && v.lang.toLowerCase().startsWith(LANGS[langIdx].code)) : null;
-      function speak(text) {
+      async function speak(text) {
         if (!text) return;
-        const v = voiceFor();
-        if (!v) { $("#voiceModal").classList.add("open"); return; }
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang || LANGS[langIdx].def; speechSynthesis.speak(u);
+        const lang = LANGS[langIdx];
+        const ok = await Stan.say(text, lang.code, lang.def);
+        if (!ok) $("#voiceModal").classList.add("open");
       }
       const current = () => list[idx] && list[idx].tr[LANGS[langIdx].code];
 

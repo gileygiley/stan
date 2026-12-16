@@ -160,12 +160,10 @@
             $("#phraseTr").textContent = text;
             $("#phraseLang").textContent = lang.n;
             $("#phraseCard").hidden = false;
-            $("#phraseListen").addEventListener("click", () => {
+            $("#phraseListen").addEventListener("click", async () => {
               Stan.buzz(10);
-              const voice = ("speechSynthesis" in window) && speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.v));
-              if (!voice) { Stan.toast("No voice installed for this language yet — see the Lingo tab for how to add one."); return; }
-              speechSynthesis.cancel();
-              const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; speechSynthesis.speak(u);
+              const ok = await Stan.say(text, lang.v, lang.v);
+              if (!ok) Stan.toast("No voice installed for this language yet — see the Lingo tab for how to add one.");
             });
             break;
           }

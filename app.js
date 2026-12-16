@@ -235,6 +235,34 @@
     return false;
   };
 
+  // ---------- Speech (voices load late on Android Chrome, so wait for them instead of failing the first tap) ----------
+  Stan.voices = () => new Promise((resolve) => {
+    if (!("speechSynthesis" in window)) return resolve([]);
+    const have = speechSynthesis.getVoices();
+    if (have && have.length) return resolve(have);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      speechSynthesis.removeEventListener("voiceschanged", finish);
+      resolve(speechSynthesis.getVoices() || []);
+    };
+    speechSynthesis.addEventListener("voiceschanged", finish);
+    setTimeout(finish, 2000);
+  });
+  Stan.say = async (text, prefix, fallbackLang) => {
+    if (!text || !("speechSynthesis" in window)) return false;
+    const voice = (await Stan.voices()).find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+    if (!voice) return false;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang || fallbackLang;
+    speechSynthesis.speak(u);
+    return true;
+  };
+  Stan.voices(); // start loading voices as soon as any page opens
+
   // ---------- Offline ----------
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
