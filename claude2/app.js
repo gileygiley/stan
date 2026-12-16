@@ -1,0 +1,212 @@
+// Shared bits for every page: theme, bottom tab bar, snowfall, haptics, confetti, trip helpers, offline worker.
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const page = document.body.dataset.page || "home";
+  const Stan = (window.Stan = {});
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (sel, el = document) => el.querySelector(sel);
+
+  // ---------- Tiny helpers ----------
+  Stan.$ = $;
+  Stan.buzz = (ms = 12) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+  Stan.wiggle = (el) => {
+    if (!el || reduceMotion) return;
+    el.classList.remove("wiggle");
+    void el.offsetWidth;
+    el.classList.add("wiggle");
+    el.addEventListener("animationend", () => el.classList.remove("wiggle"), { once: true });
+  };
+  let toastTimer;
+  Stan.toast = (msg) => {
+    let t = $(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = msg;
+    requestAnimationFrame(() => t.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  };
+  Stan.fetchText = async (url, fresh) => {
+    const res = await fetch(url, fresh ? { cache: "reload" } : undefined);
+    if (!res.ok) throw new Error(res.status);
+    return res.text();
+  };
+  Stan.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Theme (Night / Sun mode) ----------
+  const THEME_COLOR = { dark: "#071426", light: "#a9dcff" };
+  function applyTheme(t, save) {
+    root.dataset.theme = t;
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = THEME_COLOR[t];
+    const btn = $("#themeBtn");
+    if (btn) {
+      btn.textContent = t === "dark" ? "☀️" : "🌙";
+      btn.setAttribute("aria-label", t === "dark" ? "Switch to sun mode" : "Switch to night mode");
+    }
+    if (save) { try { localStorage.setItem("stans-theme", t); } catch (_) {} }
+  }
+
+  // ---------- App bar + bottom tab bar ----------
+  const TABS = [
+    { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+    { id: "plan", href: "itinerary.html", label: "Plan", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
+    { id: "snow", href: "snow.html", label: "Snow", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" },
+    { id: "cams", href: "webcam.html", label: "Cams", icon: "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" },
+    { id: "lingo", href: "language.html", label: "Lingo", icon: "M4 5h16v11H9l-5 4z" }
+  ];
+  const app = $(".app");
+  if (app) {
+    const bar = document.createElement("header");
+    bar.className = "appbar";
+    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Stan's Tours</span></a>
+      <button id="themeBtn" class="icon-btn" type="button"></button>`;
+    app.prepend(bar);
+    $("#themeBtn").addEventListener("click", () => { Stan.buzz(10); applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true); });
+  }
+  const tabbar = document.createElement("div");
+  tabbar.className = "tabbar";
+  tabbar.innerHTML = `<nav aria-label="Main">${TABS.map((t) =>
+    `<a class="tab" href="${t.href}" ${t.id === page ? 'aria-current="page"' : ""}>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.icon}"/></svg><span>${t.label}</span></a>`).join("")}</nav>`;
+  document.body.append(tabbar);
+  tabbar.addEventListener("click", (e) => { if (e.target.closest(".tab")) Stan.buzz(8); });
+  applyTheme(root.dataset.theme || "dark", false);
+
+  // ---------- Snowfall (pauses when hidden, skipped for reduced motion) ----------
+  Stan.setSnow = () => {};
+  if (!reduceMotion) {
+    const c = document.createElement("canvas");
+    c.className = "snow-canvas";
+    c.setAttribute("aria-hidden", "true");
+    document.body.prepend(c);
+    const ctx = c.getContext("2d");
+    let w = 0, h = 0, flakes = [], target = 34, raf = 0, last = 0, wind = 0;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const make = (top) => ({ x: Math.random() * w, y: top ? -6 : Math.random() * h, r: .9 + Math.random() * 2.6, s: 18 + Math.random() * 36, p: Math.random() * 6.28, a: .35 + Math.random() * .55 });
+    const frame = (t) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((t - last) / 1000 || 0, .05);
+      last = t;
+      ctx.clearRect(0, 0, w, h);
+      while (flakes.length < target) flakes.push(make(true));
+      if (flakes.length > target) flakes.length = target;
+      const light = root.dataset.theme === "light";
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "rgba(70,130,185,.45)";
+      ctx.lineWidth = 1;
+      for (const f of flakes) {
+        f.y += f.s * dt;
+        f.p += dt;
+        f.x += Math.sin(f.p) * 14 * dt + wind * dt;
+        if (f.y > h + 6) Object.assign(f, make(true));
+        if (f.x > w + 6) f.x = -6; else if (f.x < -6) f.x = w + 6;
+        ctx.globalAlpha = f.a;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fill();
+        if (light) ctx.stroke();
+      }
+    };
+    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    Stan.setSnow = (n, windPush = 0) => { target = Math.max(0, Math.min(140, n)); wind = windPush; };
+    resize();
+    addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+    start();
+  }
+
+  // ---------- Confetti ----------
+  Stan.confetti = (x = innerWidth / 2, y = innerHeight / 3, n = 70) => {
+    if (reduceMotion) return;
+    const c = document.createElement("canvas");
+    c.className = "confetti-canvas";
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    document.body.append(c);
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    const colors = ["#5ee7ff", "#ffb454", "#ff8fb1", "#5df2b0", "#ffffff", "#ffe066"];
+    const ps = Array.from({ length: n }, () => {
+      const a = Math.random() * 6.28, v = 180 + Math.random() * 360;
+      return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * 14, c: colors[(Math.random() * colors.length) | 0] };
+    });
+    let prev = performance.now(), t0 = prev;
+    const tick = (now) => {
+      const dt = Math.min((now - prev) / 1000, .05);
+      prev = now;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of ps) {
+        p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.vx *= .99;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.globalAlpha = Math.max(0, 1 - (now - t0) / 1800);
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      if (now - t0 < 1800) requestAnimationFrame(tick); else c.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // ---------- Trip helpers (shared by Home + Plan) ----------
+  Stan.TRIP_DAYS = [
+    { label: "Sat 26 Dec", month: 11, day: 26 }, { label: "Sun 27 Dec", month: 11, day: 27 },
+    { label: "Mon 28 Dec", month: 11, day: 28 }, { label: "Tue 29 Dec", month: 11, day: 29 },
+    { label: "Wed 30 Dec", month: 11, day: 30 }, { label: "Thu 31 Dec", month: 11, day: 31 },
+    { label: "Fri 1 Jan", month: 0, day: 1 }, { label: "Sat 2 Jan", month: 0, day: 2 },
+    { label: "Sun 3 Jan", month: 0, day: 3 }
+  ];
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  Stan.tripDate = (d) => {
+    const now = new Date();
+    const startYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    return new Date(d.month === 11 ? startYear : startYear + 1, d.month, d.day);
+  };
+  Stan.dayState = (d) => {
+    const today = dayStart(new Date()), t = dayStart(Stan.tripDate(d));
+    return t < today ? "past" : t === today ? "today" : "future";
+  };
+  Stan.tripStatus = () => {
+    const days = Stan.TRIP_DAYS, today = dayStart(new Date());
+    const first = dayStart(Stan.tripDate(days[0])), last = dayStart(Stan.tripDate(days[days.length - 1]));
+    if (today < first) return { state: "before", daysToGo: Math.round((first - today) / 864e5) };
+    if (today > last) return { state: "after" };
+    const index = days.findIndex((d) => Stan.dayState(d) === "today");
+    return { state: "during", index, day: days[index], total: days.length };
+  };
+  Stan.parseItinerary = (raw) => {
+    const map = Object.fromEntries(Stan.TRIP_DAYS.map((d) => [d.label.toLowerCase(), []]));
+    String(raw || "").split(/\r?\n/).forEach((line) => {
+      const t = line.trim();
+      if (!t || t.startsWith("#")) return;
+      const parts = t.split("|").map((p) => p.trim());
+      const list = map[parts[0].toLowerCase()];
+      if (parts.length < 2 || !list) return;
+      list.push(parts.length >= 3 ? { time: parts[1], activity: parts.slice(2).join(" | ") } : { time: "Schedule", activity: parts[1] });
+    });
+    return map;
+  };
+  Stan.loadItinerary = async (fresh) => {
+    try { return Stan.parseItinerary(await Stan.fetchText("itinerary.txt", fresh)); }
+    catch (_) { return Stan.parseItinerary(""); }
+  };
+  // Is this part of the day happening right now?
+  Stan.isNow = (time) => {
+    const h = new Date().getHours(), t = time.toLowerCase();
+    if (t.includes("all day") || t.includes("daytime")) return h >= 7 && h < 18;
+    if (t.includes("morning")) return h < 12;
+    if (t.includes("afternoon")) return h >= 12 && h < 18;
+    if (t.includes("evening")) return h >= 18;
+    return false;
+  };
+
+  // ---------- Offline ----------
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();

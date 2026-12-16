@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Stan's Tours — Snow</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("stans-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="snow">
+  <main class="app">
+    <div style="margin:4px 0 10px">
+      <h1>Snow report ❄️</h1>
+      <div class="muted" style="font-weight:700">Live conditions across the Via Lattea</div>
+    </div>
+
+    <div id="resortChips" class="chips" role="group" aria-label="Choose resort"></div>
+
+    <div class="card-title" style="margin-bottom:12px">
+      <span id="status" class="fine" aria-live="polite">Loading…</span>
+      <button id="refreshBtn" class="btn btn-sm" type="button">↻ Refresh</button>
+    </div>
+
+    <div id="content">
+      <div class="card"><div class="skel" style="height:96px"></div></div>
+      <div class="card"><div class="skel" style="height:200px"></div></div>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-bottom:10px">Official reports &amp; forecasts</h2>
+      <div class="linkgrid">
+        <a class="linkrow" href="https://www.vialattea.it/en/snow-report/" target="_blank" rel="noopener noreferrer"><div><b>Via Lattea Snow &amp; Lift Report</b><small>Open lifts, pistes, official base depths</small></div><span class="go">Open ↗</span></a>
+        <a class="linkrow" href="https://www.snow-forecast.com/resorts/Sestriere/6day/mid" target="_blank" rel="noopener noreferrer"><div><b>Sestriere 6-day forecast</b><small>snow-forecast.com · freezing level, wind</small></div><span class="go">Open ↗</span></a>
+        <a class="linkrow" href="https://www.bergfex.com/sestriere/schneebericht/" target="_blank" rel="noopener noreferrer"><div><b>Bergfex snow report</b><small>Daily depths &amp; 9-day outlook</small></div><span class="go">Open ↗</span></a>
+        <a class="linkrow" href="https://montgenevre.com/hiver/en-direct/ouverture-des-pistes" target="_blank" rel="noopener noreferrer"><div><b>Montgenèvre live piste report</b><small>French side lifts &amp; snow</small></div><span class="go">Open ↗</span></a>
+      </div>
+      <p class="fine" style="margin:14px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). Depths and temperatures are weather-model estimates for each elevation — handy for trends, but not official piste measurements. Use the Via Lattea report for what's actually open.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="snow-data.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const chips = $("#resortChips"), content = $("#content"), statusEl = $("#status"), refreshBtn = $("#refreshBtn");
+      let resortId = new URLSearchParams(location.search).get("resort");
+      try { resortId = resortId || localStorage.getItem("stans-resort"); } catch (_) {}
+      if (!SnowData.RESORTS.some((r) => r.id === resortId)) resortId = "sestriere";
+      let seq = 0;
+
+      function drawChips() {
+        chips.replaceChildren(...SnowData.RESORTS.map((r) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = r.name;
+          b.setAttribute("aria-pressed", r.id === resortId);
+          b.addEventListener("click", () => {
+            Stan.buzz(10); resortId = r.id;
+            try { localStorage.setItem("stans-resort", r.id); } catch (_) {}
+            drawChips(); load(false);
+          });
+          return b;
+        }));
+        chips.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+      }
+
+      const dayName = (iso, i) => i === 0 ? "Today" : new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" });
+      const fmt = (v) => (v == null ? "–" : v);
+
+      function render(d) {
+        const powder = d.snow.next24 >= 10;
+        const lv = d.levels;
+        content.innerHTML = `
+          <section class="card now-card">
+            ${powder ? '<div class="ribbon">POWDER</div>' : ""}
+            <div class="now-main">
+              <div class="now-icon" aria-hidden="true">${d.now.icon}</div>
+              <div style="flex:1">
+                <div class="now-temp">${d.now.temp}°</div>
+                <div class="now-desc">${esc(d.now.text)} · feels ${d.now.feels}°</div>
+              </div>
+            </div>
+            <div class="bubble" style="margin-top:14px">${esc(SnowData.vibe(d))}</div>
+            <div class="stat-row" style="margin-top:12px">
+              <div class="stat"><b>${d.now.wind}</b><span>km/h wind</span></div>
+              <div class="stat"><b>${d.now.gust}</b><span>km/h gusts</span></div>
+              <div class="stat"><b>${d.freezing == null ? "–" : d.freezing}</b><span>m freezing lvl</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title"><h2>Snow depth</h2><span class="fine">${esc(d.name)}</span></div>
+            <div class="levels">${lv.map((l) => `
+              <div class="level">
+                <div class="lv-name">${l.name}</div>
+                <div class="lv-elev">${l.elev} m</div>
+                <div class="stake" aria-hidden="true"><i data-h="${l.depthCm == null ? 0 : Math.min(100, (l.depthCm / 150) * 100)}"></i></div>
+                <div class="lv-depth">${fmt(l.depthCm)}<small style="font-size:.6em"> cm</small></div>
+                <div class="lv-temp">${l.temp}°C</div>
+              </div>`).join("")}</div>
+          </section>
+
+          <section class="card">
+            <h2 style="margin-bottom:10px">Snowfall</h2>
+            <div class="snowchips">
+              <div class="stat"><b>${d.snow.past24}</b><span>cm last 24h</span></div>
+              <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
+              <div class="stat"><b>${d.snow.next72}</b><span>cm next 3 days</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>
+            <div class="forecast">${d.daily.map((x, i) => `
+              <div class="fday">
+                <div class="d">${dayName(x.date, i)}</div>
+                <div class="i" aria-hidden="true">${SnowData.WMO(x.code).icon}</div>
+                <div class="t">${x.max}° / ${x.min}°</div>
+                <div class="s">${x.snow > 0 ? "❄ " + x.snow + " cm" : "dry"}</div>
+              </div>`).join("")}</div>
+          </section>`;
+        requestAnimationFrame(() => requestAnimationFrame(() => content.querySelectorAll(".stake i").forEach((el) => { el.style.height = el.dataset.h + "%"; })));
+        Stan.setSnow(d.now.snowing ? 110 : d.snow.next24 >= 5 ? 60 : 34, d.now.gust >= 40 ? 40 : 0);
+      }
+
+      function setStatus(res) {
+        const when = SnowData.ago(res.t);
+        statusEl.textContent = res.source === "stale" ? `⚠️ Offline — showing saved data from ${when}`
+          : res.source === "cache" ? `Saved ${when} · tap Refresh for the latest`
+          : `Updated ${when} · live from Open-Meteo`;
+      }
+
+      async function load(fresh) {
+        const my = ++seq;
+        const cached = SnowData.peek(resortId);
+        if (cached) { render(cached.data); setStatus({ t: cached.t, source: "cache" }); }
+        else content.innerHTML = '<div class="card"><div class="skel" style="height:96px"></div></div><div class="card"><div class="skel" style="height:200px"></div></div>';
+        statusEl.textContent = cached ? statusEl.textContent : "Loading…";
+        refreshBtn.disabled = true;
+        try {
+          const res = await SnowData.get(resortId, fresh || !!cached && Date.now() - cached.t > 20 * 60000);
+          if (my !== seq) return;
+          render(res.data); setStatus(res);
+        } catch (_) {
+          if (my !== seq) return;
+          if (!cached) content.innerHTML = '<div class="card"><h2>Can\'t reach live data 📡</h2><p class="muted">No signal, or the weather service is busy. Try again in a moment, or use the official reports below.</p></div>';
+          statusEl.textContent = "⚠️ Couldn't refresh";
+        } finally {
+          if (my === seq) refreshBtn.disabled = false;
+        }
+      }
+
+      refreshBtn.addEventListener("click", () => { Stan.buzz(10); load(true); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
+      drawChips();
+      load(false);
+    })();
+  </script>
+</body>
+</html>

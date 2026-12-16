@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Stan's Tours — Webcams</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("stans-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="cams">
+  <main class="app">
+    <div style="margin:4px 0 10px">
+      <h1>Webcams 📷</h1>
+      <div class="muted" style="font-weight:700">Peek at the slopes before you go</div>
+    </div>
+
+    <div id="chips" class="chips" role="group" aria-label="Filter by resort"></div>
+
+    <div class="card-title" style="margin-bottom:12px">
+      <span class="fine">Tap a preview to enlarge it</span>
+      <button id="refreshBtn" class="btn btn-sm" type="button">↻ Refresh</button>
+    </div>
+
+    <div id="grid" class="camgrid"></div>
+
+    <p class="fine" style="margin-top:16px">Preview snapshots are © Panomax / Via Lattea, shown via snow-online.de, and can lag behind real time or be unavailable. Tap <b>Live ↗</b> for the real-time 360° view.</p>
+  </main>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lbTitle">
+    <img id="lbImg" class="lb-img" alt="" />
+    <div class="lb-bar">
+      <b id="lbTitle"></b>
+      <div class="row">
+        <a id="lbLive" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Live 360° ↗</a>
+        <button id="lbClose" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const SN = "https://cams.snow-online.de/images/ecu/content/c_webcam/";
+      const ALL = ["sestriere", "sauze", "sansicario", "cesana", "claviere", "montgenevre", "pragelato"];
+      const L = (raw) => [SN + raw.replace("_raw.jpg", "_l.jpg"), SN + raw];
+
+      const CAMS = [
+        { name: "Monte Fraiteve", elev: "2,702 m", resorts: ["sestriere", "sauze", "sansicario"], live: "https://montefraiteve.panomax.com/", raw: "vialattea--sestriere--monte-fraiteve-_n7634-5270-0_raw.jpg" },
+        { name: "Roccia Rotonda", elev: "2,359 m", resorts: ["sansicario", "cesana", "sestriere"], live: "https://rocciarotonda.panomax.com/", raw: "sestriere--webcam-roccia-rotonda_n4854453-79670-0_raw.jpg" },
+        { name: "Area Banchetta", elev: "2,300 m", resorts: ["sestriere", "pragelato"], live: "https://areabanchetta.panomax.com/", raw: "sestriere--banchetta-area_n147395-38142-0_raw.jpg" },
+        { name: "Tappeti Jolly", elev: "2,030 m", resorts: ["sestriere", "pragelato"], live: "https://tappetijolly.panomax.com/", raw: "sestriere-jolly_n147389-38133-0_raw.jpg" },
+        { name: "Monte Triplex", elev: "2,500 m", resorts: ["sauze"], live: "https://montetriplex.panomax.com/", raw: "view-of-sauze-d-oulx_n9355-3677-0_raw.jpg" },
+        { name: "Colle Bercia", elev: "2,293 m", resorts: ["cesana", "claviere", "montgenevre"], live: "https://collebercia.panomax.com/", raw: "vialattea--cesana--colle-bercia_n9362-5353-0_raw.jpg" },
+        { name: "Via Lattea official webcams", elev: "all resorts", resorts: ALL, live: "https://www.vialattea.it/en/webcam/", official: true },
+        { name: "Montgenèvre official webcams", elev: "French side", resorts: ["montgenevre"], live: "https://montgenevre.com/hiver/en-direct/webcams-montgenevre", official: true }
+      ];
+      const NAMES = { all: "All", sestriere: "Sestriere", sauze: "Sauze d'Oulx", sansicario: "Sansicario", cesana: "Cesana", claviere: "Claviere", montgenevre: "Montgenèvre", pragelato: "Pragelato" };
+
+      let filter = "sestriere";
+      try { const s = localStorage.getItem("stans-resort"); if (NAMES[s]) filter = s; } catch (_) {}
+      let bust = "";
+
+      const grid = $("#grid"), chips = $("#chips"), lb = $("#lightbox");
+
+      function drawChips() {
+        chips.replaceChildren(...Object.entries(NAMES).map(([id, label]) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = label;
+          b.setAttribute("aria-pressed", id === filter);
+          b.addEventListener("click", () => { Stan.buzz(10); filter = id; drawChips(); drawGrid(); });
+          return b;
+        }));
+      }
+
+      // Try the large image, then the raw one; if neither loads the card keeps its "tap for live" placeholder.
+      function loadPreview(img, urls) {
+        let n = 0;
+        const next = () => { if (n < urls.length) img.src = urls[n++] + bust; };
+        img.addEventListener("load", () => { img.classList.add("ok"); img.closest(".cam-media").dataset.loaded = "1"; img.closest(".cam-media").dataset.src = img.currentSrc; });
+        img.addEventListener("error", next);
+        next();
+      }
+
+      function drawGrid() {
+        const cams = CAMS.filter((c) => filter === "all" || c.resorts.includes(filter));
+        grid.replaceChildren(...cams.map((c) => {
+          const el = document.createElement("article");
+          el.className = "cam";
+          el.innerHTML = `
+            <button class="cam-media" type="button" aria-label="${c.official ? "Open " + esc(c.name) : "Enlarge preview of " + esc(c.name)}">
+              ${c.raw ? '<img alt="" loading="lazy" decoding="async">' : ""}
+              <div class="cam-ph"><div>${c.official ? "🌐" : "📷"}<br>${c.official ? "Open webcam site" : "Preview loading…"}<small>${c.official ? "" : "tap to open live"}</small></div></div>
+              ${c.official ? "" : `<span class="cam-badge">360° · ${esc(c.elev)}</span>`}
+            </button>
+            <div class="cam-body">
+              <div><b>${esc(c.name)}</b><small>${c.official ? esc(c.elev) : "Panomax · " + esc(c.elev)}</small></div>
+              <a class="btn btn-primary btn-sm" href="${c.live}" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            </div>`;
+          const media = el.querySelector(".cam-media");
+          const img = el.querySelector("img");
+          if (img) loadPreview(img, L(c.raw));
+          media.addEventListener("click", () => {
+            Stan.buzz(10);
+            if (media.dataset.loaded) {
+              $("#lbImg").src = media.dataset.src; $("#lbImg").alt = c.name + " webcam preview";
+              $("#lbTitle").textContent = c.name; $("#lbLive").href = c.live;
+              lb.showModal();
+            } else {
+              window.open(c.live, "_blank", "noopener");
+            }
+          });
+          return el;
+        }));
+      }
+
+      $("#refreshBtn").addEventListener("click", () => { Stan.buzz(10); bust = "?t=" + Date.now(); drawGrid(); Stan.toast("Refreshing previews…"); });
+      $("#lbClose").addEventListener("click", () => lb.close());
+      lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+
+      drawChips();
+      drawGrid();
+    })();
+  </script>
+</body>
+</html>

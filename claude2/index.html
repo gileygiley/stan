@@ -1,1 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Stan's Tours</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("stans-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="home">
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <img id="stanPic" class="stan-pic" src="stan.svg" alt="Stan, in green ski goggles. Tap me!" width="96" height="96" />
+        <div>
+          <h1>Stan's Tours</h1>
+          <div class="sub">Sestriere · Via Lattea<br />26 Dec – 3 Jan</div>
+        </div>
+      </div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" aria-live="polite">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="bubbleStatus" class="bubble-status hidden"></div>
+    </section>
 
+    <section class="card" id="tripCard" aria-live="polite"><div class="skel" style="height:64px"></div></section>
+    <section class="card" id="planCard" hidden></section>
+
+    <a class="qlink" href="snow.html">
+      <section class="card" id="snowCard">
+        <div class="card-title"><span class="eyebrow">Snow now · Sestriere</span><span class="muted">›</span></div>
+        <div id="snowBody"><div class="skel" style="height:64px"></div></div>
+      </section>
+    </a>
+
+    <section class="card" id="phraseCard" hidden>
+      <div class="card-title"><span class="eyebrow">Phrase of the day</span><span id="phraseLang" class="badge"></span></div>
+      <div id="phraseEn" class="muted" style="font-weight:700"></div>
+      <div id="phraseTr" style="font-size:1.45rem;font-weight:900;margin:4px 0 12px"></div>
+      <div class="row">
+        <button id="phraseListen" class="btn btn-good btn-sm" type="button">🔊 Listen</button>
+        <a class="btn btn-sm" href="language.html">More Lingo →</a>
+      </div>
+    </section>
+
+    <section class="sos-row">
+      <a id="whereAreUAppLink" class="btn btn-sos" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="snow-data.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+
+      // ----- Stan's quotes -----
+      const DEFAULT_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for conditions and new snowfall.",
+        "Practise Italian, French and German in Lingo before lunch.",
+        "Tap me anytime for another Stan line."
+      ];
+      const bubble = $("#stanBubble");
+      let lines = DEFAULT_LINES, current = -1, taps = 0, timer = null;
+      const showQuote = () => {
+        let n;
+        do { n = Math.floor(Math.random() * lines.length); } while (lines.length > 1 && n === current);
+        current = n;
+        bubble.textContent = lines[n];
+      };
+      const startTimer = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) showQuote(); }, 15000); };
+      const poke = (e) => {
+        showQuote(); startTimer(); Stan.buzz(15); Stan.wiggle($("#stanPic"));
+        if (++taps % 6 === 0) { const r = (e && e.target.getBoundingClientRect) ? e.target.getBoundingClientRect() : null; Stan.confetti(r ? r.left + r.width / 2 : undefined, r ? r.top : undefined, 50); }
+      };
+      $("#stanPic").addEventListener("click", poke);
+      bubble.addEventListener("click", poke);
+      bubble.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(e); } });
+      Stan.fetchText("stan_text.txt").then((txt) => {
+        const parsed = txt.trim().startsWith("<") ? [] : txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+        if (parsed.length) lines = parsed; else throw 0;
+      }).catch(() => { const s = $("#bubbleStatus"); s.textContent = "Offline mode — using built-in Stan quotes"; s.classList.remove("hidden"); })
+        .finally(() => { showQuote(); startTimer(); });
+
+      // ----- Store links per platform -----
+      const ua = navigator.userAgent || "";
+      const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (ios) {
+        $("#whereAreUAppLink").href = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
+        $("#vialatteaAppLink").href = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+      }
+
+      // ----- Trip countdown + today's plan -----
+      (async () => {
+        const st = Stan.tripStatus();
+        const map = await Stan.loadItinerary();
+        const trip = $("#tripCard");
+        let planDay = null, planTitle = "";
+        if (st.state === "before") {
+          trip.innerHTML = `<div class="countdown"><div class="count-num">${st.daysToGo}</div>
+            <div><h2>${st.daysToGo === 1 ? "day" : "days"} to go!</h2><div class="muted">Pack the car, pack the goggles ✈️⛷️</div></div></div>`;
+          planDay = Stan.TRIP_DAYS[0]; planTitle = "Up first";
+        } else if (st.state === "during") {
+          const pct = Math.round(((st.index + 1) / st.total) * 100);
+          trip.innerHTML = `<div class="countdown"><div class="count-num">${st.index + 1}</div>
+            <div style="flex:1"><h2>Day ${st.index + 1} of ${st.total}</h2><div class="muted">${esc(st.day.label)}</div>
+            <div class="progress"><i style="width:${pct}%"></i></div></div></div>`;
+          planDay = st.day; planTitle = "Today";
+        } else {
+          trip.innerHTML = `<h2>Trip complete 🏔️</h2><div class="muted">Thanks for riding with Stan. See you next winter!</div>`;
+        }
+        if (planDay) {
+          const items = map[planDay.label.toLowerCase()] || [];
+          if (items.length) {
+            const card = $("#planCard");
+            card.hidden = false;
+            card.innerHTML = `<div class="card-title"><span class="eyebrow">${planTitle} · ${esc(planDay.label)}</span><a class="muted" href="itinerary.html" style="font-weight:800">Full plan ›</a></div>
+              <div class="mini-list">${items.slice(0, 3).map((i) => `<div class="mini-row"><b>${esc(i.time)}</b><span>${esc(i.activity)}</span></div>`).join("")}</div>`;
+          }
+        }
+      })();
+
+      // ----- Snow mini-card -----
+      const renderSnow = (d, note) => {
+        $("#snowBody").innerHTML = `<div class="countdown"><div style="font-size:2.8rem">${d.now.icon}</div>
+          <div class="stat-row" style="flex:1">
+            <div class="stat"><b>${d.now.temp}°</b><span>Mid temp</span></div>
+            <div class="stat"><b>${d.levels[1].depthCm ?? "–"}</b><span>cm depth</span></div>
+            <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
+          </div></div>${note ? `<div class="fine" style="margin-top:8px">${esc(note)}</div>` : ""}`;
+        Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
+      };
+      const cached = SnowData.peek("sestriere");
+      if (cached) renderSnow(cached.data);
+      SnowData.get("sestriere").then((r) => renderSnow(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : ""))
+        .catch(() => { if (!cached) $("#snowBody").innerHTML = '<div class="muted">Snow data unavailable offline. Tap for links.</div>'; });
+
+      // ----- Phrase of the day -----
+      (async () => {
+        try {
+          const [txt, tr] = await Promise.all([Stan.fetchText("phrases.txt"), fetch("translations.json").then((r) => r.json())]);
+          const phrases = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && l.includes("|")).map((l) => l.slice(l.indexOf("|") + 1).trim());
+          const day = Math.floor(Date.now() / 864e5);
+          const langs = [{ c: "it", n: "🇮🇹 Italiano", v: "it" }, { c: "fr", n: "🇫🇷 Français", v: "fr" }, { c: "de", n: "🇦🇹 Deutsch", v: "de" }];
+          for (let k = 0; k < phrases.length; k++) {
+            const en = phrases[(day + k) % phrases.length], lang = langs[day % 3];
+            const text = tr[lang.c] && tr[lang.c][en.toLowerCase()];
+            if (!text) continue;
+            $("#phraseEn").textContent = en;
+            $("#phraseTr").textContent = text;
+            $("#phraseLang").textContent = lang.n;
+            $("#phraseCard").hidden = false;
+            $("#phraseListen").addEventListener("click", () => {
+              Stan.buzz(10);
+              const voice = ("speechSynthesis" in window) && speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.v));
+              if (!voice) { Stan.toast("No voice installed for this language yet — see the Lingo tab for how to add one."); return; }
+              speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; speechSynthesis.speak(u);
+            });
+            break;
+          }
+        } catch (_) {}
+      })();
+    })();
+  </script>
+</body>
+</html>

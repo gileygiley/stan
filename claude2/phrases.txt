@@ -1,0 +1,62 @@
+# Drink
+Drink | Two small/large beers please
+Drink | A white wine please
+Drink | Prosecco please
+Drink | Three coke zeros please
+Drink | Sparkling water please
+Drink | Still water please
+Drink | A hot chocolate please
+Drink | A jug of tap water please
+Drink | Cheers!
+Drink | Five random Italian shots please
+Drink | Vodka and orange please
+
+# Food
+Food | The bill please
+Food | Can you split the bill please
+Food | What do you recommend?
+Food | I am hungry
+Food | It was delicious
+Food | No spicy food please
+Food | No cream please
+Food | The sauce on the side please
+Food | A plate of fries please 
+Food | Some mayonnaise/ketchup please
+Food | A bowl of plain pasta please
+Food | Margherita pizza please
+Food | Will our food be much longer?
+
+# Booking
+Booking | A table for seven please
+Booking | I have a reservation for seven people
+Booking | Can we dry our gloves anywhere?
+
+# Skiing
+Skiing | Where is the ski lift?
+Skiing | Which run is this?
+Skiing | I need a medic
+Skiing | I am lost
+Skiing | Watch out!
+Skiing | Please join the queue
+Skiing | No pushing please
+Skiing | Get off my skis before I push you over
+Skiing | I have a contagious disease, you may want the next lift
+
+# Numbers
+Numbers | One, two, three
+Numbers | Four, five, six
+Numbers | Seven, eight, nine, ten
+Numbers | Twenty, Fifty, Hundred
+
+# Pleasantries
+Pleasantries | Hello
+Pleasantries | Good morning
+Pleasantries | Good evening
+Pleasantries | Thank you very much
+Pleasantries | Excuse me, please
+Pleasantries | My friend likes DJs
+Pleasantries | I was in Goldfinger
+Pleasantries | Is it going to snow soon? 
+Pleasantries | Do you know any millionaires? 
+Pleasantries | Happy New Year!
+Pleasantries | Where is the men's/women's toilet?
