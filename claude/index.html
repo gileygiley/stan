@@ -1,1 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c2d48" />
+  <title>Stan's Tours</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 12px; margin-bottom: 16px; box-shadow: 0 10px 24px rgba(5,32,58,.32);
+    }
+    .hero .stan-avatar { width: 128px; height: 128px; border-radius: 18px; }
+    .hero .bubble {
+      width: 100%; min-height: 84px; max-height: 110px; overflow-y: auto; padding: 10px 14px; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none;
+    }
+    .bubble:active { transform: scale(.99); }
+    .bubble-status { font-size: .72rem; color: #fde68a; margin-top: -6px; }
+    .menu-grid { display: grid; gap: 12px; margin-bottom: 18px; }
+    .menu-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; color: var(--text); text-decoration: none; min-height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 8px 18px rgba(5,32,58,.25);
+    }
+    .menu-card:active { transform: scale(.98); }
+    .menu-title { font-size: 1.15rem; font-weight: 700; }
+    .menu-sub { font-size: .86rem; color: var(--muted); margin-top: 2px; }
+    .footer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .btn { min-height: 48px; padding: 10px 14px; font-size: .92rem; background: var(--surface-2); }
+    .btn-app { flex: 1; min-width: 0; white-space: nowrap; }
+    .btn-icon { width: 48px; min-width: 48px; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="stan-avatar"><img src="stan.svg" alt="Stan wearing green ski goggles" width="128" height="128" /></div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" aria-live="polite" title="Tap for another Stan quote">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="bubbleStatus" class="bubble-status hidden"></div>
+    </section>
 
+    <nav class="menu-grid" aria-label="Main menu">
+      <a class="menu-card" href="itinerary.html">
+        <div><div class="menu-title">❄️ Itinerary</div><div class="menu-sub">Sat 26 Dec – Sun 3 Jan schedule</div></div>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="menu-card" href="language.html">
+        <div><div class="menu-title">🎿 Lingo</div><div class="menu-sub">Italian, French &amp; German flashcards</div></div>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="menu-card" href="snow.html">
+        <div><div class="menu-title">🌨️ Snow</div><div class="menu-sub">Sestriere weather &amp; snow conditions</div></div>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="menu-card" href="webcam.html">
+        <div><div class="menu-title">📷 Webcams</div><div class="menu-sub">Via Lattea resort webcams</div></div>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <div class="footer-actions">
+      <a id="whereAreUAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
+      <a id="vialatteaAppLink" class="btn btn-app" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const QUOTE_INTERVAL_MS = 15000;
+      const URLS = {
+        whereAreU: { android: "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu", ios: "https://apps.apple.com/it/app/112-where-are-u/id888964800" },
+        vialattea: { android: "https://play.google.com/store/apps/details?id=com.spotlio.vialattea", ios: "https://apps.apple.com/gb/app/vialattea-ski/id6464588440" }
+      };
+      const DEFAULT_LINES = [
+        "Welcome to Stan's Tours in Sestriere.",
+        "Check the Snow tab for Via Lattea conditions and new snowfall.",
+        "Practise Italian, French, and German phrases in Lingo before lunch.",
+        "Tap this bubble anytime for another Stan line."
+      ];
+
+      const bubble = document.getElementById("stanBubble");
+      const statusEl = document.getElementById("bubbleStatus");
+      let lines = DEFAULT_LINES;
+      let current = -1;
+      let timer = null;
+
+      function pickIndex() {
+        if (lines.length <= 1) return 0;
+        let next;
+        do { next = Math.floor(Math.random() * lines.length); } while (next === current);
+        return next;
+      }
+      function showQuote() {
+        current = pickIndex();
+        bubble.textContent = lines[current];
+      }
+      function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => { if (!document.hidden) showQuote(); }, QUOTE_INTERVAL_MS);
+      }
+      function setStatus(msg) {
+        statusEl.textContent = msg || "";
+        statusEl.classList.toggle("hidden", !msg);
+      }
+
+      async function loadLines() {
+        try {
+          const res = await fetch("stan_text.txt");
+          if (!res.ok) throw new Error(res.status);
+          const text = await res.text();
+          const parsed = text.trim().startsWith("<") ? [] :
+            text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+          if (parsed.length) lines = parsed;
+          else throw new Error("empty");
+        } catch (_) {
+          setStatus("Offline mode — using built-in Stan quotes");
+        }
+        showQuote();
+        startTimer();
+      }
+
+      bubble.addEventListener("click", () => { showQuote(); startTimer(); });
+      bubble.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showQuote(); startTimer(); }
+      });
+
+      // Store links: swap to the App Store on Apple devices
+      const ua = navigator.userAgent || "";
+      const isApple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const platform = isApple ? "ios" : "android";
+      document.getElementById("whereAreUAppLink").href = URLS.whereAreU[platform];
+      document.getElementById("vialatteaAppLink").href = URLS.vialattea[platform];
+
+      // Fullscreen (not available on iPhone Safari, so hide the button there)
+      const fsBtn = document.getElementById("fullscreenBtn");
+      const root = document.documentElement;
+      const requestFs = root.requestFullscreen || root.webkitRequestFullscreen;
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!requestFs) {
+        fsBtn.classList.add("hidden");
+      } else {
+        fsBtn.addEventListener("click", () => {
+          const active = document.fullscreenElement || document.webkitFullscreenElement;
+          try { active ? exitFs.call(document) : requestFs.call(root); } catch (_) {}
+        });
+      }
+
+      loadLines();
+    });
+  </script>
+</body>
+</html>

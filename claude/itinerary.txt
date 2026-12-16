@@ -1,0 +1,30 @@
+# Format: Day | Time | Activity
+# Days supported: Sat 26 Dec, Sun 27 Dec, Mon 28 Dec, Tue 29 Dec, Wed 30 Dec, Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan
+
+Sat 26 Dec | Morning | Cure the Xmas hangover and pack the car
+Sat 26 Dec | Afternoon | Drive to Stansted airport and check-in to Hampton by Hilton hotel from 3pm
+Sat 26 Dec | Evening | 6pm welcome drinks and a bite with Stan in hotel bar
+
+Sun 27 Dec | Morning | 06:55 flight TOM5738 to Turin, land 10:00, coach transfer to Sestriere, arrive ~12:30
+Sun 27 Dec | Afternoon | Bag drop/check-in, village lunch, collect skis/boots, possible ice karting
+Sun 27 Dec | Evening | Get to know the hotel and resort - early night (yer yer)
+
+Mon 28 Dec | Morning | Warm-up runs around Sestriere - blues & easy reds
+Mon 28 Dec | Afternoon | Mountain lunch and cruising groomers
+Mon 28 Dec | Evening | Après-ski in resort
+
+Tue 29 Dec | All Day | Ski day, detail to come
+
+Wed 30 Dec | All Day | Ski day, detail to come
+
+Thu 31 Dec | Daytime | Ski day, detail to come - locals will finish early
+Thu 31 Dec | Evening | New Year's Eve celebration
+
+Fri 1 Jan | Daytime | Ski day, early start for quiet slopes - Montgenevre?
+Fri 1 Jan | Evening | Party like it's 2027
+
+Sat 2 Jan | Daytime | Final full ski day in Sestriere
+Sat 2 Jan | Evening | Return skis/boots, get any ski pass deposit, pack bags
+
+Sun 3 Jan | Morning | Leave resort ~07:00, flight TOM5739 11:10, land 12:10 
+Sun 3 Jan | Afternoon | Drive home, load the washer, collapse on sofa
