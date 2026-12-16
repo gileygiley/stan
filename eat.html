@@ -67,11 +67,11 @@
       const walkMin = (m) => Math.max(1, Math.round(m / 70)); // ~4.2 km/h, allows for snow and slopes
 
       // ---------- data ----------
+      // Plain, widely-supported Overpass QL (no newer shortcuts). Names are filtered client-side.
       function query(lat, lon, r) {
-        return `[out:json][timeout:25][maxsize:33554432];(
-          nwr["amenity"~"^(bar|pub|biergarten)$"]["name"](around:${r},${lat},${lon});
-          nwr["amenity"~"^(restaurant|cafe|fast_food|ice_cream)$"]["name"](around:${r},${lat},${lon});
-        );out center tags 150;`;
+        const around = `(around:${r},${lat},${lon})`;
+        const bars = '["amenity"~"^(bar|pub|biergarten)$"]', food = '["amenity"~"^(restaurant|cafe|fast_food|ice_cream)$"]';
+        return `[out:json][timeout:25];(node${bars}${around};way${bars}${around};node${food}${around};way${food}${around};);out center;`;
       }
       // Public Overpass servers are often overloaded, so ask all of them at once and use the first good answer.
       async function overpass(lat, lon, r) {
@@ -85,9 +85,15 @@
           try {
             const res = await fetch(base, { method: "POST", body, signal: ctrl.signal, headers: { "Content-Type": "application/x-www-form-urlencoded" } });
             if (!res.ok) throw new Error(`${host}: HTTP ${res.status}`);
-            const json = await res.json();
+            const txt = await res.text();
+            let json;
+            try { json = JSON.parse(txt); } catch (_) {
+              // Not JSON: the server sent an XML/HTML error page. Pull out its message so we can see what went wrong.
+              const remark = (txt.match(/<remark>([\s\S]*?)<\/remark>/i) || [])[1] || txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              throw new Error(`${host}: ${remark.slice(0, 140) || "unreadable reply"}`);
+            }
             if (!json || !Array.isArray(json.elements)) throw new Error(`${host}: bad reply`);
-            if (json.remark && /error|timed out|out of memory/i.test(json.remark) && !json.elements.length) throw new Error(`${host}: ${json.remark.slice(0, 60)}`);
+            if (json.remark && /error|timed out|out of memory/i.test(json.remark) && !json.elements.length) throw new Error(`${host}: ${json.remark.slice(0, 100)}`);
             return json.elements;
           } catch (e) {
             throw new Error(e.name === "AbortError" ? `${host}: timed out` : (e.message.startsWith(host) ? e.message : `${host}: ${e.message}`));
