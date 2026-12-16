@@ -166,7 +166,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: brightness(0.75);
+      filter: brightness(0.72);
     }
 
     .cam-overlay-badge {
@@ -179,7 +179,7 @@
       gap: 6px;
       padding: 12px;
       text-align: center;
-      background: rgba(6, 26, 44, 0.45);
+      background: rgba(6, 26, 44, 0.42);
     }
 
     .cam-pill {
@@ -257,18 +257,29 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px;
       text-align: center;
       gap: 12px;
     }
 
-    .modal-frame {
+    .modal-stage-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      border: 0;
-      flex: 1;
-      border-radius: 10px;
-      background: #081d30;
+      object-fit: cover;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .modal-stage-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 340px;
     }
 
     .modal-actions {
@@ -329,163 +340,34 @@
       <button id="closeModalBtn" class="btn" type="button">✕ Close</button>
     </div>
     <div id="modalStage" class="modal-stage">
-      <iframe id="modalFrame" class="modal-frame" title="Live Webcam Feed" loading="lazy"></iframe>
-      <div id="modalFallbackBox" style="display:none; flex-direction:column; align-items:center; gap:10px;">
-        <div style="font-size:0.95rem; font-weight:700;">External webcam blocks embedded preview</div>
-        <div style="font-size:0.84rem; color:var(--muted);">Tap below to open the live webcam directly in your browser.</div>
-        <a id="modalDirectBtn" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Live Webcam ↗</a>
+      <img class="modal-stage-bg" src="sestriere.jpg" alt="" aria-hidden="true" />
+      <div class="modal-stage-content">
+        <div id="modalCamHeading" style="font-size:1.1rem; font-weight:800;"></div>
+        <div id="modalCamDesc" style="font-size:0.88rem; color:var(--muted); line-height:1.4;"></div>
+        <a id="modalDirectBtn" class="btn" href="https://www.vialattea.it/en/webcam/" target="_blank" rel="noopener noreferrer">Open Live Webcam ↗</a>
       </div>
     </div>
     <div class="modal-actions">
       <span id="modalCamSource" style="font-size:0.8rem; color:var(--muted);"></span>
-      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/webcam/" target="_blank" rel="noopener noreferrer">Open Live Cam ↗</a>
+      <a id="openCamSourceLink" class="btn" href="https://www.vialattea.it/en/webcam/" target="_blank" rel="noopener noreferrer">Open Live Cam ↗</a>
     </div>
   </div>
 
   <script>
     (function () {
-      const RESORT_CAMS = [
-        {
-          id: "sestriere",
-          name: "Sestriere",
-          bubble: "Sestriere cams — Borgata, Fraiteve, Banchetta & Roccia Rotonda.",
-          cams: [
-            {
-              title: "Sestriere — Via Lattea Official Cams",
-              sub: "vialattea.it",
-              url: "https://www.vialattea.it/webcam/"
-            },
-            {
-              title: "Sestriere — OnTheSnow Live Cams",
-              sub: "Area Banchetta, Roccia Rotonda & Tappeti Jolly",
-              url: "https://www.onthesnow.co.uk/piemonte/sestriere/webcams"
-            },
-            {
-              title: "Sestriere — Skiresort Webcam Directory",
-              sub: "Via Lattea slope & summit views",
-              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
-            }
-          ]
-        },
-        {
-          id: "sauze",
-          name: "Sauze d'Oulx",
-          bubble: "Sauze d'Oulx cams — Sportinia and mountain slopes.",
-          cams: [
-            {
-              title: "Sauze d'Oulx — Local Webcams",
-              sub: "sauzedoulx.net",
-              url: "https://sauzedoulx.net/en/webcams/"
-            },
-            {
-              title: "Sauze d'Oulx — OnTheSnow Live Cams",
-              sub: "onthesnow.co.uk",
-              url: "https://www.onthesnow.co.uk/piemonte/sauze-doulx/webcams"
-            }
-          ]
-        },
-        {
-          id: "sansicario",
-          name: "Sansicario",
-          bubble: "Sansicario cams — high alpine links across Via Lattea.",
-          cams: [
-            {
-              title: "Via Lattea — Sansicario & Fraiteve Cams",
-              sub: "vialattea.it",
-              url: "https://www.vialattea.it/webcam/"
-            },
-            {
-              title: "Via Lattea — Skiresort Cams",
-              sub: "skiresort.it",
-              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
-            }
-          ]
-        },
-        {
-          id: "cesana",
-          name: "Cesana",
-          bubble: "Cesana cam — valley link toward Sestriere and Claviere.",
-          cams: [
-            {
-              title: "Cesana Torinese — Via Lattea Cams",
-              sub: "vialattea.it",
-              url: "https://www.vialattea.it/webcam/"
-            },
-            {
-              title: "Cesana Torinese — Skiresort Cams",
-              sub: "skiresort.it",
-              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
-            }
-          ]
-        },
-        {
-          id: "claviere",
-          name: "Claviere",
-          bubble: "Claviere cam — right on the border toward Montgenèvre.",
-          cams: [
-            {
-              title: "Claviere — Via Lattea Cams",
-              sub: "vialattea.it",
-              url: "https://www.vialattea.it/webcam/"
-            },
-            {
-              title: "Claviere — Skiresort Cams",
-              sub: "skiresort.it",
-              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
-            }
-          ]
-        },
-        {
-          id: "montgenevre",
-          name: "Montgenèvre",
-          bubble: "Montgenèvre cams — Front de Neige, Col & summits on the French side.",
-          cams: [
-            {
-              title: "Montgenèvre — Official Tourism Webcams",
-              sub: "go-montgenevre.com",
-              url: "https://www.go-montgenevre.com/fr/montgenevre/webcam"
-            },
-            {
-              title: "Montgenèvre — Skipass Live Webcams",
-              sub: "Front de Neige, Col & Rocher de l'Aigle",
-              url: "https://skipass.montgenevre.com/en/webcams"
-            }
-          ]
-        },
-        {
-          id: "pragelato",
-          name: "Pragelato",
-          bubble: "Pragelato cams — slopes and views across the valley.",
-          cams: [
-            {
-              title: "Pragelato — Via Lattea Cams",
-              sub: "vialattea.it",
-              url: "https://www.vialattea.it/webcam/"
-            },
-            {
-              title: "Pragelato — Skiresort Cams",
-              sub: "skiresort.it",
-              url: "https://www.skiresort.it/comprensorio-sciistico/via-lattea-sestriere-sauze-doulx-san-sicario-claviere-monginevro/webcam/"
-            }
-          ]
-        }
-      ];
-
-      let selectedResort = RESORT_CAMS[0];
-
-      function renderResortButtons() {
-        const container = document.getElementById("resortSwitcher");
-        if (!container) return;
-        container.innerHTML = "";
-        RESORT_CAMS.forEach((r) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "resort-btn" + (r.id === selectedResort.id ? " active" : "");
-          btn.textContent = r.name;
-          btn.addEventListener("click", () => selectResort(r.id));
-          container.appendChild(btn);
-        });
-      }
-
-      function renderCams() {
-        const
+      try {
+        const RESORT_CAMS = [
+          {
+            id: "sestriere",
+            name: "Sestriere",
+            bubble: "Sestriere cams — Tappeti Jolly, Roccia Rotonda & Via Lattea slopes.",
+            cams: [
+              {
+                title: "Sestriere — Via Lattea Official Cams",
+                sub: "vialattea.it",
+                desc: "Official Via Lattea live webcam feeds for Sestriere.",
+                url: "https://www.vialattea.it/en/webcam/"
+              },
+              {
+                title: "Sestriere — Tappeti Jolly Panomax",
+                sub: "tappetijolly.panomax.com
