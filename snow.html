@@ -5,20 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Stan's Tours — Snow</title>
   <style>
-    :root {
-      --bg: #0c2d48;
-      --surface: rgba(14, 68, 108, 0.84);
-      --surface-2: rgba(24, 104, 156, 0.9);
-      --text: #ffffff;
-      --muted: #d8f3ff;
-      --accent: #38e8ff;
-      --border: rgba(224, 247, 255, 0.34);
-      --radius: 18px;
-      --bubble-font: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -27,14 +13,17 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        linear-gradient(rgba(14, 116, 176, 0.36), rgba(9, 44, 78, 0.62)),
-        url("sestriere.jpg") center / cover fixed no-repeat,
-        url("sestriere.jpeg") center / cover fixed no-repeat,
-        var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      padding: calc(12px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+      background-color: #0c2d48;
+      background-image:
+        linear-gradient(rgba(14, 116, 176, 0.42), rgba(9, 44, 78, 0.72)),
+        url("sestriere.jpeg"),
+        url("sestriere.jpg");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px 14px 28px;
     }
 
     .app {
@@ -55,40 +44,36 @@
       min-height: 44px;
       padding: 8px 14px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      border: 1px solid rgba(224, 247, 255, 0.34);
+      background: rgba(14, 68, 108, 0.9);
+      color: #ffffff;
       font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      backdrop-filter: blur(8px);
     }
 
     .btn-sm {
       min-height: 36px;
       padding: 6px 10px;
       font-size: 0.8rem;
-      background: var(--surface-2);
+      background: rgba(24, 104, 156, 0.95);
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: rgba(14, 68, 108, 0.88);
+      border: 1px solid rgba(224, 247, 255, 0.34);
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      backdrop-filter: blur(8px);
       box-shadow: 0 10px 22px rgba(5, 32, 58, 0.28);
     }
 
     .profile-header {
-      display: grid;
-      grid-template-columns: 92px 1fr;
+      display: flex;
       gap: 12px;
       align-items: center;
     }
@@ -96,9 +81,10 @@
     .stan-avatar {
       width: 92px;
       height: 92px;
+      min-width: 92px;
       border-radius: 16px;
       background: #0b2239;
-      border: 2px solid var(--accent);
+      border: 2px solid #38e8ff;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -106,7 +92,7 @@
     }
 
     .bubble {
-      font-family: var(--bubble-font);
+      font-family: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif;
       background: #ffffff;
       color: #0b2545;
       border: 2px solid #bae6fd;
@@ -116,13 +102,12 @@
       font-size: 0.96rem;
       line-height: 1.35;
       margin-top: 6px;
-      box-shadow: 0 6px 16px rgba(5, 32, 58, 0.25);
     }
 
     .status-line {
       font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
+      color: #d8f3ff;
+      margin-top: 10px;
       line-height: 1.35;
     }
 
@@ -139,31 +124,111 @@
       font-size: 0.7rem;
       font-weight: 700;
       color: #fde68a;
-      background: rgba(8, 29, 48, 0.65);
+      background: rgba(8, 29, 48, 0.75);
       border: 1px solid rgba(253, 230, 138, 0.4);
       border-radius: 8px;
       padding: 2px 7px;
       margin-left: 4px;
-      vertical-align: middle;
     }
 
-    .resort-switch-grid {
+    .snow-metrics {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      flex: 1;
+      background: rgba(24, 104, 156, 0.92);
+      border: 1px solid rgba(224, 247, 255, 0.25);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #38e8ff;
+    }
+
+    .metric-lbl {
+      font-size: 0.74rem;
+      color: #d8f3ff;
+      margin-top: 2px;
+    }
+
+    details.resort-box {
+      background: rgba(24, 104, 156, 0.75);
+      border: 1px solid rgba(224, 247, 255, 0.25);
+      border-radius: 14px;
+      padding: 10px 12px;
       margin-top: 8px;
     }
 
-    .resort-btn {
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.85rem;
+    details.resort-box summary {
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
+      list-style: none;
     }
 
-    .resort-btn
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .forecast-link {
+      background: rgba(24, 104, 156, 0.92);
+      border: 1px solid rgba(224, 247, 255, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .f-day {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .f-desc {
+      font-size: 0.78rem;
+      color: #d8f3ff;
+      margin-top: 2px;
+    }
+
+    .f-action {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #38e8ff;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a class="btn" href="index.html">← Home</a>
+      <a class="btn" href="webcam.html">📷 Webcams</a>
+    </div>
+
+    <section class="card">
+      <div class="profile-header">
+        <div class="stan-avatar" aria-label="Stan profile picture">
+          <svg viewBox="0 0 140 140" width="88" height="88" role="img" aria-label="Stan wearing green ski goggles">
+            <rect width="140" height="140" fill="#0b2239" />
+            <path d="M22 140 C26 105, 52 92, 86 92 C110 92, 124 106, 128 140 Z" fill="#0e7490" />
+            <path d="M56 92 L78 140 L94 140 L76 92 Z" fill="#164e63" />
+            <text x="48" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">6</text>
+            <text x="104" y="122" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle" font-family="sans-serif">7</text>
+            <path d="M54 44 C54 25, 76 18, 92 26 C102 31, 106 42, 106 50 L114 58 L106 62 C107 69, 104 77, 96 81 C87 86, 70 86, 61 78 C54 71, 54 56, 54 44 Z" fill="#f1c2a5" />
+            <path d="M76 62 C86 63, 98 61, 105 58 C105 68, 101 77, 93 81 C84 85, 71 84, 65 77 C69 72, 73 67, 76 62 Z" fill="#6b7280" />
+            <path d="M88 67 Q96 70 102 66" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M46 42 C45 18, 74 10, 100 22 C108 26, 112 34, 112 40 L52 42 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <rect x="83" y="38" width="29" height="17" rx="6" fill="#22c55e" stroke="#0f172a
