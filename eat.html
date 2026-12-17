@@ -70,9 +70,10 @@
       // Plain, widely-supported Overpass QL (no newer shortcuts). Names are filtered client-side.
       function query(lat, lon, r) {
         const around = `(around:${r},${lat},${lon})`;
-        const bars = '["amenity"~"^(bar|pub|biergarten)$"]', food = '["amenity"~"^(restaurant|cafe|fast_food|ice_cream)$"]';
-        return `[out:json][timeout:25];(node${bars}${around};way${bars}${around};node${food}${around};way${food}${around};);out center;`;
+        const t = '["amenity"~"^(bar|pub|biergarten|restaurant|cafe|fast_food)$"]';
+        return `[out:json][timeout:25];(node${t}${around};way${t}${around};);out center;`;
       }
+
       // Public Overpass servers are often overloaded, so ask all of them at once and use the first good answer.
       async function overpass(lat, lon, r) {
         const body = "data=" + encodeURIComponent(query(lat, lon, r));
@@ -89,8 +90,10 @@
             let json;
             try { json = JSON.parse(txt); } catch (_) {
               // Not JSON: the server sent an XML/HTML error page. Pull out its message so we can see what went wrong.
-              const remark = (txt.match(/<remark>([\s\S]*?)<\/remark>/i) || [])[1] || txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-              throw new Error(`${host}: ${remark.slice(0, 140) || "unreadable reply"}`);
+              const flat = txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              const found = (txt.match(/<remark>([\s\S]*?)<\/remark>/i) || [])[1] || (flat.match(/(runtime error|parse error|rate_limited|too busy|Dispatcher_Client)[^]*/i) || [])[0] || flat.replace(/.*?ODbL\.?/i, "");
+              const remark = found.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              throw new Error(`${host}: ${remark.slice(0, 160) || "unreadable reply"}`);
             }
             if (!json || !Array.isArray(json.elements)) throw new Error(`${host}: bad reply`);
             if (json.remark && /error|timed out|out of memory/i.test(json.remark) && !json.elements.length) throw new Error(`${host}: ${json.remark.slice(0, 100)}`);
@@ -171,6 +174,39 @@
       }
 
       // ---------- flow ----------
+      // Backup source if the Overpass servers are down: OpenStreetMap's own search service (Nominatim).
+      // Fewer details (no opening hours), but it runs on different servers.
+      async function nominatim(lat, lon) {
+        const dLon = 0.05, dLat = 0.035; // roughly 4 km each way
+        const box = `${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}`;
+        const out = new Map();
+        const terms = ["bar", "pub", "restaurant", "cafe"];
+        for (let i = 0; i < terms.length; i++) {
+          if (i) await new Promise((r) => setTimeout(r, 1100)); // their usage policy: one request per second
+          const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
+          try {
+            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${terms[i]}&viewbox=${box}&bounded=1&limit=30&extratags=1&accept-language=en`;
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const rows = await res.json();
+            for (const x of rows) {
+              const type = x.type, name = x.name || "";
+              if (!name || !(TYPE_LABEL[type])) continue;
+              const t = x.extratags || {};
+              out.set(`${x.osm_type}/${x.osm_id}`, {
+                id: `${x.osm_type}/${x.osm_id}`, name, lat: +x.lat, lon: +x.lon, type,
+                kind: BAR_TYPES.has(type) ? "bar" : "food",
+                cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
+                hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
+              });
+            }
+          } catch (e) {
+            throw new Error(`nominatim: ${e.name === "AbortError" ? "timed out" : e.message}`);
+          } finally { clearTimeout(timer); }
+        }
+        return [...out.values()];
+      }
+
       async function search() {
         if (!me || busy) return;
         busy = true;
@@ -179,28 +215,36 @@
         const cached = readCache();
         if (cached) render(cached.places, "Showing saved places while we look for fresh ones…"); else skeleton();
         try {
-          let all = new Map();
-          for (const r of RADII) {
-            const els = await overpass(me.lat, me.lon, r);
-            for (const el of els) { const p = normalise(el); if (p) all.set(p.id, p); }
-            const list = [...all.values()];
-            if (pick(list, "bar").length >= WANT && pick(list, "food").length >= WANT) break;
+          let places, via = "";
+          try {
+            const all = new Map();
+            for (const r of RADII) {
+              const els = await overpass(me.lat, me.lon, r);
+              for (const el of els) { const p = normalise(el); if (p) all.set(p.id, p); }
+              const list = [...all.values()];
+              if (pick(list, "bar").length >= WANT && pick(list, "food").length >= WANT) break;
+              if (my !== seq) return;
+            }
+            places = [...all.values()];
+          } catch (e1) {
             if (my !== seq) return;
+            $("#note").textContent = "Main map servers are busy. Trying a backup service…";
+            try { places = await nominatim(me.lat, me.lon); via = "Used a backup map service, so opening hours may be missing."; }
+            catch (e2) { throw new Error(`${e1.message} · ${e2.message}`); }
           }
           if (my !== seq) return;
-          const places = [...all.values()];
           // keep earlier cached places that are still relevant so offline results stay useful
           const merged = new Map((cached?.places || []).map((p) => [p.id, p]));
           places.forEach((p) => merged.set(p.id, p));
           const keep = [...merged.values()].map((p) => ({ ...p, d: distance(me, p) })).sort((a, b) => a.d - b.d).slice(0, 300).map(({ d, ...p }) => p);
           saveCache(keep);
-          render(places, "");
+          render(places, via);
         } catch (err) {
           if (my !== seq) return;
           if (cached && cached.places.length) render(cached.places, "⚠️ Couldn't reach the map service. Showing places saved earlier, with distances from where you are now.");
           else {
             $("#results").innerHTML = `<div class="card"><h2>Can't load places 📡</h2><p class="muted">No signal, or the free map servers are busy. They're often overloaded, so a retry usually works.</p><button id="retryBtn" class="btn btn-primary" type="button">↻ Try again</button><p class="fine" style="margin:10px 0 0;font-family:monospace">${esc(err.message || "")}</p></div>`;
-            $("#retryBtn").addEventListener("click", () => { Stan.buzz(10); busy = false; search(); });
+            $("#retryBtn").addEventListener("click", () => { Stan.buzz(10); search(); });
           }
         } finally { busy = false; }
       }
@@ -222,8 +266,8 @@
       }
       function useCentre() { me = { ...CENTRE, real: false }; search(); }
 
-      $("#locBtn").addEventListener("click", () => { Stan.buzz(10); busy = false; locate(); });
-      $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); busy = false; $("#note").textContent = ""; useCentre(); });
+      $("#locBtn").addEventListener("click", () => { Stan.buzz(10); locate(); });
+      $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); if (busy) { Stan.toast("Still searching…"); return; } $("#note").textContent = ""; useCentre(); });
 
       // If permission was already granted, go straight to results
       if (navigator.permissions && navigator.permissions.query) {
