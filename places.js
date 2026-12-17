@@ -133,7 +133,15 @@
   }
 
   const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (_) { return null; } };
-  const saveCache = (places) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), places })); } catch (_) {} };
+  const saveCache = (places, pos, r) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), pos: { lat: pos.lat, lon: pos.lon, real: !!pos.real, label: pos.label }, r, places })); } catch (_) {} };
+  const FRESH_MS = 10 * 60 * 1000;   // within 10 minutes and ~200 m, reuse the saved list without asking the servers
+  function age(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60);
+    return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
+  }
 
   // ---------- rendering ----------
   const safeUrl = (u) => { try { const x = new URL(/^https?:/i.test(u) ? u : "https://" + u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (_) { return ""; } };
@@ -195,13 +203,18 @@
   const skeleton = () => { $("#results").innerHTML = '<div class="skel" style="height:120px;margin-bottom:12px"></div>'.repeat(3); };
 
   // ---------- flow ----------
-  async function search() {
+  async function search(force) {
     if (!me) return;
     const my = ++seq;          // starting a new search cancels any earlier one
     const here = { ...me };    // the position this search is about
     $("#where").textContent = here.real ? "📍 Using your location" : `📍 Using ${here.label}`;
     const cached = readCache();
-    if (cached) render(cached.places, "Showing saved places while we look for fresh ones…"); else skeleton();
+    // Fresh enough and from about the same spot: just use it, no network needed
+    if (!force && cached && cached.pos && cached.r >= radius && Date.now() - cached.t < FRESH_MS && distance(cached.pos, here) < 200) {
+      render(cached.places, `Updated ${age(cached.t)}. Tap “Use my location” to refresh.`);
+      return;
+    }
+    if (cached) render(cached.places, `Showing places saved ${age(cached.t)} while we fetch fresh ones…`); else skeleton();
     try {
       let places, via = "";
       try {
@@ -215,11 +228,11 @@
       if (my !== seq) return;
       const merged = new Map((cached?.places || []).map((p) => [p.id, p]));
       places.forEach((p) => merged.set(p.id, p));
-      saveCache([...merged.values()].map((p) => ({ ...p, d: distance(here, p) })).sort((a, b) => a.d - b.d).slice(0, 400).map(({ d, ...p }) => p));
-      render(places, via);
+      saveCache([...merged.values()].map((p) => ({ ...p, d: distance(here, p) })).sort((a, b) => a.d - b.d).slice(0, 400).map(({ d, ...p }) => p), here, radius);
+      render(places, via || "Updated just now.");
     } catch (err) {
       if (my !== seq || err.message.includes("cancelled")) return;
-      if (cached && cached.places.length) render(cached.places, "⚠️ Couldn't reach the map service. Showing places saved earlier, with distances from where you are now.");
+      if (cached && cached.places.length) render(cached.places, `⚠️ Couldn't refresh. Showing places saved ${age(cached.t)}, with distances from where you are now.`);
       else {
         $("#results").innerHTML = `<div class="card"><h2>Can't load places 📡</h2><p class="muted">No signal, or the free map servers are busy. They're often overloaded, so a retry usually works.</p><button id="retryBtn" class="btn btn-primary" type="button">↻ Try again</button><p class="fine" style="margin:10px 0 0;font-family:monospace">${esc(err.message || "")}</p></div>`;
         $("#retryBtn").addEventListener("click", () => { Stan.buzz(10); search(); });
@@ -227,14 +240,14 @@
     }
   }
 
-  function useCentre(note) {
+  function useCentre(note, manual) {
     gpsToken++;               // ignore any GPS answer that arrives later
     me = { ...CENTRE };
     $("#note").textContent = note || "";
-    search();
+    search(manual);
   }
 
-  function useGps() {
+  function useGps(manual) {
     if (!("geolocation" in navigator)) { useCentre("This browser can't share a location. Using Sestriere centre."); return; }
     const token = ++gpsToken;
     $("#where").textContent = "📍 Finding you…";
@@ -243,7 +256,7 @@
         if (token !== gpsToken) return;   // you've since picked Sestriere centre (or asked again)
         me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true };
         $("#note").textContent = "";
-        search();
+        search(manual);
       },
       (err) => {
         if (token !== gpsToken) return;
@@ -255,11 +268,23 @@
     );
   }
 
-  $("#locBtn").addEventListener("click", () => { Stan.buzz(10); useGps(); });
-  $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); useCentre(""); });
+  $("#locBtn").addEventListener("click", () => { Stan.buzz(10); useGps(true); });
+  $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); useCentre("", true); });
 
   // If location permission was already granted, go straight to results
+  // Show the saved list instantly, before the phone has even found its location
+  (function showSavedAtOnce() {
+    const c = readCache();
+    if (!c || !c.places || !c.places.length) return;
+    me = c.pos ? { ...c.pos } : { ...CENTRE };
+    $("#where").textContent = "📍 Last known position";
+    render(c.places, `Showing places saved ${age(c.t)}.`);
+  })();
+
   if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") useGps(); }).catch(() => {});
+    navigator.permissions.query({ name: "geolocation" }).then((s) => {
+      if (s.state === "granted") useGps();
+      else if (me && !me.real && $("#where").textContent.includes("Last known")) $("#note").textContent += " Tap “Use my location” to refresh.";
+    }).catch(() => {});
   }
 })();
