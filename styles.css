@@ -315,3 +315,12 @@ dialog.lightbox::backdrop { background: rgba(2, 10, 24, .82); }
 .place-dist b { display: block; font-size: 1.05rem; font-weight: 900; }
 .place-dist small { display: block; font-size: .7rem; font-weight: 800; color: var(--muted); }
 .place-dist .arrow { display: inline-block; font-size: 1.3rem; font-weight: 900; color: var(--accent-text); line-height: 1; }
+
+.hrs { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 800; font-size: .95rem; flex-wrap: wrap; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
+.pill.ok { background: var(--good); color: #052e1a; }
+.pill.warn { background: var(--warm); color: #2b1600; }
+.pill.closed { background: #ff7a70; color: #3a0904; }
+.stars { color: var(--warm); font-weight: 900; margin-left: 4px; }
+.tab { font-size: .68rem; }
+.tabbar nav { gap: 0; padding: 5px; }
