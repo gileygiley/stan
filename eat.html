@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071426" />
-  <title>Stan's Tours — Eat &amp; Drink</title>
+  <title>Stan's Tours — Eat</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("stans-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="stan.svg" type="image/svg+xml" />
@@ -12,11 +12,11 @@
   <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-page="eat">
+<body data-page="eat" data-mode="eat">
   <main class="app">
     <div style="margin:4px 0 10px">
-      <h1>Eat &amp; drink 🍻</h1>
-      <div class="muted" style="font-weight:700">The nearest bars, restaurants and cafés</div>
+      <h1>Eat 🍝</h1>
+      <div class="muted" style="font-weight:700">Restaurants, cafés and mountain huts within a mile</div>
     </div>
 
     <section class="card">
@@ -30,250 +30,11 @@
 
     <div id="results"></div>
 
-    <p class="fine" style="margin-top:6px">Places and opening hours come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and can be incomplete or out of date, so it's worth calling ahead. Distances are in a straight line, and walking times are rough. Your location is only sent to the map service to look up nearby places, and isn't stored anywhere else.</p>
+    <p class="fine" style="margin-top:6px">Places and opening hours come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and can be incomplete or out of date, so it's worth calling ahead. Opening and closing times use Italian time. Distances are in a straight line, and walking times are rough. Your location is only sent to the map service to look up nearby places.</p>
   </main>
 
   <script src="app.js"></script>
-  <script>
-    (() => {
-      const { $, esc } = Stan;
-      const CENTRE = { lat: 44.9578, lon: 6.8794, label: "Sestriere centre" };
-      const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
-      const RADII = [1000, 3000, 8000];
-      const WANT = 5;
-      const CACHE_KEY = "stans-eat-v1";
-
-      const BAR_TYPES = new Set(["bar", "pub", "biergarten"]);
-      const TYPE_LABEL = { bar: "Bar", pub: "Pub", biergarten: "Beer garden", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", ice_cream: "Ice cream" };
-
-      let seq = 0, busy = false;
-      let me = null; // { lat, lon, label, real }
-
-      // ---------- geometry ----------
-      const rad = (d) => (d * Math.PI) / 180;
-      function distance(a, b) {
-        const R = 6371000, dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
-        const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-        return 2 * R * Math.asin(Math.sqrt(x));
-      }
-      function bearing(a, b) {
-        const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
-        const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
-        return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-      }
-      const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-      const compass = (deg) => COMPASS[Math.round(deg / 45) % 8];
-      const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
-      const walkMin = (m) => Math.max(1, Math.round(m / 70)); // ~4.2 km/h, allows for snow and slopes
-
-      // ---------- data ----------
-      // Plain, widely-supported Overpass QL (no newer shortcuts). Names are filtered client-side.
-      function query(lat, lon, r) {
-        const around = `(around:${r},${lat},${lon})`;
-        const t = '["amenity"~"^(bar|pub|biergarten|restaurant|cafe|fast_food)$"]';
-        return `[out:json][timeout:25];(node${t}${around};way${t}${around};);out center;`;
-      }
-
-      // Public Overpass servers are often overloaded, so ask all of them at once and use the first good answer.
-      async function overpass(lat, lon, r) {
-        const body = "data=" + encodeURIComponent(query(lat, lon, r));
-        const ctrls = [];
-        const attempt = async (base) => {
-          const ctrl = new AbortController();
-          ctrls.push(ctrl);
-          const timer = setTimeout(() => ctrl.abort(), 25000);
-          const host = new URL(base).hostname;
-          try {
-            const res = await fetch(base, { method: "POST", body, signal: ctrl.signal, headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-            if (!res.ok) throw new Error(`${host}: HTTP ${res.status}`);
-            const txt = await res.text();
-            let json;
-            try { json = JSON.parse(txt); } catch (_) {
-              // Not JSON: the server sent an XML/HTML error page. Pull out its message so we can see what went wrong.
-              const flat = txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-              const found = (txt.match(/<remark>([\s\S]*?)<\/remark>/i) || [])[1] || (flat.match(/(runtime error|parse error|rate_limited|too busy|Dispatcher_Client)[^]*/i) || [])[0] || flat.replace(/.*?ODbL\.?/i, "");
-              const remark = found.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-              throw new Error(`${host}: ${remark.slice(0, 160) || "unreadable reply"}`);
-            }
-            if (!json || !Array.isArray(json.elements)) throw new Error(`${host}: bad reply`);
-            if (json.remark && /error|timed out|out of memory/i.test(json.remark) && !json.elements.length) throw new Error(`${host}: ${json.remark.slice(0, 100)}`);
-            return json.elements;
-          } catch (e) {
-            throw new Error(e.name === "AbortError" ? `${host}: timed out` : (e.message.startsWith(host) ? e.message : `${host}: ${e.message}`));
-          } finally { clearTimeout(timer); }
-        };
-        try {
-          const out = await Promise.any(ENDPOINTS.map(attempt));
-          ctrls.forEach((c) => c.abort());
-          return out;
-        } catch (agg) {
-          const e = new Error((agg.errors || [agg]).map((x) => x.message).join(" · "));
-          throw e;
-        }
-      }
-      function normalise(el) {
-        const t = el.tags || {};
-        const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
-        if (!t.name || lat == null || lon == null) return null;
-        const type = t.amenity;
-        return {
-          id: `${el.type}/${el.id}`, name: t.name, lat, lon, type,
-          kind: BAR_TYPES.has(type) ? "bar" : "food",
-          cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
-          hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
-        };
-      }
-      function pick(places, kind) {
-        return places.filter((p) => p.kind === kind).map((p) => ({ ...p, d: distance(me, p) })).sort((a, b) => a.d - b.d).slice(0, WANT);
-      }
-
-      const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (_) { return null; } };
-      const saveCache = (places) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), places })); } catch (_) {} };
-
-      // ---------- rendering ----------
-      const safeUrl = (u) => { try { const x = new URL(/^https?:/i.test(u) ? u : "https://" + u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (_) { return ""; } };
-      const safeTel = (p) => p.replace(/[^\d+]/g, "");
-
-      function card(p) {
-        const b = bearing(me, p);
-        const sub = [TYPE_LABEL[p.type] || p.type, p.cuisine].filter(Boolean).join(" · ");
-        const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
-        const tel = p.phone ? safeTel(p.phone) : "", web = p.web ? safeUrl(p.web) : "";
-        return `<article class="place">
-          <div class="place-top">
-            <div style="min-width:0">
-              <b class="place-name">${esc(p.name)}</b>
-              <div class="muted" style="font-weight:700;font-size:.88rem">${esc(sub)}</div>
-            </div>
-            <div class="place-dist" title="Straight-line distance">
-              <span class="arrow" style="transform:rotate(${Math.round(b)}deg)" aria-hidden="true">↑</span>
-              <b>${fmtDist(p.d)}</b>
-              <small>${compass(b)} · ~${walkMin(p.d)} min</small>
-            </div>
-          </div>
-          ${p.hours ? `<div class="fine" style="margin-top:6px">🕒 ${esc(p.hours.length > 70 ? p.hours.slice(0, 67) + "…" : p.hours)}</div>` : ""}
-          <div class="row" style="margin-top:10px;flex-wrap:wrap">
-            <a class="btn btn-primary btn-sm" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 Directions</a>
-            ${tel ? `<a class="btn btn-sm" href="tel:${esc(tel)}">📞 Call</a>` : ""}
-            ${web ? `<a class="btn btn-sm" href="${esc(web)}" target="_blank" rel="noopener noreferrer">🌐 Website</a>` : ""}
-          </div>
-        </article>`;
-      }
-
-      function render(places, info) {
-        const bars = pick(places, "bar"), food = pick(places, "food");
-        const section = (title, list, empty) => `<h2 style="margin:16px 2px 10px">${title}</h2>` +
-          (list.length ? list.map(card).join("") : `<div class="card muted">${empty}</div>`) +
-          (list.length && list.length < WANT ? `<p class="fine">Only ${list.length} found nearby.</p>` : "");
-        $("#results").innerHTML = section("🍻 Nearest bars", bars, "No named bars found nearby.") + section("🍝 Restaurants &amp; cafés", food, "No named restaurants or cafés found nearby.");
-        $("#note").textContent = info || "";
-      }
-
-      function skeleton() {
-        $("#results").innerHTML = '<div class="skel" style="height:110px;margin-bottom:12px"></div>'.repeat(3);
-      }
-
-      // ---------- flow ----------
-      // Backup source if the Overpass servers are down: OpenStreetMap's own search service (Nominatim).
-      // Fewer details (no opening hours), but it runs on different servers.
-      async function nominatim(lat, lon) {
-        const dLon = 0.05, dLat = 0.035; // roughly 4 km each way
-        const box = `${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}`;
-        const out = new Map();
-        const terms = ["bar", "pub", "restaurant", "cafe"];
-        for (let i = 0; i < terms.length; i++) {
-          if (i) await new Promise((r) => setTimeout(r, 1100)); // their usage policy: one request per second
-          const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
-          try {
-            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${terms[i]}&viewbox=${box}&bounded=1&limit=30&extratags=1&accept-language=en`;
-            const res = await fetch(url, { signal: ctrl.signal });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const rows = await res.json();
-            for (const x of rows) {
-              const type = x.type, name = x.name || "";
-              if (!name || !(TYPE_LABEL[type])) continue;
-              const t = x.extratags || {};
-              out.set(`${x.osm_type}/${x.osm_id}`, {
-                id: `${x.osm_type}/${x.osm_id}`, name, lat: +x.lat, lon: +x.lon, type,
-                kind: BAR_TYPES.has(type) ? "bar" : "food",
-                cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
-                hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
-              });
-            }
-          } catch (e) {
-            throw new Error(`nominatim: ${e.name === "AbortError" ? "timed out" : e.message}`);
-          } finally { clearTimeout(timer); }
-        }
-        return [...out.values()];
-      }
-
-      async function search() {
-        if (!me || busy) return;
-        busy = true;
-        const my = ++seq;
-        $("#where").textContent = me.real ? "📍 Using your location" : `📍 Using ${me.label}`;
-        const cached = readCache();
-        if (cached) render(cached.places, "Showing saved places while we look for fresh ones…"); else skeleton();
-        try {
-          let places, via = "";
-          try {
-            const all = new Map();
-            for (const r of RADII) {
-              const els = await overpass(me.lat, me.lon, r);
-              for (const el of els) { const p = normalise(el); if (p) all.set(p.id, p); }
-              const list = [...all.values()];
-              if (pick(list, "bar").length >= WANT && pick(list, "food").length >= WANT) break;
-              if (my !== seq) return;
-            }
-            places = [...all.values()];
-          } catch (e1) {
-            if (my !== seq) return;
-            $("#note").textContent = "Main map servers are busy. Trying a backup service…";
-            try { places = await nominatim(me.lat, me.lon); via = "Used a backup map service, so opening hours may be missing."; }
-            catch (e2) { throw new Error(`${e1.message} · ${e2.message}`); }
-          }
-          if (my !== seq) return;
-          // keep earlier cached places that are still relevant so offline results stay useful
-          const merged = new Map((cached?.places || []).map((p) => [p.id, p]));
-          places.forEach((p) => merged.set(p.id, p));
-          const keep = [...merged.values()].map((p) => ({ ...p, d: distance(me, p) })).sort((a, b) => a.d - b.d).slice(0, 300).map(({ d, ...p }) => p);
-          saveCache(keep);
-          render(places, via);
-        } catch (err) {
-          if (my !== seq) return;
-          if (cached && cached.places.length) render(cached.places, "⚠️ Couldn't reach the map service. Showing places saved earlier, with distances from where you are now.");
-          else {
-            $("#results").innerHTML = `<div class="card"><h2>Can't load places 📡</h2><p class="muted">No signal, or the free map servers are busy. They're often overloaded, so a retry usually works.</p><button id="retryBtn" class="btn btn-primary" type="button">↻ Try again</button><p class="fine" style="margin:10px 0 0;font-family:monospace">${esc(err.message || "")}</p></div>`;
-            $("#retryBtn").addEventListener("click", () => { Stan.buzz(10); search(); });
-          }
-        } finally { busy = false; }
-      }
-
-      function locate() {
-        if (!("geolocation" in navigator)) { $("#note").textContent = "This browser can't share a location. Using Sestriere centre."; useCentre(); return; }
-        $("#where").textContent = "📍 Finding you…";
-        navigator.geolocation.getCurrentPosition(
-          (pos) => { me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true }; search(); },
-          (err) => {
-            const denied = err.code === 1;
-            $("#note").textContent = denied
-              ? "Location is blocked for this site. Allow it in Chrome's site settings (the padlock by the address) to see what's nearest you. Meanwhile here's Sestriere centre."
-              : "Couldn't get a GPS fix. Showing Sestriere centre; try again outdoors.";
-            useCentre();
-          },
-          { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
-        );
-      }
-      function useCentre() { me = { ...CENTRE, real: false }; search(); }
-
-      $("#locBtn").addEventListener("click", () => { Stan.buzz(10); locate(); });
-      $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); if (busy) { Stan.toast("Still searching…"); return; } $("#note").textContent = ""; useCentre(); });
-
-      // If permission was already granted, go straight to results
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") locate(); }).catch(() => {});
-      }
-    })();
-  </script>
+  <script src="hours.js"></script>
+  <script src="places.js"></script>
 </body>
 </html>
