@@ -77,17 +77,21 @@
           <p class="muted" style="margin:0">No resort-reported depth for ${esc(d.name)} yet. Check the official report below for what's on the ground.</p></section>`;
         const cols = [["Lower", rep.lower], ["Mid", rep.mid], ["Upper", rep.upper]].filter((c) => c[1] != null);
         const days = SnowData.age(rep.reported);
-        const stale = days != null && days >= 3;
+        const hrsSinceCheck = rep.checked ? (Date.now() - new Date(rep.checked)) / 36e5 : null;
+        const checkFailing = hrsSinceCheck != null && hrsSinceCheck > 36;   // the automatic update has stopped reading the source
+        const stale = checkFailing || (days != null && days >= 3);
         const when = rep.reported ? new Date(rep.reported + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "unknown date";
+        const badge = checkFailing ? `⚠️ not refreshed for ${Math.floor(hrsSinceCheck / 24)} days` : stale ? `⚠️ ${days} days old` : "Resort reported";
+        const checkedTxt = rep.checked ? ` Checked ${SnowData.ago(new Date(rep.checked).getTime())}${checkFailing ? ", but the automatic update has since failed" : ""}.` : "";
         return `<section class="card">
-          <div class="card-title"><h2>Snow depth</h2><span class="badge" style="${stale ? "" : "background:var(--good);color:#052e1a"}">${stale ? "⚠️ " + days + " days old" : "Resort reported"}</span></div>
+          <div class="card-title"><h2>Snow depth</h2><span class="badge" style="${stale ? "" : "background:var(--good);color:#052e1a"}">${badge}</span></div>
           <div class="levels" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(([n, v]) => `
             <div class="level">
               <div class="lv-name">${n}</div>
               <div class="stake" aria-hidden="true"><i data-h="${Math.min(100, (v / 150) * 100)}"></i></div>
               <div class="lv-depth">${v}<small style="font-size:.6em"> cm</small></div>
             </div>`).join("")}</div>
-          <p class="fine" style="margin:12px 0 0">Reported ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day. Lower/upper are the resort's own measuring points.</p>
+          <p class="fine" style="margin:12px 0 0">Source report dated ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day.${checkedTxt} Lower/upper are the resort's own measuring points.</p>
         </section>`;
       }
 
