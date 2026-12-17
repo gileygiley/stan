@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-tours-v14";
+const CACHE = "stans-tours-v17";
 const SHELL = [
   "./", "index.html", "itinerary.html", "language.html", "snow.html", "webcam.html", "eat.html", "drink.html", "places.js", "hours.js",
   "styles.css", "app.js", "snow-data.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "sestriere.jpeg", "manifest.webmanifest",
@@ -36,7 +36,24 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Everything else: serve from cache instantly, refresh in the background.
+  // Pages, scripts and styles: try the network first (so updates show on the very next visit),
+  // but fall back to the saved copy after 2.5 s or when offline.
+  if (req.mode === "navigate" || /\.(html|js|css|json|txt|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")) {
+    e.respondWith(
+      new Promise((resolve) => {
+        const fallback = () => caches.match(req, { ignoreSearch: true }).then((c) => c && resolve(c));
+        const timer = setTimeout(fallback, 2500);
+        fetch(req).then((res) => {
+          clearTimeout(timer);
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); resolve(res); }
+          else caches.match(req, { ignoreSearch: true }).then((c) => resolve(c || res));
+        }).catch(() => { clearTimeout(timer); caches.match(req, { ignoreSearch: true }).then((c) => c ? resolve(c) : resolve(Response.error())); });
+      })
+    );
+    return;
+  }
+
+  // Everything else (fonts, images): serve from cache instantly, refresh in the background.
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req).then((res) => {

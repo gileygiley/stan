@@ -4,7 +4,7 @@
   const { $, esc } = Stan;
   const MODE = document.body.dataset.mode === "drink" ? "drink" : "eat";
 
-  const CENTRE = { lat: 44.9578, lon: 6.8794, label: "Sestriere centre", real: false };
+  const CENTRE = { lat: 44.9597573, lon: 6.8831028, label: "Hotel du Col", real: false };
   const MILE = 1609, WIDE = 4828; // 1 mile and 3 miles, in metres
   const WANT = 10;
   const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
@@ -200,6 +200,12 @@
     $("#narrowBtn")?.addEventListener("click", () => { Stan.buzz(10); radius = MILE; search(); });
   }
 
+  function mark(which) {   // highlight whichever position source is in use
+    $("#locBtn").classList.toggle("btn-primary", which === "gps");
+    $("#centreBtn").classList.toggle("btn-primary", which === "centre");
+    $("#locBtn").setAttribute("aria-pressed", which === "gps");
+    $("#centreBtn").setAttribute("aria-pressed", which === "centre");
+  }
   const skeleton = () => { $("#results").innerHTML = '<div class="skel" style="height:120px;margin-bottom:12px"></div>'.repeat(3); };
 
   // ---------- flow ----------
@@ -207,7 +213,8 @@
     if (!me) return;
     const my = ++seq;          // starting a new search cancels any earlier one
     const here = { ...me };    // the position this search is about
-    $("#where").textContent = here.real ? "📍 Using your location" : `📍 Using ${here.label}`;
+    $("#where").textContent = here.real ? "📍 Using your location" : `🏨 Using ${here.label}`;
+    mark(here.real ? "gps" : "centre");
     const cached = readCache();
     // Fresh enough and from about the same spot: just use it, no network needed
     if (!force && cached && cached.pos && cached.r >= radius && Date.now() - cached.t < FRESH_MS && distance(cached.pos, here) < 200) {
@@ -248,12 +255,13 @@
   }
 
   function useGps(manual) {
-    if (!("geolocation" in navigator)) { useCentre("This browser can't share a location. Using Sestriere centre."); return; }
+    if (!("geolocation" in navigator)) { useCentre("This browser can't share a location. Using Hotel du Col."); return; }
     const token = ++gpsToken;
     $("#where").textContent = "📍 Finding you…";
+    mark("gps");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (token !== gpsToken) return;   // you've since picked Sestriere centre (or asked again)
+        if (token !== gpsToken) return;   // you've since picked Hotel du Col (or asked again)
         me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true };
         $("#note").textContent = "";
         search(manual);
@@ -261,8 +269,8 @@
       (err) => {
         if (token !== gpsToken) return;
         useCentre(err.code === 1
-          ? "Location is blocked for this site. Allow it in Chrome's site settings (the padlock by the address) to see what's nearest you. Meanwhile here's Sestriere centre."
-          : "Couldn't get a GPS fix. Showing Sestriere centre; try again outdoors.");
+          ? "Location is blocked for this site. Allow it in Chrome's site settings (the padlock by the address) to see what's nearest you. Meanwhile here's what is near Hotel du Col."
+          : "Couldn't get a GPS fix. Showing places near Hotel du Col; try again outdoors.");
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
     );
@@ -276,15 +284,16 @@
   (function showSavedAtOnce() {
     const c = readCache();
     if (!c || !c.places || !c.places.length) return;
-    me = c.pos ? { ...c.pos } : { ...CENTRE };
-    $("#where").textContent = "📍 Last known position";
+    me = c.pos && c.pos.real ? { ...c.pos } : { ...CENTRE };   // never reuse an old saved label
+    $("#where").textContent = me.real ? "📍 Last known position" : `🏨 Using ${me.label}`;
+    mark(me.real ? "gps" : "centre");
     render(c.places, `Showing places saved ${age(c.t)}.`);
   })();
 
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "geolocation" }).then((s) => {
       if (s.state === "granted") useGps();
-      else if (me && !me.real && $("#where").textContent.includes("Last known")) $("#note").textContent += " Tap “Use my location” to refresh.";
+      else if (me && me.real && $("#where").textContent.includes("Last known")) $("#note").textContent += " Tap “Use my location” to refresh.";
     }).catch(() => {});
   }
 })();

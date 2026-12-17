@@ -87,6 +87,7 @@
       },
       freezing: fl == null ? null : Math.round(fl / 10) * 10,
       tip: tipFor(r),
+      kit: kitFor(r),
       daily
     };
   }
@@ -139,6 +140,34 @@
     return { label, text, start, end };
   }
 
+  // What to wear: from the mid-mountain forecast for lift hours (09:00–16:00; tomorrow's after 15:00)
+  function kitFor(r) {
+    const nowH = +r.current.time.slice(11, 13);
+    let date = r.current.time.slice(0, 10), label = "Today";
+    if (nowH >= 15) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); date = d.toISOString().slice(0, 10); label = "Tomorrow"; }
+    const h = r.hourly, base = h.time.findIndex((t) => t === date + "T00:00");
+    if (base < 0 || !h.temperature_2m || !h.weather_code) return null;
+    let n = 0, tSum = 0, tMin = 99, tMax = -99, gust = 0, snowHrs = 0, sunHrs = 0;
+    for (let hr = 9; hr <= 16; hr++) {
+      const k = base + hr, t = h.temperature_2m[k], c = h.weather_code[k];
+      if (t == null) continue;
+      n++; tSum += t; tMin = Math.min(tMin, t); tMax = Math.max(tMax, t);
+      gust = Math.max(gust, h.wind_gusts_10m ? h.wind_gusts_10m[k] || 0 : 0);
+      if ((h.snowfall && h.snowfall[k] >= 0.1) || (c >= 71 && c <= 77) || c === 85 || c === 86) snowHrs++;
+      if (c <= 1) sunHrs++;
+    }
+    if (!n) return null;
+    const avg = tSum / n, cold = avg < -4, warm = avg > 0, windy = gust >= 35, snowing = snowHrs >= 1, sunny = sunHrs >= 3;
+    const items = [];
+    if (cold) items.push({ icon: "🥶", text: `Cold one. Wear base layers, pack a spare top and wear a fleece snood${windy ? " — the wind will make it feel colder" : ""}.` });
+    else if (warm) items.push({ icon: "😎", text: "Mild. Go lighter: fewer layers, and zip tops you can open up." });
+    else items.push({ icon: "🧥", text: "Typical winter day. A base layer, a warm mid layer and your shell will do." });
+    if (windy && !cold) items.push({ icon: "💨", text: `Windy up top (gusts to ${Math.round(gust)} km/h). Bring a snood.` });
+    if (snowing) items.push({ icon: "❄️", text: "Snow expected. Pack a spare snood in case one gets damp." });
+    if (sunny) items.push({ icon: "☀️", text: "Sunny. Factor 50+ suncream. The sun is strong at altitude and bounces off the snow." });
+    return { label, items, avg: Math.round(avg), min: Math.round(tMin), max: Math.round(tMax), gust: Math.round(gust) };
+  }
+
   // One-line "Stan says" summary
   function vibe(d) {
     if (d.snow.next24 >= 15) return "Powder alert! Set the alarm for first lift 🤩";
@@ -151,7 +180,7 @@
     return "Decent conditions. Get out there!";
   }
 
-  const key = (id) => `stans-snow-v4:${id}`;
+  const key = (id) => `stans-snow-v5:${id}`;
   function readCache(id) {
     try { return JSON.parse(localStorage.getItem(key(id)) || "null"); } catch (_) { return null; }
   }

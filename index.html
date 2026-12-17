@@ -27,7 +27,6 @@
     </section>
 
     <section class="card" id="tripCard" aria-live="polite"><div class="skel" style="height:64px"></div></section>
-    <section class="card" id="planCard" hidden></section>
 
     <a class="qlink" href="snow.html">
       <section class="card" id="snowCard">
@@ -36,14 +35,9 @@
       </section>
     </a>
 
-    <section class="card" id="phraseCard" hidden>
-      <div class="card-title"><span class="eyebrow">Phrase of the day</span><span id="phraseLang" class="badge"></span></div>
-      <div id="phraseEn" class="muted" style="font-weight:700"></div>
-      <div id="phraseTr" style="font-size:1.45rem;font-weight:900;margin:4px 0 12px"></div>
-      <div class="row">
-        <button id="phraseListen" class="btn btn-good btn-sm" type="button">🔊 Listen</button>
-        <a class="btn btn-sm" href="language.html">More Lingo →</a>
-      </div>
+    <section class="card" id="kitCard">
+      <div class="card-title"><span class="eyebrow">Stan's recommendations</span><span id="kitDay" class="badge"></span></div>
+      <div id="kitBody"><div class="skel" style="height:64px"></div></div>
     </section>
 
     <section class="sos-row">
@@ -95,38 +89,32 @@
         $("#vialatteaAppLink").href = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
       }
 
-      // ----- Trip countdown + today's plan -----
+      // ----- Trip countdown -----
       (async () => {
         const st = Stan.tripStatus();
-        const map = await Stan.loadItinerary();
         const trip = $("#tripCard");
-        let planDay = null, planTitle = "";
         if (st.state === "before") {
           trip.innerHTML = `<div class="countdown"><div class="count-num">${st.daysToGo}</div>
             <div><h2>${st.daysToGo === 1 ? "day" : "days"} to go!</h2><div class="muted">Pack the car, pack the goggles ✈️⛷️</div></div></div>`;
-          planDay = Stan.TRIP_DAYS[0]; planTitle = "Up first";
         } else if (st.state === "during") {
           const pct = Math.round(((st.index + 1) / st.total) * 100);
           trip.innerHTML = `<div class="countdown"><div class="count-num">${st.index + 1}</div>
             <div style="flex:1"><h2>Day ${st.index + 1} of ${st.total}</h2><div class="muted">${esc(st.day.label)}</div>
             <div class="progress"><i style="width:${pct}%"></i></div></div></div>`;
-          planDay = st.day; planTitle = "Today";
         } else {
           trip.innerHTML = `<h2>Trip complete 🏔️</h2><div class="muted">Thanks for riding with Stan. See you next winter!</div>`;
         }
-        if (planDay) {
-          const items = map[planDay.label.toLowerCase()] || [];
-          if (items.length) {
-            const card = $("#planCard");
-            card.hidden = false;
-            card.innerHTML = `<div class="card-title"><span class="eyebrow">${planTitle} · ${esc(planDay.label)}</span><a class="muted" href="itinerary.html" style="font-weight:800">Full plan ›</a></div>
-              <div class="mini-list">${items.slice(0, 3).map((i) => `<div class="mini-row"><b>${esc(i.time)}</b><span>${esc(i.activity)}</span></div>`).join("")}</div>`;
-          }
-        }
-      })();
+            })();
 
       // ----- Snow mini-card -----
       let rep = null;
+      const renderKit = (d) => {
+        const k = d.kit;
+        if (!k) { $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; return; }
+        $("#kitDay").textContent = k.label;
+        $("#kitBody").innerHTML = `<div class="mini-list">${k.items.map((i) => `<div class="mini-row"><b style="min-width:0;font-size:1.2rem">${i.icon}</b><span>${esc(i.text)}</span></div>`).join("")}</div>
+          <div class="fine" style="margin-top:8px">Mid-mountain, 09:00–16:00: ${k.min}° to ${k.max}°, gusts up to ${k.gust} km/h.</div>`;
+      };
       const renderSnow = (d, note) => {
         $("#snowBody").innerHTML = `<div class="countdown"><div style="font-size:2.8rem">${d.now.icon}</div>
           <div class="stat-row" style="flex:1">
@@ -135,41 +123,14 @@
             <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
           </div></div>${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)}</span></div>` : ""}
           ${note ? `<div class="fine" style="margin-top:8px">${esc(note)}</div>` : ""}`;
+        renderKit(d);
         Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
       };
       const cached = SnowData.peek("sestriere");
       SnowData.report("sestriere").then((r) => { rep = r; const c = SnowData.peek("sestriere"); if (c) renderSnow(c.data); });
       if (cached) renderSnow(cached.data);
       SnowData.get("sestriere").then((r) => renderSnow(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : ""))
-        .catch(() => { if (!cached) $("#snowBody").innerHTML = '<div class="muted">Snow data unavailable offline. Tap for links.</div>'; });
-
-      // ----- Phrase of the day -----
-      (async () => {
-        try {
-          const [txt, tr] = await Promise.all([Stan.fetchText("phrases.txt"), fetch("translations.json").then((r) => r.json())]);
-          const phrases = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && l.includes("|")).map((l) => l.slice(l.indexOf("|") + 1).trim());
-          const day = Math.floor(Date.now() / 864e5);
-          const langs = [{ c: "it", n: "🇮🇹 Italiano", v: "it" }, { c: "fr", n: "🇫🇷 Français", v: "fr" }, { c: "de", n: "🇦🇹 Deutsch", v: "de" }];
-          // Italian unless you've picked another language on the Lingo page
-          let li = 0;
-          try { const sv = +localStorage.getItem("stans-lang"); if (sv >= 0 && sv < langs.length) li = sv; } catch (_) {}
-          for (let k = 0; k < phrases.length; k++) {
-            const en = phrases[(day + k) % phrases.length], lang = langs[li];
-            const text = tr[lang.c] && tr[lang.c][en.toLowerCase()];
-            if (!text) continue;
-            $("#phraseEn").textContent = en;
-            $("#phraseTr").textContent = text;
-            $("#phraseLang").textContent = lang.n;
-            $("#phraseCard").hidden = false;
-            $("#phraseListen").addEventListener("click", async () => {
-              Stan.buzz(10);
-              const ok = await Stan.say(text, lang.v, lang.v);
-              if (!ok) Stan.toast("No voice installed for this language yet — see the Lingo tab for how to add one.");
-            });
-            break;
-          }
-        } catch (_) {}
-      })();
+        .catch(() => { if (!cached) { $("#snowBody").innerHTML = '<div class="muted">Snow data unavailable offline. Tap for links.</div>'; $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; } });
     })();
   </script>
 </body>
