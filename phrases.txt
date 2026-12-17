@@ -1,11 +1,13 @@
 # Drink
-Drink | Two small/large beers please
+Drink | A small beer please
+Drink | Two large beers please
 Drink | A white wine please
+Drink | Aperol Spritz please
 Drink | Prosecco please
 Drink | Three coke zeros please
 Drink | Sparkling water please
 Drink | Still water please
-Drink | A hot chocolate please
+Drink | Hot chocolate without cream please
 Drink | A jug of tap water please
 Drink | Cheers!
 Drink | Five random Italian shots please
@@ -25,11 +27,14 @@ Food | Some mayonnaise/ketchup please
 Food | A bowl of plain pasta please
 Food | Margherita pizza please
 Food | Will our food be much longer?
+Food | Plain cheese burger with fries please
 
 # Booking
 Booking | A table for seven please
 Booking | I have a reservation for seven people
 Booking | Can we dry our gloves anywhere?
+Booking | A table inside please
+Booking | A table outside please
 
 # Skiing
 Skiing | Where is the ski lift?
