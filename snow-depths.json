@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T14:07:43.403Z",
+  "updated": "2026-12-18T17:51:16.316Z",
   "resorts": {
     "sestriere": {
       "lower": 62,
@@ -11,7 +11,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:27.853Z",
+      "checked": "2026-12-18T17:51:01.317Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sestriere/1103"
     },
@@ -25,7 +25,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:30.267Z",
+      "checked": "2026-12-18T17:51:03.596Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sauze-doulx/1045"
     },
@@ -39,7 +39,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:32.608Z",
+      "checked": "2026-12-18T17:51:05.833Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/san-sicario/1024"
     },
@@ -53,7 +53,7 @@
         2510
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:34.986Z",
+      "checked": "2026-12-18T17:51:08.085Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/pragelato/2019"
     },
@@ -67,7 +67,7 @@
         2250
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:37.350Z",
+      "checked": "2026-12-18T17:51:10.334Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/claviere/1947"
     },
@@ -81,7 +81,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:39.516Z",
+      "checked": "2026-12-18T17:51:12.570Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/cesana/1946"
     },
@@ -95,7 +95,7 @@
         2577
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T14:07:41.900Z",
+      "checked": "2026-12-18T17:51:14.815Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/montgenevre/777"
     }
