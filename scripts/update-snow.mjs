@@ -94,7 +94,7 @@ async function getPage(url) {
 
 async function main() {
   const file = new URL("../snow-depths.json", import.meta.url);
-  let out = { updated: null, source: SOURCE, resorts: {} };
+  let out = { updated: null, resorts: {} };
   try { out = JSON.parse(await readFile(file, "utf8")); } catch (_) {}
   out.resorts ||= {};
   let ok = 0;
