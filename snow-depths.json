@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-18T08:31:10.297Z",
+  "updated": "2026-12-18T10:04:10.999Z",
   "resorts": {
     "sestriere": {
-      "lower": 14,
-      "mid": 16,
+      "lower": 60,
+      "mid": 78,
       "upper": 90,
       "elev": [
         2034,
@@ -11,13 +11,13 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:30:55.269Z",
+      "checked": "2026-12-18T10:03:55.823Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sestriere/1103"
     },
     "sauze": {
-      "lower": 3,
-      "mid": 7,
+      "lower": 30,
+      "mid": 66,
       "upper": 90,
       "elev": [
         1541,
@@ -25,7 +25,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:30:57.505Z",
+      "checked": "2026-12-18T10:03:58.060Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sauze-doulx/1045"
     },
@@ -39,7 +39,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:30:59.735Z",
+      "checked": "2026-12-18T10:04:00.257Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/san-sicario/1024"
     },
@@ -53,7 +53,7 @@
         2510
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:31:02.003Z",
+      "checked": "2026-12-18T10:04:02.505Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/pragelato/2019"
     },
@@ -67,7 +67,7 @@
         2250
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:31:04.267Z",
+      "checked": "2026-12-18T10:04:04.994Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/claviere/1947"
     },
@@ -81,7 +81,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:31:06.554Z",
+      "checked": "2026-12-18T10:04:07.259Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/cesana/1946"
     },
@@ -95,7 +95,7 @@
         2577
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T08:31:08.795Z",
+      "checked": "2026-12-18T10:04:09.496Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/montgenevre/777"
     }
