@@ -45,7 +45,7 @@
         </div>
         <div class="flash-actions">
           <button id="listenBtn" class="btn btn-good" type="button">🔊 Listen</button>
-          <button id="copyBtn" class="btn" type="button">📋 Show waiter</button>
+          <button id="copyBtn" class="btn" type="button">📋 Show staff</button>
         </div>
         <div class="pager">
           <button id="prevBtn" class="btn" type="button">← Prev</button>
@@ -245,7 +245,7 @@
       $("#listenBtn").addEventListener("click", () => { Stan.buzz(10); speak(current()); });
       $("#copyBtn").addEventListener("click", async () => {
         const t = current(); if (!t) return;
-        // "Show waiter": big text full screen so you can just hold your phone up
+        // "Show staff": big text full screen so you can just hold your phone up
         const o = document.createElement("div");
         o.style.cssText = "position:fixed;inset:0;z-index:90;background:#fff;color:#0b2545;display:grid;place-items:center;padding:28px;text-align:center;font:900 clamp(2rem,9vw,3.4rem)/1.2 Nunito,system-ui;cursor:pointer";
         o.textContent = t; o.setAttribute("role", "button"); o.setAttribute("aria-label", "Close");
