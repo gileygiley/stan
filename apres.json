@@ -1,0 +1,15 @@
+{
+  "note": "Hand-picked Sestriere après-ski and night venues, from resort guides (Mons Guide, Snowcarbon, Voloscontato). 'match' = words that identify the venue in OpenStreetMap; 'q' = what to search for if OpenStreetMap does not have it; lat/lon only where known.",
+  "venues": [
+    { "name": "I.GLOO Sky Bar", "match": ["i.gloo", "igloo", "i-gloo"], "q": "I.Gloo Piazzale Kandahar Sestriere", "note": "Sky bar facing the slopes, DJ sets, open from 3pm. Igloo dinners out on the snow (book ahead)." },
+    { "name": "Hotel du Col bar", "match": ["hotel du col"], "lat": 44.9597573, "lon": 6.8831028, "note": "Your hotel bar. After-ski starts here, at the foot of the piste." },
+    { "name": "GFC Gargote Fashion Café", "match": ["gfc", "gargote"], "q": "Gargote Fashion Cafe Via Sauze di Cesana Sestriere", "note": "At the foot of the slopes, on Via Sauze di Cesana." },
+    { "name": "Pinky", "match": ["pinky"], "q": "Pinky bar Piazzale Fraiteve Sestriere", "note": "Central, on Piazzale Fraitève. Lively after-ski." },
+    { "name": "Black Pepper", "match": ["black pepper"], "q": "Black Pepper Via Monterotta Sestriere", "note": "In town, on Via Monterotta." },
+    { "name": "Spotti", "match": ["spotti"], "q": "Spotti Via Monterotta Sestriere", "note": "Gin bar on Via Monterotta." },
+    { "name": "Kandahar Wine Bar", "match": ["kandahar wine", "kandahar bar"], "q": "Kandahar Wine Bar Sestriere", "note": "Wine bar, good for a quieter pre-dinner drink." },
+    { "name": "The Brahms Pub", "match": ["brahms"], "q": "Brahms Pub Sestriere", "note": "Pub in town." },
+    { "name": "La Caverna", "match": ["caverna"], "q": "La Caverna Sestriere", "note": "Gets busy later in the evening." },
+    { "name": "Tabata", "match": ["tabata"], "q": "Tabata discoteca Via Europa Sestriere", "note": "Local nightclub, liveliest at weekends." }
+  ]
+}

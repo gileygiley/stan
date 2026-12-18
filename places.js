@@ -10,10 +10,11 @@
   const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
   const CACHE_KEY = "stans-places-v1";
 
-  const DRINK_TYPES = new Set(["bar", "pub", "biergarten"]);
-  const TYPE_LABEL = { bar: "Bar", pub: "Pub", biergarten: "Beer garden", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", alpine_hut: "Mountain hut (rifugio)" };
+  const DRINK_TYPES = new Set(["bar", "pub", "biergarten", "nightclub"]);
+  const TYPE_LABEL = { bar: "Bar", pub: "Pub", biergarten: "Beer garden", nightclub: "Nightclub", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", alpine_hut: "Mountain hut (rifugio)" };
   const HUT_NAME = /rifug|baita|chalet|h[uü]tte|refuge|ristor|osteria|trattoria|malga|bar\b|snack|capanna/i;
 
+  let keepNote = "";    // explanation that stays visible, e.g. why Hotel du Col is being used
   let me = null;        // where we're searching from
   let radius = MILE;
   let seq = 0;          // each search gets a number; a newer search cancels older ones
@@ -40,7 +41,7 @@
   // ---------- data ----------
   function query(lat, lon, r) {
     const around = `(around:${r},${lat},${lon})`;
-    const a = '["amenity"~"^(bar|pub|biergarten|restaurant|cafe|fast_food)$"]', h = '["tourism"="alpine_hut"]';
+    const a = '["amenity"~"^(bar|pub|biergarten|nightclub|restaurant|cafe|fast_food)$"]', h = '["tourism"="alpine_hut"]';
     return `[out:json][timeout:25];(node${a}${around};way${a}${around};node${h}${around};way${h}${around};);out center;`;
   }
 
@@ -104,7 +105,7 @@
   async function nominatim(centre, r, my) {
     const dLat = r / 111320, dLon = r / (111320 * Math.cos(rad(centre.lat)));
     const box = `${centre.lon - dLon},${centre.lat + dLat},${centre.lon + dLon},${centre.lat - dLat}`;
-    const terms = MODE === "drink" ? ["bar", "pub"] : ["restaurant", "cafe", "alpine hut", "rifugio"];
+    const terms = MODE === "drink" ? ["bar", "pub", "nightclub"] : ["restaurant", "cafe", "alpine hut", "rifugio"];
     const out = new Map();
     for (let i = 0; i < terms.length; i++) {
       if (i) await new Promise((res) => setTimeout(res, 1100)); // their usage policy: one request per second
@@ -158,6 +159,7 @@
   function card(p) {
     const b = bearing(me, p);
     const sub = [TYPE_LABEL[p.type] || p.type, p.cuisine].filter(Boolean).join(" · ");
+    const apres = p.apres ? '<span class="badge" style="margin-left:6px">🍻 Après</span>' : "";
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
     const tel = p.phone ? safeTel(p.phone) : "", web = p.web ? safeUrl(p.web) : "";
     const rating = p.rating != null ? `<span class="stars" title="Rating">★ ${esc(p.rating)}/5${p.ratingCount ? ` (${esc(p.ratingCount)})` : ""}</span>` : "";
@@ -165,7 +167,8 @@
       <div class="place-top">
         <div style="min-width:0">
           <b class="place-name">${esc(p.name)}</b>
-          <div class="muted" style="font-weight:700;font-size:.88rem">${esc(sub)} ${rating}</div>
+          <div class="muted" style="font-weight:700;font-size:.88rem">${esc(sub)} ${rating}${apres}</div>
+          ${p.note ? `<div class="fine" style="margin-top:3px">${esc(p.note)}</div>` : ""}
         </div>
         <div class="place-dist" title="Straight-line distance">
           <span class="arrow" style="transform:rotate(${Math.round(b)}deg)" aria-hidden="true">↑</span>
@@ -182,7 +185,48 @@
     </article>`;
   }
 
+  // ---------- Hand-picked après-ski venues (Drink page only) ----------
+  const GEO_KEY = "stans-apres-geo-v1";
+  let apres = [], lastPlaces = [], lastInfo = "";
+  const geoCache = () => { try { return JSON.parse(localStorage.getItem(GEO_KEY) || "{}"); } catch (_) { return {}; } };
+  const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function withApres(places) {
+    if (MODE !== "drink") return places;
+    const geo = geoCache(), out = places.map((p) => ({ ...p, apres: p.apres || /apres|igloo|i\.gloo/.test(norm(p.name)) || undefined })), used = new Set();
+    for (const v of apres) {
+      const hit = out.find((p) => !used.has(p) && v.match.some((m) => norm(p.name).includes(norm(m))));
+      if (hit) { used.add(hit); hit.apres = true; hit.note = v.note; hit.kind = "drink"; continue; }
+      const g = v.lat != null ? { lat: v.lat, lon: v.lon } : geo[v.name];
+      if (g && g.lat != null) out.push({ id: "apres/" + v.name, name: v.name, lat: g.lat, lon: g.lon, type: "bar", kind: "drink", apres: true, note: v.note, hours: "", phone: "", web: "", cuisine: "" });
+    }
+    return out;
+  }
+  async function loadApres() {
+    if (MODE !== "drink") return;
+    try { apres = (await (await fetch("apres.json")).json()).venues || []; } catch (_) { return; }
+    if (lastPlaces.length) render(lastPlaces, lastInfo);
+    // Look up venues OpenStreetMap search can find, once each, and remember the answer (one request per second).
+    const geo = geoCache();
+    for (const v of apres) {
+      if (v.lat != null || !v.q) continue;
+      const old = geo[v.name];
+      if (old && Date.now() - old.t < (old.lat != null ? 90 : 7) * 864e5) continue;   // known for 90 days; misses retried after a week
+      await new Promise((r) => setTimeout(r, 1100));
+      try {
+        const box = `${CENTRE.lon - 0.04},${CENTRE.lat + 0.03},${CENTRE.lon + 0.04},${CENTRE.lat - 0.03}`;
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(v.q)}&viewbox=${box}&bounded=1&limit=1`);
+        if (!res.ok) continue;
+        const j = await res.json();
+        geo[v.name] = j[0] ? { lat: +j[0].lat, lon: +j[0].lon, t: Date.now() } : { lat: null, t: Date.now() };
+        try { localStorage.setItem(GEO_KEY, JSON.stringify(geo)); } catch (_) {}
+        if (j[0] && lastPlaces.length) render(lastPlaces, lastInfo);
+      } catch (_) { /* offline: try again next visit */ }
+    }
+  }
+
   function render(places, info) {
+    lastPlaces = places; lastInfo = info;
+    places = withApres(places);
     const all = places.filter((p) => p.kind === MODE).map((p) => ({ ...p, d: distance(me, p) })).filter((p) => p.d <= radius).sort((a, b) => a.d - b.d);
     const list = all.slice(0, WANT);
     const noun = MODE === "drink" ? "bars and pubs" : "places to eat";
@@ -195,7 +239,7 @@
     if (all.length < WANT && radius === MILE) html += '<button id="widerBtn" class="btn btn-block" type="button" style="margin-top:4px">Search wider (3 miles)</button>';
     if (radius === WIDE) html += '<button id="narrowBtn" class="btn btn-block" type="button" style="margin-top:4px">Back to 1 mile</button>';
     $("#results").innerHTML = html;
-    $("#note").textContent = info || "";
+    $("#note").textContent = [keepNote, info].filter(Boolean).join(" ");
     $("#widerBtn")?.addEventListener("click", () => { Stan.buzz(10); radius = WIDE; search(); });
     $("#narrowBtn")?.addEventListener("click", () => { Stan.buzz(10); radius = MILE; search(); });
   }
@@ -250,8 +294,22 @@
   function useCentre(note, manual) {
     gpsToken++;               // ignore any GPS answer that arrives later
     me = { ...CENTRE };
-    $("#note").textContent = note || "";
+    keepNote = note || "";
+    $("#note").textContent = keepNote;
     search(manual);
+  }
+
+  const NOT_IN_ITALY = "You're not in Italy, so this shows places near Hotel du Col. Tap “Use my location” to search from where you are.";
+  const ITALY_BOX = (lat, lon) => lat >= 35.4 && lat <= 47.2 && lon >= 6.5 && lon <= 18.9;
+  async function inItaly(p) {
+    if (!ITALY_BOX(p.lat, p.lon)) return false;                 // clearly elsewhere: no lookup needed
+    try {                                                      // inside the box (also France, Switzerland, Austria, Slovenia…): ask which country
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6000);
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${p.lat}&lon=${p.lon}`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) { const j = await res.json(); if (j.address && j.address.country_code) return j.address.country_code === "it"; }
+    } catch (_) {}
+    return distance(p, CENTRE) < 300000;                       // couldn't tell: assume Italy if within 300 km of Sestriere
   }
 
   function useGps(manual) {
@@ -262,9 +320,14 @@
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         if (token !== gpsToken) return;   // you've since picked Hotel du Col (or asked again)
-        me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true };
-        $("#note").textContent = "";
-        search(manual);
+        const spot = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true };
+        if (manual) { me = spot; keepNote = ""; $("#note").textContent = ""; search(true); return; }
+        // Automatic start: only use your position if you're in Italy, otherwise plan from the hotel
+        inItaly(spot).then((yes) => {
+          if (token !== gpsToken) return;
+          if (yes) { me = spot; keepNote = ""; $("#note").textContent = ""; search(false); }
+          else useCentre(NOT_IN_ITALY);
+        });
       },
       (err) => {
         if (token !== gpsToken) return;
@@ -279,21 +342,26 @@
   $("#locBtn").addEventListener("click", () => { Stan.buzz(10); useGps(true); });
   $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); useCentre("", true); });
 
-  // If location permission was already granted, go straight to results
+  loadApres();
+
   // Show the saved list instantly, before the phone has even found its location
   (function showSavedAtOnce() {
     const c = readCache();
     if (!c || !c.places || !c.places.length) return;
-    me = c.pos && c.pos.real ? { ...c.pos } : { ...CENTRE };   // never reuse an old saved label
+    me = c.pos && c.pos.real && ITALY_BOX(c.pos.lat, c.pos.lon) ? { ...c.pos } : { ...CENTRE };   // never reuse an old saved label
     $("#where").textContent = me.real ? "📍 Last known position" : `🏨 Using ${me.label}`;
     mark(me.real ? "gps" : "centre");
     render(c.places, `Showing places saved ${age(c.t)}.`);
   })();
 
+  // Start-up: in Italy (or already allowed to see your position) -> use your location. Elsewhere -> plan from Hotel du Col.
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
+  const looksItalian = /^Europe\/(Rome|Vatican|San_Marino)$/.test(tz);
+  const startAway = () => useCentre(NOT_IN_ITALY);
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "geolocation" }).then((s) => {
-      if (s.state === "granted") useGps();
-      else if (me && me.real && $("#where").textContent.includes("Last known")) $("#note").textContent += " Tap “Use my location” to refresh.";
-    }).catch(() => {});
-  }
+      if (s.state === "granted" || looksItalian) useGps(false);   // granted: we can check where you are. Italian clock: ask for permission
+      else startAway();
+    }).catch(() => { looksItalian ? useGps(false) : startAway(); });
+  } else { looksItalian ? useGps(false) : startAway(); }
 })();

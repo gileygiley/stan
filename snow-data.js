@@ -202,6 +202,12 @@
 
   // Returns { data, t, source: "live" | "cache" | "stale" } — "stale" means the network failed and old data is shown.
   async function get(id, fresh) {
+    const r = await getRaw(id, fresh);
+    // Auto mode for the falling-snow animation follows Sestriere's weather
+    if (r.data && r.data.id === "sestriere" && window.Stan && Stan.setWeatherSnowing) Stan.setWeatherSnowing(r.source !== "stale" && r.data.now.snowing);
+    return r;
+  }
+  async function getRaw(id, fresh) {
     const resort = RESORTS.find((r) => r.id === id) || RESORTS[0];
     const cached = readCache(resort.id);
     if (!fresh && cached && Date.now() - cached.t < FRESH_MS) return { data: cached.data, t: cached.t, source: "cache" };
@@ -223,7 +229,7 @@
       const j = await res.json();
       const r = j.resorts && j.resorts[id];
       if (!r || (r.lower == null && r.upper == null)) return null;
-      return { ...r, source: j.source, fetched: j.updated };
+      return { ...r, source: r.source || j.source, fetched: j.updated };
     } catch (_) { return null; }
   }
   const age = (iso) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso + "T12:00:00")) / 864e5)) : null);

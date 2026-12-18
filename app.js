@@ -33,18 +33,23 @@
   };
   Stan.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---------- Theme (Night / Sun mode) ----------
+  // ---------- Theme: Auto (sunrise/sunset at Sestriere) / Light / Dark. theme.js sets the first value in <head>. ----------
   const THEME_COLOR = { dark: "#071426", light: "#a9dcff" };
-  function applyTheme(t, save) {
+  const THEME_MODES = ["auto", "light", "dark"];
+  const THEME_LABEL = { auto: "Auto (follows sunrise and sunset)", light: "Sun mode", dark: "Night mode" };
+  const modeTag = (btn, on) => { let s = btn.querySelector(".mode-tag"); if (on && !s) { s = document.createElement("span"); s.className = "mode-tag"; s.textContent = "A"; btn.append(s); } else if (!on && s) s.remove(); };
+  function applyTheme() {
+    const mode = StanTheme.mode(), t = StanTheme.resolve(mode);
     root.dataset.theme = t;
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = THEME_COLOR[t];
     const btn = $("#themeBtn");
     if (btn) {
-      btn.textContent = t === "dark" ? "☀️" : "🌙";
-      btn.setAttribute("aria-label", t === "dark" ? "Switch to sun mode" : "Switch to night mode");
+      btn.firstChild && btn.firstChild.nodeType === 3 ? (btn.firstChild.nodeValue = t === "dark" ? "🌙" : "☀️") : btn.prepend(document.createTextNode(t === "dark" ? "🌙" : "☀️"));
+      modeTag(btn, mode === "auto");
+      btn.setAttribute("aria-label", "Theme: " + THEME_LABEL[mode] + ". Tap to change.");
+      btn.title = "Theme: " + THEME_LABEL[mode];
     }
-    if (save) { try { localStorage.setItem("stans-theme", t); } catch (_) {} }
   }
 
   // ---------- App bar + bottom tab bar ----------
@@ -65,7 +70,13 @@
       <div class="row"><button id="snowBtn" class="icon-btn" type="button"></button>
       <button id="themeBtn" class="icon-btn" type="button"></button></div>`;
     app.prepend(bar);
-    $("#themeBtn").addEventListener("click", () => { Stan.buzz(10); applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true); });
+    $("#themeBtn").addEventListener("click", () => {
+      Stan.buzz(10);
+      const next = THEME_MODES[(THEME_MODES.indexOf(StanTheme.mode()) + 1) % THEME_MODES.length];
+      try { localStorage.setItem("stans-theme-mode", next); } catch (_) {}
+      applyTheme();
+      Stan.toast("Theme: " + THEME_LABEL[next]);
+    });
   }
   const tabbar = document.createElement("div");
   tabbar.className = "tabbar";
@@ -74,13 +85,21 @@
        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.icon}"/></svg><span>${t.label}</span></a>`).join("")}</nav>`;
   document.body.append(tabbar);
   tabbar.addEventListener("click", (e) => { if (e.target.closest(".tab")) Stan.buzz(8); });
-  applyTheme(root.dataset.theme || "dark", false);
+  applyTheme();
+  setInterval(() => { if (StanTheme.mode() === "auto") applyTheme(); }, 60000);   // flips at sunrise/sunset while the app is open
 
   // ---------- Snowfall (optional: toggle in the top bar; off by default for reduced-motion users) ----------
   Stan.setSnow = () => {};
-  let snowPref = null;
-  try { snowPref = localStorage.getItem("stans-snow"); } catch (_) {}
-  let snowOn = snowPref ? snowPref === "on" : !reduceMotion;
+  // Modes: "auto" (on while it is snowing in Sestriere), "on", "off". Default auto.
+  const SNOW_MODES = ["auto", "on", "off"];
+  const snowMode = () => { try { const m = localStorage.getItem("stans-snow-mode"); return SNOW_MODES.includes(m) ? m : "auto"; } catch (_) { return "auto"; } };
+  const WEATHER_MAX_AGE = 3 * 36e5;
+  const savedSnowing = () => {   // last known weather, saved by snow-data.js
+    try { const c = JSON.parse(localStorage.getItem("stans-snow-v5:sestriere") || "null"); return !!(c && Date.now() - c.t < WEATHER_MAX_AGE && c.data && c.data.now && c.data.now.snowing); } catch (_) { return false; }
+  };
+  let weatherSnowing = savedSnowing();
+  const wantSnow = () => { const m = snowMode(); return m === "on" || (m === "auto" && weatherSnowing && !reduceMotion); };
+  let snowOn = wantSnow();
   Stan.setSnowEnabled = () => {};
   {
     const c = document.createElement("canvas");
@@ -133,24 +152,29 @@
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
     Stan.setSnowEnabled(snowOn);
   }
+  // Called by snow-data.js whenever fresh weather arrives: in Auto mode the snow follows the sky.
+  Stan.setWeatherSnowing = (b) => { weatherSnowing = !!b; if (wantSnow() !== snowOn) { Stan.setSnowEnabled(wantSnow()); paintSnowBtn(); } };
+  let paintSnowBtn = () => {};
   // Toggle button (top bar)
   const snowBtn = $("#snowBtn");
   if (snowBtn) {
-    const paint = () => {
+    const LABEL = { auto: "Automatic (on while it is snowing)", on: "Always on", off: "Always off" };
+    paintSnowBtn = () => {
+      const m = snowMode();
       snowBtn.textContent = "❄️";
+      modeTag(snowBtn, m === "auto");
       snowBtn.style.opacity = snowOn ? "1" : ".45";
-      snowBtn.setAttribute("aria-pressed", snowOn);
-      snowBtn.setAttribute("aria-label", snowOn ? "Turn falling snow off" : "Turn falling snow on");
-      snowBtn.title = snowOn ? "Falling snow: on" : "Falling snow: off";
+      snowBtn.setAttribute("aria-label", "Falling snow: " + LABEL[m] + ". Tap to change.");
+      snowBtn.title = "Falling snow: " + LABEL[m] + (m === "auto" ? (snowOn ? " — snowing now" : " — not snowing now") : "");
     };
-    paint();
+    paintSnowBtn();
     snowBtn.addEventListener("click", () => {
       Stan.buzz(10);
-      snowOn = !snowOn;
-      try { localStorage.setItem("stans-snow", snowOn ? "on" : "off"); } catch (_) {}
-      Stan.setSnowEnabled(snowOn);
-      paint();
-      Stan.toast(snowOn ? "Snowfall on ❄️" : "Snowfall off");
+      const next = SNOW_MODES[(SNOW_MODES.indexOf(snowMode()) + 1) % SNOW_MODES.length];
+      try { localStorage.setItem("stans-snow-mode", next); } catch (_) {}
+      Stan.setSnowEnabled(wantSnow());
+      paintSnowBtn();
+      Stan.toast("Falling snow: " + LABEL[next]);
     });
   }
 
@@ -193,6 +217,9 @@
     { label: "Fri 1 Jan", month: 0, day: 1 }, { label: "Sat 2 Jan", month: 0, day: 2 },
     { label: "Sun 3 Jan", month: 0, day: 3 }
   ];
+  // "26/12" style date for a trip day, and "Sat 26/12" labels
+  Stan.dm = (d) => `${String(d.day).padStart(2, "0")}/${String(d.month + 1).padStart(2, "0")}`;
+  Stan.dayLabel = (d) => `${d.label.split(" ")[0]} ${Stan.dm(d)}`;
   const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   Stan.tripDate = (d) => {
     const now = new Date();

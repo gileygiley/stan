@@ -1,7 +1,13 @@
 {
   "updated": "2026-12-16T00:00:00.000Z",
-  "source": "Snow-Forecast.com",
   "resorts": {
-    "sestriere": { "lower": 20, "mid": null, "upper": 40, "reported": "2026-12-14", "url": "https://www.snow-forecast.com/resorts/Sestriere/snow-report" }
+    "sestriere": {
+      "lower": 20,
+      "mid": null,
+      "upper": 40,
+      "reported": "2026-12-14",
+      "url": "https://www.snow-forecast.com/resorts/Sestriere/snow-report",
+      "source": "Snow-Forecast.com"
+    }
   }
 }

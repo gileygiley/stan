@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071426" />
   <title>Stan's Tours</title>
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("stans-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
+  <script src="theme.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="stan.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -99,7 +99,7 @@
         } else if (st.state === "during") {
           const pct = Math.round(((st.index + 1) / st.total) * 100);
           trip.innerHTML = `<div class="countdown"><div class="count-num">${st.index + 1}</div>
-            <div style="flex:1"><h2>Day ${st.index + 1} of ${st.total}</h2><div class="muted">${esc(st.day.label)}</div>
+            <div style="flex:1"><h2>Day ${st.index + 1} of ${st.total}</h2><div class="muted">${esc(Stan.dayLabel(st.day))}</div>
             <div class="progress"><i style="width:${pct}%"></i></div></div></div>`;
         } else {
           trip.innerHTML = `<h2>Trip complete 🏔️</h2><div class="muted">Thanks for riding with Stan. See you next winter!</div>`;
