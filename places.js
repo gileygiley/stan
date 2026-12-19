@@ -255,12 +255,34 @@
   const skeleton = () => { $("#results").innerHTML = '<div class="skel" style="height:120px;margin-bottom:12px"></div>'.repeat(3); };
 
   // ---------- flow ----------
+  // Saved places written by the "Update places" job (places.json): no dependence on busy public map servers.
+  let bundled;   // undefined = not tried yet, null = unavailable
+  async function loadBundled() {
+    if (bundled !== undefined) return bundled;
+    try {
+      const res = await fetch("places.json", { cache: "no-cache" });
+      if (!res.ok) throw 0;
+      const j = await res.json();
+      const x = j.areas && j.areas[AREA.id];
+      bundled = x && x.items && x.items.length ? { items: x.items, checked: x.checked || j.updated } : null;
+    } catch (_) { bundled = null; }
+    return bundled;
+  }
+  const dd = (iso) => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" }); } catch (_) { return ""; } };
+
   async function search(force) {
     if (!me) return;
     const my = ++seq;          // starting a new search cancels any earlier one
     const here = { ...me };    // the position this search is about
     $("#where").textContent = here.real ? "📍 Using your location" : `🏨 Using ${here.label}`;
     mark(here.real ? "gps" : "centre");
+    const saved = await loadBundled();
+    if (my !== seq) return;
+    // Saved map data covers the resort: use it (and only go to the live servers if nothing of it is near this spot)
+    if (saved && saved.items.some((x) => distance(here, x) <= WIDE)) {
+      render(saved.items, `Places from saved map data${saved.checked ? ` (${dd(saved.checked)})` : ""}; opening hours may have changed.`);
+      return;
+    }
     const cached = readCache();
     // Fresh enough and from about the same spot: just use it, no network needed
     if (!force && cached && cached.pos && cached.r >= radius && Date.now() - cached.t < FRESH_MS && distance(cached.pos, here) < 200) {
