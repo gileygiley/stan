@@ -5,21 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const BASE = "https://www.snow-forecast.com/resorts/";
 const SKIWEATHER = "https://skiweather.eu/snowcondition/";
-// app resort id -> SkiWeather slug/id (from the "nearby resorts" list on skiweather.eu)
-export const SKIWEATHER_IDS = {
-  sestriere: "sestriere/1103", sansicario: "san-sicario/1024", cesana: "cesana/1946", sauze: "sauze-doulx/1045",
-  pragelato: "pragelato/2019", claviere: "claviere/1947", montgenevre: "montgenevre/777"
-};
-// app resort id -> Snow-Forecast page name. Unverified names simply get skipped if the page 404s.
-export const RESORTS = {
-  sestriere: "Sestriere",
-  sauze: "Sauze-d-Oulx",
-  sansicario: "San-Sicario",
-  pragelato: "Pragelato",
-  claviere: "Claviere",
-  cesana: "Cesana",
-  montgenevre: "Montgenevre"
-};
+// Every village of every ski area in resorts.js (one list for the app and this job).
+// SkiWeather ids and Snow-Forecast page names that don't exist are simply skipped when the page 404s.
+import { createRequire } from "node:module";
+const { AREAS, ORDER } = createRequire(import.meta.url)("../resorts.js");
+const VILLAGES = ORDER.flatMap((k) => AREAS[k].villages);
+export const SKIWEATHER_IDS = Object.fromEntries(VILLAGES.filter((v) => v.skiweather).map((v) => [v.id, v.skiweather]));
+export const RESORTS = Object.fromEntries(VILLAGES.filter((v) => v.snowForecast).map((v) => [v.id, v.snowForecast]));
+for (const v of VILLAGES) if (!(v.id in RESORTS) && !(v.id in SKIWEATHER_IDS)) console.log(`note: ${v.id} has no snow source configured`);
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 const textOf = (html) => html
@@ -99,11 +92,13 @@ async function main() {
   out.resorts ||= {};
   let ok = 0;
 
-  for (const [id, slug] of Object.entries(RESORTS)) {
+  const IDS = [...new Set([...Object.keys(SKIWEATHER_IDS), ...Object.keys(RESORTS)])];
+  for (const id of IDS) {
+    const slug = RESORTS[id];
     const prev = out.resorts[id] || {};
     const tries = [];
     if (SKIWEATHER_IDS[id]) tries.push({ name: "SkiWeather.eu", url: `${SKIWEATHER}${SKIWEATHER_IDS[id]}`, parse: parseSkiWeather });
-    tries.push({ name: "Snow-Forecast.com", url: `${BASE}${slug}/snow-report`, parse: parseReport });
+    if (slug) tries.push({ name: "Snow-Forecast.com", url: `${BASE}${slug}/snow-report`, parse: parseReport });
     let got = false;
     for (const src of tries) {
       try {
