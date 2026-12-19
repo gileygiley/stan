@@ -6,7 +6,7 @@
   const CENTRE = { lat: AREA.centre.lat, lon: AREA.centre.lon, label: AREA.centre.label };
   const NEAR_KM = 50;                          // further than this from the resort: plan from the centre instead
   const R_DEFAULT = 4000, R_WIDE = 12000;      // metres
-  const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
+  const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://lz4.overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter"];
   const CACHE_KEY = "stans-lifts-v1:" + AREA.id;
   const PAGE = 20;
 
@@ -165,13 +165,36 @@
   }
 
   // ---------- flow ----------
+  // Saved lift data written by the "Update lifts" job (lifts.json). No dependence on busy public map servers.
+  let bundled;   // undefined = not tried yet, null = unavailable
+  async function loadBundled() {
+    if (bundled !== undefined) return bundled;
+    try {
+      const res = await fetch("lifts.json", { cache: "no-cache" });
+      if (!res.ok) throw 0;
+      const j = await res.json();
+      const a = j.areas && j.areas[AREA.id];
+      bundled = a && a.items && a.items.length ? { items: a.items, checked: a.checked || j.updated } : null;
+    } catch (_) { bundled = null; }
+    return bundled;
+  }
+  const dateOf = (iso) => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" }); } catch (_) { return ""; } };
+
   async function search(force) {
     const my = ++seq;
+    const b = await loadBundled();
+    if (my !== seq) return;
+    if (b) {
+      lifts = dedupe(b.items);
+      lastInfo = `Lift list from saved map data${b.checked ? ` (${dateOf(b.checked)})` : ""}.`;
+      render();
+      return;
+    }
     const c = readCache();
     const near = c && c.pos && distance(c.pos, me) < 1500 && c.r >= radius;
     if (near) { lifts = c.items; lastInfo = `Lift list saved ${age(c.t)}.`; render(); }
     else skeleton();
-    if (near && !force && Date.now() - c.t < 6 * 3600e3) { lastInfo = `Lift list saved ${age(c.t)}.`; render(); return; }
+    if (near && !force && Date.now() - c.t < 6 * 3600e3) return;
     if (near) { lastInfo = `Showing the lift list saved ${age(c.t)} while we check for updates…`; render(); }
     try {
       const els = await overpass(me.lat, me.lon, radius);
@@ -183,7 +206,7 @@
     } catch (e) {
       if (my !== seq) return;
       if (near) { lastInfo = `Couldn't refresh (${e.message}). Showing the list saved ${age(c.t)}.`; render(); return; }
-      $("#results").innerHTML = `<div class="card"><b>Can't load lifts</b><p class="muted" style="margin:6px 0 10px">No signal, or the map service is busy.</p><button id="retryBtn" class="btn btn-primary" type="button">Try again</button><p class="fine" style="margin:10px 0 0;word-break:break-word">${esc(e.message)}</p></div>`;
+      $("#results").innerHTML = `<div class="card"><b>Can't load lifts</b><p class="muted" style="margin:6px 0 10px">The map servers are busy or there's no signal. Try again in a minute.</p><button id="retryBtn" class="btn btn-primary" type="button">Try again</button><p class="fine" style="margin:10px 0 0;word-break:break-word">${esc(e.message)}</p></div>`;
       $("#retryBtn").addEventListener("click", () => search(true));
     }
   }

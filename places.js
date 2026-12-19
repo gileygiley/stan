@@ -8,7 +8,7 @@
   const CENTRE = { lat: AREA.centre.lat, lon: AREA.centre.lon, label: AREA.centre.label, real: false };
   const MILE = 1609, WIDE = 4828; // 1 mile and 3 miles, in metres
   const WANT = 10;
-  const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
+  const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://lz4.overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter"];
   const CACHE_KEY = "stans-places-v1:" + AREA.id;
 
   const DRINK_TYPES = new Set(["bar", "pub", "biergarten", "nightclub"]);
