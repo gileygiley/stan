@@ -75,14 +75,19 @@
       centre: { label: "Ischgl centre", lat: 47.01183, lon: 10.29157 },
       app: { name: "iSKI Ischgl", android: "https://play.google.com/store/apps/details?id=com.ischgl", ios: "https://apps.apple.com/de/app/iski-ischgl/id396306147", web: "https://www.ischgl.com" },
       links: [{ title: "Ischgl official site", sub: "Lifts, pistes, webcams", url: "https://www.ischgl.com/en" }],
-      camCredit: "Webcam images belong to ischgl.com (Silvretta Arena)",
+      camCredit: "Previews: snow-online.de and ischgl.com (Silvretta Arena)",
       villages: [
         { id: "ischgl", name: "Ischgl", lat: 47.01183, lon: 10.29157, elev: [1400, 2150, 2850], skiweather: "ischgl-im-paznauntal/517", snowForecast: "Ischgl" },
         { id: "samnaun", name: "Samnaun", lat: 46.9429, lon: 10.3589, elev: [1850, 2250, 2750], skiweather: "samnaun/1019", snowForecast: "Samnaun" }
       ],
       cams: [
-        { name: "Ischgl TV", elev: "2,320 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/ischgl-tv_webcam_100178351", preview: ["https://www.ischgl.com/var/webcams/100178351.jpg"], by: "ischgl.com" },
-        { name: "Ischgl village", elev: "1,400 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/ischgl-dorf_webcam_124696581", by: "ischgl.com" },
+        { name: "Ischgl TV", elev: "2,320 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/ischgl-tv_webcam_100178351", preview: ["https://www.ischgl.com/var/webcams/100178351.jpg", ...snow("ischgl-top-station-idalp_n160107-44137-0_raw.jpg")], by: "ischgl.com" },
+        { name: "Ischgl village centre", elev: "1,400 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/ischgl-ort-.htm", preview: snow("ischgl-ort-_n144204-34517-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Pardatschgrat", elev: "2,624 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/pardatschgrat.htm", preview: snow("pardatschgrat_n6486-2741-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Palinkopf summit", elev: "2,864 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/palinkopf.htm", preview: snow("palinkopf_n144203-34512-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Greitspitze", elev: "2,872 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/greitspitze.htm", preview: snow("greitspitze_n9936-2607-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Samnaun · Alp Trida", elev: "2,300 m", at: ["samnaun"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/alp-trida-towards-viderjoch.htm", preview: snow("alp-trida-towards-viderjoch_n147179-37722-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Samnaun · Viderjoch base", elev: "", at: ["samnaun"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/samnaun-alp-trida-base-station-viderjoch.htm", preview: snow("samnaun-alp-trida-base-station-viderjoch_n181830-70344-0_raw.jpg"), by: "snow-online.de" },
         { name: "Samnaun TV", elev: "2,488 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/samnaun-tv_webcam_100178361", preview: ["https://www.ischgl.com/var/webcams/100178361.jpg"], by: "ischgl.com" },
         { name: "Samnaun village 360°", elev: "1,840 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/samnaun-dorf_webcam_100178359", by: "ischgl.com" }
       ]
@@ -121,7 +126,7 @@
       centre: { label: "Val Thorens centre", lat: 45.29702, lon: 6.58377 },
       app: { name: "Les 3 Vallées", android: "https://play.google.com/store/apps/details?id=com.cronostechnologies.skiplan", ios: "https://apps.apple.com/fr/app/id344348247", web: "https://www.les3vallees.com/en/" },
       links: [{ title: "Les 3 Vallées", sub: "Official site: lifts, pistes, live info", url: "https://www.les3vallees.com/en/" }],
-      camCredit: "Webcam pages belong to les3vallees.com",
+      camCredit: "Previews: snow-online.de. Live pages belong to snow-online and les3vallees.com",
       villages: [
         { id: "valthorens", name: "Val Thorens", lat: 45.29702, lon: 6.58377, elev: [2300, 2750, 3250], skiweather: "val-thorens/1266", snowForecast: "Val-Thorens" },
         { id: "lesmenuires", name: "Les Menuires", lat: 45.3243, lon: 6.5383, elev: [1800, 2250, 2750], skiweather: null, snowForecast: "Les-Menuires", approx: true },
@@ -130,8 +135,9 @@
         { id: "courchevel", name: "Courchevel 1850", lat: 45.4153, lon: 6.6345, elev: [1850, 2300, 2700], skiweather: null, snowForecast: "Courchevel", approx: true }
       ],
       cams: [
+        { name: "Val Thorens · Base station", elev: "2,266 m", at: ["valthorens"], live: "https://www.snow-online.com/webcam/les-3-vallees--base-station-val-thorens.htm", preview: snow("les-3-vallees--base-station-val-thorens_n163737-49979-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Méribel valley · La Tougnète", elev: "", at: ["meribel"], live: "https://www.les3vallees.com/en/live/webcams", preview: snow("meribel-valley-from-la-tougnete_n7657-5178-0_raw.jpg"), by: "snow-online.de" },
         { name: "La Cime Caron", elev: "3,200 m", at: ["valthorens"], live: "https://www.les3vallees.com/en/live/webcams/val-thorens?webcam=webcam-val-thorens-cime-caron", by: "les3vallees.com" },
-        { name: "Val Thorens station", elev: "2,300 m", at: ["valthorens"], live: "https://www.les3vallees.com/en/live/webcams/val-thorens?webcam=webcam-val-thorens-station", by: "les3vallees.com" },
         { name: "Les 3 Vallées official webcams", elev: "all villages", at: "all", live: "https://www.les3vallees.com/en/live/webcams/val-thorens", official: true }
       ]
     },
@@ -142,7 +148,7 @@
       centre: { label: "Morzine centre", lat: 46.1789, lon: 6.7089 },
       app: { name: "Portes du Soleil", android: null, ios: null, web: "https://en.morzine-avoriaz.com" },
       links: [{ title: "Morzine-Avoriaz", sub: "Official tourist office: conditions, webcams", url: "https://en.morzine-avoriaz.com" }],
-      camCredit: "Previews and webcam pages belong to the Morzine-Avoriaz tourist office (skaping.com)",
+      camCredit: "Previews: Morzine-Avoriaz tourist office (skaping.com) and snow-online.de",
       villages: [
         { id: "morzine", name: "Morzine", lat: 46.1789, lon: 6.7089, elev: [1000, 1600, 2000], skiweather: null, snowForecast: "Morzine" },
         { id: "avoriaz", name: "Avoriaz", lat: 46.192, lon: 6.774, elev: [1800, 2150, 2450], skiweather: null, snowForecast: "Avoriaz", approx: true },
@@ -154,6 +160,10 @@
       cams: [
         { name: "Morzine village centre", elev: "1,000 m", at: ["morzine"], live: "https://en.morzine-avoriaz.com/webcam/centre-du-village-de-morzine-1000m/", preview: ["https://api.skaping.com/dEulh-7cVsr-E7a0N-tfaqr/media/latest/small.jpg"], by: "Morzine-Avoriaz tourist office" },
         { name: "Chamossière", elev: "2,000 m", at: ["morzine"], live: "https://en.morzine-avoriaz.com/webcam/chamossiere-2000m/", preview: ["https://api.skaping.com/mtEcr-aSyup-JzYYG-5fo5x/media/latest/mini.jpg"], by: "Morzine-Avoriaz tourist office" },
+        { name: "Avoriaz", elev: "", at: ["avoriaz"], live: "https://www.snow-online.com/cross-country/morzine/webcam/portes-du-soleil--avoriaz.htm", preview: snow("portes-du-soleil--avoriaz_n163585-49671-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Morzine · Les Chavannes top station", elev: "", at: ["morzine"], live: "https://www.snow-online.com/cross-country/morzine/webcam/les-chavannes.htm", preview: snow("les-chavannes_n79400-23913-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Les Gets · Mont Chéry", elev: "", at: ["lesgets"], live: "https://www.snow-online.com/cross-country/morzine/webcam/le-mont-chery.htm", preview: snow("le-mont-chery_n79399-23827-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Les Gets · Village centre", elev: "", at: ["lesgets"], live: "https://www.snow-online.com/cross-country/morzine/webcam/les-gets.htm", preview: snow("les-gets_n80570-24164-0_raw.jpg"), by: "snow-online.de" },
         { name: "Morzine-Avoriaz official webcams", elev: "all villages", at: "all", live: "https://en.morzine-avoriaz.com", official: true }
       ]
     },
@@ -170,10 +180,10 @@
         { id: "hochsolden", name: "Hochsölden", lat: 46.9772, lon: 10.98217, elev: [2100, 2700, 3300], skiweather: "hochsolden/3314", snowForecast: null }
       ],
       cams: [
-        { name: "Sölden village", elev: "1,377 m", at: ["solden"], live: "https://soelden.panomax.com/ort-winter", preview: ["https://panodata.panomax.com/cams/5572/recent_default.jpg"], by: "Panomax" },
-        { name: "Gaislachkogl mid station", elev: "2,174 m", at: ["solden"], live: "https://soelden.panomax.com/gaislachkogl-mittelstation", preview: ["https://panodata.panomax.com/cams/6657/recent_default.jpg"], by: "Panomax" },
-        { name: "Rettenbach glacier", elev: "2,680 m", at: ["solden"], live: "https://soelden.panomax.com/rettenbach", preview: ["https://panodata.panomax.com/cams/196/recent_default.jpg"], by: "Panomax" },
-        { name: "Hochsölden", elev: "2,077 m", at: ["hochsolden"], live: "https://soelden.panomax.com/hochsoelden", preview: ["https://panodata.panomax.com/cams/501/recent_default.jpg"], by: "Panomax" }
+        { name: "Sölden village", elev: "1,377 m", at: ["solden"], live: "https://soelden.panomax.com/ort-winter", preview: ["https://panodata.panomax.com/cams/5572/recent_default.jpg", ...snow("soelden-village_n5002037-89657-0_raw.jpg")], by: "Panomax" },
+        { name: "Gaislachkogl mid station", elev: "2,174 m", at: ["solden"], live: "https://soelden.panomax.com/gaislachkogl-mittelstation", preview: ["https://panodata.panomax.com/cams/6657/recent_default.jpg", ...snow("gaislachkogel_n147033-37529-0_raw.jpg")], by: "Panomax" },
+        { name: "Rettenbach glacier", elev: "2,680 m", at: ["solden"], live: "https://soelden.panomax.com/rettenbach", preview: ["https://panodata.panomax.com/cams/196/recent_default.jpg", ...snow("rettenbachgletscher-soelden_n144172-34469-0_raw.jpg")], by: "Panomax" },
+        { name: "Hochsölden", elev: "2,077 m", at: ["hochsolden"], live: "https://soelden.panomax.com/hochsoelden", preview: ["https://panodata.panomax.com/cams/501/recent_default.jpg", ...snow("panoramic-view-hochsoelden_n144168-34465-0_raw.jpg")], by: "Panomax" }
       ]
     }
   };

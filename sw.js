@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-ski-v6";
+const CACHE = "stans-ski-v7";
 const SHELL = [
   "./", "index.html", "settings.html", "itinerary.html", "lifts.html", "language.html", "snow.html", "webcam.html", "eat.html", "drink.html", "resorts.js", "places.js", "lifts.js", "apres.json", "hours.js",
   "styles.css", "app.js", "theme.js", "snow-data.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "sestriere.jpeg", "manifest.webmanifest",
