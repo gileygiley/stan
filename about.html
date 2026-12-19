@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>About · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="about">
+  <main class="app">
+    <div style="margin:4px 0 12px">
+      <h1>About ℹ️</h1>
+      <div class="muted" style="font-weight:700">Ski with Stan</div>
+    </div>
+
+    <section class="card">
+      <b>What is this?</b>
+      <p style="margin:8px 0 0">A pocket guide for a ski holiday: snow and weather, webcams, lifts, places to eat and drink, a few handy phrases and what to wear. Pick your resort in Settings and the linked villages come along too.</p>
+    </section>
+
+    <section class="card">
+      <b>Where the information comes from</b>
+      <ul class="about-list">
+        <li><b>Weather and snowfall:</b> forecasts by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Temperatures and wind are model figures for each height, not measurements.</li>
+        <li><b>Snow depths:</b> figures reported for each resort in public snow reports (SkiWeather and Snow-Forecast), collected a few times a day. They are a guide, not official piste measurements.</li>
+        <li><b>Lifts, restaurants, bars and cafés:</b> map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database Licence</a>. It is written by volunteers, so some places, opening times and details are missing or out of date.</li>
+        <li><b>Webcams:</b> preview pictures are courtesy of snow-online.de, Panomax, the resorts and their tourist offices. Each webcam and its live view belongs to its owner.</li>
+        <li><b>Restaurant notes:</b> short summaries of guides by Monsguide and Gambero Rosso. Après venues come from resort guides.</li>
+        <li><b>Directions:</b> the Directions buttons open Google Maps.</li>
+        <li><b>Phrases and translations:</b> prepared with the help of AI (Claude, by Anthropic). They may contain mistakes or sound unnatural to a native speaker, so don't rely on them for anything important, such as allergies or safety.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <b>Open source and credits</b>
+      <ul class="about-list">
+        <li><b>Nunito</b> typeface © The Nunito Project Authors, used under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</li>
+        <li><b>OpenStreetMap</b> data and its free search and query services are run by the OpenStreetMap community and volunteers.</li>
+        <li><b>Open-Meteo</b> is open-source weather data, free for non-commercial use.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <b>Privacy</b>
+      <ul class="about-list">
+        <li>No accounts, no adverts and no tracking.</li>
+        <li>Your choices (resort, theme, language) and recently loaded results are saved on this phone only.</li>
+        <li>"Use my location" works on your phone to sort places and lifts by distance. If saved data is missing, the app may send the area you are searching around to the OpenStreetMap servers to look up nearby places. Nothing else about you is sent.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <b>Please note</b>
+      <ul class="about-list">
+        <li>This is a guide, not an official source. Conditions, lifts and opening times change quickly. Check the resort's own lift and piste information, and the local avalanche bulletin, before you go out.</li>
+        <li>In an emergency call <b>112</b> (works across Italy, Austria and France).</li>
+        <li>Ski with Stan is an independent project. It is not affiliated with, or endorsed by, any resort, lift company or data provider. Their names and logos belong to them.</li>
+      </ul>
+    </section>
+
+    <p class="fine" style="text-align:center;margin:18px 0 6px">© 2026 Marcus Giles. All rights reserved.</p>
+    <p class="fine" style="text-align:center;margin:0 0 16px">Third-party data, images and names remain the property of their owners.</p>
+    <a class="btn btn-block" href="settings.html">← Back to Settings</a>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -81,6 +81,23 @@
     }
   }
 
+
+  const HINTS = [[/pizz/i, "pizza"], [/gelat/i, "ice cream"], [/pasticc|konditor|bakery|panetter/i, "bakery"], [/cr[eê]per/i, "crêpes"], [/trattor|osteria|ristor/i, "italian"], [/brasserie|bistro/i, "bistro"], [/burger/i, "burgers"], [/sushi/i, "sushi"], [/kebab/i, "kebab"], [/steak|grill/i, "grill"], [/fondue|raclette/i, "fondue"]];
+  const yes = (v) => v === "yes" || v === "only";
+function extra(t, name) {
+  const raw = (t.cuisine || "").split(";").map((c) => c.trim().replace(/_/g, " ")).filter(Boolean);
+  let cuisines = [...new Set(raw)].slice(0, 4), guess = false;
+  if (!cuisines.length) { const h = HINTS.find(([re]) => re.test(name)); if (h) { cuisines = [h[1]]; guess = true; } }
+  const out = {};
+  if (cuisines.length) { out.cuisines = cuisines; if (guess) out.guess = true; }
+  if (yes(t["diet:vegetarian"]) || yes(t["diet:vegan"])) out.veg = t["diet:vegetarian"] === "only" || t["diet:vegan"] === "only" ? 2 : 1;
+  if (yes(t["diet:vegan"])) out.vegan = t["diet:vegan"] === "only" ? 2 : 1;
+  if (yes(t["diet:gluten_free"])) out.gf = 1;
+  if (yes(t.takeaway)) out.takeaway = 1;
+  if (t.outdoor_seating === "yes") out.outdoor = 1;
+  return out;
+}
+
   function normalise(el) {
     const t = el.tags || {};
     const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
@@ -96,7 +113,7 @@
     return {
       id: `${el.type}/${el.id}`, name: t.name, lat, lon, type,
       kind: DRINK_TYPES.has(type) ? "drink" : "eat",
-      cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
+      ...extra(t, t.name),
       hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
     };
   }
@@ -123,7 +140,7 @@
           out.set(`${x.osm_type}/${x.osm_id}`, {
             id: `${x.osm_type}/${x.osm_id}`, name, lat: +x.lat, lon: +x.lon, type,
             kind: DRINK_TYPES.has(type) ? "drink" : "eat",
-            cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
+            ...extra(t, name),
             hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
           });
         }
@@ -159,7 +176,9 @@
 
   function card(p) {
     const b = bearing(me, p);
-    const sub = [TYPE_LABEL[p.type] || p.type, p.cuisine].filter(Boolean).join(" · ");
+    const cu = (p.cuisines && p.cuisines.length ? p.cuisines : p.cuisine ? [p.cuisine] : []).slice(0, 3).map((c) => c.charAt(0).toUpperCase() + c.slice(1));
+    const sub = [TYPE_LABEL[p.type] || p.type, cu.length ? (p.guess ? "probably " : "") + cu.join(" · ") : ""].filter(Boolean).join(" · ");
+    const tags = [p.veg ? "🌱 Vegetarian options" : "", p.vegan ? "🌿 Vegan options" : "", p.gf ? "🌾 Gluten-free" : "", p.takeaway ? "🥡 Takeaway" : "", p.outdoor ? "☀️ Terrace" : ""].filter(Boolean);
     const apres = p.apres ? '<span class="badge" style="margin-left:6px">🍻 Après</span>' : "";
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
     const tel = p.phone ? safeTel(p.phone) : "", web = p.web ? safeUrl(p.web) : "";
@@ -169,7 +188,8 @@
         <div style="min-width:0">
           <b class="place-name">${esc(p.name)}</b>
           <div class="muted" style="font-weight:700;font-size:.88rem">${esc(sub)} ${rating}${apres}</div>
-          ${p.note ? `<div class="fine" style="margin-top:3px">${esc(p.note)}</div>` : ""}
+          ${tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+          ${p.note || p.tip ? `<div class="fine" style="margin-top:4px">${esc(p.note || p.tip)}</div>` : ""}
         </div>
         <div class="place-dist" title="Straight-line distance">
           <span class="arrow" style="transform:rotate(${Math.round(b)}deg)" aria-hidden="true">↑</span>
@@ -234,10 +254,50 @@
     }
   }
 
+  // Hand-picked one-line notes (eat-notes.json), matched on the venue name
+  let notes = [];
+  const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  async function loadNotes() {
+    if (MODE !== "eat") return;
+    try { notes = ((await (await fetch("eat-notes.json")).json())[AREA.id] || []).map((n) => ({ ...n, k: fold(n.m) })); } catch (_) {}
+    if (rendered) render(lastPlaces, lastInfo);
+  }
+  const tipFor = (name) => { const f = fold(name); const n = notes.find((x) => (x.x ? f === x.k : f.includes(x.k))); return n ? n.t : ""; };
+
+  // Filter chips (Eat page only), built from what is actually nearby
+  let filter = "all";
+  const cuOf = (p) => (p.cuisines && p.cuisines.length ? p.cuisines : p.cuisine ? [p.cuisine] : []).map((c) => c.toLowerCase());
+  function filterDefs(all) {
+    const defs = [["all", "All", () => true]];
+    const n = (fn) => all.filter(fn).length;
+    if (n((p) => p.type === "alpine_hut")) defs.push(["hut", "Mountain huts", (p) => p.type === "alpine_hut"]);
+    if (n((p) => p.veg)) defs.push(["veg", "🌱 Vegetarian", (p) => !!p.veg]);
+    if (n((p) => p.vegan)) defs.push(["vegan", "🌿 Vegan", (p) => !!p.vegan]);
+    if (n((p) => p.takeaway)) defs.push(["take", "🥡 Takeaway", (p) => !!p.takeaway]);
+    const counts = {};
+    for (const p of all) for (const c of new Set(cuOf(p))) counts[c] = (counts[c] || 0) + 1;
+    Object.entries(counts).filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).slice(0, 5)
+      .forEach(([c]) => defs.push(["c:" + c, c.charAt(0).toUpperCase() + c.slice(1), (p) => cuOf(p).includes(c)]));
+    return defs;
+  }
+
   function render(places, info) {
     lastPlaces = places; lastInfo = info; rendered = true;
     places = withApres(places);
-    const all = places.filter((p) => p.kind === MODE).map((p) => ({ ...p, d: distance(me, p) })).filter((p) => p.d <= radius).sort((a, b) => a.d - b.d);
+    const base = places.filter((p) => p.kind === MODE).map((p) => ({ ...p, d: distance(me, p), tip: MODE === "eat" ? tipFor(p.name) : "" })).filter((p) => p.d <= radius).sort((a, b) => a.d - b.d);
+    let all = base;
+    if (MODE === "eat" && $("#filters")) {
+      const defs = filterDefs(base);
+      if (!defs.some((d) => d[0] === filter)) filter = "all";
+      all = base.filter(defs.find((d) => d[0] === filter)[2]);
+      $("#filters").hidden = defs.length < 3;
+      $("#filters").replaceChildren(...defs.map(([id, label]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", id === filter);
+        b.addEventListener("click", () => { Stan.buzz(8); filter = id; render(lastPlaces, lastInfo); });
+        return b;
+      }));
+    }
     const list = all.slice(0, WANT);
     const noun = MODE === "drink" ? "bars and pubs" : "places to eat";
     let html = "";
@@ -368,6 +428,7 @@
 
   $("#centreBtn").textContent = "🏨 " + CENTRE.label;
   loadApres();
+  loadNotes();
 
   // Show the saved list instantly, before the phone has even found its location
   (function showSavedAtOnce() {

@@ -360,3 +360,16 @@ body[data-page="home"] .brand { font-size: 1.35rem; }
 html:not([data-area="sestriere"]) .hero {
   background: linear-gradient(180deg, rgba(7, 20, 38, .1) 0%, rgba(7, 20, 38, .7) 100%), radial-gradient(120% 90% at 70% 0%, #3b78b5 0%, #1c4a7c 45%, #0d2c4d 100%);
 }
+
+/* cuisine / dietary tags on Eat cards */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { font-size: .74rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #3b8ed8) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #3b8ed8) 30%, transparent); }
+/* filter chips wrap onto extra lines instead of running off the screen */
+#filters { display: flex; flex-wrap: wrap; gap: 6px; background: none; border: 0; padding: 0; }
+#filters button { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card, rgba(255,255,255,.08)); color: inherit; font: inherit; font-weight: 800; font-size: .86rem; }
+#filters button[aria-pressed="true"] { background: var(--accent, #4fd2ff); color: #04202e; border-color: transparent; }
+
+/* About page lists */
+.about-list { margin: 8px 0 0; padding-left: 18px; }
+.about-list li { margin: 0 0 8px; line-height: 1.45; }
+.about-list a { text-decoration: underline; }

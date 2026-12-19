@@ -110,6 +110,19 @@
     if (st.state === "closed") return { kind: "closed", html: `<div class="hrs"><span class="pill closed">Closed</span> <span>${esc(st.text)}</span></div>` };
     return { kind: "none", html: `<div class="fine" style="margin-top:6px">🕒 ${esc(l.hours.length > 80 ? l.hours.slice(0, 77) + "…" : l.hours)}</div>` };
   }
+  const fmtEle = (e) => (e != null ? `${Number(e).toLocaleString("en-GB")} m` : "");
+  function endLabel(end, fallback) {
+    if (!end) return esc(fallback);
+    const name = end.n ? esc(end.n) : esc(fallback);
+    return end.e != null ? `${name} <span class="muted">(${fmtEle(end.e)})</span>` : name;
+  }
+  function route(l) {
+    if (!(l.from || l.to)) return "";
+    const climb = l.from && l.to && l.from.e != null && l.to.e != null ? l.to.e - l.from.e : null;
+    const guess = [l.from, l.to].some((x) => x && x.s === 2);
+    return `<div style="margin-top:6px;font-weight:700;font-size:.92rem">⬆ ${endLabel(l.from, "Lower station")} → ${endLabel(l.to, "Upper station")}</div>` +
+      (climb && climb > 0 ? `<div class="fine">${climb} m climb${guess ? " · names are nearby places" : ""}</div>` : guess ? '<div class="fine">Names are nearby places, not official station names</div>' : "");
+  }
   function card(l) {
     const T = TYPES[l.type], st = status(l);
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&travelmode=walking`;
@@ -119,6 +132,7 @@
           <b class="place-name">${esc(l.name || "Unnamed lift")}</b>
           <div class="muted" style="font-weight:700;font-size:.88rem">${T.icon} ${esc(T.label)}</div>
           ${l.bits.length ? `<div class="fine" style="margin-top:3px">${esc(l.bits.join(" · "))}</div>` : ""}
+          ${route(l)}
         </div>
         <div class="place-dist" title="Straight-line distance"><b>${fmtDist(l.d)}</b><small>from ${me.real ? "you" : esc(CENTRE.label)}</small></div>
       </div>
