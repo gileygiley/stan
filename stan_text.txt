@@ -1,35 +1,203 @@
 # The app picks a line at random on load and whenever Stan's bubble is tapped.
 
-# Stan Jokes
-Stan always brings a ruler to a party just to see if everyone measures up.
-They call him Stan the Man with a Plan—mostly because if you deviate from the schedule, he’ll leave you at the airport.
-When Stan says "we have plenty of time," it means you’re already three hours early for the flight.
-Stan doesn’t need a travel agent—Google Maps actually asks him for directions.
-The only thing Stan relaxes on holiday is his strict rule against colour-coding the group chat.
-Other people take souvenirs home from holiday; Stan takes home a post-trip efficiency report.
+Why are skiers always so polite? Because they’re always on their best be-ski-vior.
 
-# Ski Jokes
-Why do Italians make great cross-country skiers? Because they always know how to pasta the competition!
-What do you call an Italian skier who takes forever at the mountain lodge? Espresso-ly late for the next chairlift.
-My Italian mate tried to carve a sharper turn on the slopes, yelled "Mamma mia!", and ended up looking like a dropped scoop of gelato.
-In Italy, "après-ski" isn't just a drink after the runs—it's a full-time commitment to pizza, wine, and debating whose turn it is to buy the next round.
-Après-ski is an Olympic discipline
-The best part of skiing is taking off your boots
-Ski ya later
-Can I Alp you?
-Don't flurry, be happy
-Not to flirt or anything, but I would ski slower for you
-It's all downhill from here
-A bad day on the slopes beats a good day at work
-If you're not falling, you're not learning
-I love big dumps
-Let it snow...
-Skiing is a dance, and the mountain always leads
-Skiing is the next best thing to having wings
-Skiers do it standing up. Snowboarders do it sideways.
-Pasta la vista, baby.
-I cannoli say yes to more pizza.
-Don't be so fusilli!
-I'm totally pasta-tively happy right now.
-Why did the Roman catch a cold? Because he was Julius Sneezer.
+What do you call a bear on skis? A polar roller.
+
+Why did the snowboarder bring a pencil to the mountain? In case he wanted to draw a line.
+
+What is a skier’s favorite type of music? Alpine-apple bottom jeans. (Actually, it’s slope-rock!)
+
+Why don’t mountains ever catch a cold? They wear snow caps.
+
+What do you call a snowman who loves to shred? A slush- fund manager.
+
+How do you know a skier is at your party? Don’t worry, they’ll tell you.
+
+Why did the skier break up with his snowboarder girlfriend? It was all downhill from there.
+
+What do you call a group of snowboarders at the bottom of the hill? A board meeting.
+
+Why did the ski lift go to therapy? It had too many ups and downs.
+
+What do you call a cheap ski resort? A low-budget slope-opera.
+
+Why do snowboarders hate the winter Olympics? Because they’re always getting grounded.
+
+What’s a Yeti’s favorite ski run? The Abominable-y steep one.
+
+Why did the skier put his skis in the freezer? He wanted to hit the cold slopes.
+
+What do you call a guy who lives on a ski mountain? Cliff.
+
+Why are moguls so funny? Because they’re always cracking each other up—or cracking your knees.
+
+What do skiers eat for breakfast? Frosted Slopes.
+
+How do you stop a runaway snowboarder? You don’t, you just wait for a tree to do it.
+
+Why did the tree get kicked off the ski team? It kept rooting for the wrong side.
+
+What do you call a lazy skier? A slow-poke on the slope.
+
+Why did the snowboarder get a ticket? He was riding without a board-er pass.
+
+What’s the difference between a skier and a snowboarder? About 10 feet of airtime and a lot of attitude.
+
+Why do skiers always carry an extra pair of socks? In case they get a hole-in-one. (Wait, that's golf. In case they get cold feet!)
+
+What do you call a dog that skis? A Husky-er.
+
+Why did the chairlift stop working? It was having a breakdown—it just couldn't carry the weight of everyone's expectations.
+
+What is a snowboarder’s favorite vegetable? Rad-ish.
+
+Why did the skier bring a ladder to the mountain? To get to the next level.
+
+What do you call a zombie on skis? The walking shred.
+
+How do skiers stay warm? They use a lot of peak-performance gear.
+
+Why did the snowboarder fail his driving test? He kept trying to carve through the intersections.
+
+What do you call a famous skier? An Alpine star.
+
+Why did the mountain blush? Because it saw the ski lift's cables.
+
+What’s a skier’s favorite board game? Slopes and Ladders.
+
+Why don’t penguins ski? Because they’re already pretty slick.
+
+What do you call a snowboarder who falls a lot? A yard sale.
+
+Why did the skier get kicked out of the library? He kept talking about the latest powder.
+
+What’s the best way to catch a unique skier? Unique up on him.
+
+What’s the best way to catch a tame skier? Tame way, unique up on him.
+
+Why did the snowboarder sit in the snow? He was taking a board break.
+
+What do you call a skier who only skis in the spring? A fair-weather shredder.
+
+Why did the ski patrol go to the dentist? To check on their moguls (molars).
+
+What do you call a snowman with a six-pack? An abdominal snowman.
+
+Why are ski boots so uncomfortable? Because they’re designed to keep you on your toes—literally.
+
+What do you call a cat on a snowboard? A purr-fect carve.
+
+Why did the skier go to the doctor? He had a bad case of the bunny hills.
+
+What’s a snowboarder’s favorite type of shoe? A board-er boot.
+
+Why did the mountain wear a scarf? To keep its peak warm.
+
+What do you call a skier who loses his poles? Pole-less.
+
+Why did the snowboarder bring a broom to the half-pipe? He wanted to make a clean sweep.
+
+What’s a skier’s favorite movie? Frozen—they just can’t let it go.
+
+Why did the ski lodge close down? It lost its appeal (hill).
+
+What do you call a frog on skis? A hop-ski.
+
+Why do snowboarders always look so tired? Because they’re constantly grinding.
+
+What’s a skier’s favorite snack? Trail mix.
+
+Why did the skier get lost? He went off-piste and forgot his map.
+
+What do you call a ghost on a snowboard? A spook-shredder.
+
+Why did the ski instructor get a raise? He was always elevating his students.
+
+What’s a snowboarder’s favorite drink? Mountain Dew, obviously.
+
+Why did the skier wear two jackets? In case he needed to layer up the jokes.
+
+What do you call a cow on skis? A moo-gul jumper.
+
+Why did the snowboarder go to school? To improve his edge-ucation.
+
+What’s a skier’s favorite kind of pie? Alpine-apple.
+
+Why don’t you ever tell secrets on a ski mountain? Because the peaks might hear you.
+
+What do you call a horse on a snowboard? A sleigh-rider.
+
+Why did the skier get a speeding ticket? He was going way too fast down the double black diamond.
+
+What’s a snowboarder’s favorite holiday? Powder Day.
+
+Why did the ski boot break up with the binding? They just didn’t click anymore.
+
+What do you call a duck on skis? A quack-track racer.
+
+Why did the skier bring a camera to the top? To capture the peak moments.
+
+What’s a snowboarder’s favorite part of a tree? The bark—because they’re always running into it.
+
+Why did the mountain hire a lawyer? It was facing a landslide lawsuit.
+
+What do you call a fish on skis? A cold-water carver.
+
+Why did the skier wear sunglasses indoors? Because his future on the slopes was so bright.
+
+What’s a snowboarder’s favorite kind of math? Trig-onometry—for calculating those sick angles.
+
+Why did the ski lift operator quit? He felt like he was just going in circles.
+
+What do you call a chicken on skis? A poultry-in-motion racer.
+
+Why did the skier refuse to go to the beach? There wasn’t enough elevation.
+
+What’s a snowboarder’s favorite dance move? The snow-plow.
+
+Why did the mountain go to the gym? To work on its peaks.
+
+What do you call a bee on a snowboard? A buzz-shredder.
+
+Why did the skier get a flat tire? He forgot to take his car off the mountain.
+
+What’s a snowboarder’s favorite bedtime story? Goldilocks and the Three Chairlifts.
+
+Why did the skier put butter on his skis? He wanted to be on a roll.
+
+What do you call a pig on skis? A ham-bone carver.
+
+Why did the snowboarder bring a compass? He didn’t want to lose his bearings on the backcountry run.
+
+What’s a skier’s favorite song? "Walking in a Winter Wonderland" (though skiing is faster).
+
+Why did the ski lodge have so many windows? So everyone could see the great views—and the great falls.
+
+What do you call a mouse on skis? A squeak-slalomer.
+
+Why did the snowboarder go to the library? To check out a book on "board" games.
+
+What’s a skier’s favorite color? Snow white.
+
+Why did the mountain laugh? Because the skier tickled its ridge.
+
+What do you call a snake on a snowboard? A slither-shredder.
+
+Why did the skier bring an umbrella? He heard there was a chance of flurries.
+
+What’s a snowboarder’s favorite type of weather? Deep powder with zero visibility.
+
+Why did the ski patrol wear red jackets? So they can easily spot each other—and look really cool.
+
+What do you call a squirrel on skis? A nut-ty carver.
+
+Why did the skier get a tattoo of a mountain? He wanted to carry the peak with him forever.
+
+What’s a snowboarder’s favorite motto? "No friends on a powder day."
+
+Why did the chairlift blush? It saw the gondolas holding hands.
+
+Why are dad jokes about skiing the best? Because they’re always peak comedy!
+
         
