@@ -8,7 +8,7 @@ Drink | Still water please
 Drink | A hot chocolate please
 Drink | A jug of tap water please
 Drink | Cheers!
-Drink | Five random Italian shots please
+Drink | Five random shots please
 Drink | Vodka and orange please
 Drink | Another round please
 Drink | An Aperol spritz please
@@ -59,12 +59,10 @@ Skiing | Please join the queue
 Skiing | No pushing please
 Skiing | Get off my skis before I push you over
 Skiing | I have a contagious disease, you may want the next lift
-Skiing | I would like a six-day lift pass please
-Skiing | Which lifts are open today?
 Skiing | Is this run open?
 Skiing | What is the easiest way down?
 Skiing | Can I have a piste map please?
-Skiing | How do I get back to Sestriere?
+Skiing | How do I get back to <resort>?
 Skiing | When does the last lift close?
 Skiing | Is there fresh snow?
 Skiing | I have lost my ski pass
@@ -85,7 +83,6 @@ Pleasantries | Excuse me, please
 Pleasantries | My friend likes DJs
 Pleasantries | I was in Goldfinger
 Pleasantries | Is it going to snow soon? 
-Pleasantries | Do you know any millionaires? 
 Pleasantries | Happy New Year!
 Pleasantries | Where is the men's/women's toilet?
 Pleasantries | Goodbye
@@ -102,7 +99,6 @@ Pleasantries | Where is the bus stop?
 Pleasantries | What time does it open?
 
 # Gear
-Gear | I would like to hire skis, boots and poles
 Gear | My boots are too tight
 Gear | My boots are too loose
 Gear | Can you sharpen my skis please?
