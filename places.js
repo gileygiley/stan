@@ -188,7 +188,7 @@
 
   // ---------- Hand-picked après-ski venues (Drink page only) ----------
   const GEO_KEY = "stans-apres-geo-v1";
-  let apres = [], lastPlaces = [], lastInfo = "";
+  let apres = [], lastPlaces = [], lastInfo = "", rendered = false;
   const geoCache = () => { try { return JSON.parse(localStorage.getItem(GEO_KEY) || "{}"); } catch (_) { return {}; } };
   const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   function withApres(places) {
@@ -206,11 +206,19 @@
     if (MODE !== "drink") return;
     if (!AREA.apres) return;   // hand-picked après venues exist only for some resorts
     try { apres = (await (await fetch(AREA.apres)).json()).venues || []; } catch (_) { return; }
-    if (lastPlaces.length) render(lastPlaces, lastInfo);
+    const serverMiss = new Set();   // venues the server already tried and couldn't find
+    // Coordinates saved by the "Update places" job (apres-geo.json): no lookups needed on the phone
+    try {
+      const g = (await (await fetch("apres-geo.json")).json())[AREA.id] || {};
+      const geo0 = geoCache();
+      for (const [n, c] of Object.entries(g)) { if (c && c.lat != null) geo0[n] = { lat: c.lat, lon: c.lon, t: Date.now() }; else if (c === null) serverMiss.add(n); }
+      try { localStorage.setItem(GEO_KEY, JSON.stringify(geo0)); } catch (_) {}
+    } catch (_) {}
+    if (rendered) render(lastPlaces, lastInfo);
     // Look up venues OpenStreetMap search can find, once each, and remember the answer (one request per second).
     const geo = geoCache();
     for (const v of apres) {
-      if (v.lat != null || !v.q) continue;
+      if (v.lat != null || !v.q || serverMiss.has(v.name)) continue;
       const old = geo[v.name];
       if (old && Date.now() - old.t < (old.lat != null ? 90 : 7) * 864e5) continue;   // known for 90 days; misses retried after a week
       await new Promise((r) => setTimeout(r, 1100));
@@ -221,13 +229,13 @@
         const j = await res.json();
         geo[v.name] = j[0] ? { lat: +j[0].lat, lon: +j[0].lon, t: Date.now() } : { lat: null, t: Date.now() };
         try { localStorage.setItem(GEO_KEY, JSON.stringify(geo)); } catch (_) {}
-        if (j[0] && lastPlaces.length) render(lastPlaces, lastInfo);
+        if (j[0] && rendered) render(lastPlaces, lastInfo);
       } catch (_) { /* offline: try again next visit */ }
     }
   }
 
   function render(places, info) {
-    lastPlaces = places; lastInfo = info;
+    lastPlaces = places; lastInfo = info; rendered = true;
     places = withApres(places);
     const all = places.filter((p) => p.kind === MODE).map((p) => ({ ...p, d: distance(me, p) })).filter((p) => p.d <= radius).sort((a, b) => a.d - b.d);
     const list = all.slice(0, WANT);
@@ -323,18 +331,10 @@
     search(manual);
   }
 
-  const NOT_HERE = `You're not in ${AREA.country}, so this shows places near ${CENTRE.label}. Tap “Use my location” to search from where you are.`;
-  const NEAR = (lat, lon) => distance({ lat, lon }, CENTRE) < 800000;   // within ~800 km of the resort: worth asking which country
-  async function inCountry(p) {
-    if (!NEAR(p.lat, p.lon)) return false;                 // clearly elsewhere: no lookup needed
-    try {                                                      // inside the box (also France, Switzerland, Austria, Slovenia…): ask which country
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6000);
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${p.lat}&lon=${p.lon}`, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) { const j = await res.json(); if (j.address && j.address.country_code) return j.address.country_code === AREA.cc; }
-    } catch (_) {}
-    return distance(p, CENTRE) < 150000;                       // couldn't tell: assume yes if within 150 km of the resort
-  }
+  const NEAR = (lat, lon) => distance({ lat, lon }, CENTRE) < 300000;
+  const NOT_HERE = `You're not near ${AREA.name}, so this shows places near ${CENTRE.label}. Tap “Use my location” to search from where you are.`;
+  // "Here" = within about 300 km of the resort (no lookup service needed)
+  const inCountry = async (p) => distance(p, CENTRE) < 300000;
 
   function useGps(manual) {
     if (!("geolocation" in navigator)) { useCentre(`This browser can't share a location. Using ${CENTRE.label}.`); return; }

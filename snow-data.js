@@ -200,16 +200,43 @@
     if (r.data && AREA && r.data.id === AREA.villages[0].id && window.Stan && Stan.setWeatherSnowing) Stan.setWeatherSnowing(r.source !== "stale" && r.data.now.snowing);
     return r;
   }
+  // Forecast saved by the "Update weather" job (weather-<area>.json): a head start on a first visit, and a fallback when Open-Meteo can't be reached.
+  const BUNDLE_MAX_MS = 8 * 3600 * 1000;
+  let bundle;   // undefined = not tried, null = unavailable
+  async function loadBundle() {
+    if (bundle !== undefined || !AREA) return bundle || null;
+    try {
+      const res = await fetch(`weather-${AREA.id}.json`, { cache: "no-cache" });
+      if (!res.ok) throw 0;
+      bundle = (await res.json()).villages || null;
+    } catch (_) { bundle = null; }
+    return bundle;
+  }
+  async function fromBundle(resort) {
+    const b = await loadBundle(), e = b && b[resort.id];
+    if (!e || !e.raw || Date.now() - e.t > BUNDLE_MAX_MS) return null;
+    try { return { data: normalise(resort, e.raw), t: e.t }; } catch (_) { return null; }
+  }
   async function getRaw(id, fresh) {
     const resort = RESORTS.find((r) => r.id === id) || RESORTS[0];
     const cached = readCache(resort.id);
     if (!fresh && cached && Date.now() - cached.t < FRESH_MS) return { data: cached.data, t: cached.t, source: "cache" };
+    // Very first visit on this phone: show the server-saved forecast at once, and fetch the live one in the background
+    if (!fresh && !cached) {
+      const b = await fromBundle(resort);
+      if (b) {
+        fetchResort(resort).then((data) => writeCache(resort.id, data)).catch(() => {});
+        return { data: b.data, t: b.t, source: "cache" };
+      }
+    }
     try {
       const data = await fetchResort(resort);
       writeCache(resort.id, data);
       return { data, t: Date.now(), source: "live" };
     } catch (e) {
       if (cached) return { data: cached.data, t: cached.t, source: "stale" };
+      const b = await fromBundle(resort);
+      if (b) return { data: b.data, t: b.t, source: "stale" };
       throw e;
     }
   }
