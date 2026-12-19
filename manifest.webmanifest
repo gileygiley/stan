@@ -1,6 +1,6 @@
 {
-  "name": "Stan's Tours",
-  "short_name": "Stan's Tours",
+  "name": "Stan's Ski",
+  "short_name": "Stan's Ski",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

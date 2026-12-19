@@ -1,4 +1,4 @@
-// Shared bits for every page: theme, bottom tab bar, snowfall, haptics, confetti, trip helpers, offline worker.
+// Shared bits for every page: chosen resort, theme, bottom tab bar, snowfall, haptics, confetti, offline worker.
 (() => {
   "use strict";
   const root = document.documentElement;
@@ -6,6 +6,22 @@
   const Stan = (window.Stan = {});
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (sel, el = document) => el.querySelector(sel);
+
+  // ---------- Chosen ski area (set on first launch or in Settings) ----------
+  const area = ResortData.current();
+  Stan.area = area;
+  if (area) document.documentElement.dataset.area = area.id;
+  Stan.chooseArea = (id) => {
+    const a = ResortData.get(id);
+    if (!a) return;
+    try {
+      localStorage.setItem(ResortData.KEY, id);
+      localStorage.setItem("stans-area-geo", a.centre.lat + "," + a.centre.lon);   // theme.js reads this for sunrise/sunset
+      localStorage.removeItem("stans-lang");                                         // Lingo goes back to the local language
+      localStorage.removeItem("stans-resort");                                       // snow/cams village filter
+    } catch (_) {}
+  };
+  if (!area && page !== "settings") { location.replace("settings.html?first=1"); return; }
 
   // ---------- Tiny helpers ----------
   Stan.$ = $;
@@ -33,7 +49,7 @@
   };
   Stan.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---------- Theme: Auto (sunrise/sunset at Sestriere) / Light / Dark. theme.js sets the first value in <head>. ----------
+  // ---------- Theme: Auto (sunrise/sunset at your resort) / Light / Dark. theme.js sets the first value in <head>. ----------
   const THEME_COLOR = { dark: "#071426", light: "#a9dcff" };
   const THEME_MODES = ["auto", "light", "dark"];
   const THEME_LABEL = { auto: "Auto (follows sunrise and sunset)", light: "Sun mode", dark: "Night mode" };
@@ -55,7 +71,6 @@
   // ---------- App bar + bottom tab bar ----------
   const TABS = [
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
-    { id: "plan", href: "itinerary.html", label: "Plan", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
     { id: "snow", href: "snow.html", label: "Snow", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" },
     { id: "eat", href: "eat.html", label: "Eat", icon: "M6 3v7a2 2 0 002 2v9M10 3v7a2 2 0 01-2 2M8 3v6M17 21V3c-2.2 1.4-3.5 4-3.5 7.5H17" },
     { id: "drink", href: "drink.html", label: "Drink", icon: "M4 4h16l-8 9zM12 13v7M8 20h8" },
@@ -66,9 +81,10 @@
   if (app) {
     const bar = document.createElement("header");
     bar.className = "appbar";
-    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Stan's Tours</span></a>
+    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Stan's Ski</span></a>
       <div class="row"><button id="snowBtn" class="icon-btn" type="button"></button>
-      <button id="themeBtn" class="icon-btn" type="button"></button></div>`;
+      <button id="themeBtn" class="icon-btn" type="button"></button>
+      <a id="settingsBtn" class="icon-btn" href="settings.html" aria-label="Settings: change resort" title="Settings">⚙️</a></div>`;
     app.prepend(bar);
     $("#themeBtn").addEventListener("click", () => {
       Stan.buzz(10);
@@ -90,12 +106,12 @@
 
   // ---------- Snowfall (optional: toggle in the top bar; off by default for reduced-motion users) ----------
   Stan.setSnow = () => {};
-  // Modes: "auto" (on while it is snowing in Sestriere), "on", "off". Default auto.
+  // Modes: "auto" (on while it is snowing at your resort), "on", "off". Default auto.
   const SNOW_MODES = ["auto", "on", "off"];
   const snowMode = () => { try { const m = localStorage.getItem("stans-snow-mode"); return SNOW_MODES.includes(m) ? m : "auto"; } catch (_) { return "auto"; } };
   const WEATHER_MAX_AGE = 3 * 36e5;
   const savedSnowing = () => {   // last known weather, saved by snow-data.js
-    try { const c = JSON.parse(localStorage.getItem("stans-snow-v5:sestriere") || "null"); return !!(c && Date.now() - c.t < WEATHER_MAX_AGE && c.data && c.data.now && c.data.now.snowing); } catch (_) { return false; }
+    try { const c = JSON.parse(localStorage.getItem("stans-snow-v5:" + (area ? area.villages[0].id : "")) || "null"); return !!(c && Date.now() - c.t < WEATHER_MAX_AGE && c.data && c.data.now && c.data.now.snowing); } catch (_) { return false; }
   };
   let weatherSnowing = savedSnowing();
   const wantSnow = () => { const m = snowMode(); return m === "on" || (m === "auto" && weatherSnowing && !reduceMotion); };
@@ -207,61 +223,6 @@
       if (now - t0 < 1800) requestAnimationFrame(tick); else c.remove();
     };
     requestAnimationFrame(tick);
-  };
-
-  // ---------- Trip helpers (shared by Home + Plan) ----------
-  Stan.TRIP_DAYS = [
-    { label: "Sat 26 Dec", month: 11, day: 26 }, { label: "Sun 27 Dec", month: 11, day: 27 },
-    { label: "Mon 28 Dec", month: 11, day: 28 }, { label: "Tue 29 Dec", month: 11, day: 29 },
-    { label: "Wed 30 Dec", month: 11, day: 30 }, { label: "Thu 31 Dec", month: 11, day: 31 },
-    { label: "Fri 1 Jan", month: 0, day: 1 }, { label: "Sat 2 Jan", month: 0, day: 2 },
-    { label: "Sun 3 Jan", month: 0, day: 3 }
-  ];
-  // "26/12" style date for a trip day, and "Sat 26/12" labels
-  Stan.dm = (d) => `${String(d.day).padStart(2, "0")}/${String(d.month + 1).padStart(2, "0")}`;
-  Stan.dayLabel = (d) => `${d.label.split(" ")[0]} ${Stan.dm(d)}`;
-  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  Stan.tripDate = (d) => {
-    const now = new Date();
-    const startYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
-    return new Date(d.month === 11 ? startYear : startYear + 1, d.month, d.day);
-  };
-  Stan.dayState = (d) => {
-    const today = dayStart(new Date()), t = dayStart(Stan.tripDate(d));
-    return t < today ? "past" : t === today ? "today" : "future";
-  };
-  Stan.tripStatus = () => {
-    const days = Stan.TRIP_DAYS, today = dayStart(new Date());
-    const first = dayStart(Stan.tripDate(days[0])), last = dayStart(Stan.tripDate(days[days.length - 1]));
-    if (today < first) return { state: "before", daysToGo: Math.round((first - today) / 864e5) };
-    if (today > last) return { state: "after" };
-    const index = days.findIndex((d) => Stan.dayState(d) === "today");
-    return { state: "during", index, day: days[index], total: days.length };
-  };
-  Stan.parseItinerary = (raw) => {
-    const map = Object.fromEntries(Stan.TRIP_DAYS.map((d) => [d.label.toLowerCase(), []]));
-    String(raw || "").split(/\r?\n/).forEach((line) => {
-      const t = line.trim();
-      if (!t || t.startsWith("#")) return;
-      const parts = t.split("|").map((p) => p.trim());
-      const list = map[parts[0].toLowerCase()];
-      if (parts.length < 2 || !list) return;
-      list.push(parts.length >= 3 ? { time: parts[1], activity: parts.slice(2).join(" | ") } : { time: "Schedule", activity: parts[1] });
-    });
-    return map;
-  };
-  Stan.loadItinerary = async (fresh) => {
-    try { return Stan.parseItinerary(await Stan.fetchText("itinerary.txt", fresh)); }
-    catch (_) { return Stan.parseItinerary(""); }
-  };
-  // Is this part of the day happening right now?
-  Stan.isNow = (time) => {
-    const h = new Date().getHours(), t = time.toLowerCase();
-    if (t.includes("all day") || t.includes("daytime")) return h >= 7 && h < 18;
-    if (t.includes("morning")) return h < 12;
-    if (t.includes("afternoon")) return h >= 12 && h < 18;
-    if (t.includes("evening")) return h >= 18;
-    return false;
   };
 
   // ---------- Speech (voices load late on Android Chrome, so wait for them instead of failing the first tap) ----------

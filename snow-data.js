@@ -1,19 +1,12 @@
-// Live snow + weather for the Via Lattea resorts, from Open-Meteo (https://open-meteo.com, CC BY 4.0).
+// Live snow + weather for the villages of the chosen ski area, from Open-Meteo (https://open-meteo.com, CC BY 4.0).
 // Weather/snowfall come from the model. Snow DEPTH comes from snow-depths.json (resort-reported, refreshed by a GitHub Action);
 // the model's own snow_depth returned 0 m in the Alps so it is not used.
 (() => {
   "use strict";
 
-  // elev = [village, mid, top] in metres (approximate; Open-Meteo downscales the forecast to each height)
-  const RESORTS = [
-    { id: "sestriere", name: "Sestriere", lat: 44.9578, lon: 6.8794, elev: [2035, 2400, 2700] },
-    { id: "sauze", name: "Sauze d'Oulx", lat: 45.0289, lon: 6.8631, elev: [1510, 2000, 2500] },
-    { id: "sansicario", name: "Sansicario", lat: 44.9546, lon: 6.8083, elev: [1700, 2000, 2350] },
-    { id: "cesana", name: "Cesana", lat: 44.9578, lon: 6.7994, elev: [1350, 1800, 2300] },
-    { id: "claviere", name: "Claviere", lat: 44.9333, lon: 6.7500, elev: [1760, 2000, 2300] },
-    { id: "montgenevre", name: "Montgenèvre", lat: 44.9333, lon: 6.7167, elev: [1860, 2250, 2650] },
-    { id: "pragelato", name: "Pragelato", lat: 44.9833, lon: 6.9333, elev: [1520, 2000, 2300] }
-  ];
+  // Villages of the chosen resort (see resorts.js). elev = [village, mid, top] in metres; Open-Meteo downscales the forecast to each height.
+  const AREA = window.Stan && Stan.area;
+  const RESORTS = AREA ? AREA.villages : [];
   const LEVEL_NAMES = ["Village", "Mid", "Top"];
   const FRESH_MS = 20 * 60 * 1000;
   const SNOW_CODES = new Set([71, 73, 75, 77, 85, 86]);
@@ -203,8 +196,8 @@
   // Returns { data, t, source: "live" | "cache" | "stale" } — "stale" means the network failed and old data is shown.
   async function get(id, fresh) {
     const r = await getRaw(id, fresh);
-    // Auto mode for the falling-snow animation follows Sestriere's weather
-    if (r.data && r.data.id === "sestriere" && window.Stan && Stan.setWeatherSnowing) Stan.setWeatherSnowing(r.source !== "stale" && r.data.now.snowing);
+    // Auto mode for the falling-snow animation follows the chosen resort's weather
+    if (r.data && AREA && r.data.id === AREA.villages[0].id && window.Stan && Stan.setWeatherSnowing) Stan.setWeatherSnowing(r.source !== "stale" && r.data.now.snowing);
     return r;
   }
   async function getRaw(id, fresh) {

@@ -1,10 +1,10 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-tours-v22";
+const CACHE = "stans-ski-v1";
 const SHELL = [
-  "./", "index.html", "itinerary.html", "language.html", "snow.html", "webcam.html", "eat.html", "drink.html", "places.js", "apres.json", "hours.js",
+  "./", "index.html", "settings.html", "language.html", "snow.html", "webcam.html", "eat.html", "drink.html", "resorts.js", "places.js", "apres.json", "hours.js",
   "styles.css", "app.js", "theme.js", "snow-data.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "sestriere.jpeg", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
-  "itinerary.txt", "phrases.txt", "stan_text.txt", "translations.json"
+  "phrases.txt", "stan_text.txt", "translations.json"
 ];
 
 self.addEventListener("install", (e) => {

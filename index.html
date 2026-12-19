@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071426" />
-  <title>Stan's Tours</title>
+  <title>Stan's Ski</title>
   <script src="theme.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="stan.svg" type="image/svg+xml" />
@@ -18,19 +18,17 @@
       <div class="hero-top">
         <img id="stanPic" class="stan-pic" src="stan.svg" alt="Stan, in green ski goggles. Tap me!" width="96" height="96" />
         <div>
-          <h1 class="sr-only">Stan's Tours</h1>
-          <div class="sub">Sestriere · Via Lattea <span class="nowrap">(The Milky Way)</span><br />27 Dec – 3 Jan</div>
+          <h1 class="sr-only">Stan's Ski</h1>
+          <div class="sub" id="heroSub"> </div>
         </div>
       </div>
-      <div id="stanBubble" class="bubble" role="button" tabindex="0" aria-live="polite">Welcome to Stan's Tours in Sestriere.</div>
+      <div id="stanBubble" class="bubble" role="button" tabindex="0" aria-live="polite">Welcome to Stan's Ski.</div>
       <div id="bubbleStatus" class="bubble-status hidden"></div>
     </section>
 
-    <section class="card" id="tripCard" aria-live="polite"><div class="skel" style="height:64px"></div></section>
-
     <a class="qlink" href="snow.html">
       <section class="card" id="snowCard">
-        <div class="card-title"><span class="eyebrow">Snow now · Sestriere</span><span class="muted">›</span></div>
+        <div class="card-title"><span class="eyebrow" id="snowEyebrow">Snow now</span><span class="muted">›</span></div>
         <div id="snowBody"><div class="skel" style="height:64px"></div></div>
       </section>
     </a>
@@ -41,22 +39,24 @@
     </section>
 
     <section class="sos-row">
-      <a id="whereAreUAppLink" class="btn btn-sos" href="https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu" target="_blank" rel="noopener noreferrer">🆘 112 Where ARE U</a>
-      <a id="vialatteaAppLink" class="btn" href="https://play.google.com/store/apps/details?id=com.spotlio.vialattea" target="_blank" rel="noopener noreferrer">⛷️ Vialattea SKI</a>
+      <a id="sosLink" class="btn btn-sos" href="tel:112">🆘 Call 112</a>
+      <a id="skiAppLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">⛷️ Ski app</a>
     </section>
   </main>
 
+  <script src="resorts.js"></script>
   <script src="app.js"></script>
   <script src="snow-data.js"></script>
   <script>
     (() => {
       const { $, esc } = Stan;
+      const area = Stan.area;
 
       // ----- Stan's quotes -----
       const DEFAULT_LINES = [
-        "Welcome to Stan's Tours in Sestriere.",
+        `Welcome to Stan's Ski in ${area.name}.`,
         "Check the Snow tab for conditions and new snowfall.",
-        "Practise Italian, French and German in Lingo before lunch.",
+        "Practise some local lingo in the Lingo tab before lunch.",
         "Tap me anytime for another Stan line."
       ];
       const bubble = $("#stanBubble");
@@ -82,31 +82,22 @@
         .finally(() => { showQuote(); startTimer(); });
 
       // ----- Store links per platform -----
-      const ua = navigator.userAgent || "";
-      const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      if (ios) {
-        $("#whereAreUAppLink").href = "https://apps.apple.com/it/app/112-where-are-u/id888964800";
-        $("#vialatteaAppLink").href = "https://apps.apple.com/gb/app/vialattea-ski/id6464588440";
+      // ----- Header, emergency and ski-app buttons for the chosen resort -----
+      $("#heroSub").innerHTML = `${esc(area.name)}${area.areaName && area.areaName !== area.name ? " · " + esc(area.areaName) : ""}${area.tag ? ` <span class="nowrap">${esc(area.tag)}</span>` : ""}${area.nickname ? `<br />${esc(area.nickname)}` : ""}`;
+      $("#snowEyebrow").textContent = "Snow now · " + area.villages[0].name;
+      const ski = $("#skiAppLink");
+      ski.href = ResortData.appLink(area, navigator.userAgent || "");
+      ski.textContent = "⛷️ " + area.app.name + (/app$/i.test(area.app.name) ? "" : " app");
+      if (area.cc === "it") {   // Italy only: the national emergency location app
+        const iosDev = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const sos = $("#sosLink");
+        sos.textContent = "🆘 112 Where ARE U";
+        sos.href = iosDev ? "https://apps.apple.com/it/app/112-where-are-u/id888964800" : "https://play.google.com/store/apps/details?id=it.Beta80Group.whereareu";
+        sos.target = "_blank"; sos.rel = "noopener noreferrer";
       }
 
-      // ----- Trip countdown -----
-      (async () => {
-        const st = Stan.tripStatus();
-        const trip = $("#tripCard");
-        if (st.state === "before") {
-          trip.innerHTML = `<div class="countdown"><div class="count-num">${st.daysToGo}</div>
-            <div><h2>${st.daysToGo === 1 ? "day" : "days"} to go!</h2><div class="muted">Pack the car, pack the goggles ✈️⛷️</div></div></div>`;
-        } else if (st.state === "during") {
-          const pct = Math.round(((st.index + 1) / st.total) * 100);
-          trip.innerHTML = `<div class="countdown"><div class="count-num">${st.index + 1}</div>
-            <div style="flex:1"><h2>Day ${st.index + 1} of ${st.total}</h2><div class="muted">${esc(Stan.dayLabel(st.day))}</div>
-            <div class="progress"><i style="width:${pct}%"></i></div></div></div>`;
-        } else {
-          trip.innerHTML = `<h2>Trip complete 🏔️</h2><div class="muted">Thanks for riding with Stan. See you next winter!</div>`;
-        }
-            })();
-
       // ----- Snow mini-card -----
+      const MAIN = area.villages[0].id;
       let rep = null;
       const renderKit = (d) => {
         const k = d.kit;
@@ -126,10 +117,10 @@
         renderKit(d);
         Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
       };
-      const cached = SnowData.peek("sestriere");
-      SnowData.report("sestriere").then((r) => { rep = r; const c = SnowData.peek("sestriere"); if (c) renderSnow(c.data); });
+      const cached = SnowData.peek(MAIN);
+      SnowData.report(MAIN).then((r) => { rep = r; const c = SnowData.peek(MAIN); if (c) renderSnow(c.data); });
       if (cached) renderSnow(cached.data);
-      SnowData.get("sestriere").then((r) => renderSnow(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : ""))
+      SnowData.get(MAIN).then((r) => renderSnow(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : ""))
         .catch(() => { if (!cached) { $("#snowBody").innerHTML = '<div class="muted">Snow data unavailable offline. Tap for links.</div>'; $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; } });
     })();
   </script>

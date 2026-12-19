@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Choose your resort · Stan's Ski</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="settings">
+  <main class="app">
+    <div style="margin:4px 0 12px">
+      <h1 id="title">Settings ⚙️</h1>
+      <div id="sub" class="muted" style="font-weight:700">Choose your resort</div>
+    </div>
+
+    <p id="intro" class="muted" style="margin:0 0 14px;font-weight:700"></p>
+    <div id="list" class="resort-list" role="radiogroup" aria-label="Resort"></div>
+
+    <p class="fine" style="margin-top:16px">Picking a resort loads its linked villages too, for snow, webcams, food and drink. You can change it here any time.</p>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const first = new URLSearchParams(location.search).has("first") || !Stan.area;
+      const FLAG = { it: "🇮🇹", at: "🇦🇹", fr: "🇫🇷" };
+      if (first) {
+        $("#title").textContent = "Welcome to Stan's Ski 🎿";
+        $("#sub").textContent = "Where are you skiing?";
+        $("#intro").textContent = "Pick your resort and I'll bring in all the villages you can ski to from it.";
+      }
+      const cur = ResortData.chosenId();
+      $("#list").replaceChildren(...ResortData.ORDER.map((id) => {
+        const a = ResortData.get(id);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "resort-card" + (id === cur ? " active" : "");
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", id === cur);
+        const linked = a.villages.length > 1 ? `${a.villages.length} villages: ${a.villages.slice(0, 4).map((v) => v.name.replace(/ \(by bus\)/, "")).join(", ")}${a.villages.length > 4 ? "…" : ""}` : "";
+        b.innerHTML = `<span class="rc-flag" aria-hidden="true">${FLAG[a.cc] || "🏔️"}</span>
+          <span class="rc-text"><b>${esc(a.name)}</b><small>${esc(a.areaName)} · ${esc(a.country)}</small><small>${esc(linked)}</small></span>
+          <span class="rc-go" aria-hidden="true">${id === cur ? "✓" : "›"}</span>`;
+        b.addEventListener("click", () => {
+          Stan.buzz(15);
+          if (id !== cur) Stan.chooseArea(id);
+          Stan.toast(a.name + " selected ⛷️");
+          setTimeout(() => { location.href = "index.html"; }, 350);
+        });
+        return b;
+      }));
+    })();
+  </script>
+</body>
+</html>

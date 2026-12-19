@@ -4,17 +4,18 @@
   const { $, esc } = Stan;
   const MODE = document.body.dataset.mode === "drink" ? "drink" : "eat";
 
-  const CENTRE = { lat: 44.9597573, lon: 6.8831028, label: "Hotel du Col", real: false };
+  const AREA = Stan.area;
+  const CENTRE = { lat: AREA.centre.lat, lon: AREA.centre.lon, label: AREA.centre.label, real: false };
   const MILE = 1609, WIDE = 4828; // 1 mile and 3 miles, in metres
   const WANT = 10;
   const ENDPOINTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"];
-  const CACHE_KEY = "stans-places-v1";
+  const CACHE_KEY = "stans-places-v1:" + AREA.id;
 
   const DRINK_TYPES = new Set(["bar", "pub", "biergarten", "nightclub"]);
   const TYPE_LABEL = { bar: "Bar", pub: "Pub", biergarten: "Beer garden", nightclub: "Nightclub", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", alpine_hut: "Mountain hut (rifugio)" };
   const HUT_NAME = /rifug|baita|chalet|h[uü]tte|refuge|ristor|osteria|trattoria|malga|bar\b|snack|capanna/i;
 
-  let keepNote = "";    // explanation that stays visible, e.g. why Hotel du Col is being used
+  let keepNote = "";    // explanation that stays visible, e.g. why the resort centre is being used
   let me = null;        // where we're searching from
   let radius = MILE;
   let seq = 0;          // each search gets a number; a newer search cancels older ones
@@ -203,7 +204,8 @@
   }
   async function loadApres() {
     if (MODE !== "drink") return;
-    try { apres = (await (await fetch("apres.json")).json()).venues || []; } catch (_) { return; }
+    if (!AREA.apres) return;   // hand-picked après venues exist only for some resorts
+    try { apres = (await (await fetch(AREA.apres)).json()).venues || []; } catch (_) { return; }
     if (lastPlaces.length) render(lastPlaces, lastInfo);
     // Look up venues OpenStreetMap search can find, once each, and remember the answer (one request per second).
     const geo = geoCache();
@@ -299,41 +301,41 @@
     search(manual);
   }
 
-  const NOT_IN_ITALY = "You're not in Italy, so this shows places near Hotel du Col. Tap “Use my location” to search from where you are.";
-  const ITALY_BOX = (lat, lon) => lat >= 35.4 && lat <= 47.2 && lon >= 6.5 && lon <= 18.9;
-  async function inItaly(p) {
-    if (!ITALY_BOX(p.lat, p.lon)) return false;                 // clearly elsewhere: no lookup needed
+  const NOT_HERE = `You're not in ${AREA.country}, so this shows places near ${CENTRE.label}. Tap “Use my location” to search from where you are.`;
+  const NEAR = (lat, lon) => distance({ lat, lon }, CENTRE) < 800000;   // within ~800 km of the resort: worth asking which country
+  async function inCountry(p) {
+    if (!NEAR(p.lat, p.lon)) return false;                 // clearly elsewhere: no lookup needed
     try {                                                      // inside the box (also France, Switzerland, Austria, Slovenia…): ask which country
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6000);
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${p.lat}&lon=${p.lon}`, { signal: ctrl.signal });
       clearTimeout(timer);
-      if (res.ok) { const j = await res.json(); if (j.address && j.address.country_code) return j.address.country_code === "it"; }
+      if (res.ok) { const j = await res.json(); if (j.address && j.address.country_code) return j.address.country_code === AREA.cc; }
     } catch (_) {}
-    return distance(p, CENTRE) < 300000;                       // couldn't tell: assume Italy if within 300 km of Sestriere
+    return distance(p, CENTRE) < 150000;                       // couldn't tell: assume yes if within 150 km of the resort
   }
 
   function useGps(manual) {
-    if (!("geolocation" in navigator)) { useCentre("This browser can't share a location. Using Hotel du Col."); return; }
+    if (!("geolocation" in navigator)) { useCentre(`This browser can't share a location. Using ${CENTRE.label}.`); return; }
     const token = ++gpsToken;
     $("#where").textContent = "📍 Finding you…";
     mark("gps");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (token !== gpsToken) return;   // you've since picked Hotel du Col (or asked again)
+        if (token !== gpsToken) return;   // you've since picked the resort centre (or asked again)
         const spot = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location", real: true };
         if (manual) { me = spot; keepNote = ""; $("#note").textContent = ""; search(true); return; }
-        // Automatic start: only use your position if you're in Italy, otherwise plan from the hotel
-        inItaly(spot).then((yes) => {
+        // Automatic start: only use your position if you're in the resort's country, otherwise plan from the resort centre
+        inCountry(spot).then((yes) => {
           if (token !== gpsToken) return;
           if (yes) { me = spot; keepNote = ""; $("#note").textContent = ""; search(false); }
-          else useCentre(NOT_IN_ITALY);
+          else useCentre(NOT_HERE);
         });
       },
       (err) => {
         if (token !== gpsToken) return;
         useCentre(err.code === 1
-          ? "Location is blocked for this site. Allow it in Chrome's site settings (the padlock by the address) to see what's nearest you. Meanwhile here's what is near Hotel du Col."
-          : "Couldn't get a GPS fix. Showing places near Hotel du Col; try again outdoors.");
+          ? `Location is blocked for this site. Allow it in Chrome's site settings (the padlock by the address) to see what's nearest you. Meanwhile here's what is near ${CENTRE.label}.`
+          : `Couldn't get a GPS fix. Showing places near ${CENTRE.label}; try again outdoors.`);
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
     );
@@ -342,22 +344,23 @@
   $("#locBtn").addEventListener("click", () => { Stan.buzz(10); useGps(true); });
   $("#centreBtn").addEventListener("click", () => { Stan.buzz(10); useCentre("", true); });
 
+  $("#centreBtn").textContent = "🏨 " + CENTRE.label;
   loadApres();
 
   // Show the saved list instantly, before the phone has even found its location
   (function showSavedAtOnce() {
     const c = readCache();
     if (!c || !c.places || !c.places.length) return;
-    me = c.pos && c.pos.real && ITALY_BOX(c.pos.lat, c.pos.lon) ? { ...c.pos } : { ...CENTRE };   // never reuse an old saved label
+    me = c.pos && c.pos.real && NEAR(c.pos.lat, c.pos.lon) ? { ...c.pos } : { ...CENTRE };   // never reuse an old saved label
     $("#where").textContent = me.real ? "📍 Last known position" : `🏨 Using ${me.label}`;
     mark(me.real ? "gps" : "centre");
     render(c.places, `Showing places saved ${age(c.t)}.`);
   })();
 
-  // Start-up: in Italy (or already allowed to see your position) -> use your location. Elsewhere -> plan from Hotel du Col.
+  // Start-up: in the resort's country (or already allowed to see your position) -> use your location. Elsewhere -> plan from the resort centre.
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })();
-  const looksItalian = /^Europe\/(Rome|Vatican|San_Marino)$/.test(tz);
-  const startAway = () => useCentre(NOT_IN_ITALY);
+  const looksItalian = tz === AREA.tz || (AREA.cc === "it" && /^Europe\/(Rome|Vatican|San_Marino)$/.test(tz));
+  const startAway = () => useCentre(NOT_HERE);
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "geolocation" }).then((s) => {
       if (s.state === "granted" || looksItalian) useGps(false);   // granted: we can check where you are. Italian clock: ask for permission

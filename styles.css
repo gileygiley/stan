@@ -344,3 +344,19 @@ dialog.lightbox::backdrop { background: rgba(2, 10, 24, .82); }
 /* Home only: no small Stan picture in the top bar, slightly larger name */
 body[data-page="home"] .brand img { display: none; }
 body[data-page="home"] .brand { font-size: 1.35rem; }
+
+/* Settings: resort picker */
+.resort-list { display: grid; gap: 10px; }
+.resort-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; cursor: pointer; box-shadow: var(--shadow); min-height: 72px; }
+.resort-card:active { transform: scale(.98); }
+.resort-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.rc-flag { font-size: 1.9rem; }
+.rc-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.rc-text b { font-size: 1.1rem; font-weight: 900; }
+.rc-text small { color: var(--muted); font-weight: 700; font-size: .78rem; }
+.rc-go { font-size: 1.4rem; font-weight: 900; color: var(--accent-text); }
+
+/* The Sestriere photo is only right for Sestriere: other areas get the alpine gradient */
+html:not([data-area="sestriere"]) .hero {
+  background: linear-gradient(180deg, rgba(7, 20, 38, .1) 0%, rgba(7, 20, 38, .7) 100%), radial-gradient(120% 90% at 70% 0%, #3b78b5 0%, #1c4a7c 45%, #0d2c4d 100%);
+}

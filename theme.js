@@ -1,7 +1,8 @@
 // Runs in <head> on every page, before first paint, so there is no flash of the wrong theme.
-// Mode is "auto" (follow sunrise/sunset at Sestriere), "light" or "dark". Default: auto.
+// Mode is "auto" (follow sunrise/sunset at your chosen resort), "light" or "dark". Default: auto.
 (function () {
   var LAT = 44.9598, LON = 6.8831, R = Math.PI / 180;
+  try { var g = (localStorage.getItem("stans-area-geo") || "").split(","); if (g.length === 2 && isFinite(g[0]) && isFinite(g[1])) { LAT = +g[0]; LON = +g[1]; } } catch (e) {}
   // Sunrise/sunset (NOAA approximation), in ms since epoch, for the day containing `now`.
   function sunTimes(now) {
     var J = Math.floor(now / 864e5) + 2440587.5;   // start of this UTC day
