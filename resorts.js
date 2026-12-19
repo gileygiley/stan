@@ -49,7 +49,7 @@
       centre: { label: "Lech centre", lat: 47.2085, lon: 10.1397 },
       app: { name: "Ski Arlberg", android: null, ios: "https://apps.apple.com/at/app/ski-arlberg/id691879996", web: "https://www.skiarlberg.at/en/services" },
       links: [{ title: "Ski Arlberg", sub: "Official site: lifts, pistes, webcams", url: "https://www.skiarlberg.at/en" }],
-      camCredit: "Webcam pages belong to bergfex and feratel",
+      camCredit: "Previews: snow-online.de. Live pages belong to snow-online, bergfex and feratel",
       villages: [
         { id: "lech", name: "Lech", lat: 47.2085, lon: 10.1397, elev: [1450, 1900, 2300], skiweather: "lech-am-arlberg/643", snowForecast: "Lech", approx: true },
         { id: "zurs", name: "Zürs", lat: 47.17134, lon: 10.16288, elev: [1700, 2050, 2400], skiweather: "zurs-am-arlberg/3669", snowForecast: "Zurs" },
@@ -59,9 +59,12 @@
         { id: "warth", name: "Warth-Schröcken", lat: 47.2569, lon: 10.1853, elev: [1500, 1950, 2450], skiweather: null, snowForecast: "Warth", approx: true }
       ],
       cams: [
-        { name: "Lech · Kriegerhornbahn", elev: "", at: ["lech"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c9718/", by: "bergfex" },
+        { name: "Lech · Kriegerhorn", elev: "", at: ["lech"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c9718/", preview: snow("kriegerhorn-lech_n144690-35106-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Oberlech · Panoramic view", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("panoramic-view-oberlech_n6974-2750-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Oberlech · Flühenlift", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("oberlech-arlberg-mountain-_n6972-2921-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Zürs · Trittkopf summit", elev: "", at: ["zurs"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c3483/", preview: snow("mountain-station-trittkopf_n6975-2666-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Zürs · Seekopf restaurant", elev: "", at: ["zurs"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("mountain-restaurant-seekopf-zuers-_n6973-2834-0_raw.jpg"), by: "snow-online.de" },
         { name: "Lech · Zug", elev: "", at: ["lech"], live: "https://www.feratel.com/en/webcams/austria/vorarlberg/lech-am-arlberg-zug", by: "feratel" },
-        { name: "Zürs · Trittkopf summit", elev: "", at: ["zurs"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c3483/", by: "bergfex" },
         { name: "Ski Arlberg official webcams", elev: "all villages", at: "all", live: "https://www.skiarlberg.at/en", official: true }
       ]
     },
@@ -91,7 +94,7 @@
       centre: { label: "Gaschurn centre", lat: 46.989, lon: 10.0221 },
       app: { name: "SiMo app", android: "https://play.google.com/store/apps/details?id=com.intermaps.silvrettamontafon", ios: "https://apps.apple.com/at/app/silvretta-montafon-app/id1511490822", web: "https://www.silvretta-montafon.at/en" },
       links: [{ title: "Silvretta Montafon", sub: "Official site: lifts, pistes, conditions", url: "https://www.silvretta-montafon.at/en" }],
-      camCredit: "Webcam pages belong to bergfex",
+      camCredit: "Previews: snow-online.de. Live pages belong to snow-online and bergfex",
       villages: [
         { id: "gaschurn", name: "Gaschurn", lat: 46.989, lon: 10.0221, elev: [950, 1550, 2150], skiweather: "gaschurn/2716", snowForecast: null },
         { id: "schruns", name: "Schruns-Tschagguns", lat: 47.08079, lon: 9.91891, elev: [700, 1500, 2300], skiweather: "schruns/1079", snowForecast: "HochjochSchruns" },
@@ -99,6 +102,13 @@
         { id: "gargellen", name: "Gargellen (by bus)", lat: 46.9701, lon: 9.91739, elev: [1400, 1850, 2250], skiweather: "gargellen/367", snowForecast: "Gargellen" }
       ],
       cams: [
+        { name: "Gaschurn · Village", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/zamangspitze.htm", preview: snow("zamangspitze_n7692-5753-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Gaschurn · Valley run", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/silvretta-montafon-valley-run.htm", preview: snow("silvretta-montafon-valley-run_n7691-5755-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Nova Stoba", elev: "1,985 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/view-from-the-nova-stoba.htm", preview: snow("view-from-the-nova-stoba_n144688-35103-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Panorama gondola", elev: "2,375 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/panorama-bahn.htm", preview: snow("panorama-bahn_n144255-34578-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Hochalpila gondola", elev: "2,430 m", at: ["schruns","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/hochalpila-bahn.htm", preview: snow("hochalpila-bahn_n144253-34579-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Garfrescha ski village", elev: "1,457 m", at: ["gaschurn","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/garfrescha.htm", preview: snow("garfrescha_n7689-3194-0_raw.jpg"), by: "snow-online.de" },
+        { name: "St. Gallenkirch", elev: "910 m", at: ["stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/st-gallenkirch.htm", preview: snow("st-gallenkirch_n80538-24248-0_raw.jpg"), by: "snow-online.de" },
         { name: "Tschagguns", elev: "", at: ["schruns"], live: "https://www.bergfex.at/silvretta-montafon/webcams/c15382/", by: "bergfex" },
         { name: "Gargellen", elev: "", at: ["gargellen"], live: "https://www.bergfex.at/gargellen/webcams/c24233/", by: "bergfex" },
         { name: "Silvretta Montafon official site", elev: "all villages", at: "all", live: "https://www.silvretta-montafon.at/en", official: true }
