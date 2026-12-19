@@ -59,7 +59,7 @@ async function main() {
       const hit = (b.regions || []).filter((r) => av.regions.includes(r.regionID));
       if (!hit.length) continue;
       const ratings = summarise(b), max = Math.max(0, ...ratings.map((x) => x.level));
-      if (!best || max > best.max) best = { max, ratings, region: hit.map((h) => (h.name && h.name !== h.regionID ? h.name : h.regionID)).join(" / "), regionId: hit.map((h) => h.regionID).join(","), from: b.validTime?.startTime, to: b.validTime?.endTime, published: b.publicationTime, tendency: b.tendency?.[0]?.tendencyType };
+      if (!best || max > best.max) best = { max, ratings, region: hit.map((h) => (h.name && h.name !== h.regionID ? h.name : av.names?.[h.regionID] || h.regionID)).join(" / "), regionId: hit.map((h) => h.regionID).join(","), from: b.validTime?.startTime, to: b.validTime?.endTime, published: b.publicationTime, tendency: b.tendency?.[0]?.tendencyType };
     }
     if (!best || !best.max) { console.log(`${id}: configured regions ${av.regions.join(",")} not found in ${f.date} bulletin`); continue; }
     out.areas[id] = { ...best, source: av.provider, file: av.file, date: f.date };
