@@ -30,7 +30,13 @@
       <section class="card" id="snowCard">
         <div class="card-title"><span class="eyebrow" id="snowEyebrow">Snow now</span><span class="muted">›</span></div>
         <div id="snowBody"><div class="skel" style="height:64px"></div></div>
-        <div id="avyLine"></div>
+      </section>
+    </a>
+
+    <a class="qlink" id="avyCard" href="#" target="_blank" rel="noopener noreferrer" aria-label="Avalanche bulletin (opens the official bulletin)">
+      <section class="card avy" id="avyBox">
+        <div class="card-title"><span class="eyebrow">Avalanche bulletin</span><span class="muted">↗</span></div>
+        <div id="avyBody"><div class="skel" style="height:48px"></div></div>
       </section>
     </a>
 
@@ -43,7 +49,6 @@
       <a id="sosLink" class="btn btn-sos" href="tel:112">🆘 Call 112</a>
       <a id="skiAppLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">⛷️ Ski app</a>
     </section>
-    <a id="avyLink" class="btn btn-block" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:10px">⚠️ Avalanche bulletin ↗</a>
   </main>
 
   <script src="resorts.js"></script>
@@ -100,25 +105,28 @@
 
       // ----- Avalanche danger (saved by the "Update avalanche" job) -----
       const AV = area.avalanche || {};
-      if (AV.bulletin) $("#avyLink").href = AV.bulletin; else $("#avyLink").hidden = true;
+      if (AV.bulletin) $("#avyCard").href = AV.bulletin; else $("#avyCard").hidden = true;
       const AVY = { 1: ["Low", "#7bd35a", "#10300a"], 2: ["Moderate", "#ffe14d", "#3a3000"], 3: ["Considerable", "#ff9a1f", "#3a1d00"], 4: ["High", "#ff4a3d", "#fff"], 5: ["Very high", "#c0132a", "#fff"] };
       const fmtM = (v) => (typeof v === "number" ? v.toLocaleString("en-GB") + " m" : v === "treeline" ? "the treeline" : String(v));
       const avyWhere = (r) => (r.lower != null && r.upper != null ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : r.lower != null ? `above ${fmtM(r.lower)}` : r.upper != null ? `below ${fmtM(r.upper)}` : "");
       const dd = (iso) => { const d = new Date(iso); return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
-      const avyNote = (t) => { $("#avyLine").innerHTML = `<div class="fine" style="margin-top:10px">⚠️ ${esc(t)}</div>`; };
+      const avyNote = (t) => { $("#avyBody").innerHTML = `<div class="muted" style="font-weight:700">${esc(t)}</div>`; };
       (async () => {
         if (!AV.bulletin) return;
-        if (!AV.regions || !AV.regions.length) { avyNote("Avalanche danger: check the official bulletin before you go out (button below)."); return; }
+        if (!AV.regions || !AV.regions.length) { avyNote("No rating here yet. Tap to read the official bulletin before you go out."); return; }
         let e = null;
         try { e = ((await (await fetch("avalanche.json", { cache: "no-cache" })).json()).areas || {})[area.id]; } catch (_) {}
         const now = Date.now();
-        if (!e || !(Date.parse(e.to) + 6 * 3600e3 >= now) || !(Date.parse(e.from) - 24 * 3600e3 <= now)) { avyNote("Avalanche danger isn't available right now. Check the official bulletin (button below) before you go out."); return; }
+        if (!e || !(Date.parse(e.to) + 6 * 3600e3 >= now) || !(Date.parse(e.from) - 24 * 3600e3 <= now)) { avyNote("Rating not available right now. Tap to read the official bulletin before you go out."); return; }
+        const lvl = Math.max(1, Math.min(5, e.max)), [name, bg, fg] = AVY[lvl];
+        $("#avyBox").className = "card avy avy-" + lvl;
         const rows = e.ratings.slice().sort((a, b) => (a.lower ?? -1) - (b.lower ?? -1)).map((r) => {
-          const [name, bg, fg] = AVY[r.level] || ["?", "#888", "#fff"], w = avyWhere(r);
-          return `<span style="display:inline-block;margin:4px 6px 0 0;padding:3px 10px;border-radius:999px;background:${bg};color:${fg};font-weight:900">${r.level} ${esc(name)}${w ? " · " + esc(w) : ""}</span>`;
+          const [n2, bg2, fg2] = AVY[r.level] || ["?", "#888", "#fff"], w = avyWhere(r);
+          return `<span class="avy-chip" style="background:${bg2};color:${fg2}">${r.level} ${esc(n2)}${w ? " · " + esc(w) : ""}</span>`;
         }).join("");
-        $("#avyLine").innerHTML = `<div style="margin-top:10px"><b>⚠️ Avalanche danger</b><div>${rows}</div>
-          <div class="fine" style="margin-top:6px">${esc(e.region)} · valid until ${esc(dd(e.to))} · ${esc(e.source)}. A guide only: read the full bulletin.</div></div>`;
+        $("#avyBody").innerHTML = `<div class="avy-top"><div class="avy-score${lvl >= 4 ? " flash" : ""}" style="background:${bg};color:${fg}"><b>${lvl}/5</b></div>
+          <div style="min-width:0"><div class="avy-name${lvl >= 4 ? " flash" : ""}">${esc(name)} danger</div><div>${rows}</div></div></div>
+          <div class="fine" style="margin-top:8px">${esc(e.region)} · valid until ${esc(dd(e.to))} · ${esc(e.source)}. A guide only: tap to read the full bulletin.</div>`;
       })();
 
       // ----- Snow mini-card -----
