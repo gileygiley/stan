@@ -87,14 +87,14 @@
 
     montafon: {
       id: "montafon", name: "Silvretta Montafon", country: "Austria", cc: "at", lang: "de", tz: "Europe/Vienna",
-      areaName: "Silvretta Montafon", nickname: "Schruns · Gaschurn · St. Gallenkirch",
-      centre: { label: "Schruns centre", lat: 47.08079, lon: 9.91891 },
+      areaName: "Silvretta Montafon", nickname: "Gaschurn · St. Gallenkirch · Schruns",
+      centre: { label: "Gaschurn centre", lat: 46.989, lon: 10.0221 },
       app: { name: "SiMo app", android: "https://play.google.com/store/apps/details?id=com.intermaps.silvrettamontafon", ios: "https://apps.apple.com/at/app/silvretta-montafon-app/id1511490822", web: "https://www.silvretta-montafon.at/en" },
       links: [{ title: "Silvretta Montafon", sub: "Official site: lifts, pistes, conditions", url: "https://www.silvretta-montafon.at/en" }],
       camCredit: "Webcam pages belong to bergfex",
       villages: [
-        { id: "schruns", name: "Schruns-Tschagguns", lat: 47.08079, lon: 9.91891, elev: [700, 1500, 2300], skiweather: "schruns/1079", snowForecast: "HochjochSchruns" },
         { id: "gaschurn", name: "Gaschurn", lat: 46.989, lon: 10.0221, elev: [950, 1550, 2150], skiweather: "gaschurn/2716", snowForecast: null },
+        { id: "schruns", name: "Schruns-Tschagguns", lat: 47.08079, lon: 9.91891, elev: [700, 1500, 2300], skiweather: "schruns/1079", snowForecast: "HochjochSchruns" },
         { id: "stgallenkirch", name: "St. Gallenkirch", lat: 47.02055, lon: 9.97404, elev: [800, 1600, 2400], skiweather: "sankt-gallenkirch/2538", snowForecast: "StGallenkirch" },
         { id: "gargellen", name: "Gargellen (by bus)", lat: 46.9701, lon: 9.91739, elev: [1400, 1850, 2250], skiweather: "gargellen/367", snowForecast: "Gargellen" }
       ],

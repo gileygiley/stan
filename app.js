@@ -69,19 +69,23 @@
   }
 
   // ---------- App bar + bottom tab bar ----------
-  const TABS = [
+  const TABS_ALL = [
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+    { id: "plan", href: "itinerary.html", label: "Plan", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
     { id: "snow", href: "snow.html", label: "Snow", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5" },
+    { id: "lifts", href: "lifts.html", label: "Lifts", icon: "M2 6l20 3M7 7.5v5h5v-4M16 8.5v5h5v-4" },
     { id: "eat", href: "eat.html", label: "Eat", icon: "M6 3v7a2 2 0 002 2v9M10 3v7a2 2 0 01-2 2M8 3v6M17 21V3c-2.2 1.4-3.5 4-3.5 7.5H17" },
     { id: "drink", href: "drink.html", label: "Drink", icon: "M4 4h16l-8 9zM12 13v7M8 20h8" },
     { id: "cams", href: "webcam.html", label: "Cams", icon: "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" },
     { id: "lingo", href: "language.html", label: "Lingo", icon: "M4 5h16v11H9l-5 4z" }
   ];
+  // The trip plan exists only for the Sestriere trip
+  const TABS = TABS_ALL.filter((t) => t.id !== "plan" || (area && area.id === "sestriere"));
   const app = $(".app");
   if (app) {
     const bar = document.createElement("header");
     bar.className = "appbar";
-    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Stan's Ski</span></a>
+    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="38" height="38"><span>Ski with Stan</span></a>
       <div class="row"><button id="snowBtn" class="icon-btn" type="button"></button>
       <button id="themeBtn" class="icon-btn" type="button"></button>
       <a id="settingsBtn" class="icon-btn" href="settings.html" aria-label="Settings: change resort" title="Settings">⚙️</a></div>`;
@@ -223,6 +227,61 @@
       if (now - t0 < 1800) requestAnimationFrame(tick); else c.remove();
     };
     requestAnimationFrame(tick);
+  };
+
+  // ---------- Trip helpers (shared by Home + Plan) ----------
+  Stan.TRIP_DAYS = [
+    { label: "Sat 26 Dec", month: 11, day: 26 }, { label: "Sun 27 Dec", month: 11, day: 27 },
+    { label: "Mon 28 Dec", month: 11, day: 28 }, { label: "Tue 29 Dec", month: 11, day: 29 },
+    { label: "Wed 30 Dec", month: 11, day: 30 }, { label: "Thu 31 Dec", month: 11, day: 31 },
+    { label: "Fri 1 Jan", month: 0, day: 1 }, { label: "Sat 2 Jan", month: 0, day: 2 },
+    { label: "Sun 3 Jan", month: 0, day: 3 }
+  ];
+  // "26/12" style date for a trip day, and "Sat 26/12" labels
+  Stan.dm = (d) => `${String(d.day).padStart(2, "0")}/${String(d.month + 1).padStart(2, "0")}`;
+  Stan.dayLabel = (d) => `${d.label.split(" ")[0]} ${Stan.dm(d)}`;
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  Stan.tripDate = (d) => {
+    const now = new Date();
+    const startYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    return new Date(d.month === 11 ? startYear : startYear + 1, d.month, d.day);
+  };
+  Stan.dayState = (d) => {
+    const today = dayStart(new Date()), t = dayStart(Stan.tripDate(d));
+    return t < today ? "past" : t === today ? "today" : "future";
+  };
+  Stan.tripStatus = () => {
+    const days = Stan.TRIP_DAYS, today = dayStart(new Date());
+    const first = dayStart(Stan.tripDate(days[0])), last = dayStart(Stan.tripDate(days[days.length - 1]));
+    if (today < first) return { state: "before", daysToGo: Math.round((first - today) / 864e5) };
+    if (today > last) return { state: "after" };
+    const index = days.findIndex((d) => Stan.dayState(d) === "today");
+    return { state: "during", index, day: days[index], total: days.length };
+  };
+  Stan.parseItinerary = (raw) => {
+    const map = Object.fromEntries(Stan.TRIP_DAYS.map((d) => [d.label.toLowerCase(), []]));
+    String(raw || "").split(/\r?\n/).forEach((line) => {
+      const t = line.trim();
+      if (!t || t.startsWith("#")) return;
+      const parts = t.split("|").map((p) => p.trim());
+      const list = map[parts[0].toLowerCase()];
+      if (parts.length < 2 || !list) return;
+      list.push(parts.length >= 3 ? { time: parts[1], activity: parts.slice(2).join(" | ") } : { time: "Schedule", activity: parts[1] });
+    });
+    return map;
+  };
+  Stan.loadItinerary = async (fresh) => {
+    try { return Stan.parseItinerary(await Stan.fetchText("itinerary.txt", fresh)); }
+    catch (_) { return Stan.parseItinerary(""); }
+  };
+  // Is this part of the day happening right now?
+  Stan.isNow = (time) => {
+    const h = new Date().getHours(), t = time.toLowerCase();
+    if (t.includes("all day") || t.includes("daytime")) return h >= 7 && h < 18;
+    if (t.includes("morning")) return h < 12;
+    if (t.includes("afternoon")) return h >= 12 && h < 18;
+    if (t.includes("evening")) return h >= 18;
+    return false;
   };
 
   // ---------- Speech (voices load late on Android Chrome, so wait for them instead of failing the first tap) ----------
