@@ -11,10 +11,55 @@ const SERVERS = [
 const TYPES = ["cable_car", "gondola", "mixed_lift", "chair_lift", "drag_lift", "t-bar", "j-bar", "platter", "rope_tow", "magic_carpet"];
 const RADIUS = 6000;   // metres around every village of the area
 
-export function normalise(el) {
+const rad = (d) => (d * Math.PI) / 180;
+export function dist(a, b) {   // metres
+  const R = 6371000, dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const num = (v) => { const n = parseFloat(String(v || "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n) : null; };
+
+// Name one end of a lift: a named station within 60 m, else the nearest named hut / restaurant / place within 150 m.
+const PREFER = { alpine_hut: 0, restaurant: 1, cafe: 1, bar: 1, pub: 1, village: 0, hamlet: 0, suburb: 0, locality: 2, peak: 3 };
+export function nameEnd(pt, feats) {
+  let st = null, sd = 61, nr = null, nd = 151, ele = null;
+  for (const f of feats) {
+    const d = dist(pt, f);
+    if (f.station) {
+      if (d <= 60 && (f.ele != null) && (ele == null || d < sd)) ele = f.ele;
+      if (f.name && d < sd) { st = f; sd = d; }
+    } else if (f.name && d < nd) { nr = f; nd = d; }
+  }
+  if (st) return { n: st.name, e: st.ele ?? ele, s: 1 };
+  if (nr) return { n: nr.name, e: nr.ele ?? ele, s: 2 };
+  return ele != null ? { e: ele } : null;
+}
+export function ends(el, feats) {
+  const g = el.geometry;
+  if (!g || g.length < 2) return {};
+  let from = nameEnd(g[0], feats), to = nameEnd(g[g.length - 1], feats);
+  // Lifts are mapped bottom to top; if heights say otherwise, swap
+  if (from?.e != null && to?.e != null && from.e > to.e) [from, to] = [to, from];
+  const out = {};
+  if (from) out.from = from;
+  if (to) out.to = to;
+  return out;
+}
+export function feature(el) {
+  const t = el.tags || {};
+  if (el.type !== "node" || el.lat == null) return null;
+  const station = t.aerialway === "station";
+  const kind = t.amenity || t.tourism || t.place || t.natural || (station ? "station" : "");
+  if (!station && !t.name) return null;
+  if (!station && !(kind in PREFER)) return null;
+  return { lat: el.lat, lon: el.lon, name: t.name || "", ele: num(t.ele), station, rank: PREFER[kind] ?? 9 };
+}
+
+export function normalise(el, feats = []) {
   const t = el.tags || {}, type = t.aerialway;
   if (!TYPES.includes(type)) return null;
-  const c = el.center || (el.lat != null ? { lat: el.lat, lon: el.lon } : null);
+  const g = el.geometry;
+  const c = el.center || (g && g.length ? g[Math.floor(g.length / 2)] : null) || (el.lat != null ? { lat: el.lat, lon: el.lon } : null);
   if (!c) return null;
   const name = t.name || t["name:en"] || (t.ref ? `Lift ${t.ref}` : "");
   const bits = [];
@@ -24,7 +69,7 @@ export function normalise(el) {
   if (t["aerialway:heating"] === "yes") bits.push("heated seats");
   if (t["aerialway:duration"]) bits.push(`${t["aerialway:duration"]} min ride`);
   if (t["aerialway:capacity"]) bits.push(`${t["aerialway:capacity"]}/hr`);
-  return { id: el.id, name, type, lat: +c.lat.toFixed(5), lon: +c.lon.toFixed(5), hours: t.opening_hours || t["aerialway:opening_hours"] || "", bits };
+  return { id: el.id, name, type, lat: +c.lat.toFixed(5), lon: +c.lon.toFixed(5), hours: t.opening_hours || t["aerialway:opening_hours"] || "", bits, ...ends(el, feats) };
 }
 
 export function dedupe(list) {
@@ -66,12 +111,17 @@ async function main() {
   for (const id of ORDER) {
     const a = AREAS[id];
     const points = [...new Map([a.centre, ...a.villages].map((p) => [`${p.lat},${p.lon}`, p])).values()];
-    const q = `[out:json][timeout:60];(${points.map((p) => `way${filter}(around:${RADIUS},${p.lat},${p.lon});`).join("")});out center tags;`;
+    const near = points.map((p) => `(around:${RADIUS},${p.lat},${p.lon})`);
+    const qLifts = `[out:json][timeout:90];(${near.map((ar) => `way${filter}${ar};`).join("")});out geom tags;`;
+    const qFeats = `[out:json][timeout:90];(${near.map((ar) => `node["aerialway"="station"]${ar};node["name"]["tourism"="alpine_hut"]${ar};node["name"]["amenity"~"^(restaurant|cafe|bar|pub)$"]${ar};node["name"]["place"~"^(village|hamlet|suburb|locality)$"]${ar};node["name"]["natural"="peak"]${ar};`).join("")});out body;`;
     try {
-      const items = dedupe((await ask(q)).map(normalise).filter(Boolean));
+      const els = await ask(qLifts);
+      let feats = [];
+      try { feats = (await ask(qFeats)).map(feature).filter(Boolean); } catch (e) { console.log(`${id}: station names unavailable this run (${e.message.slice(0, 120)})`); }
+      const items = dedupe(els.map((el) => normalise(el, feats)).filter(Boolean));
       if (!items.length) throw new Error("server answered but returned no lifts");
       out.areas[id] = { checked: new Date().toISOString(), items };
-      console.log(`${id}: ${items.length} lifts (${items.filter((l) => l.hours).length} with opening hours)`);
+      console.log(`${id}: ${items.length} lifts (${items.filter((l) => l.hours).length} with opening hours, ${items.filter((l) => l.from?.n && l.to?.n).length} with both ends named, ${items.filter((l) => l.from || l.to).length} with some end info)`);
       ok++;
     } catch (e) { console.log(`${id}: FAILED, keeping previous (${out.areas[id] ? out.areas[id].items.length : 0} lifts). ${e.message}`); }
     await sleep(3000);

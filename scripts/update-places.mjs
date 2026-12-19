@@ -13,6 +13,23 @@ const EAT = new Set(["restaurant", "cafe", "fast_food"]), DRINK = new Set(["bar"
 const KNOWN = new Set([...EAT, ...DRINK]);
 const HUT_NAME = /rifug|baita|chalet|h[uü]tte|refuge|ristor|osteria|trattoria|malga|bar\b|snack|capanna/i;
 
+
+const HINTS = [[/pizz/i, "pizza"], [/gelat/i, "ice cream"], [/pasticc|konditor|bakery|panetter/i, "bakery"], [/cr[eê]per/i, "crêpes"], [/trattor|osteria|ristor/i, "italian"], [/brasserie|bistro/i, "bistro"], [/burger/i, "burgers"], [/sushi/i, "sushi"], [/kebab/i, "kebab"], [/steak|grill/i, "grill"], [/fondue|raclette/i, "fondue"]];
+const yes = (v) => v === "yes" || v === "only";
+export function extra(t, name) {
+  const raw = (t.cuisine || "").split(";").map((c) => c.trim().replace(/_/g, " ")).filter(Boolean);
+  let cuisines = [...new Set(raw)].slice(0, 4), guess = false;
+  if (!cuisines.length) { const h = HINTS.find(([re]) => re.test(name)); if (h) { cuisines = [h[1]]; guess = true; } }
+  const out = {};
+  if (cuisines.length) { out.cuisines = cuisines; if (guess) out.guess = true; }
+  if (yes(t["diet:vegetarian"]) || yes(t["diet:vegan"])) out.veg = t["diet:vegetarian"] === "only" || t["diet:vegan"] === "only" ? 2 : 1;
+  if (yes(t["diet:vegan"])) out.vegan = t["diet:vegan"] === "only" ? 2 : 1;
+  if (yes(t["diet:gluten_free"])) out.gf = 1;
+  if (yes(t.takeaway)) out.takeaway = 1;
+  if (t.outdoor_seating === "yes") out.outdoor = 1;
+  return out;
+}
+
 export function normalise(el) {
   const t = el.tags || {};
   const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
@@ -27,7 +44,7 @@ export function normalise(el) {
   return {
     id: `${el.type}/${el.id}`, name: t.name, lat: +lat.toFixed(5), lon: +lon.toFixed(5), type,
     kind: DRINK.has(type) ? "drink" : "eat",
-    cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
+    ...extra(t, t.name),
     hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
   };
 }
