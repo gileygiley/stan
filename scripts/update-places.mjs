@@ -1,0 +1,85 @@
+// Saves restaurants, cafés, huts and bars around every ski area to places.json, so the app doesn't depend on busy public map servers.
+// Run by .github/workflows/places.yml. Tries several OpenStreetMap (Overpass) servers with retries and keeps the old data on failure.
+import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+const { AREAS, ORDER } = createRequire(import.meta.url)("../resorts.js");
+
+const SERVERS = [
+  "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://lz4.overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter"
+];
+const RADIUS = 3000;   // metres around the centre and every village (the app searches up to 3 miles)
+const EAT = new Set(["restaurant", "cafe", "fast_food"]), DRINK = new Set(["bar", "pub", "biergarten", "nightclub"]);
+const KNOWN = new Set([...EAT, ...DRINK]);
+const HUT_NAME = /rifug|baita|chalet|h[uü]tte|refuge|ristor|osteria|trattoria|malga|bar\b|snack|capanna/i;
+
+export function normalise(el) {
+  const t = el.tags || {};
+  const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
+  if (!t.name || lat == null || lon == null) return null;
+  let type = t.amenity;
+  if (!type && t.tourism === "alpine_hut") {
+    if (t.access === "private" || t.shelter_type === "basic_hut") return null;
+    if (!(HUT_NAME.test(t.name) || t.opening_hours || t.phone || t["contact:phone"] || t.website || t["contact:website"])) return null;
+    type = "alpine_hut";
+  }
+  if (type !== "alpine_hut" && !KNOWN.has(type)) return null;
+  return {
+    id: `${el.type}/${el.id}`, name: t.name, lat: +lat.toFixed(5), lon: +lon.toFixed(5), type,
+    kind: DRINK.has(type) ? "drink" : "eat",
+    cuisine: t.cuisine ? t.cuisine.split(";")[0].replace(/_/g, " ") : "",
+    hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "", web: t.website || t["contact:website"] || ""
+  };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ask(query) {
+  const errors = [];
+  for (let round = 0; round < 3; round++) {
+    for (const url of SERVERS) {
+      try {
+        const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "ski-with-stan-places/1.0 (github actions)" }, signal: AbortSignal.timeout(60000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let j; try { j = JSON.parse(text); } catch (_) { throw new Error("not JSON: " + text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)); }
+        if (!Array.isArray(j.elements)) throw new Error("unexpected reply");
+        return j.elements;
+      } catch (e) { errors.push(`${new URL(url).hostname}: ${e.message}`); }
+    }
+    await sleep(5000 * (round + 1));
+  }
+  throw new Error(errors.slice(-5).join(" · "));
+}
+
+async function main() {
+  const file = new URL("../places.json", import.meta.url);
+  let out = { updated: null, areas: {} };
+  try { out = JSON.parse(await readFile(file, "utf8")); } catch (_) {}
+  out.areas ||= {};
+  let ok = 0;
+  for (const id of ORDER) {
+    const a = AREAS[id];
+    const points = [...new Map([a.centre, ...a.villages].map((p) => [`${p.lat},${p.lon}`, p])).values()];
+    const parts = points.map((p) => {
+      const ar = `(around:${RADIUS},${p.lat},${p.lon})`;
+      return `node["amenity"~"^(bar|pub|biergarten|nightclub|restaurant|cafe|fast_food)$"]${ar};way["amenity"~"^(bar|pub|biergarten|nightclub|restaurant|cafe|fast_food)$"]${ar};node["tourism"="alpine_hut"]${ar};way["tourism"="alpine_hut"]${ar};`;
+    });
+    const q = `[out:json][timeout:90];(${parts.join("")});out center tags;`;
+    try {
+      const items = [...new Map((await ask(q)).map(normalise).filter(Boolean).map((p) => [p.id, p])).values()];
+      if (!items.length) throw new Error("server answered but returned no places");
+      out.areas[id] = { checked: new Date().toISOString(), items };
+      console.log(`${id}: ${items.length} places (${items.filter((p) => p.kind === "eat").length} eat, ${items.filter((p) => p.kind === "drink").length} drink, ${items.filter((p) => p.hours).length} with hours)`);
+      ok++;
+    } catch (e) { console.log(`${id}: FAILED, keeping previous (${out.areas[id] ? out.areas[id].items.length : 0} places). ${e.message}`); }
+    await sleep(3000);
+  }
+  const before = await readFile(file, "utf8").catch(() => "");
+  out.updated = new Date().toISOString();
+  const strip = (o) => JSON.stringify({ ...o, updated: 0, areas: Object.fromEntries(Object.entries(o.areas || {}).map(([k, v]) => [k, { ...v, checked: 0 }])) });
+  let prevObj = {}; try { prevObj = JSON.parse(before); } catch (_) {}
+  if (!before || strip(prevObj) !== strip(out)) { await writeFile(file, JSON.stringify(out) + "\n"); console.log("places.json updated"); } else console.log("places.json unchanged");
+  if (!ok) { console.error("No area could be read."); process.exit(1); }
+}
+import { fileURLToPath } from "node:url";
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
