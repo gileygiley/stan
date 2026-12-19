@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T17:51:16.316Z",
+  "updated": "2026-12-19T05:54:27.293Z",
   "resorts": {
     "sestriere": {
       "lower": 62,
@@ -11,7 +11,7 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:01.317Z",
+      "checked": "2026-12-19T05:54:12.381Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sestriere/1103"
     },
@@ -25,63 +25,63 @@
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:03.596Z",
+      "checked": "2026-12-19T05:54:14.621Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sauze-doulx/1045"
     },
     "sansicario": {
-      "lower": 5,
-      "mid": 7,
-      "upper": 13,
+      "lower": 7,
+      "mid": 11,
+      "upper": 22,
       "elev": [
         1697,
         2175,
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:05.833Z",
+      "checked": "2026-12-19T05:54:16.853Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/san-sicario/1024"
     },
     "pragelato": {
       "lower": 4,
-      "mid": 8,
-      "upper": 18,
+      "mid": 6,
+      "upper": 13,
       "elev": [
         1533,
         2021,
         2510
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:08.085Z",
+      "checked": "2026-12-19T05:54:19.080Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/pragelato/2019"
     },
     "claviere": {
-      "lower": 10,
-      "mid": 12,
-      "upper": 21,
+      "lower": 13,
+      "mid": 14,
+      "upper": 25,
       "elev": [
         1744,
         1997,
         2250
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:10.334Z",
+      "checked": "2026-12-19T05:54:21.309Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/claviere/1947"
     },
     "cesana": {
-      "lower": 2,
-      "mid": 4,
-      "upper": 8,
+      "lower": 7,
+      "mid": 11,
+      "upper": 25,
       "elev": [
         1376,
         2015,
         2654
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:12.570Z",
+      "checked": "2026-12-19T05:54:23.553Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/cesana/1946"
     },
@@ -95,7 +95,7 @@
         2577
       ],
       "reported": "2026-12-18",
-      "checked": "2026-12-18T17:51:14.815Z",
+      "checked": "2026-12-19T05:54:25.791Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/montgenevre/777"
     }
