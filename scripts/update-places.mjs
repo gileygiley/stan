@@ -51,6 +51,35 @@ async function ask(query) {
   throw new Error(errors.slice(-5).join(" · "));
 }
 
+// Look up the hand-picked après venues (apres.json) once and save their coordinates, so phones don't have to.
+async function geocodeApres() {
+  const file = new URL("../apres-geo.json", import.meta.url);
+  let out = {};
+  try { out = JSON.parse(await readFile(file, "utf8")); } catch (_) {}
+  for (const id of ORDER) {
+    const a = AREAS[id];
+    if (!a.apres) continue;
+    let venues = [];
+    try { venues = JSON.parse(await readFile(new URL("../" + a.apres, import.meta.url), "utf8")).venues || []; } catch (e) { console.log(`${id}: couldn't read ${a.apres}: ${e.message}`); continue; }
+    out[id] ||= {};
+    for (const v of venues) {
+      if (v.lat != null || !v.q) continue;
+      await sleep(1200);   // Nominatim allows one request per second
+      try {
+        const box = `${a.centre.lon - 0.04},${a.centre.lat + 0.03},${a.centre.lon + 0.04},${a.centre.lat - 0.03}`;
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(v.q)}&viewbox=${box}&bounded=1&limit=1`, { headers: { "User-Agent": "ski-with-stan-places/1.0 (github actions)" }, signal: AbortSignal.timeout(20000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const j = await res.json();
+        if (j[0]) { out[id][v.name] = { lat: +(+j[0].lat).toFixed(5), lon: +(+j[0].lon).toFixed(5) }; console.log(`apres ${v.name}: found`); }
+        else { if (!out[id][v.name]) out[id][v.name] = null; console.log(`apres ${v.name}: not found`); }
+      } catch (e) { console.log(`apres ${v.name}: lookup failed (${e.message}), keeping previous`); }
+    }
+  }
+  const text = JSON.stringify(out, null, 1) + "\n";
+  const before = await readFile(file, "utf8").catch(() => "");
+  if (before !== text) { await writeFile(file, text); console.log("apres-geo.json updated"); } else console.log("apres-geo.json unchanged");
+}
+
 async function main() {
   const file = new URL("../places.json", import.meta.url);
   let out = { updated: null, areas: {} };
@@ -79,6 +108,7 @@ async function main() {
   const strip = (o) => JSON.stringify({ ...o, updated: 0, areas: Object.fromEntries(Object.entries(o.areas || {}).map(([k, v]) => [k, { ...v, checked: 0 }])) });
   let prevObj = {}; try { prevObj = JSON.parse(before); } catch (_) {}
   if (!before || strip(prevObj) !== strip(out)) { await writeFile(file, JSON.stringify(out) + "\n"); console.log("places.json updated"); } else console.log("places.json unchanged");
+  await geocodeApres();
   if (!ok) { console.error("No area could be read."); process.exit(1); }
 }
 import { fileURLToPath } from "node:url";
