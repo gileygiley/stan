@@ -27,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          check-latest: true   # always the newest 22, so security releases arrive by themselves
       - name: Read runs, lifts and heights
         run: node scripts/update-pistes.mjs
         timeout-minutes: 150
