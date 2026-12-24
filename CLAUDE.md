@@ -461,3 +461,12 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The nickname Stan has a password (10+ characters, `adminPass` in app.js, `lp` in its record) instead of a 4-digit PIN. It never moves to another nickname.
 - `looksLikeStan` refuses new nicknames that only look like Stan. Those that exist are left alone.
 - Anything from the server goes through `esc` or `+x || 0` before it is shown.
+
+## Cuckoo Chalet (Dec 2026, v248)
+- Fun > Games > Cuckoo Chalet (`#CuckooChalet`, `fun.html?s=cuckoo`), all in `cuckoo.js`. A ladders-and-platforms collecting game in the style of Chuckie Egg with our own characters: 12 cowbells in each chalet, dormice on the floors, and a cuckoo that leaves the wall clock from the fourth chalet on. Never use Chuckie Egg's names or pictures. Marcus asked for it, tried the prototype and said to release it.
+- Five chalets that repeat with faster animals. They are letter maps in `MAPS` (the key is above them). After changing a map, `RUN`, `JUMP` or the lifts, check with the real rules (the top half runs in node) that every bell can still be reached: all 60 could in v248.
+- Fixed 1/120 s steps. The dormice choose their ladders from the Alps date alone. Changing the maps, speeds or `PTS` makes scores unfair for that day.
+- Three lives; bells stay collected after a hit. Muesli stops the clock for 3 seconds, unless a dormouse eats it first. An extra life every 10,000 points.
+- Swiping runs him off an edge only where there is a floor below (`edge`), and helps him come down on a lift (`over`). Sideways on a ladder carries on to the next floor and steps off.
+- The extra number saved is the chalet reached. The game isn't in the server's `GAMES` table: the limits for any new game apply and no deploy was needed.
+- Stan's target is 8,000. Simulated players rarely got past the fourth chalet, so ask people whether the cuckoo is too fast before making anything harder.

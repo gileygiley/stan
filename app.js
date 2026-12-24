@@ -104,7 +104,8 @@
     { id: "yeti", label: "Yeti chase", emoji: "👣", icon: "M5 9C3 7 3 4 3 3c3 0 5 1 6 3h6c1-2 3-3 6-3 0 1 0 4-2 6v5a7 7 0 01-14 0zM9 11v1M15 11v1M9 16h6" },
     { id: "bigcheese", label: "Big Cheese", emoji: "🧀", icon: "M3 11L15 4q6 1 6 7v8H3zM3 11h18M8 15h.01M15 15.500h.01M11.500 17h.01" },
     { id: "bluebird", label: "Bluebird day", emoji: "🌤️", icon: "M7 20h10a4 4 0 00.5-8 5.5 5.5 0 00-10.6 1A3.5 3.5 0 007 20zM16 2.5v2M21.5 5L20 6.5M10.5 5L12 6.5M22.5 11H21" },
-    { id: "tracks", label: "Fresh Tracks", emoji: "🐾", icon: "M4 4h16v16H4zM4 9h6M14 4v7h6M9 20v-6h6M14 15h1" }
+    { id: "tracks", label: "Fresh Tracks", emoji: "🐾", icon: "M4 4h16v16H4zM4 9h6M14 4v7h6M9 20v-6h6M14 15h1" },
+    { id: "cuckoo", label: "Cuckoo Chalet", emoji: "🔔", icon: "M3 11l9-8 9 8M5 9.500V18h14V9.500M12 9a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM12 11v1.500l1 .8M9 18v3M15 18v2" }
   ].sort((a, b) => a.label.localeCompare(b.label, "en"));
   const gameHref = (g) => "fun.html?s=" + g.id;
   const hkey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
