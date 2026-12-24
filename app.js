@@ -1177,7 +1177,7 @@
   if (app) {
     const bar = document.createElement("header");
     bar.className = "appbar";
-    bar.innerHTML = `<a class="brand" href="index.html"><img src="stan.svg" alt="" width="42" height="42"><span class="brand-text"><span>Ski with Stan</span><small id="whoAmI" class="who" hidden></small></span></a>
+    bar.innerHTML = `<div class="brand"><a href="index.html" tabindex="-1" aria-hidden="true"><img src="stan.svg" alt="" width="42" height="42"></a><div class="brand-text"><a href="index.html">Ski with Stan</a><small id="whoAmI" class="who" hidden></small><button id="logIn" class="who" type="button" aria-haspopup="dialog" hidden>Log in</button></div></div>
       <div class="bar-btns"><button id="settingsBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`;
     app.prepend(bar);
     // The page's own SOS link goes to the corner. It is written in each page, so it still dials 112 if this script fails.
@@ -1253,7 +1253,7 @@
     });
     const paintNick = () => {
       const n = Stan.nickShown(), w = $("#whoAmI"), asked = !n && Stan.nickId().ask;
-      w.textContent = n; w.hidden = !n;
+      w.textContent = (n && Stan.isAdmin() ? n + " (admin)" : n) || (asked ? "Waiting to be let in" : ""); w.hidden = !n && !asked; $("#logIn").hidden = !w.hidden;
       $("#meBtn .val").textContent = n ? "" : asked ? "Waiting" : "None yet";
       $("#nickBtn").textContent = n ? "✏️ Nickname: " + n : asked ? "⏳ Waiting: " + Stan.titleCase(asked.nick) : "✏️ Add a nickname";
       const g = goneNick(); $("#backBtn").hidden = !g; if (g) $("#backBtn").innerHTML = `<span style="overflow-wrap:anywhere">↩️ Bring back ${escH(Stan.titleCase(g.nick))}<br><small style="font-weight:700">Erased on ${dayText(g.until)}</small></span>`;
@@ -1295,6 +1295,13 @@
     $("#nickBtn").addEventListener("click", async () => {
       const n = await Stan.changeNick();
       if (n) { Stan.toast(("Hello, " + Stan.titleCase(n) + "! 🎿 " + Stan.movedText()).trim()); }
+    });
+    // "Log in" under the app's name, only without a nickname (Marcus): the usual nickname box, which also moves an existing nickname here with its PIN
+    $("#logIn").addEventListener("click", async () => {
+      Stan.buzz(10);
+      const g = goneNick(); if (g) { Stan.comeBack(g); return; }
+      const n = await Stan.chooseNick({ title: "Log in", note: "Type your nickname. If you use it on another phone, its PIN moves it here. New here? Pick any nickname you like.", yes: "Continue" });
+      if (n) Stan.toast(("Hello, " + Stan.titleCase(n) + "! 🎿 " + Stan.movedText()).trim());
     });
     $("#pinBtn").addEventListener("click", () => Stan.setPin());
     $("#delBtn").addEventListener("click", () => Stan.deleteAccount());
