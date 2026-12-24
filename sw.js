@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-ski-v248";
+const CACHE = "stans-ski-v249";
 // Saved lift, piste, snow and weather data lives in its own cache, which is NOT cleared when the app updates,
 // so the last good copy is still there with no signal on the mountain.
 const DATA = "stans-ski-data";
@@ -14,7 +14,7 @@ const SHELL = [
 ];
 
 // Nice to have offline, but the app still installs if one of these is missing.
-const OPTIONAL = ["sw.js", "plan-edit.html", "admin.html", "newyear.js", "map.html", "livemap.html", "route.html", "route.js", "route-checks.js", "fun.html", "avatar.js", "scores.js", "slalom.js", "slalom-fun.js", "yeti.js", "jump.js", "stacker.js", "freestyle.js", "snowball.js", "bigcheese.js", "bluebird.js", "tracks.js", "cuckoo.js", "server-config.js", "routepdf.js", "map-points.json", "piste-map.jpg", "map-lech.json", "piste-map-lech.jpg", "map-montafon.json", "map-sierranevada.json", "piste-map-sierranevada.jpg", "piste-map-sierranevada-key.jpg", "piste-map-montafon.jpg"];
+const OPTIONAL = ["sw.js", "plan-edit.html", "admin.html", "newyear.js", "map.html", "livemap.html", "route.html", "route.js", "route-checks.js", "fun.html", "avatar.js", "scores.js", "slalom.js", "slalom-fun.js", "yeti.js", "jump.js", "stacker.js", "freestyle.js", "snowball.js", "bigcheese.js", "bluebird.js", "tracks.js", "cuckoo.js", "huthop.js", "server-config.js", "routepdf.js", "map-points.json", "piste-map.jpg", "map-lech.json", "piste-map-lech.jpg", "map-montafon.json", "map-sierranevada.json", "piste-map-sierranevada.jpg", "piste-map-sierranevada-key.jpg", "piste-map-montafon.jpg"];
 
 self.addEventListener("install", (e) => {
   // "no-cache" asks GitHub whether each file changed, so a new version is never built from the browser's older copies.

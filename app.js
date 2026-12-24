@@ -105,7 +105,8 @@
     { id: "bigcheese", label: "Big Cheese", emoji: "🧀", icon: "M3 11L15 4q6 1 6 7v8H3zM3 11h18M8 15h.01M15 15.500h.01M11.500 17h.01" },
     { id: "bluebird", label: "Bluebird day", emoji: "🌤️", icon: "M7 20h10a4 4 0 00.5-8 5.5 5.5 0 00-10.6 1A3.5 3.5 0 007 20zM16 2.5v2M21.5 5L20 6.5M10.5 5L12 6.5M22.5 11H21" },
     { id: "tracks", label: "Fresh Tracks", emoji: "🐾", icon: "M4 4h16v16H4zM4 9h6M14 4v7h6M9 20v-6h6M14 15h1" },
-    { id: "cuckoo", label: "Cuckoo Chalet", emoji: "🔔", icon: "M3 11l9-8 9 8M5 9.500V18h14V9.500M12 9a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM12 11v1.500l1 .8M9 18v3M15 18v2" }
+    { id: "cuckoo", label: "Cuckoo Chalet", emoji: "🔔", icon: "M3 11l9-8 9 8M5 9.500V18h14V9.500M12 9a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM12 11v1.500l1 .8M9 18v3M15 18v2" },
+    { id: "huthop", label: "Hut Hopper", emoji: "☕", icon: "M5 9h11v7a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 11h2a2.5 2.5 0 010 5h-2M8 3q-1 1.500 0 3M12 3q-1 1.500 0 3" }
   ].sort((a, b) => a.label.localeCompare(b.label, "en"));
   const gameHref = (g) => "fun.html?s=" + g.id;
   const hkey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");

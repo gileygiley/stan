@@ -470,3 +470,11 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Swiping runs him off an edge only where there is a floor below (`edge`), and helps him come down on a lift (`over`). Sideways on a ladder carries on to the next floor and steps off.
 - The extra number saved is the chalet reached. The game isn't in the server's `GAMES` table: the limits for any new game apply and no deploy was needed.
 - Stan's target is 8,000. Simulated players rarely got past the fourth chalet, so ask people whether the cuckoo is too fast before making anything harder.
+
+## Hut Hopper (Dec 2026, v249)
+- Fun > Games > Hut Hopper (`#HutHopper`, `fun.html?s=huthop`), all in `huthop.js`. A crossing game in the style of Frogger with our own characters: Stan crosses five pistes and an icy river to a hot chocolate in five huts before dark. Never use Frogger's name or pictures. Marcus asked for it, tried the prototype and said to release it.
+- `lanes` makes the pistes and the river from the Alps date and the round alone. Where everything is at a moment comes straight from the clock (`place`, `ice`), in fixed 1/120 s steps, and it all runs in node (`HutHopper._sim`). Changing the lanes, speeds, `HOP`, `THIN` or `PTS` makes scores unfair for that day.
+- A tap hops ahead, a swipe hops that way: one hop for each swipe, and no arrows on the screen. Being bumped or wet costs a pair of dry socks (three, one more at 3,000 points); once he has reached the path in the middle he starts again from there. Keep both: small children play it.
+- A goat may block a hut from the second round, never the last free one. At a hut that is shut, or beside a door, the hop is refused and costs nothing.
+- The extra number saved is the round reached. The game isn't in the server's `GAMES` table: the limits for any new game apply and no deploy was needed.
+- Stan's target is 3,000. Set with simulated players only: a middling one gets about 1,600, a good one 5,000.
