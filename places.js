@@ -303,7 +303,7 @@ function extra(t, name) {
     const noun = MODE === "drink" ? "bars and pubs" : "places to eat";
     let html = "";
     if (list.length) {
-      html += `<div class="fine" style="margin:0 2px 10px">Showing ${list.length} of ${all.length} ${noun} within ${radiusLabel()}, nearest first.</div>` + list.map(card).join("");
+      html += `<div class="fine" style="margin:0 0 10px">Showing ${list.length} of ${all.length} ${noun} within ${radiusLabel()}, nearest first.</div>` + list.map(card).join("");
     } else {
       html += `<div class="card muted">No ${noun} found within ${radiusLabel()}.</div>`;
     }

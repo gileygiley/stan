@@ -397,6 +397,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
   - Directions is the main button on every place and lift. "My location" is the wording everywhere.
   - Run colours to switch on or off are filled with the run's own colour, on the live map as on the Route page.
   - Red message text is `var(--nick-err)`, which is readable in both themes.
+- Everything outside a card starts on the cards' left edge (the 16 px page margin), on every page, and text inside a card on its padding. No small side margins of your own (v247, Marcus noticed). Something hidden in a row with a `gap` must be hidden with its wrapper, or the gap stays.
 - The full-screen games keep their own look.
 
 ## Clearer game results (Dec 2026)

@@ -1177,7 +1177,7 @@
   if (app) {
     const bar = document.createElement("header");
     bar.className = "appbar";
-    bar.innerHTML = `<div class="brand"><a href="index.html" tabindex="-1" aria-hidden="true"><img src="stan.svg" alt="" width="42" height="42"></a><div class="brand-text"><a href="index.html">Ski with Stan</a><small id="whoAmI" class="who" hidden></small><button id="logIn" class="who" type="button" aria-haspopup="dialog" hidden>Log in</button></div></div>
+    bar.innerHTML = `<div class="brand"><a class="brand-pic" href="index.html" tabindex="-1" aria-hidden="true"><img src="stan.svg" alt="" width="42" height="42"></a><div class="brand-text"><a href="index.html">Ski with Stan</a><small id="whoAmI" class="who" hidden></small><button id="logIn" class="who" type="button" aria-haspopup="dialog" hidden>Log in</button></div></div>
       <div class="bar-btns"><button id="settingsBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`;
     app.prepend(bar);
     // The page's own SOS link goes to the corner. It is written in each page, so it still dials 112 if this script fails.
@@ -1229,9 +1229,9 @@
       <button id="nickBtn" class="btn btn-block" type="button" style="margin-top:10px"></button>
       <button id="pinBtn" class="btn btn-block" type="button" style="margin-top:10px">🔑 Nickname PIN</button>
       <button id="bakBtn" class="btn btn-block" type="button" style="margin-top:10px"></button>
-      <p id="bakNote" class="fine" style="margin:6px 2px 0" role="status" aria-live="polite"></p>
+      <p id="bakNote" class="fine" style="margin:6px 0 0" role="status" aria-live="polite"></p>
       <button id="shareSw" class="btn btn-block switch-row" type="button" role="switch" aria-checked="false" aria-describedby="shareNote" style="margin-top:10px"><span>🏆 Share my scores</span><i aria-hidden="true"></i></button>
-      <p id="shareNote" class="fine" style="margin:6px 2px 0"></p>
+      <p id="shareNote" class="fine" style="margin:6px 0 0"></p>
       <button id="delBtn" class="btn btn-block" type="button" style="margin-top:10px">🗑️ Delete my account</button>`);
     const data = box("dataOv", "Offline and saved data", `<p id="offNote" class="fine" style="margin:6px 0 12px" role="status" aria-live="polite"></p>
       <button id="offBtn" class="btn btn-block" type="button">⬇️ Save all regions now</button>

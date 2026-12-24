@@ -173,7 +173,7 @@
     const openNow = all.filter((l) => status(l).kind === "open").length;
     let html = "";
     if (sel.length) {
-      html += `<div class="fine" style="margin:0 2px 10px">${sel.length} lift${sel.length === 1 ? "" : "s"} within ${fmtDist(radius)}, nearest first.${all.length ? ` ${withHours} of ${all.length} have opening times${openNow ? `; ${openNow} open now` : ""}.` : ""}</div>`;
+      html += `<div class="fine" style="margin:0 0 10px">${sel.length} lift${sel.length === 1 ? "" : "s"} within ${fmtDist(radius)}, nearest first.${all.length ? ` ${withHours} of ${all.length} have opening times${openNow ? `; ${openNow} open now` : ""}.` : ""}</div>`;
       html += sel.slice(0, shown).map(card).join("");
       if (sel.length > shown) html += `<button id="moreBtn" class="btn btn-block" type="button" style="margin-top:4px">Show more (${sel.length - shown} left)</button>`;
     } else {

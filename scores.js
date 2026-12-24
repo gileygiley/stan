@@ -123,7 +123,7 @@ window.StanGames = (() => {
       <button data-g="go" class="btn btn-primary btn-block" type="button"></button>
       <div class="sl-facts"><div><b data-g="best"></b><span>Your best</span></div><div data-g="goal"><b data-g="par"></b><span></span><small></small></div><div><b data-g="runs"></b><span>${esc(c.goes)}</span></div></div>
       <p data-g="note" class="fine" role="status"></p></div></div>
-    <p class="fine" style="margin:0 2px">For a break or the evening, never while you're skiing or on a lift. ${esc(c.name)} is a separate score: it doesn't add to your points or level.</p>`;
+    <p class="fine" style="margin:0 0">For a break or the evening, never while you're skiing or on a lift. ${esc(c.name)} is a separate score: it doesn't add to your points or level.</p>`;
   function paint() {
     const o = load(), m = mine(), runs = (o.days[today()] || {}).runs || 0, wait = unsent(o).length;
     $('[data-g="best"]').textContent = m ? F(m.t) : "–"; const w = goal(), cell = $('[data-g="goal"]'); cell.hidden = !w; if (w) { cell.children[0].textContent = F(w.v); cell.children[1].textContent = w.label; cell.children[2].textContent = w.who; } $('[data-g="runs"]').textContent = runs; $('[data-g="go"]').textContent = m ? c.again : c.play;
@@ -140,14 +140,14 @@ window.StanGames = (() => {
     let html = seg();
     const why = !URL_SRV ? "The results server hasn't been connected." : state === "old" ? `The results server needs an update before it can show everyone's ${things}.` : state === "off" ? `Couldn't load everyone's ${things}. Check your signal and tap Refresh.` : "";
     if (when === "day") {
-      const all = todayRows(); if (c.rule && all.length) html += `<p class="fine" style="margin:8px 2px 0">${esc(c.rule)}</p>`;
+      const all = todayRows(); if (c.rule && all.length) html += `<p class="fine" style="margin:8px 0 0">${esc(c.rule)}</p>`;
       html += all.map((r) => rank(r.pos, r.nick, picOf(r.nick), r.me, [esc(c.sub(r.m, plural)), r.here ? "not sent yet" : ""].filter(Boolean).join(" · "), `<span class="pts">${F(r.t)}${c.unit ? `<span class="fine"> ${esc(c.unit)}</span>` : ""}${c.gap && r.t !== all[0].t ? `<span class="fine gap">${r.t > all[0].t ? "+" : "−"}${FU(Math.abs(r.t - all[0].t))}</span>` : ""}</span>`)).join("");
       if (why) html += none(`Only this phone's ${c.thing} for now`, why); else if (!BOARD) html += none(`Loading ${things}…`, ""); else if (!all.length) html += none("Nobody has played today", `Be the first: Fun > Games > ${esc(c.name)}.`);
     } else {
       const all = medals();
       html += all.map((r) => rank(r.pos, r.nick, picOf(r.nick), isMe(r.nick), "", cups(r.c))).join("");
       if (!all.length) html += why ? none("No medals to show", why) : !BOARD ? none("Loading medals…", "") : none("No medals yet", "The first ones are given out at midnight.");
-      html += `<p class="fine" style="margin:8px 2px 0">Each day's three ${esc(c.top)} win gold, silver and bronze at midnight. Medals from the last 40 days.</p>`;
+      html += `<p class="fine" style="margin:8px 0 0">Each day's three ${esc(c.top)} win gold, silver and bronze at midnight. Medals from the last 40 days.</p>`;
     }
     put(el, html);
   }
@@ -202,7 +202,7 @@ window.StanGames = (() => {
         home.innerHTML = listed().map(({ id }) => { const { c } = all.get(id); return `<div class="card sl-card gm-card" data-id="${id}"><canvas role="img" aria-label="${Stan.esc(c.picture || c.name)}"></canvas><div class="sl-in">
           <h2>${Stan.esc(c.name)}</h2><p>${Stan.esc(c.desc || c.about)}</p><p class="fine" data-best></p>
           <div class="gm-two"><button class="btn btn-primary" data-play type="button" aria-label="Play ${Stan.esc(c.name)}">Play</button><button class="btn" data-res type="button" aria-label="Results of ${Stan.esc(c.name)}">Results</button></div></div></div>`; }).join("")
-          + `<p class="fine" style="margin:12px 2px 0">For a break or the evening, never while you're skiing or on a lift. Every game is new each day and the same for everyone.</p>`;
+          + `<p class="fine" style="margin:12px 0 0">For a break or the evening, never while you're skiing or on a lift. Every game is new each day and the same for everyone.</p>`;
         // One picture at a time, so the page can be scrolled while they are drawn
         const todo = [...home.querySelectorAll(".gm-card")], mineTurn = ++turn, next = () => { const card = todo.shift(); if (!card || mineTurn !== turn || home.hidden) { if (card) made = ""; return; } all.get(card.dataset.id).poster(card.querySelector("canvas")); setTimeout(next, 16); };
         next();
@@ -226,7 +226,7 @@ window.StanGames = (() => {
     function overall() {
       if (!el || when !== "all") return; const to = list();
       const gs = listed().map((x) => ({ g: all.get(x.id), label: x.label })), lost = gs.filter((x) => !x.g.loaded()), by = new Map(), me = Stan.nick();
-      let html = seg() + `<p class="fine" style="margin:8px 2px 0">Medals from all ${gs.length} games added up. Most gold wins, then silver, then bronze.</p>`;
+      let html = seg() + `<p class="fine" style="margin:8px 0 0">Medals from all ${gs.length} games added up. Most gold wins, then silver, then bronze.</p>`;
       if (busy && lost.length) return put(to, html + none("Loading medals…", ""));
       for (const { g } of gs) for (const r of g.medals()) { const k = r.nick.toLowerCase(), x = by.get(k) || { nick: r.nick, c: [0, 0, 0] }; r.c.forEach((n, i) => { x.c[i] += n; }); x.me = x.me || g.isMe(r.nick); x.pic = x.pic || g.picOf(r.nick); by.set(k, x); }
       const rows = placed([...by.values()]), mine = rows.find((r) => r.me), top = rows.slice(0, 10), row = (r) => rank(r.pos, r.nick, r.pic, r.me, plural(r.c[0] + r.c[1] + r.c[2], "medal"), cups(r.c));
@@ -235,7 +235,7 @@ window.StanGames = (() => {
       if (rows.length && !mine && me) html += rank("–", me, undefined, true, "No medals yet", cups([0, 0, 0]));
       if (!rows.length) html += lost.length ? none("No medals to show", URL_SRV ? "Couldn't load everyone's medals. Check your signal and tap Refresh." : "The results server hasn't been connected.") : none("No medals yet", "The first ones are given out at midnight.");
       else if (lost.length) html += none("Some medals are missing", `Couldn't load ${lost.map((x) => Stan.esc(x.label)).join(", ")}. Check your signal and tap Refresh.`);
-      put(to, html + `<p class="fine" style="margin:8px 2px 0">Every day's first three in each game win medals at midnight. Medals from the last 40 days.</p>`);
+      put(to, html + `<p class="fine" style="margin:8px 0 0">Every day's first three in each game win medals at midnight. Medals from the last 40 days.</p>`);
     }
     ["stans-nick", "stans-pic", "stans-share"].forEach((ev) => addEventListener(ev, overall));
     function results(to) {

@@ -31,7 +31,7 @@
     .lm-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
     .lm-zoom button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(7,20,38,.82); color: #fff; font: inherit; font-size: 22px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; }
     .lm-load { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 800; background: rgba(7,20,38,.6); }
-    .lm-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 2px 0; }
+    .lm-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
     .lm-pf b { font-size: .85rem; font-weight: 900; margin-right: 2px; }
     .lm-pf button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .85rem; font-weight: 800; color: inherit; background: var(--card); border: 2px solid var(--fc); cursor: pointer; }
     .lm-pf button i { display: inline-block; width: 20px; height: 0; border-top: 4px solid var(--pc); border-radius: 2px; }
@@ -39,8 +39,8 @@
     .lm-pf button[aria-pressed="true"] { background: var(--fc); border-color: var(--fc); color: #fff; } .lm-pf button[aria-pressed="true"] i { border-color: #fff; }   /* filled in the run's colour, as on the Route page */
     .lm-pf [data-k="g"] { --fc: #18803e; } .lm-pf [data-k="b"] { --fc: #2670d8; } .lm-pf [data-k="r"] { --fc: #d63c32; } .lm-pf [data-k="k"] { --fc: #000; } .lm-pf [data-k="i"] { --fc: #b05f00; }
     .lm-pf button small { opacity: .75; font-weight: 700; }
-    #pfHint { margin: 6px 2px 0; }
-    .lm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 0; font-size: .82rem; font-weight: 700; }
+    #pfHint { margin: 6px 0 0; }
+    .lm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: .82rem; font-weight: 700; }
     .lm-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .lm-legend i { display: inline-block; width: 22px; height: 0; border-top: 4px solid; border-radius: 2px; }
     .lm-legend i.ring { width: 12px; height: 12px; border: 3px solid #fff; border-radius: 50%; }
@@ -79,9 +79,9 @@
       </div>
       <div id="attr" class="lm-attr" hidden>© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors, SRTM</div>
     </div>
-    <div id="posMsg" class="mp-msg" role="status" aria-live="polite" style="margin:8px 2px"></div>
+    <div id="posMsg" class="mp-msg" role="status" aria-live="polite" style="margin:8px 0"></div>
     <section id="selCard" class="card lm-sel" style="margin:0 0 12px" hidden aria-live="polite"></section>
-    <p class="fine" style="margin:0 2px">🤝 To set a meeting place, tap a lift or any spot on the map, or <button type="button" id="meetMe" class="lm-link">meet where I am now</button>.</p>
+    <p class="fine" style="margin:0 0">🤝 To set a meeting place, tap a lift or any spot on the map, or <button type="button" id="meetMe" class="lm-link">meet where I am now</button>.</p>
     <div id="pf" class="lm-pf" role="group" aria-label="Pistes to show" hidden></div>
     <p id="pfHint" class="fine" hidden></p>
     <div class="lm-legend" aria-label="Key">
