@@ -1,0 +1,11 @@
+{
+  "_note": "View-only map: no verified reference points yet, so no GPS dot. Add points (name, lat, lon, x, y in picture pixels; at least 3, ideally 6 or more spread across the map) to switch the GPS dot on.",
+  "image": {
+    "file": "piste-map-montafon.jpg",
+    "w": 2000,
+    "h": 1241
+  },
+  "credit": "Piste map © Silvretta Montafon.",
+  "note": "This is the Silvretta Montafon piste map picture. It doesn't show your position yet. For live lift and piste status use the official maps below.",
+  "points": []
+}

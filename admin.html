@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Admin · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="admin">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 12px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Admin</h1>
+    </div>
+    <section class="card" id="notAdmin" hidden>
+      <b>Nothing here for you</b>
+      <p class="fine" style="margin:4px 0 0">This page is only for the nickname Stan.</p>
+    </section>
+    <div id="admin" hidden>
+      <section class="card">
+        <b>New users</b>
+        <button id="vet" class="btn btn-block switch-row" type="button" role="switch" aria-checked="false" aria-describedby="vetSays" style="margin-top:10px" disabled><span>🎫 Vet new users</span><i aria-hidden="true"></i></button>
+        <p class="fine" id="vetSays" role="status" style="margin:6px 2px 0">Loading…</p>
+        <div class="mini-list" id="asks" style="margin-top:10px"></div>
+      </section>
+      <section class="card">
+        <b>Trip plan</b>
+        <button id="planPw" class="btn btn-block switch-row" type="button" role="switch" aria-checked="true" aria-describedby="planSays" style="margin-top:10px" disabled><span>🔒 Plan needs password</span><i aria-hidden="true"></i></button>
+        <p class="fine" id="planSays" role="status" style="margin:6px 2px 0">Loading…</p>
+        <div id="planLock" style="margin-top:10px"></div>
+        <p class="fine" style="margin:14px 2px 0">Editing always needs the trip password, and GitHub to publish.</p>
+        <a class="btn btn-block" href="plan-edit.html" style="margin-top:10px">✏️ Edit itinerary</a>
+      </section>
+      <section class="card">
+        <b>New Year's Day</b>
+        <p class="fine" style="margin:4px 0 0">Stan's fireworks play on each phone the first time Home is opened on 1 January. A preview doesn't use that up.</p>
+        <a class="btn btn-block" href="index.html?newyear=1" style="margin-top:10px">🎆 Preview fireworks</a>
+      </section>
+      <section class="card">
+        <b>Registered nicknames</b>
+        <p class="fine" id="count" role="status" style="margin:4px 0 0"></p>
+        <div class="mini-list" id="list" style="margin-top:10px"></div>
+        <button id="pin" class="btn btn-block" type="button" style="margin-top:10px" hidden>🔑 Choose an admin password</button>
+        <button id="reload" class="btn btn-block" type="button" style="margin-top:10px">↻ Refresh list</button>
+      </section>
+      <section class="card">
+        <b>Emails</b>
+        <p class="fine" id="mailSays" role="status" style="margin:4px 0 0">You get an email for each new nickname, each request while vetting is on, and each deleted account.</p>
+        <button id="mail" class="btn btn-block" type="button" style="margin-top:10px">✉️ Send a test email</button>
+      </section>
+    </div>
+  </main>
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="plan-lock.js"></script>
+  <script>
+    (() => {
+      if (!Stan.isAdmin) return;      // no region chosen yet: app.js is showing the welcome
+      const { $, esc } = Stan;
+      let run = 0, vrun = 0, prun = 0, was = null;
+      const say = (t) => { $("#count").textContent = t; };
+      async function load() {
+        const me = ++run, v = vrun, p = prun;
+        $("#pin").hidden = true; say("Loading…");
+        const { status, j } = await Stan.adminList();
+        if (me !== run) return;
+        if (v === vrun) paintVet(status, j);
+        if (p === prun) paintPlan(status, j);
+        if (status === 200 && Array.isArray(j.nicks)) {
+          const n = j.nicks.length, isStan = (x) => x.nick === "stan", saved = j.nicks.filter((x) => x.saved && !x.until && !isStan(x)).length, gone = j.nicks.filter((x) => x.until).length;
+          say(`${n} ${n === 1 ? "nickname" : "nicknames"}, ${saved} with saved results${gone ? `, ${gone} deleted` : ""}. A new one can take a minute to appear.${j.long === false ? " Please choose an admin password: until then the nickname Stan can't be moved to a new phone." : ""}`); $("#pin").hidden = j.long !== false;
+          $("#list").innerHTML = j.nicks.map((x) => `<div class="mini-row" style="justify-content:space-between"><span style="font-weight:800">${esc(Stan.titleCase(x.nick))}${isStan(x) ? " (admin)" : ""}</span><small class="muted">${x.until ? "Deleted, erased " + new Date(x.until).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : isStan(x) ? "Reserved username" : x.saved ? "Results saved" : "No results"}</small></div>`).join("");
+          return;
+        }
+        if (status === 403 || status === 409) $("#list").innerHTML = "";
+        if (status === 403 && j.error === "pin needed") { $("#pin").hidden = false; say("Choose an admin password first. The list only opens after that."); }
+        else if (status === 409 || status === 403) { $("#notAdmin p").textContent = "The nickname Stan belongs to another phone now."; Stan.setNick(Stan.nick(), { pinned: undefined }); }
+        else if (status === 404) say("The results server needs its latest update before it can list nicknames.");
+        else say("Couldn't load the list. Check your signal and tap Refresh.");
+      }
+      // Vetting: the switch, and who has asked. Every answer of /admin holds both. `vet` is missing on servers from before it.
+      const regionOf = (id) => { try { return ResortData.get(id).name; } catch (e) { return ""; } };
+      function paintVet(status, j) {
+        const v = status === 200 ? j.vet : null, sw = $("#vet"), asks = (v && v.asks) || [], n = asks.filter((x) => x.st === "wait").length;
+        sw.disabled = !v; if (v) sw.setAttribute("aria-checked", String(!!v.on));
+        $("#vetSays").textContent = v ? (v.on ? "On: new people can't have a nickname until you let them in. You get an email for each request. People who already have one aren't affected." : "Off: anyone can pick a nickname straight away.")
+            + (n ? v.on ? ` ${n} waiting.` : ` ${n} still waiting: they get in the next time they open the app.` : "")
+          : status === 200 || status === 404 ? "The results server needs its latest update before new users can be vetted."
+          : status === 403 || status === 409 ? "Only for the phone that has the nickname Stan, with its own password." : "Couldn't load this. Check your signal and tap Refresh list.";
+        if (!v) { if (status) $("#asks").innerHTML = ""; return; }
+        const word = { wait: "Waiting", yes: "Let in, not back yet", no: "Turned away" }, order = { wait: 0, yes: 1, no: 2 };
+        $("#asks").innerHTML = asks.slice().sort((a, b) => order[a.st] - order[b.st] || b.t - a.t).map((x) => {
+          const who = esc(Stan.titleCase(x.nick)), when = new Date(x.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+          const b = (st, t) => `<button class="btn" type="button" data-st="${st}" data-nick="${esc(x.nick)}" aria-label="${t}: ${who}" style="flex:1">${t}</button>`;
+          return `<div class="mini-row" style="display:block"><span style="font-weight:800">${who}</span><br><small class="muted">${[word[x.st], esc(regionOf(x.area)), when].filter(Boolean).join(" · ")}</small>
+            <div style="display:flex;gap:8px;margin-top:8px">${x.st !== "yes" ? b("yes", "✓ Let in") : ""}${x.st !== "no" ? b("no", "✕ Refuse") : ""}</div></div>`;
+        }).join("");
+      }
+      // Sends a change, then shows what the server says now
+      async function change(send) {
+        const me = ++vrun, off = [...document.querySelectorAll("#vet, #asks button")]; off.forEach((b) => { b.disabled = true; });
+        $("#vetSays").textContent = "Saving…";
+        const { status, j } = await send();
+        if (me !== vrun) return;
+        if (status === 200) { paintVet(status, j); paintPlan(status, j); return; }
+        off.forEach((b) => { b.disabled = false; });
+        $("#vetSays").textContent = "Couldn't save that. Check your signal and try again.";
+      }
+      // The trip plan's password. Off = this phone hands the plan's key to the results server, which gives it to anyone who opens the plan.
+      const planFile = async () => JSON.parse(await Stan.fetchText(PlanLock.FILE, true));
+      async function paintPlan(status, j) {
+        const me = prun, v = status === 200 ? j.plan : null, sw = $("#planPw"), says = $("#planSays");
+        let changed = false;
+        if (v && v.open) { try { changed = (await planFile()).salt !== v.salt; } catch (e) { /* no signal: say what the server says */ } if (me !== prun) return; }
+        const open = !!v && v.open && !changed;
+        sw.disabled = !v; if (v) sw.setAttribute("aria-checked", String(!open));
+        says.textContent = v ? (open ? "Off: anyone with a nickname can read the plan." + (j.vet && !j.vet.on ? " Vet new users is off, so anyone can pick one." : "") : changed ? "On: the trip password has changed since you switched this off, so it's needed again." : "On: people need a nickname, and the trip password once on each phone.")
+          : status === 200 || status === 404 ? "On. The results server needs its latest update before this can be switched off."
+          : status === 403 || status === 409 ? "Only for the phone that has the nickname Stan, with its own password." : "Couldn't load this. Check your signal and tap Refresh list.";
+      }
+      async function sendPlan(key) {
+        const me = ++prun, sw = $("#planPw"); sw.disabled = true; $("#planSays").textContent = "Saving…";
+        const { status, j } = await Stan.adminPlan(key);
+        if (me !== prun) return;
+        if (status === 200 && j.plan) { paintPlan(status, j); return; }
+        sw.disabled = false; $("#planSays").textContent = "Couldn't save that. Check your signal and try again.";
+      }
+      async function tapPlan() {
+        const box = $("#planLock");
+        if (box.firstChild) { box.replaceChildren(); return; }      // second tap: never mind
+        if ($("#planPw").getAttribute("aria-checked") !== "true") { sendPlan(false); return; }
+        if (!(await Stan.askPlanOpen($("#vet").getAttribute("aria-checked") === "true"))) return;
+        // Needs the plan's key: this phone has it, or asks for the password here
+        try { await PlanLock.unlock(box, await planFile(), (plan, k) => { box.replaceChildren(); sendPlan(k); }); }
+        catch (e) { $("#planSays").textContent = "Couldn't load the plan. Check your signal and try again."; }
+      }
+      // What to do about the reasons Resend gives. Anything else is shown as it came.
+      const mailText = ({ ok, status, why = "", missing }) => {
+        if (ok) return "Sent. If it isn't in your inbox in a few minutes, look in spam, then on the Emails page at resend.com.";
+        if (missing) return `Not sent: the server has no ${missing.join(" or ")}. Add it in Cloudflare as a Secret with exactly that name, then press Deploy.`;
+        const fix = /own email address/i.test(why) ? "MAIL_TO must be the address you signed up to Resend with."
+          : status === 401 || /api key/i.test(why) ? "Resend doesn't accept the key. Make a new one and save it in Cloudflare as RESEND_KEY."
+          : /quota/i.test(why) ? "Resend's email limit is used up for now." : "";
+        return `Not sent. ${fix ? fix + " " : ""}Resend's answer: ${status ? status + ", " : ""}${why || "nothing"}`;
+      };
+      async function testMail() {
+        const p = $("#mailSays"), btn = $("#mail");
+        btn.disabled = true; p.textContent = "Sending…";
+        const { status, j } = await Stan.adminMail();
+        btn.disabled = false;
+        p.textContent = j.mail ? mailText(j.mail)
+          : status === 200 || status === 404 ? "The results server needs its latest update before it can send a test."
+          : status === 403 && j.error === "pin needed" ? "Choose an admin password first (above)."
+          : status === 403 || status === 409 ? "The nickname Stan belongs to another phone now."
+          : "No answer from the results server. Check your signal and try again.";
+      }
+      function paint() {
+        const on = Stan.isAdmin();
+        $("#admin").hidden = !on; $("#notAdmin").hidden = on;
+        if (!on) { run++; $("#list").innerHTML = $("#asks").innerHTML = ""; $("#planLock").replaceChildren(); }
+        else if (was !== true) load();
+        was = on;
+      }
+      $("#reload").addEventListener("click", () => { Stan.buzz(8); load(); });
+      $("#vet").addEventListener("click", () => { Stan.buzz(10); const on = $("#vet").getAttribute("aria-checked") !== "true"; change(() => Stan.adminVet(on)); });
+      $("#asks").addEventListener("click", (e) => { const b = e.target.closest("button[data-st]"); if (!b) return; Stan.buzz(8); change(() => Stan.adminDecide(b.dataset.nick, b.dataset.st)); });
+      $("#planPw").addEventListener("click", () => { Stan.buzz(10); tapPlan(); });
+      $("#mail").addEventListener("click", () => { Stan.buzz(8); testMail(); });
+      $("#pin").addEventListener("click", () => Stan.setPin());
+      addEventListener("stans-nick", paint);
+      addEventListener("stans-nick", () => { if (Stan.isAdmin() && !$("#pin").hidden) load(); });      // a password was just saved, here or in the app's own question
+      paint();
+    })();
+  </script>
+</body>
+</html>

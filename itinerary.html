@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Plan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="plan">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1 id="planTitle">Itinerary</h1>
+      <div id="planDates" class="muted" style="font-weight:700"></div>
+    </div>
+    <div id="lock"></div>
+    <div id="planBody" class="hidden">
+    <p class="fine plan-note">📝 This plan is a recommendation only and is subject to change.</p>
+
+    <section id="secDays">
+    <div id="dayChips" class="daychips" role="group" aria-label="Choose a day"></div>
+
+    <div id="nye" class="fireworks hidden" role="button" tabindex="0" aria-label="Happy New Year's Eve! Tap for confetti">
+      🎆 Happy New Year's Eve! 🎇
+      <span class="spark" style="color:#fde047"></span><span class="spark" style="color:#38bdf8"></span>
+      <span class="spark" style="color:#f472b6"></span><span class="spark" style="color:#4ade80"></span>
+    </div>
+
+    <h2 id="dayTitle" style="margin:4px 0 12px"></h2>
+    <p id="dayIntro" class="muted" style="margin:-4px 0 12px;font-weight:700"></p>
+    <div id="timeline" class="timeline"></div>
+    </section>
+    <section id="secLunch" class="card" hidden></section>
+    <section id="secInfo" class="card" hidden></section>
+    <p class="fine" style="margin:16px 0 0"><a href="#" id="lockBtn" role="button">Lock on this phone</a></p>
+    </div>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="plan-lock.js"></script>
+  <script>if (Stan.area && Stan.area.id !== "sestriere") location.replace("index.html");</script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const chips = $("#dayChips"), tl = $("#timeline"), nye = $("#nye");
+      let entries = {};
+      let days = [], selected = "";
+      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const isNYE = (label) => /\b31 Dec$/.test(label);
+
+      const EMOJI = [
+        [/hot drink/i, "☕"], [/split\b/i, "🔀"],
+        [/flight|airport/i, "✈️"], [/karting/i, "🏎️"], [/coach|transfer/i, "🚌"], [/bag drop|check-in|hotel/i, "🧳"],
+        [/lunch/i, "🍝"], [/drinks|apr[eè]s|bar\b/i, "🍻"], [/new year|party|2027|celebration/i, "🎉"],
+        [/return skis|deposit|pack/i, "🎒"], [/drive|leave resort/i, "🚗"], [/early night|hangover|sofa|washer/i, "😴"],
+        [/ski|runs|slopes|groomers/i, "⛷️"]
+      ];
+      const TAGS = { "Lunch": "🍝", "Night skiing": "🌙", "Torchlight": "🔦", "NYE": "🎆", "Big day": "🏔️" };
+      const emojiFor = (t, tag) => TAGS[tag] || (EMOJI.find(([re]) => re.test(t)) || [0, "📍"])[1];
+
+      // ---- The plan comes from itinerary.enc.json, opened with the trip password (plan-lock.js) ----
+      let plan = null, titles = {};
+      const lines = (t) => esc(String(t).replace(/\r\n?/g, "\n"));   // CR, LF or both: .tl-lines shows each as a line break
+      const safeUrl = (u) => (/^https?:\/\//i.test(u) || /^[a-z0-9_-]+\.html$/i.test(u)) ? u : null;
+      const external = (u) => /^https?:\/\//i.test(u);
+      function linkHtml(l) {
+        let href = null;
+        if (l.map) href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.map);
+        else if (l.tel && /^\+?[0-9]{6,15}$/.test(l.tel)) href = "tel:" + l.tel;
+        else if (l.u) href = safeUrl(l.u);
+        if (!href) return "";
+        const ext = external(href);
+        return `<a class="linkchip" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(l.t || "Link")}${ext ? " ↗" : ""}</a>`;
+      }
+      const clockMinutes = (s) => { const m = String(s).match(/(\d{1,2}):(\d{2})(?:\s*[–-]\s*(\d{1,2}):(\d{2}))?/); if (!m) return null; const a = +m[1] * 60 + +m[2]; return [a, m[3] ? +m[3] * 60 + +m[4] : a + 60]; };
+      function happeningNow(time) {
+        const c = clockMinutes(time);
+        if (!c) return Stan.isNow(time);
+        const n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
+        return mins >= c[0] && mins < c[1];
+      }
+      function camHtml(name) {
+        const c = ((Stan.area && Stan.area.cams) || []).find((x) => x.name === name && x.preview);
+        if (!c) return "";
+        return `<figure class="tl-photo" data-cam="${esc(c.name)}"><img alt="Live view from ${esc(c.name)}" decoding="async"><figcaption>📷 ${esc(c.name)} now · <a href="${esc(c.live)}" target="_blank" rel="noopener noreferrer">Live ↗</a></figcaption></figure>`;
+      }
+      function wireCams(root) {
+        root.querySelectorAll(".tl-photo").forEach((fig) => {
+          const c = Stan.area.cams.find((x) => x.name === fig.dataset.cam), img = fig.querySelector("img");
+          const urls = Array.isArray(c.preview) ? c.preview : [c.preview];
+          let n = 0;
+          const next = () => { if (n < urls.length) img.src = urls[n++] + "?t=" + Math.floor(Date.now() / 600000); else fig.remove(); };
+          img.addEventListener("load", () => fig.classList.add("ok"));
+          img.addEventListener("error", next);
+          next();
+        });
+      }
+      function drawInfo() {
+        const tel = (n) => linkHtml({ t: "📞 " + n, tel: n.replace(/\s+/g, "") });
+        const sec = (title, inner) => `<section class="info-sec"><h3>${title}</h3>${inner}</section>`;
+        const parts = [];
+        if (plan.rhythm) parts.push(sec("How each ski day looks", `${plan.intro ? `<p style="margin:0 0 10px;font-weight:700">${esc(plan.intro)}</p>` : ""}<div class="mini-list">${plan.rhythm.map((r) => `<div class="mini-row"><b style="min-width:6.2rem">${esc(r.t)}</b><span>${esc(r.x)}</span></div>`).join("")}</div>`));
+        if (plan.rules) parts.push(sec("Two rules for the week", `<ol style="margin:0;padding-left:20px;line-height:1.5">${plan.rules.map((r) => `<li style="margin-bottom:8px"><b>${esc(r.b)}</b> ${esc(r.x)}</li>`).join("")}</ol>`));
+        if (plan.before) parts.push(sec("Before you go", `<ul style="margin:0;padding-left:20px;line-height:1.5">${plan.before.map((r) => `<li style="margin-bottom:8px"><b>${esc(r.b)}</b> ${esc(r.x)}</li>`).join("")}</ul>`));
+        if (plan.sources) parts.push(`<p class="fine" style="margin:6px 0 0">${esc(plan.sources)}</p>`);
+        $("#secInfo").innerHTML = parts.join("") || `<p class="muted" style="margin:0;font-weight:700">There is no trip info in the plan yet.</p>`;
+      }
+
+      // ---- Lunch bookings: every lunch in the plan, each marked "not booked" unless the plan says booked: true ----
+      const flagHtml = (i) => i.booked
+        ? `<span class="bookflag booked">✅ Booked${i.bookedNote ? ": " + esc(i.bookedNote) : ""}</span>`
+        : `<span class="bookflag unbooked">⚠️ Not booked yet</span>`;
+      function drawLunches() {
+        const rows = days.flatMap((d) => ((plan.days[d.label] || {}).entries || []).filter((e) => e.tag === "Lunch").map((e) => ({ d, e })));
+        if (!rows.length) { $("#secLunch").innerHTML = `<p class="muted" style="margin:0;font-weight:700">There are no lunches in the plan yet.</p>`; return; }
+        const left = rows.filter((r) => !r.e.booked).length;
+        const intro = left === rows.length ? "None of these lunches are booked yet." : left ? `${left} of ${rows.length} lunches are still to book.` : "All of these lunches are booked.";
+        $("#secLunch").innerHTML = `<p style="margin:0 0 14px;font-weight:800">${plan.lunchIntro ? esc(plan.lunchIntro) + " " : ""}${esc(intro)}</p>` +
+          rows.map(({ d, e }) => `<section class="info-sec lunch-card"><div class="lunch-head"><h3>${esc(Stan.dayLabel(d))}</h3>${flagHtml(e)}</div><p class="tl-lines" style="margin:0 0 8px">${lines(e.text)}</p>${e.links && e.links.length ? `<div class="tl-links">${e.links.map(linkHtml).join("")}</div>` : ""}</section>`).join("") +
+          (plan.bookingNote ? `<p class="fine" style="margin:6px 0 0">${esc(plan.bookingNote)}</p>` : "");
+      }
+
+      // ---- The three sections, picked in the Plan tab's pop-up menu (app.js), which asks here first so the page doesn't reload ----
+      const SECTIONS = { days: ["Itinerary", "#secDays"], lunch: ["Lunch bookings", "#secLunch"], info: ["Trip info", "#secInfo"] };
+      function section(s) {
+        if (!SECTIONS[s]) s = "days";
+        for (const k in SECTIONS) $(SECTIONS[k][1]).hidden = k !== s;
+        $("#planTitle").textContent = SECTIONS[s][0];
+        const url = s === "days" ? "itinerary.html" : "itinerary.html?s=" + s;
+        Stan.markMenu(url);
+        return url;
+      }
+      Stan.openSection = (href) => {
+        const m = /^itinerary\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
+        const url = section(m[1]);
+        try { history.replaceState(null, "", url); } catch (_) {}
+        if (plan) drawChips();               // puts the chosen day in view, which can't be done while the row is hidden
+        scrollTo({ top: 0, behavior: "instant" }); return true;
+      };
+      section(new URLSearchParams(location.search).get("s"));
+
+      function drawChips() {
+        chips.replaceChildren(...days.map((d) => {
+          const wd = d.label.split(" ")[0];
+          const st = Stan.dayState(d);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "daychip" + (st === "past" ? " past" : "") + (st === "today" ? " today" : "") + (d.label === selected ? " active" : "");
+          b.innerHTML = `<small>${wd}</small><b>${Stan.dm(d)}</b><em>${isNYE(d.label) ? "🎆" : ""}</em>`;
+          b.setAttribute("aria-pressed", d.label === selected);
+          b.addEventListener("click", () => {
+            Stan.buzz(10); selected = d.label; drawChips(); drawDay();
+            if (isNYE(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
+          });
+          return b;
+        }));
+        chips.querySelector(".active")?.scrollIntoView({ inline: "center", block: "nearest" });
+      }
+
+      function drawDay() {
+        const d = days.find((x) => x.label === selected);
+        $("#dayTitle").textContent = Stan.dayLabel(d) + (titles[selected] ? " · " + titles[selected] : "") + (Stan.dayState(d) === "today" ? " · today" : "");
+        nye.classList.toggle("hidden", !isNYE(selected));
+        const list = entries[selected.toLowerCase()] || [];
+        if (!list.length) { tl.innerHTML = `<div class="tl-item"><div class="tl-text muted">Nothing scheduled for ${esc(Stan.dayLabel(d))}.</div></div>`; return; }
+        const isToday = Stan.dayState(d) === "today";
+        // A timed entry that is happening now wins over a loose one like "Afternoon".
+        const timedNow = isToday && list.some((i) => clockMinutes(i.time) && happeningNow(i.time));
+        tl.innerHTML = list.map((i) => {
+          const now = isToday && happeningNow(i.time) && (!timedNow || !!clockMinutes(i.time));
+          return `
+          <article class="tl-item${now ? " now" : ""}">
+            <div class="tl-time">${esc(i.time)}${i.tag ? ` <span class="tagbadge">${esc(i.tag)}</span>` : ""}${now ? ' <span class="badge">NOW</span>' : ""}</div>
+            <div class="tl-text"><span class="tl-emoji" aria-hidden="true">${emojiFor(i.activity, i.tag)}</span><span class="tl-lines">${lines(i.activity)}</span></div>
+            ${i.tag === "Lunch" ? `<div class="tl-flag">${flagHtml(i)}</div>` : ""}
+            ${i.links && i.links.length ? `<div class="tl-links">${i.links.map(linkHtml).join("")}</div>` : ""}
+            ${i.cam ? camHtml(i.cam) : ""}
+          </article>`;
+        }).join("");
+        wireCams(tl);
+      }
+
+      function show(p) {
+        plan = p; titles = {}; entries = {};
+        days = Object.keys(p.days).map((label) => { const [, d, m] = label.split(" "); return { label, day: +d, month: MONTHS.indexOf(m) }; });
+        days.forEach((d) => {
+          const info = p.days[d.label];
+          entries[d.label.toLowerCase()] = (info.entries || []).map((e) => ({ time: e.time, activity: e.text, links: e.links, cam: e.cam, tag: e.tag, booked: e.booked, bookedNote: e.bookedNote }));
+          if (info.title) titles[d.label] = info.title;
+        });
+        selected = (days.find((d) => Stan.dayState(d) === "today") || days[0]).label;
+        $("#planDates").textContent = `${days[0].label} – ${days[days.length - 1].label}`;
+        $("#planBody").classList.remove("hidden");
+        drawChips(); drawDay(); drawInfo(); drawLunches();
+      }
+      async function load() {
+        try { await PlanLock.openOrUnlock($("#lock"), JSON.parse(await Stan.fetchText(PlanLock.FILE)), Stan.planKey, (p, k, free) => { $("#lockBtn").hidden = free; show(p); }); }
+        catch (_) { $("#lock").innerHTML = '<p class="card">Couldn\'t load the plan. Check your signal and reopen this page.</p>'; }
+      }
+      $("#lockBtn").addEventListener("click", (e) => { e.preventDefault(); PlanLock.forget(); location.reload(); });
+
+      nye.addEventListener("click", () => { Stan.buzz([20, 40, 20]); Stan.confetti(innerWidth / 2, innerHeight / 3, 90); });
+      nye.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nye.click(); } });
+      Stan.needNick($("#lock"), load);
+    })();
+  </script>
+</body>
+</html>

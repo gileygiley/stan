@@ -1,0 +1,49 @@
+name: Update snow depths
+
+on:
+  schedule:
+    - cron: "20 5,9,13,17 * * *"   # four times a day (UTC)
+  workflow_dispatch:                 # lets you run it by hand from the Actions tab
+  push:                              # also refreshes right after you deploy a new scraper
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/snow.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/update-snow.mjs
+      - name: Show what was saved
+        run: cat snow-depths.json
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain snow-depths.json)" ]; then
+            git config user.name "snow-bot"
+            git config user.email "snow-bot@users.noreply.github.com"
+            git add snow-depths.json
+            git commit -m "Update snow depths"
+            # If someone else pushed in the meantime and the data file clashes, don't try to merge it:
+            # start again from the newest commit, regenerate the data on top of it, and push that.
+            pushed=0
+            for attempt in 1 2 3; do
+              if git pull --rebase && git push; then pushed=1; break; fi
+              echo "Push clashed with a newer commit; rebuilding on top of it (attempt $attempt)."
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              node scripts/update-snow.mjs
+              git add snow-depths.json
+              git commit -m "Update snow depths" || { echo "Nothing left to commit after refresh."; pushed=1; break; }
+            done
+            if [ "$pushed" != 1 ]; then echo "Could not push after 3 attempts."; exit 1; fi
+            echo "Committed new snow depths."
+          else
+            echo "snow-depths.json unchanged, nothing to commit."
+          fi

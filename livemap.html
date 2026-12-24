@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Live map · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .mp-row { display: flex; gap: 8px; margin: 0 0 8px; }
+    .mp-row > * { min-width: 0; }
+    .mp-in { flex: 1; min-height: 48px; font: inherit; font-weight: 700; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card-solid, var(--card)); color: inherit; }
+    .mp-in::placeholder { opacity: .55; font-weight: 600; }
+    .mp-sel { flex: 1; min-height: 48px; font: inherit; font-weight: 700; padding: 10px 8px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card-solid, var(--card)); color: inherit; }
+    .mp-msg { font-weight: 700; min-height: 1.3em; margin: 0 0 8px; line-height: 1.35; }
+    .mp-msg.bad { color: var(--nick-err); }
+    .lm-view { position: relative; width: 100%; height: min(56vh, 500px); overflow: hidden; border-radius: 18px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: #0f2238; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .lm-view.grabbing { cursor: grabbing; }
+    .lm-view svg { position: absolute; inset: 0; display: block; }
+    .lm-view text { font-family: inherit; pointer-events: none; }
+    #tiles { filter: grayscale(.65) sepia(.35) hue-rotate(180deg) saturate(1.3) brightness(1.1) contrast(.95); }   /* cool, snowy tint over the summer colours */
+    .lm-zoom button[aria-pressed="true"] { background: var(--accent, #35d0ff); color: var(--accent-ink, #04202e); }
+    .lm-attr { position: absolute; left: 6px; right: 6px; bottom: 3px; text-align: center; font-size: 9.5px; line-height: 1.25; font-weight: 700; color: #0b1b2e; background: rgba(255,255,255,.78); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+    .lm-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+    .lm-zoom button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(7,20,38,.82); color: #fff; font: inherit; font-size: 22px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; }
+    .lm-load { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 800; background: rgba(7,20,38,.6); }
+    .lm-pf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 2px 0; }
+    .lm-pf b { font-size: .85rem; font-weight: 900; margin-right: 2px; }
+    .lm-pf button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .85rem; font-weight: 800; color: inherit; background: var(--card); border: 2px solid var(--fc); cursor: pointer; }
+    .lm-pf button i { display: inline-block; width: 20px; height: 0; border-top: 4px solid var(--pc); border-radius: 2px; }
+    .lm-pf button i.dash { border-top-style: dashed; }
+    .lm-pf button[aria-pressed="true"] { background: var(--fc); border-color: var(--fc); color: #fff; } .lm-pf button[aria-pressed="true"] i { border-color: #fff; }   /* filled in the run's colour, as on the Route page */
+    .lm-pf [data-k="g"] { --fc: #18803e; } .lm-pf [data-k="b"] { --fc: #2670d8; } .lm-pf [data-k="r"] { --fc: #d63c32; } .lm-pf [data-k="k"] { --fc: #000; } .lm-pf [data-k="i"] { --fc: #b05f00; }
+    .lm-pf button small { opacity: .75; font-weight: 700; }
+    #pfHint { margin: 6px 2px 0; }
+    .lm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 0; font-size: .82rem; font-weight: 700; }
+    .lm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lm-legend i { display: inline-block; width: 22px; height: 0; border-top: 4px solid; border-radius: 2px; }
+    .lm-legend i.ring { width: 12px; height: 12px; border: 3px solid #fff; border-radius: 50%; }
+    .lm-near { display: grid; gap: 8px; margin-top: 8px; }
+    .lm-near button { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; font: inherit; color: inherit; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: transparent; cursor: pointer; }
+    .lm-near .sw { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; }
+    .lm-near .nm { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+    .lm-near .ty { display: block; font-weight: 600; font-size: .8rem; opacity: .8; }
+    .lm-near .dd { flex: 0 0 auto; font-weight: 800; white-space: nowrap; }
+    .lm-link { font: inherit; font-weight: 800; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; padding: 6px 0; }
+    .lm-sel h2 { margin: 0 0 4px; }
+    .lm-sel p { margin: 2px 0; line-height: 1.4; }
+  </style>
+</head>
+<body data-page="map">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Live map</h1>
+      <div id="mapSub" class="muted" style="font-weight:700"><span data-region></span></div>
+    </div>
+
+    <nav class="seg" style="margin-bottom:10px" aria-label="Map views">
+      <a href="livemap.html" aria-current="page"><span>📍 Live map</span></a>
+      <a id="picLink" href="map.html"><span>🖼️ Picture</span></a>
+    </nav>
+
+    <div id="view" class="lm-view" aria-label="Map of lifts and villages. Drag to move, pinch or use the buttons to zoom. Tap a lift for details.">
+      <svg id="svg" role="img" aria-label="Lift map"></svg>
+      <div id="load" class="lm-load">Loading lifts…</div>
+      <div class="lm-zoom">
+        <button id="zin" type="button" aria-label="Zoom in">+</button>
+        <button id="zout" type="button" aria-label="Zoom out">−</button>
+        <button id="gpsBtn" type="button" aria-label="My location" title="My location" aria-pressed="false">📍</button>
+        <button id="tbtn" type="button" aria-label="Terrain map" aria-pressed="true" title="Terrain map">🏔️</button>
+      </div>
+      <div id="attr" class="lm-attr" hidden>© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors, SRTM</div>
+    </div>
+    <div id="posMsg" class="mp-msg" role="status" aria-live="polite" style="margin:8px 2px"></div>
+    <section id="selCard" class="card lm-sel" style="margin:0 0 12px" hidden aria-live="polite"></section>
+    <p class="fine" style="margin:0 2px">🤝 To set a meeting place, tap a lift or any spot on the map, or <button type="button" id="meetMe" class="lm-link">meet where I am now</button>.</p>
+    <div id="pf" class="lm-pf" role="group" aria-label="Pistes to show" hidden></div>
+    <p id="pfHint" class="fine" hidden></p>
+    <div class="lm-legend" aria-label="Key">
+      <span><i style="border-color:#35d0ff"></i>Gondola / cable car</span>
+      <span><i style="border-color:#ffd166"></i>Chairlift</span>
+      <span><i style="border-color:#c9a0ff"></i>Drag lift</span>
+      <span><i style="border-color:#ff9bd0"></i>Carpet</span>
+      <span id="ringKey" hidden><i class="ring"></i>Lift position only</span>
+    </div>
+
+    <section class="card" aria-label="Your position" style="margin-top:12px">
+      <form id="posForm" autocomplete="off" novalidate>
+        <label for="coord" class="fine" style="font-weight:800;display:block;margin:0 0 6px">Your position: coordinates or a Plus Code. Type over it to try another spot.</label>
+        <div class="mp-row">
+          <input id="coord" class="mp-in" type="text" inputmode="text" enterkeyhint="go" placeholder="47.0046, 9.96295 or X2MF+JQ" aria-describedby="posMsg" />
+          <button class="btn" type="submit" style="flex:0 0 auto">Show me</button>
+        </div>
+        <div class="mp-row">
+          <select id="preset" class="mp-sel" aria-label="Or pick a place"><option value="">Or pick a place…</option></select>
+        </div>
+      </form>
+    </section>
+
+
+    <section class="card" style="margin-top:12px">
+      <b>Lifts nearest you</b>
+      <div id="near" class="lm-near"><span class="fine">Waiting for your position…</span></div>
+    </section>
+
+    <p id="mapCredit" class="fine" style="margin:12px 0 4px">Lifts and villages are drawn from real coordinates. Lift data © OpenStreetMap contributors. The terrain background is OpenTopoMap with a cool tint added here, and it needs a signal. The map shows where lifts are, not whether they are running.</p>
+    <p class="fine copyright"><a href="about.html">© 2026 Marcus Giles</a></p>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="meet.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script>
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const area = (window.ResortData && ResortData.current && ResortData.current()) || null;
+    if (!area) return;                                   // app.js shows the welcome / region picker
+    $("#picLink").href = (area.map && area.map.data === "map-points.json") ? "map.html" : "map.html?pic=1";
+    if (area.map && !area.map.data) $("#picLink span").textContent = "🗺️ Official";      // no picture for this region, only links to the resort's own maps
+
+    // ---------- lift kinds ----------
+    const KINDS = {
+      cable_car: ["Cable car", "#35d0ff", 3.5], gondola: ["Gondola", "#35d0ff", 3.5], mixed_lift: ["Gondola + chair", "#35d0ff", 3.5],
+      chair_lift: ["Chairlift", "#ffd166", 3], drag_lift: ["Drag lift", "#c9a0ff", 2.5], "t-bar": ["T-bar", "#c9a0ff", 2.5], "j-bar": ["J-bar", "#c9a0ff", 2.5],
+      platter: ["Button lift", "#c9a0ff", 2.5], rope_tow: ["Rope tow", "#c9a0ff", 2.5], magic_carpet: ["Magic carpet", "#ff9bd0", 2]
+    };
+    const kind = (t) => KINDS[t] || [t || "Lift", "#c9a0ff", 2.5];
+
+    // ---------- projection: metres east/north of the resort centre, north is up ----------
+    const C = area.centre, KY = 110574, KX = 111320 * Math.cos(C.lat * Math.PI / 180);
+    const toXY = (lat, lon) => [(lon - C.lon) * KX, -(lat - C.lat) * KY];
+    const metres = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * KY, (lo1 - lo2) * KX);
+    const fmtDist = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : m < 100000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 1000).toLocaleString("en-GB") + " km";
+
+    // ---------- Plus Codes (Open Location Code), recovered against the resort centre ----------
+    const ALPHA = "23456789CFGHJMPQRVWX";
+    function olcEncode(lat, lon) {
+      let la = Math.min(90 - 1e-9, Math.max(-90, lat)) + 90, lo = ((lon + 180) % 360 + 360) % 360, step = 20, out = "";
+      for (let i = 0; i < 5; i++) { const a = Math.floor(la / step), b = Math.floor(lo / step); out += ALPHA[a] + ALPHA[b]; la -= a * step; lo -= b * step; step /= 20; }
+      return out;
+    }
+    function olcDecode(c) {   // c = 10 digits; returns the cell centre
+      let la = -90, lo = -180, step = 20, last = 20;
+      for (let i = 0; i < 10; i += 2) { la += ALPHA.indexOf(c[i]) * step; lo += ALPHA.indexOf(c[i + 1]) * step; last = step; step /= 20; }
+      return [la + last / 2, lo + last / 2];
+    }
+    function plusCode(text) {
+      const m = text.trim().match(/^([23456789CFGHJMPQRVWX]{2,8})\+([23456789CFGHJMPQRVWX]{2,3})(?:\s|$)/i);
+      if (!m) return null;
+      const head = m[1].toUpperCase(), tail = m[2].toUpperCase(), digits = head + tail;
+      if (head.length < 8 && head.length % 2) return null;
+      const pad = 10 - digits.length; if (digits.length < 4 || pad < 0 || pad % 2) return null;
+      const pre = pad ? olcEncode(C.lat, C.lon).slice(0, pad) : "";
+      let [la, lo] = olcDecode((pre + digits).padEnd(10, "2").slice(0, 10));
+      if (pad) { const areaDeg = Math.pow(20, 2 - pad / 2), half = areaDeg / 2;
+        if (C.lat + half < la) la -= areaDeg; else if (C.lat - half > la) la += areaDeg;
+        if (C.lon + half < lo) lo -= areaDeg; else if (C.lon - half > lo) lo += areaDeg; }
+      return [la, lo];
+    }
+    function parseCoords(t) {
+      const pc = plusCode(t); if (pc) return pc;
+      const n = (t.replace(/[°]/g, " ").match(/-?\d+(?:[.,]\d+)?/g) || []).map((v) => parseFloat(v.replace(",", ".")));
+      if (n.length !== 2) return null;
+      let [a, b] = n;
+      if (Math.abs(a) > 90 && Math.abs(b) <= 90) [a, b] = [b, a];
+      if (Math.abs(a) > 90 || Math.abs(b) > 180) return null;
+      return [a, b];
+    }
+
+    // ---------- data ----------
+    let lifts = [], listNote = "";
+    // Pistes: drawn from pistes-lines-<area>.json (written by the "Update pistes" job). Classes: b = blue (green folded in), r = red, k = black, i = ski itinerary.
+    let pistes = [];
+    const PC = { g: "#22b35e", b: "#2f8bff", r: "#ff4040", k: "#14181d", i: "#ff9f0a" }, TC = { g: "#5fe39a", b: "#6db0ff", r: "#ff7b7b", k: "#d7dde4", i: "#ffb84d" };
+    const PNAME = { g: "Green", b: "Blue", r: "Red", k: "Black", i: "Ski routes" }, PWORD = { g: "Green piste", b: "Blue piste", r: "Red piste", k: "Black piste", i: "Ski route" };
+    const SHOW_ALL_SC = 0.12, NEAR_M = 2000;
+    const pStore = (() => { const s = (() => { try { return localStorage.getItem("stans-pistes2"); } catch (e) { return null; } })(); return new Set((s == null ? "gbr" : s).split("").filter((c) => "gbrki".includes(c))); })();
+    function prepPiste(r) {
+      const k = r.c;
+      if (!k || !"gbrki".includes(k) || !Array.isArray(r.p) || r.p.length < 2) return null;
+      const xy = r.p.map((p) => toXY(p[0], p[1]));
+      return { isPiste: true, k, c: r.c, name: r.f ? "Piste " + r.f : r.n, short: r.f || r.n, xy, mid: xy[Math.floor(xy.length / 2)], e: r.e || [], raw: r };
+    }
+    const villages = (area.villages || []).map((v) => ({ name: v.name, lat: v.lat, lon: v.lon, xy: toXY(v.lat, v.lon) }));
+    function prep(l) {
+      const k = kind(l.type), pts = (Array.isArray(l.path) && l.path.length >= 2 ? l.path : null);
+      const xy = pts ? pts.map((p) => toXY(p[0], p[1])) : [toXY(l.lat, l.lon)];
+      return { id: l.id, name: l.name || "Unnamed lift", type: l.type, label: k[0], col: k[1], w: k[2], xy, line: !!pts, mid: toXY(l.lat, l.lon), raw: l };
+    }
+
+    // ---------- view ----------
+    const view = $("#view"), svg = $("#svg");
+    svg.innerHTML = '<g id="tiles"></g><g id="ui"></g>';
+    const tilesG = svg.querySelector("#tiles"), ui = svg.querySelector("#ui");
+    const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    let terrain = store.get("stans-terrain") !== "0";
+    let pin = null;                                                 // a spot tapped on the map, to meet at: { name, lat, lon, xy }
+    let meetAt = Meet.saved(area);                                  // the meeting place already sent or opened on this phone
+    addEventListener("stans-meet", () => { meetAt = Meet.saved(area); pin = null; $("#selCard").hidden = !sel; redraw(); });
+    let sc = 0.05, tx = 0, ty = 0, minSc = 0.01, maxSc = 2, sel = null, pos = null, away = false, fixAcc = 0, W = 300, H = 300;
+    const sx = (x) => tx + x * sc, sy = (y) => ty + y * sc;
+    let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+
+    // A region made of separate ski areas (Ötztal) opens on the one round its main village, not on the whole valley. You can still zoom out to all of it.
+    const home = area.zones && area.zones.length > 1 ? area.zones[0] : null, homeXY = home && toXY(home.lat, home.lon);
+    const atHome = (p) => Math.hypot(p[0] - homeXY[0], p[1] - homeXY[1]) <= home.km * 1000;
+    function bounds(whole) {
+      const keep = whole || !home ? () => true : atHome, pts = [toXY(C.lat, C.lon)];
+      villages.forEach((v) => { if (keep(v.xy)) pts.push(v.xy); });
+      lifts.forEach((l) => { if (keep(l.mid)) l.xy.forEach((p) => pts.push(p)); });
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    function size() { W = view.clientWidth; H = view.clientHeight; svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); }
+    function fitAll() {
+      size(); const pad = 30, right = 70, fit = ([x0, y0, x1, y1]) => Math.min((W - pad - right) / Math.max(x1 - x0, 400), (H - pad * 2) / Math.max(y1 - y0, 400));
+      const b = bounds(), [x0, y0, x1, y1] = b, s = fit(b);
+      minSc = fit(bounds(true)) * 0.6; maxSc = Math.max(1.5, s * 40);
+      setView(s, (x0 + x1) / 2, (y0 + y1) / 2, (W + pad - right) / 2, H / 2);   // the round buttons cover the right edge
+    }
+    function setView(s, wx, wy, ax, ay) { sc = Math.min(maxSc, Math.max(minSc, s)); tx = ax - wx * sc; ty = ay - wy * sc; redraw(); if (pistes.length) hint(); }
+    function zoomAt(f, ax, ay) { setView(sc * f, (ax - tx) / sc, (ay - ty) / sc, ax, ay); }
+    function centreOn(x, y, s) { setView(s || sc, x, y, W / 2, H / 2); }
+
+    // ---------- drawing ----------
+    function segDist(px, py, a, b) {        // px distance from a point to a segment
+      const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+      let t = l2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+    }
+    // A piste shows in full, with its number, when its class is switched on and either the map is zoomed in enough or it is near you.
+    // The others are thin lines without numbers (see draw), so the first screen shows the pistes but isn't a tangle.
+    function pisteVisible(p) {
+      if (!pStore.has(p.k)) return false;
+      if (sc >= SHOW_ALL_SC || p === sel) return true;
+      if (pos && !away) { const [px, py] = toXY(pos.lat, pos.lon); return Math.hypot(px - p.mid[0], py - p.mid[1]) <= NEAR_M; }
+      return false;
+    }
+    function draw() {
+      size();
+      const out = [], labels = [], boxes = [];
+      const grid = niceStep(120 / sc);   // faint grid every nice distance so panning shows movement
+      const gx0 = Math.floor((-tx / sc) / grid) * grid, gx1 = (W - tx) / sc, gy0 = Math.floor((-ty / sc) / grid) * grid, gy1 = (H - ty) / sc;
+      if (!(terrain && tileOk)) for (let x = gx0; x <= gx1; x += grid) out.push(`<line x1="${sx(x).toFixed(1)}" y1="0" x2="${sx(x).toFixed(1)}" y2="${H}" stroke="rgba(255,255,255,.06)"/>`);
+      if (!(terrain && tileOk)) for (let y = gy0; y <= gy1; y += grid) out.push(`<line x1="0" y1="${sy(y).toFixed(1)}" x2="${W}" y2="${sy(y).toFixed(1)}" stroke="rgba(255,255,255,.06)"/>`);
+      const pcand = [], line = (p) => p.xy.map((q) => sx(q[0]).toFixed(1) + "," + sy(q[1]).toFixed(1)).join(" ");
+      const thin = pistes.filter((p) => pStore.has(p.k) && !pisteVisible(p)).map((p) => [line(p), PC[p.k]]);
+      thin.forEach(([d]) => out.push(`<polyline points="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.8" stroke-linejoin="round"/>`));
+      thin.forEach(([d, c]) => out.push(`<polyline points="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`));
+      pistes.forEach((p) => {
+        if (!pisteVisible(p)) return;
+        const isSel = p === sel, pts = p.xy.map((q) => [sx(q[0]), sy(q[1])]);
+        if (pts.every((q) => q[0] < -40 || q[0] > W + 40) || pts.every((q) => q[1] < -40 || q[1] > H + 40)) return;
+        const d = pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "), dash = p.k === "i" ? ' stroke-dasharray="7 5"' : "";
+        out.push(`<polyline points="${d}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="${isSel ? 8 : 5.5}" stroke-linecap="round" stroke-linejoin="round"/>`);
+        out.push(`<polyline points="${d}" fill="none" stroke="${PC[p.k]}" stroke-width="${isSel ? 5 : 3}" stroke-linecap="round" stroke-linejoin="round"${dash}/>`);
+        const a = pts[0], b = pts[pts.length - 1];
+        pcand.push({ p, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, len: Math.hypot(b[0] - a[0], b[1] - a[1]) });
+      });
+      const order = lifts.map((l, i) => i).sort((a, b) => (lifts[a] === sel) - (lifts[b] === sel));
+      const cand = [];
+      order.forEach((i) => {
+        const l = lifts[i], isSel = l === sel, pts = l.xy.map((p) => [sx(p[0]), sy(p[1])]);
+        if (pts.every((p) => p[0] < -40 || p[0] > W + 40) || pts.every((p) => p[1] < -40 || p[1] > H + 40)) return;
+        if (l.line) {
+          const d = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+          if (isSel) out.push(`<polyline points="${d}" fill="none" stroke="#fff" stroke-width="${l.w + 5}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`);
+          out.push(`<polyline points="${d}" fill="none" stroke="#0b1b2e" stroke-width="${(isSel ? l.w + 1.5 : l.w) + 3}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`);
+          out.push(`<polyline points="${d}" fill="none" stroke="${l.col}" stroke-width="${isSel ? l.w + 1.5 : l.w}" stroke-linecap="round" stroke-linejoin="round"/>`);
+          const a = pts[0], b = pts[pts.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          out.push(`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5" fill="#0f2238" stroke="${l.col}" stroke-width="2"/>`);
+          if (len > 24) { const p = pts[pts.length - 2], ang = Math.atan2(b[1] - p[1], b[0] - p[0]), c = Math.cos(ang), s = Math.sin(ang);
+            out.push(`<polygon points="${(b[0] + c * 6).toFixed(1)},${(b[1] + s * 6).toFixed(1)} ${(b[0] - c * 4 - s * 5).toFixed(1)},${(b[1] - s * 4 + c * 5).toFixed(1)} ${(b[0] - c * 4 + s * 5).toFixed(1)},${(b[1] - s * 4 - c * 5).toFixed(1)}" fill="${l.col}" stroke="#0f2238" stroke-width="1"/>`); }
+          cand.push({ l, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, len });
+        } else {
+          const p = pts[0];
+          out.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${isSel ? 9 : 6}" fill="none" stroke="#0b1b2e" stroke-width="6" opacity=".85"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${isSel ? 9 : 6}" fill="none" stroke="${isSel ? "#fff" : l.col}" stroke-width="3"/>`);
+          cand.push({ l, x: p[0], y: p[1], len: 0 });
+        }
+      });
+      // names: longest lines first, skipping any that would sit on top of one already placed
+      cand.sort((a, b) => (b.l === sel) - (a.l === sel) || b.len - a.len).forEach((c) => {
+        if (c.l !== sel && c.len < 70 && sc < 0.2) return;
+        if (c.x < 0 || c.x > W || c.y < 0 || c.y > H) return;
+        const w = c.l.name.length * 6.4 + 8, box = [c.x - w / 2, c.y - 16, c.x + w / 2, c.y - 2];
+        if (c.l !== sel && boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) return;
+        boxes.push(box);
+        labels.push(`<text x="${c.x.toFixed(1)}" y="${(c.y - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#0f2238" stroke-width="3" paint-order="stroke">${esc(c.l.name)}</text>`);
+      });
+      pcand.sort((a, b) => (b.p === sel) - (a.p === sel) || b.len - a.len).forEach((c) => {
+        if (c.p !== sel && (sc < 0.3 || c.len < 40)) return;
+        if (c.x < 0 || c.x > W || c.y < 0 || c.y > H) return;
+        const txt = c.p.short, w = txt.length * 6.4 + 8, box = [c.x - w / 2, c.y - 14, c.x + w / 2, c.y];
+        if (c.p !== sel && boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) return;
+        boxes.push(box);
+        labels.push(`<text x="${c.x.toFixed(1)}" y="${(c.y - 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" stroke="${PC[c.p.k] === "#14181d" ? "#14181d" : "#0f2238"}" stroke-width="3" paint-order="stroke">${esc(txt)}</text>`);
+      });
+      out.push(...labels);
+      villages.forEach((v) => {
+        const x = sx(v.xy[0]), y = sy(v.xy[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) return;
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff" stroke="#0f2238" stroke-width="2"/><text x="${(x + 9).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="13" font-weight="900" fill="#fff" stroke="#0f2238" stroke-width="3.5" paint-order="stroke">${esc(v.name)}</text>`);
+      });
+      const flag = (xy, icon, col) => { const x = sx(xy[0]), y = sy(xy[1]); out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-9 -16a14 14 0 1 1 18 0z" fill="${col}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><text x="${x.toFixed(1)}" y="${(y - 21).toFixed(1)}" text-anchor="middle" font-size="14">${icon}</text>`); };
+      if (meetAt) flag(toXY(meetAt.lat, meetAt.lon), "🤝", "#0f7a4d");
+      if (pin) flag(pin.xy, "📌", "#7a3ff2");
+      if (pos) {
+        const [px, py] = toXY(pos.lat, pos.lon), x = sx(px), y = sy(py), col = away ? "#2f7bff" : "#ff3b30";
+        const r = fixAcc * sc; if (!away && r > 10) out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(255,59,48,.12)" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-dasharray="6 5"/>`);
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="${col}" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${col}" stroke="#fff" stroke-width="3"/>`);
+        const tag = away ? area.centre.label : "You are here", tw = tag.length * 7.4 + 16;
+        const tx0 = x + 14 + tw > W - 6 ? x - 14 - tw : x + 14;
+        out.push(`<rect x="${tx0.toFixed(1)}" y="${(y - 34).toFixed(1)}" width="${tw.toFixed(0)}" height="22" rx="11" fill="${col}"/><text x="${(tx0 + 8).toFixed(1)}" y="${(y - 19).toFixed(1)}" font-size="12.5" font-weight="900" fill="#fff">${esc(tag)}</text>`);
+      }
+      const bar = niceStep(110 / sc), bw = bar * sc;
+      out.push(`<g transform="translate(12 ${H - 34})"><line x1="0" y1="0" x2="${bw.toFixed(1)}" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="${bw.toFixed(1)}" y1="-5" x2="${bw.toFixed(1)}" y2="5" stroke="#fff" stroke-width="2"/><text x="${(bw + 8).toFixed(1)}" y="4" font-size="12" font-weight="800" fill="#fff" stroke="#0f2238" stroke-width="3" paint-order="stroke">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text></g>`);
+      out.push(`<text x="14" y="24" font-size="13" font-weight="900" fill="#fff" stroke="#0f2238" stroke-width="3.5" paint-order="stroke">N ↑</text>`);
+      ui.innerHTML = out.join("");
+      drawTiles();
+    }
+
+    // ---------- terrain tiles (OpenTopoMap, Web Mercator). Each tile is placed by its corners, which is accurate enough over an area this size. ----------
+    const TILE = (z, x, y) => `https://${"abc"[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
+    const lonOf = (x, n) => x / n * 360 - 180, latOf = (y, n) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+    const tileCache = new Map(); let tileOk = 0, tileBad = 0, pruneT = 0;
+    function drawTiles() {
+      const on = terrain && tileBad < 6 + tileOk * 3;     // give up quietly when there's no signal
+      $("#attr").hidden = !on || !tileOk; tilesG.style.display = on ? "" : "none";
+      if (!on) { if (terrain && !tileOk) $("#attr").hidden = true; return; }
+      const latC = C.lat, rad = Math.PI / 180;
+      let z = Math.round(Math.log2(156543.03 * Math.cos(latC * rad) * sc) + 0.35); z = Math.max(8, Math.min(17, z));
+      const wx0 = (0 - tx) / sc, wx1 = (W - tx) / sc, wy0 = (0 - ty) / sc, wy1 = (H - ty) / sc;
+      const toLL = (x, y) => [C.lat - y / KY, C.lon + x / KX];                 // our metres -> lat/lon
+      const tileXY = (lat, lon, zz) => { const n = Math.pow(2, zz); return [(lon + 180) / 360 * n, (1 - Math.log(Math.tan(lat * rad) + 1 / Math.cos(lat * rad)) / Math.PI) / 2 * n]; };
+      let list;
+      for (;; z--) {
+        const [la0, lo0] = toLL(wx0, wy0), [la1, lo1] = toLL(wx1, wy1), a = tileXY(la0, lo0, z), b = tileXY(la1, lo1, z);
+        const x0 = Math.floor(Math.min(a[0], b[0])), x1 = Math.floor(Math.max(a[0], b[0])), y0 = Math.floor(Math.min(a[1], b[1])), y1 = Math.floor(Math.max(a[1], b[1]));
+        list = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) list.push([z, x, y]);
+        if (list.length <= 36 || z <= 8) break;
+      }
+      const want = new Set(list.map((t) => t.join("/")));
+      clearTimeout(pruneT);   // tiles from the old zoom stay underneath until the new ones have had time to load, so zooming doesn't flash blank
+      pruneT = setTimeout(() => tileCache.forEach((el, k) => { if (!want.has(k)) { el.remove(); tileCache.delete(k); } }), 900);
+      list.forEach(([zz, x, y]) => {
+        const n = Math.pow(2, zz), k = zz + "/" + x + "/" + y;
+        const [xa, ya] = toXY(latOf(y, n), lonOf(x, n)), [xb, yb] = toXY(latOf(y + 1, n), lonOf(x + 1, n));
+        let el = tileCache.get(k);
+        if (!el) {
+          el = document.createElementNS("http://www.w3.org/2000/svg", "image");
+          el.setAttribute("preserveAspectRatio", "none"); el.dataset.z = zz; el.setAttribute("href", TILE(zz, x, y));
+          el.addEventListener("load", () => { tileOk++; }); el.addEventListener("error", () => { tileBad++; el.remove(); tileCache.delete(k); });
+          tilesG.appendChild(el); tileCache.set(k, el);
+        }
+        const X = sx(xa), Y = sy(ya), Wd = sx(xb) - X, Hd = sy(yb) - Y;
+        el.setAttribute("x", (X - 0.4).toFixed(2)); el.setAttribute("y", (Y - 0.4).toFixed(2)); el.setAttribute("width", (Wd + 0.8).toFixed(2)); el.setAttribute("height", (Hd + 0.8).toFixed(2));
+      });
+    }
+    function niceStep(m) { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * p; }
+
+    // ---------- pan / zoom / tap ----------
+    const ptrs = new Map(); let drag = null, pinch = null, moved = 0;
+    view.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".lm-zoom")) return;
+      view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) { drag = { x: e.clientX, y: e.clientY, tx, ty }; moved = 0; view.classList.add("grabbing"); }
+      else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), sc }; drag = null; moved = 99; }
+    });
+    view.addEventListener("pointermove", (e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const r = view.getBoundingClientRect();
+      if (ptrs.size === 2 && pinch) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        setView(pinch.sc * d / pinch.d, (mx - tx) / sc, (my - ty) / sc, mx, my);
+      } else if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); tx = drag.tx + dx; ty = drag.ty + dy; redraw();
+      }
+    });
+    const up = (e) => {
+      const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) pinch = null;
+      if (ptrs.size === 0) {
+        view.classList.remove("grabbing");
+        if (was && drag && moved < 6 && e.type === "pointerup") { const r = view.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); }
+        drag = null;
+      }
+    };
+    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("wheel", (e) => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 1 / 1.25, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $("#zin").addEventListener("click", () => zoomAt(1.6, W / 2, H / 2));
+    $("#zout").addEventListener("click", () => zoomAt(1 / 1.6, W / 2, H / 2));
+    $("#tbtn").setAttribute("aria-pressed", String(terrain));
+    $("#tbtn").addEventListener("click", () => { terrain = !terrain; store.set("stans-terrain", terrain ? "1" : "0"); tileBad = 0; $("#tbtn").setAttribute("aria-pressed", String(terrain)); redraw(); });
+    addEventListener("resize", redraw);
+
+    function tap(x, y) {
+      let best = null, bd = 24;
+      lifts.forEach((l) => {
+        const pts = l.xy.map((p) => [sx(p[0]), sy(p[1])]);
+        const d = pts.length === 1 ? Math.hypot(x - pts[0][0], y - pts[0][1]) : Math.min(...pts.slice(1).map((p, i) => segDist(x, y, pts[i], p)));
+        if (d < bd) { bd = d; best = l; }
+      });
+      if (!best) {
+        let pb = null, pd = 16;
+        pistes.forEach((p) => {
+          if (!pisteVisible(p)) return;
+          const pts = p.xy.map((q) => [sx(q[0]), sy(q[1])]), d = Math.min(...pts.slice(1).map((q, i) => segDist(x, y, pts[i], q)));
+          if (d < pd) { pd = d; pb = p; }
+        });
+        best = pb;
+      }
+      // Nothing under the finger: close the open lift or piste, or else drop a pin to meet at (or move it). Tapping the pin itself takes it away.
+      const onPin = pin && Math.hypot(sx(pin.xy[0]) - x, sy(pin.xy[1]) - 14 - y) < 24;
+      if (!best && !sel && !onPin) dropPin(x, y); else select(onPin ? null : best);
+    }
+    function dropPin(x, y) {
+      const wx = (x - tx) / sc, wy = (y - ty) / sc, lat = C.lat - wy / KY, lon = C.lon + wx / KX;
+      if (meetAt && Math.hypot(sx(toXY(meetAt.lat, meetAt.lon)[0]) - x, sy(toXY(meetAt.lat, meetAt.lon)[1]) - 14 - y) < 24) { pin = Object.assign({}, meetAt, { xy: toXY(meetAt.lat, meetAt.lon), set: true }); }
+      else {
+        const v = villages.find((q) => Math.hypot(sx(q.xy[0]) - x, sy(q.xy[1]) - y) < 24);
+        if (v) pin = { name: v.name.replace(/ \(by bus\)$/, ""), lat: v.lat, lon: v.lon, xy: v.xy };
+        else {
+          const near = lifts.map((l) => [l.xy.length === 1 ? Math.hypot(wx - l.xy[0][0], wy - l.xy[0][1]) : Math.min(...l.xy.slice(1).map((p, i) => segDist(wx, wy, l.xy[i], p))), l.name]).sort((a, b) => a[0] - b[0])[0];
+          pin = { name: near && near[0] < 1500 ? "a spot near " + near[1] : "a spot on the map", lat, lon, xy: [wx, wy], spot: near };
+        }
+      }
+      redraw();
+      const card = $("#selCard");
+      card.innerHTML = `<h2>${pin.set ? "Meet at " + esc(pin.name) : esc(pin.name.charAt(0).toUpperCase() + pin.name.slice(1))}</h2>${pin.set ? `<p>${esc(Meet.whenText(meetAt, Meet.nowAt(area)).replace(/^t/, "T"))}</p>` : pin.spot && pin.spot[0] < 1500 ? `<p>${fmtDist(pin.spot[0])} from the ${esc(pin.spot[1])} lift</p>` : ""}
+        <button type="button" class="btn btn-sm" data-meet="${pin.set ? "go" : "pin"}" style="margin-top:8px">${pin.set ? "🧭 Show my way there" : "🤝 Meet here"}</button>`;
+      card.hidden = false;
+    }
+    $("#selCard").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-meet]"); if (!b) return;
+      if (b.dataset.meet === "go") location.href = "route.html" + Meet.hashOf(meetAt);
+      else if (b.dataset.meet === "pin" && pin) Meet.open(pin);
+      else if (sel) Meet.open(Meet.liftPlace(sel.raw));
+    });
+    $("#meetMe").addEventListener("click", () => {
+      if (!pos || away || mode !== "live" || !firstFix) { Stan.toast("I need your position first. Tap 📍 on the map"); return; }
+      const near = lifts.map((l) => [distTo(l), l.name]).sort((a, b) => a[0] - b[0])[0];
+      Meet.open({ name: near && near[0] < 1500 ? "a spot near " + near[1] : "a spot on the map", lat: pos.lat, lon: pos.lon, mine: true });
+    });
+    function select(l) {
+      sel = l; pin = null; redraw();
+      const card = $("#selCard");
+      if (!l) { card.hidden = true; return; }
+      if (l.isPiste) {
+        const e = l.e, ok = typeof e[0] === "number" && typeof e[1] === "number", top = ok ? Math.max(e[0], e[1]) : 0, bot = ok ? Math.min(e[0], e[1]) : 0;
+        const hts = ok ? `<p>⬆ ${top.toLocaleString("en-GB")} m → ⬇ ${bot.toLocaleString("en-GB")} m · ${top - bot} m drop</p>` : "";
+        let dist = ""; if (pos && !away) { const [px, py] = toXY(pos.lat, pos.lon); dist = `<p>${fmtDist(Math.min(...l.xy.slice(1).map((q, i) => segDist(px, py, l.xy[i], q))))} from you</p>`; }
+        const nm = l.raw.f && l.raw.n && l.raw.n !== "Piste " + l.raw.f ? " · " + esc(l.raw.n) : "";
+        card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800;color:${TC[l.k]}">${esc(PWORD[l.c] || PWORD[l.k])}${nm}</p>${hts}${dist}<p class="fine">Drawn from OpenStreetMap, so it can differ from the signs on the mountain.</p>`;
+        card.hidden = false; return;
+      }
+      const r = l.raw, fe = (r.from && r.from.e) ? ` (${r.from.e.toLocaleString("en-GB")} m)` : "", te = (r.to && r.to.e) ? ` (${r.to.e.toLocaleString("en-GB")} m)` : "";
+      const same = r.from && r.to && r.from.n && r.from.n === r.to.n;   // OpenStreetMap sometimes gives both ends the lift's own name
+      const route = (r.from && r.from.n) || (r.to && r.to.n) ? `<p>⬆ ${esc(same ? "Lower station" : (r.from && r.from.n) || "Lower station")}${fe} → ${esc(same ? "Upper station" : (r.to && r.to.n) || "Upper station")}${te}</p>` : "";
+      const climb = r.from && r.to && r.from.e && r.to.e && r.to.e > r.from.e ? ` · ${r.to.e - r.from.e} m climb` : "";
+      const dist = pos && !away ? `<p>${fmtDist(distTo(l))} from you</p>` : "";
+      card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;background:${l.col}"></i>${esc(l.label)}${(r.bits || []).length ? " · " + esc(r.bits.join(" · ")) : ""}${climb}</p>${route}${r.hours ? `<p>🕘 ${esc(r.hours)}</p>` : `<p class="fine">Opening times not listed.</p>`}${dist}<a class="btn btn-primary btn-sm" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=walking">🧭 Directions</a> <button type="button" class="btn btn-sm" data-meet="lift" style="margin-top:8px">🤝 Meet here</button>`;
+      card.hidden = false;
+    }
+
+    // ---------- nearest lifts ----------
+    function distTo(l) {
+      const [px, py] = toXY(pos.lat, pos.lon);
+      if (l.xy.length === 1) return Math.hypot(px - l.xy[0][0], py - l.xy[0][1]);
+      return Math.min(...l.xy.slice(1).map((p, i) => segDist(px, py, l.xy[i], p)));
+    }
+    function renderNear() {
+      const box = $("#near");
+      if (!pos) { box.innerHTML = `<span class="fine">Waiting for your position…</span>`; return; }
+      if (away) { box.innerHTML = `<span class="fine">You're away from ${esc(area.areaName || area.name)}, so nothing is near you. These are the lifts nearest ${esc(area.centre.label)}.</span>`; }
+      if (!lifts.length) { if (!away) box.innerHTML = `<span class="fine">No lift data loaded yet.</span>`; return; }
+      const list = lifts.map((l) => [distTo(l), l]).sort((a, b) => a[0] - b[0]).slice(0, 4);
+      box.innerHTML = (away ? box.innerHTML : "") + list.map(([d, l], i) => `<button type="button" data-i="${lifts.indexOf(l)}"><span class="sw" style="background:${l.col}"></span><span class="nm">${esc(l.name)}<span class="ty">${esc(l.label)}</span></span><span class="dd">${fmtDist(d)}</span></button>`).join("");
+    }
+    $("#near").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; const l = lifts[+b.dataset.i]; select(l); const m = l.line ? l.xy[Math.floor(l.xy.length / 2)] : l.xy[0]; centreOn(m[0], m[1], Math.max(sc, 0.25)); });
+
+    // ---------- your position ----------
+    const msg = $("#posMsg"), coord = $("#coord"), preset = $("#preset");
+    const PRESETS = [[area.centre.label, C.lat, C.lon]].concat(villages.filter((v) => v.name !== area.centre.label).map((v) => [v.name, v.lat, v.lon]));
+    PRESETS.forEach((p, i) => preset.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(p[0])}</option>`));
+    const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
+    let mode = "manual", watchId = null, firstFix = false;
+    function show(lat, lon, o = {}) {
+      const d = metres(lat, lon, C.lat, C.lon);
+      away = d > 40000; pos = away ? { lat: C.lat, lon: C.lon } : { lat, lon }; fixAcc = away ? 0 : (o.acc || 0);
+      if (!o.live || !coord.matches(":focus")) coord.value = lat.toFixed(5) + ", " + lon.toFixed(5);
+      if (away) say(`You're about ${fmtDist(d)} from ${area.centre.label}, which is off this map. Showing ${area.centre.label} instead.`);
+      else say(o.why || (o.live ? "Following your GPS." : ""));
+      const [x, y] = toXY(pos.lat, pos.lon);
+      if (!o.live || !firstFix) { if (away) fitAll(); else centreOn(x, y, Math.max(sc, 0.2)); if (o.live) firstFix = true; } else redraw();
+      renderNear(); if (sel) select(sel);
+    }
+    function startLive() {
+      if (!navigator.geolocation) { say("This phone can't share a GPS position. Type one above.", true); fallback(); return; }
+      mode = "live"; firstFix = false; $("#gpsBtn").setAttribute("aria-pressed", "true"); say("Finding you…");
+      if (watchId != null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition((p) => { if (mode === "live") show(p.coords.latitude, p.coords.longitude, { live: true, acc: p.coords.accuracy }); },
+        (err) => { stopLive(); say(err.code === 1 ? "Location is blocked for this site. Allow it in Chrome's site settings, or type a position." : "Couldn't get your position. Type one above.", true); fallback(); },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    }
+    function stopLive() { mode = "manual"; if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null; $("#gpsBtn").setAttribute("aria-pressed", "false"); }
+    function fallback() { if (!pos) { pos = { lat: C.lat, lon: C.lon }; away = true; fitAll(); renderNear(); } }
+    $("#gpsBtn").addEventListener("click", () => { if (mode === "live") { stopLive(); say("Stopped following GPS."); } else startLive(); });
+    $("#posForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const c = parseCoords(coord.value);
+      if (!c) { say("Type coordinates like 47.0046, 9.96295, or a Plus Code like X2MF+JQ.", true); return; }
+      stopLive(); show(c[0], c[1], { why: "Showing the position you typed." }); coord.blur();
+    });
+    coord.addEventListener("input", () => { if (mode === "live") { stopLive(); say("Paused GPS while you type. Tap 📍 on the map to follow it again."); } });
+    preset.addEventListener("change", () => { const p = PRESETS[+preset.value]; if (!p) return; stopLive(); show(p[1], p[2], { why: "Showing " + p[0] + "." }); preset.value = ""; });
+
+    // ---------- start ----------
+    fitAll();
+    fetch("lifts.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((j) => {
+      const a = j.areas && j.areas[area.id], items = (a && a.items) || [];
+      lifts = items.filter((l) => l.lat != null && l.lon != null).map(prep);
+      const lines = lifts.filter((l) => l.line).length;
+      $("#ringKey").hidden = lines === lifts.length;
+      if (!lifts.length) { $("#load").textContent = "No lift data saved for this resort yet. Run “Update lifts” in GitHub."; setTimeout(() => $("#load").remove(), 3500); }
+      else {
+        $("#load").remove();
+        if (!lines) say("Lift lines arrive after the next “Update lifts” run. Until then each lift is a ring at its middle.");
+        if (j.updated) $("#mapCredit").insertAdjacentHTML("beforeend", " Lift data saved " + new Date(j.updated).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ".");
+      }
+      if (pos && !away) redraw(); else fitAll(); renderNear();
+    }).catch(() => { $("#load").textContent = "Couldn't load the lift data. Showing villages only."; setTimeout(() => { const l = $("#load"); if (l) l.remove(); }, 3500); redraw(); });
+    function buildChips() {
+      const pf = $("#pf"), n = { g: 0, b: 0, r: 0, k: 0, i: 0 }; pistes.forEach((p) => n[p.k]++);
+      pf.innerHTML = `<b>Pistes:</b>` + ["g", "b", "r", "k", "i"].map((k) => `<button type="button" data-k="${k}" aria-pressed="${pStore.has(k)}" style="--pc:${k === "k" ? "var(--muted)" : PC[k]}"><i${k === "i" ? ' class="dash"' : ""}></i>${PNAME[k]} <small>${n[k]}</small></button>`).join("");
+      pf.hidden = false; hint();
+    }
+    function hint() {
+      const h2 = $("#pfHint"), any = [...pStore].some((k) => pistes.some((p) => p.k === k));
+      h2.hidden = !pistes.length || !any;
+      h2.textContent = sc < SHOW_ALL_SC ? (pos && !away ? "Zoom in for more piste numbers." : "Zoom in for piste numbers.") : "";
+      h2.hidden = h2.hidden || !h2.textContent;
+    }
+    $("#pf").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-k]"); if (!b) return;
+      const k = b.dataset.k; if (pStore.has(k)) pStore.delete(k); else pStore.add(k);
+      try { localStorage.setItem("stans-pistes2", [...pStore].join("")); } catch (_) {}
+      b.setAttribute("aria-pressed", String(pStore.has(k)));
+      if (sel && sel.isPiste && !pStore.has(sel.k)) { sel = null; $("#selCard").hidden = true; }
+      hint(); redraw();
+    });
+    fetch(`pistes-lines-${area.id}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((j) => {
+      pistes = (j.runs || []).map(prepPiste).filter(Boolean);
+      if (!pistes.length) throw new Error("none");
+      buildChips(); redraw();
+    }).catch(() => { const h2 = $("#pfHint"); h2.textContent = "Piste lines arrive after the next “Update pistes” run in GitHub."; h2.hidden = false; });
+    startLive();
+  })();
+  </script>
+</body>
+</html>

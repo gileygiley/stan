@@ -1,0 +1,120 @@
+# Drink
+Drink | Two small/large beers please
+Drink | A white wine please
+Drink | Prosecco please
+Drink | Three coke zeros please
+Drink | Sparkling water please
+Drink | Still water please
+Drink | A hot chocolate please
+Drink | A jug of tap water please
+Drink | Cheers!
+Drink | Five random shots please
+Drink | Vodka and orange please
+Drink | Another round please
+Drink | An Aperol spritz please
+Drink | A mulled wine please
+Drink | A glass of red wine please
+Drink | A non-alcoholic beer please
+Drink | A coffee please
+Drink | A cappuccino please
+
+# Food
+Food | The bill please
+Food | Can you split the bill please
+Food | What do you recommend?
+Food | I am hungry
+Food | It was delicious
+Food | No spicy food please
+Food | No cream please
+Food | The sauce on the side please
+Food | A plate of fries please 
+Food | Some mayonnaise/ketchup please
+Food | A bowl of plain pasta please
+Food | Margherita pizza please
+Food | Will our food be much longer?
+Food | Do you have a menu in English?
+Food | Is the kitchen still open?
+Food | What is the dish of the day?
+Food | I am vegetarian
+Food | I am allergic to nuts
+Food | Can I pay by card?
+
+# Booking
+Booking | A table for seven please
+Booking | I have a reservation for seven people
+Booking | Can we dry our gloves anywhere?
+Booking | Can we book a table for tonight?
+Booking | Do you have a table for seven?
+Booking | Can we sit outside?
+Booking | Where can we leave our skis?
+Booking | Could you call us a taxi please?
+
+# Skiing
+Skiing | Where is the ski lift?
+Skiing | Which run is this?
+Skiing | I need a medic
+Skiing | I am lost
+Skiing | Watch out!
+Skiing | Please join the queue
+Skiing | No pushing please
+Skiing | Get off my skis before I push you over
+Skiing | I have a contagious disease, you may want the next lift
+Skiing | Is this run open?
+Skiing | What is the easiest way down?
+Skiing | Can I have a piste map please?
+Skiing | How do I get back to <resort>?
+Skiing | When does the last lift close?
+Skiing | Is there fresh snow?
+Skiing | I have lost my ski pass
+Skiing | I would like a ski lesson please
+
+# Numbers
+Numbers | One, two, three
+Numbers | Four, five, six
+Numbers | Seven, eight, nine, ten
+Numbers | Twenty, Fifty, Hundred
+
+# Pleasantries
+Pleasantries | Hello
+Pleasantries | Good morning
+Pleasantries | Good evening
+Pleasantries | Thank you very much
+Pleasantries | Excuse me, please
+Pleasantries | My friend likes DJs
+Pleasantries | I was in Goldfinger
+Pleasantries | Is it going to snow soon? 
+Pleasantries | Happy New Year!
+Pleasantries | Where is the men's/women's toilet?
+Pleasantries | Goodbye
+Pleasantries | Good night
+Pleasantries | You're welcome
+Pleasantries | Sorry!
+Pleasantries | What a beautiful view!
+Pleasantries | The snow is amazing
+Pleasantries | I am cold
+Pleasantries | It is very windy
+Pleasantries | Where is the cash machine?
+Pleasantries | Where is the nearest supermarket?
+Pleasantries | Where is the bus stop?
+Pleasantries | What time does it open?
+
+# Gear
+Gear | My boots are too tight
+Gear | My boots are too loose
+Gear | Can you sharpen my skis please?
+Gear | Can you fix this?
+Gear | Can I leave my skis here?
+Gear | Where can I buy gloves or goggles?
+
+# Help
+Help | Please call an ambulance
+Help | Please call the ski patrol
+Help | There has been an accident
+Help | I have hurt my knee
+Help | Where is the nearest doctor?
+Help | Where is the nearest pharmacy?
+Help | I have lost my phone
+Help | I have lost my group
+Help | Do you speak English?
+Help | I don't understand
+Help | Could you speak more slowly please?

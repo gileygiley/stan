@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Piste map · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .mp-row { display: flex; gap: 8px; margin: 0 0 8px; }
+    .mp-row > * { min-width: 0; }
+    .mp-in { flex: 1; min-height: 48px; font: inherit; font-weight: 700; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card-solid, var(--card)); color: var(--text); }
+    .mp-in::placeholder { opacity: .55; font-weight: 600; }
+    .mp-sel { flex: 1; min-height: 48px; font: inherit; font-weight: 700; padding: 10px 8px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card-solid, var(--card)); color: var(--text); }
+    .mp-msg { font-weight: 700; min-height: 1.3em; margin: 0 0 8px; line-height: 1.35; }
+    .mp-msg.bad { color: var(--nick-err); }
+    .mp-view { position: relative; width: 100%; height: min(56vh, 500px); overflow: hidden; border-radius: 18px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: #1b2a3d; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+    .mp-view.grabbing { cursor: grabbing; }
+    .mp-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    .mp-stage img { display: block; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+    .mp-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; }
+    .mp-pin .dot { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #ff3b30; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.5); }
+    .mp-pin .pulse { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,59,48,.35); animation: mpPulse 1.8s ease-out infinite; }
+    .mp-pin .tag { position: absolute; left: 16px; top: -34px; white-space: nowrap; font-weight: 900; font-size: 13px; background: #ff3b30; color: #fff; padding: 3px 9px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+    @keyframes mpPulse { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .mp-pin .pulse { animation: none; opacity: .5; } }
+    .mp-acc { position: absolute; border-radius: 50%; border: 2px dashed rgba(255,255,255,.75); background: rgba(255,59,48,.12); pointer-events: none; transform: translate(-50%, -50%); }
+    .mp-cp { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; }
+    .mp-cp .d { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #ff2fd0; border: 2px solid #fff; }
+    .mp-cp .l { position: absolute; left: 10px; top: -9px; white-space: nowrap; font-weight: 800; font-size: 11px; background: rgba(0,0,0,.7); color: #fff; padding: 1px 6px; border-radius: 6px; }
+    .mp-cp.unused .d { background: #888; }
+    .mp-load { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; background: rgba(7,20,38,.6); }
+    .mp-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+    .mp-zoom button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(7,20,38,.82); color: #fff; font: inherit; font-size: 22px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; }
+    .mp-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .mp-bar .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+    .mp-zoom #gpsBtn[aria-pressed="true"] { background: var(--accent, #35d0ff); color: var(--accent-ink, #04202e); }
+    .mp-pin.alt .dot { background: #2f7bff; }
+    .mp-pin.alt .pulse { background: rgba(47,123,255,.35); }
+    .mp-pin.alt .tag { background: #2f7bff; }
+    .mp-bar .btn[aria-pressed="true"] { background: var(--accent, #35d0ff); color: var(--accent-ink, #04202e); }
+    .mp-info { font-size: .85rem; line-height: 1.45; }
+    .mp-info code { font-weight: 800; }
+    .mp-tbl { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 6px; }
+    .mp-tbl td, .mp-tbl th { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line, rgba(255,255,255,.15)); }
+  </style>
+</head>
+<body data-page="map">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Piste map</h1>
+      <div id="mapSub" class="muted" style="font-weight:700"><span data-region></span><span id="mapKind"></span></div>
+    </div>
+    <nav class="seg" style="margin-bottom:10px" aria-label="Map views">
+      <a href="livemap.html"><span>📍 Live map</span></a>
+      <a href="map.html" id="picPill" aria-current="page"><span>🖼️ Picture</span></a>
+    </nav>
+
+    <div id="linkMap" hidden>
+      <section class="card" style="margin-bottom:10px">
+        <p id="linkIntro" style="margin:0 0 4px;font-weight:700"></p>
+      </section>
+      <div id="linkList"></div>
+      <p class="fine" style="margin:10px 0 0">These open the resort's own website. To see where you are, use the Live map.</p>
+    </div>
+
+    <div id="gpsMap">
+    <div id="view" class="mp-view" aria-label="Piste map. Drag to move, pinch or use the buttons to zoom.">
+      <div id="stage" class="mp-stage"></div>
+      <div id="load" class="mp-load">Loading map…</div>
+      <div class="mp-zoom">
+        <button id="zin" type="button" aria-label="Zoom in">+</button>
+        <button id="zout" type="button" aria-label="Zoom out">−</button>
+        <button id="gpsBtn" type="button" aria-label="My location" title="My location" aria-pressed="false" hidden>📍</button>
+      </div>
+    </div>
+
+    <div id="posMsg" class="mp-msg" role="status" aria-live="polite" style="margin:8px 2px"></div>
+
+    <section class="card" aria-label="Set a test position" style="margin:0 0 10px">
+      <form id="posForm" autocomplete="off" novalidate>
+        <label for="coord" class="fine" style="font-weight:800;display:block;margin:0 0 6px">Your GPS position (latitude, longitude). Type over it to try another spot.</label>
+        <div class="mp-row">
+          <input id="coord" class="mp-in" type="text" inputmode="text" enterkeyhint="go" placeholder="44.9597, 6.8831" aria-describedby="posMsg" />
+          <button class="btn" type="submit" style="flex:0 0 auto">Show me</button>
+        </div>
+        <div class="mp-row">
+          <select id="preset" class="mp-sel" aria-label="Or pick a place"><option value="">Or pick a place…</option></select>
+        </div>
+      </form>
+    </section>
+
+    <button id="dbgBtn" class="btn btn-block btn-sm" type="button" aria-pressed="false">🔧 Show calibration points</button>
+
+    <section class="card mp-info" style="margin-top:14px" aria-label="About this map">
+      The printed map is an illustration, not a survey, so the red dot can be about <b id="errKm">1 km</b> out. The dashed circle shows that uncertainty. It will get more accurate once lift stations from <code>lifts.json</code> are used as extra reference points.
+      <div id="dbgBox" hidden></div>
+    </section>
+
+    </div>
+
+    <div id="moreLinks" hidden>
+      <p style="margin:14px 0 8px;font-weight:800">Official maps</p>
+      <div id="moreList"></div>
+    </div>
+
+    <p id="mapCredit" class="fine" style="margin:12px 0 4px">Piste map © Via Lattea (Vialattea SpA).</p>
+    <p class="fine copyright"><a href="about.html">© 2026 Marcus Giles</a></p>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script>
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    const PRESETS = [
+      ["Sestriere", 44.9597573, 6.8831028],
+      ["Pragelato", 44.9833, 6.9333],
+      ["Cesana Torinese", 44.9578, 6.7994],
+      ["Claviere", 44.9333, 6.75],
+      ["Montgenèvre", 44.9333, 6.7167],
+      ["Sauze d'Oulx", 45.0289, 6.8631]
+    ];
+
+    const area = (window.ResortData && ResortData.current && ResortData.current()) || null, cfg = (area && area.map) || null;
+    const linkCards = (links) => links.map((l) => `<a class="card link-card" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-bottom:10px;text-decoration:none;color:inherit"><b>🗺️ ${esc(l.title)} ↗</b><div class="fine" style="margin-top:2px">${esc(l.sub || "")}</div></a>`).join("");
+    if (cfg && cfg.data !== "map-points.json" && !/[?&]pic=1\b/.test(location.search)) { location.replace("livemap.html"); return; }
+    if (cfg && !cfg.data) $("#picPill span").textContent = "🗺️ Official";      // no picture in the app for this region: this page links to the resort's own maps
+    if (cfg && cfg.data !== "map-points.json") $("#picPill").href = "map.html?pic=1";   // without it, tapping Picture here would jump to the live map
+    if (!cfg || !cfg.data) {                        // resorts without a map we can line up with GPS: link to the official maps
+      $("#gpsMap").hidden = true; $("#linkMap").hidden = false;
+      $("#mapCredit").textContent = "Maps belong to the resort and open on its own website.";
+      const links = (cfg && cfg.links) || [];
+      $("#linkIntro").textContent = links.length ? `Official piste maps for ${area ? area.name : "this resort"}:` : "No piste map is set up for this resort yet.";
+      $("#linkList").innerHTML = linkCards(links);
+      return;
+    }
+    const view = $("#view"), stage = $("#stage"), msg = $("#posMsg"), coord = $("#coord"), preset = $("#preset");
+    PRESETS.forEach((p, i) => preset.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(p[0])}</option>`));
+
+    let M = null;                       // loaded points + image info
+    let T = null;                       // fitted transform
+    let pos = null;                     // { lat, lon }
+    let sc = 1, tx = 0, ty = 0, minSc = 0.2, maxSc = 1.6;
+    let pin = null, acc = null, showDbg = false, placing = false;
+
+    // ---------- geometry: GPS <-> map pixels (least-squares affine fit) ----------
+    const LAT0 = 44.9598, LON0 = 6.8831, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110574;
+    const toEN = (lat, lon) => [(lon - LON0) * KX, (lat - LAT0) * KY];
+    const fromEN = (e, n) => [LAT0 + n / KY, LON0 + e / KX];
+    function solve3(A, b) {             // 3x3 Gaussian elimination
+      const m = A.map((r, i) => [...r, b[i]]);
+      for (let c = 0; c < 3; c++) {
+        let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+        if (Math.abs(m[p][c]) < 1e-9) return null;
+        [m[c], m[p]] = [m[p], m[c]];
+        for (let r = 0; r < 3; r++) if (r !== c) { const f = m[r][c] / m[c][c]; for (let k = c; k < 4; k++) m[r][k] -= f * m[c][k]; }
+      }
+      return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
+    }
+    function fit(points) {
+      const use = points.filter((p) => p.fit !== false);
+      if (use.length < 3) return null;
+      const AtA = [[0,0,0],[0,0,0],[0,0,0]], Atx = [0,0,0], Aty = [0,0,0];
+      use.forEach((p) => { const [e, n] = toEN(p.lat, p.lon), r = [e, n, 1];
+        for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) AtA[i][j] += r[i] * r[j]; Atx[i] += r[i] * p.x; Aty[i] += r[i] * p.y; } });
+      const cx = solve3(AtA, Atx), cy = solve3(AtA, Aty);
+      if (!cx || !cy) return null;
+      const det = cx[0] * cy[1] - cx[1] * cy[0];
+      if (Math.abs(det) < 1e-12) return null;
+      const t = { cx, cy, det, res: [] };
+      // How far the plain straight-line formula misses each control point (then corrected for below)
+      use.forEach((p) => { const [x, y] = affine(t, p.lat, p.lon); t.res.push({ x: p.x, y: p.y, rx: p.x - x, ry: p.y - y, ax: x, ay: y }); });
+      return t;
+    }
+    const affine = (t, lat, lon) => { const [e, n] = toEN(lat, lon); return [t.cx[0] * e + t.cx[1] * n + t.cx[2], t.cy[0] * e + t.cy[1] * n + t.cy[2]]; };
+    // The printed map is an illustration that bends in places, so after the straight-line fit the leftover error at each
+    // control point is blended in by distance (inverse distance squared). Every control point therefore lands exactly on its place.
+    function correction(x, y) {
+      let sw = 0, sx = 0, sy = 0;
+      for (const r of T.res) {
+        const d2 = (x - r.ax) ** 2 + (y - r.ay) ** 2;
+        if (d2 < 1) return [r.rx, r.ry];
+        const w = 1 / d2; sw += w; sx += w * r.rx; sy += w * r.ry;
+      }
+      return [sx / sw, sy / sw];
+    }
+    const toPx = (lat, lon) => { const [x, y] = affine(T, lat, lon), [cx, cy] = correction(x, y); return [x + cx, y + cy]; };
+    const dENfromPx = (dx, dy) => [(dx * T.cy[1] - T.cx[1] * dy) / T.det, (T.cx[0] * dy - T.cy[0] * dx) / T.det];
+    const toLL = (x, y) => {                                         // inverse: start from the straight-line answer, then nudge until it matches
+      const [e0, n0] = dENfromPx(x - T.cx[2], y - T.cy[2]);
+      let e = e0, n = n0;
+      for (let k = 0; k < 8; k++) {
+        const [la, lo] = fromEN(e, n), [px, py] = toPx(la, lo), [de, dn] = dENfromPx(x - px, y - py);
+        e += de; n += dn; if (Math.abs(de) + Math.abs(dn) < 0.5) break;
+      }
+      return fromEN(e, n);
+    };
+    const mPerPx = () => 1 / Math.sqrt(Math.abs(T.det));  // average ground metres per map pixel
+
+    // ---------- pan / zoom ----------
+    function apply() {
+      stage.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+      stage.style.setProperty("--inv", String(1 / sc));
+      stage.querySelectorAll(".mp-pin,.mp-cp").forEach((el) => el.style.setProperty("--inv", String(1 / sc)));
+    }
+    function clamp() {
+      const vw = view.clientWidth, vh = view.clientHeight, w = M.image.w * sc, h = M.image.h * sc, pad = 80;
+      tx = w <= vw ? (vw - w) / 2 : Math.min(pad, Math.max(vw - w - pad, tx));
+      ty = h <= vh ? (vh - h) / 2 : Math.min(pad, Math.max(vh - h - pad, ty));
+    }
+    function setView(s, cx, cy, ax, ay) {   // zoom to s keeping image point (cx,cy) under screen point (ax,ay)
+      sc = Math.min(maxSc, Math.max(minSc, s));
+      tx = ax - cx * sc; ty = ay - cy * sc; clamp(); apply();
+    }
+    function fitWhole() {
+      minSc = Math.min(view.clientWidth / M.image.w, view.clientHeight / M.image.h);
+      maxSc = Math.max(1.6, minSc * 6);
+      setView(minSc, M.image.w / 2, M.image.h / 2, view.clientWidth / 2, view.clientHeight / 2);
+    }
+    function zoomAt(f, ax, ay) { const ix = (ax - tx) / sc, iy = (ay - ty) / sc; setView(sc * f, ix, iy, ax, ay); }
+    function centreOn(x, y, s) { setView(s || Math.max(sc, 0.55), x, y, view.clientWidth / 2, view.clientHeight / 2); }
+
+    const ptrs = new Map(); let drag = null, pinch = null, moved = 0;
+    view.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".mp-zoom")) return;
+      view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) { drag = { x: e.clientX, y: e.clientY, tx, ty }; moved = 0; view.classList.add("grabbing"); }
+      else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), sc }; drag = null; moved = 99; }
+    });
+    view.addEventListener("pointermove", (e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const r = view.getBoundingClientRect();
+      if (ptrs.size === 2 && pinch) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        const ix = (mx - tx) / sc, iy = (my - ty) / sc; setView(pinch.sc * d / pinch.d, ix, iy, mx, my);
+      } else if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy));
+        tx = drag.tx + dx; ty = drag.ty + dy; clamp(); apply();
+      }
+    });
+    const up = (e) => {
+      const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) pinch = null;
+      if (ptrs.size === 0) {
+        view.classList.remove("grabbing");
+        if (was && drag && moved < 6 && placing && e.type === "pointerup") {          // a tap in "tap to place" mode
+          const r = view.getBoundingClientRect();
+          const ix = (e.clientX - r.left - tx) / sc, iy = (e.clientY - r.top - ty) / sc;
+          const [la, lo] = toLL(ix, iy); stopLive(); mode = "manual"; $("#gpsBtn").setAttribute("aria-pressed", "false"); show(la, lo, { why: "Placed by tapping the map" });
+        }
+        drag = null;
+      }
+    };
+    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("wheel", (e) => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $("#zin").addEventListener("click", () => zoomAt(1.5, view.clientWidth / 2, view.clientHeight / 2));
+    $("#zout").addEventListener("click", () => zoomAt(1 / 1.5, view.clientWidth / 2, view.clientHeight / 2));
+    addEventListener("resize", () => { if (M) { const old = minSc; minSc = Math.min(view.clientWidth / M.image.w, view.clientHeight / M.image.h); if (sc <= old + 1e-6) fitWhole(); else { clamp(); apply(); } } });
+
+    // ---------- the "you are here" marker ----------
+    function parseCoords(t) {
+      const n = (t.replace(/[°]/g, " ").match(/-?\d+(?:[.,]\d+)?/g) || []).map((v) => parseFloat(v.replace(",", ".")));
+      if (n.length !== 2) return null;
+      let [a, b] = n;
+      if (Math.abs(a) > 90 && Math.abs(b) <= 90) [a, b] = [b, a];      // given as lon, lat
+      if (Math.abs(a) > 90 || Math.abs(b) > 180) return null;
+      return [a, b];
+    }
+    function say(t, bad) { msg.textContent = t; msg.classList.toggle("bad", !!bad); }
+    const onMap = (x, y) => x >= 0 && y >= 0 && x <= M.image.w && y <= (M.image.mapBottom || M.image.h);   // below mapBottom is the venue list, not mountain
+    const HOME = ["Sestriere centre", 44.9597573, 6.8831028];       // where we fall back to when you're not on the map
+    const metres = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * 110574, (lo1 - lo2) * KX);
+    const fmtDist = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : m < 100000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 1000).toLocaleString("en-GB") + " km";
+    let mode = "manual", watchId = null, firstFix = false, lastInside = null;
+    function drawPin(lat, lon, tag, alt, showRing) {
+      if (pin) pin.remove(); if (acc) acc.remove(); pin = acc = null;
+      if (!T) return;
+      const [x, y] = toPx(lat, lon);
+      if (showRing) {
+        const r = 1000 / mPerPx();                                     // about 1 km of uncertainty, in map pixels
+        acc = document.createElement("div"); acc.className = "mp-acc"; acc.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px`; stage.append(acc);
+      }
+      pin = document.createElement("div"); pin.className = "mp-pin" + (alt ? " alt" : ""); pin.style.cssText = `left:${x}px;top:${y}px`;
+      pin.innerHTML = '<span class="pulse"></span><span class="dot"></span><span class="tag">' + esc(tag) + '</span>';
+      stage.append(pin); apply();
+    }
+    // Show a position. On the map: a red "You are here". Off the map: say how far you are from Sestriere centre and show that instead.
+    function show(lat, lon, o) {
+      o = o || {};
+      pos = { lat, lon };
+      if (!(document.activeElement === coord)) coord.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      const [x, y] = toPx(lat, lon), inside = onMap(x, y), lead = o.why ? o.why + ". " : "";
+      if (inside) {
+        const near = PRESETS.map((p) => [p[0], metres(lat, lon, p[1], p[2])]).sort((p, q) => p[1] - q[1])[0];
+        say(`${lead}Nearest place: ${near[0]}, about ${fmtDist(near[1])} away.`);
+        drawPin(lat, lon, "You are here", false, true);
+      } else {
+        say(`${o.live ? "" : lead}You're about ${fmtDist(metres(lat, lon, HOME[1], HOME[2]))} from ${HOME[0]}, which is off the map. Showing ${HOME[0]} instead.`, true);
+        drawPin(HOME[1], HOME[2], HOME[0], true, false);
+      }
+      const [px, py] = inside ? [x, y] : toPx(HOME[1], HOME[2]);
+      if (o.recentre || lastInside !== inside) centreOn(px, py, Math.max(sc, 0.6));
+      lastInside = inside;
+    }
+    function stopLive() { if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null; }
+    function startLive() {
+      stopLive(); mode = "live"; firstFix = false; $("#gpsBtn").setAttribute("aria-pressed", "true");
+      if (!navigator.geolocation) { fallback("This browser can't share its location."); return; }
+      say("Finding you…");
+      watchId = navigator.geolocation.watchPosition(
+        (p) => { const first = !firstFix; firstFix = true; show(p.coords.latitude, p.coords.longitude, { live: true, why: "Following your location" + (p.coords.accuracy ? ` (±${Math.round(p.coords.accuracy)} m)` : ""), recentre: first }); },
+        (er) => {
+          if (er.code === 1) { stopLive(); fallback("Location is blocked for this site"); }
+          else if (!firstFix) fallback("Couldn't get a location fix yet");
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    }
+    function fallback(why) {
+      drawPin(HOME[1], HOME[2], HOME[0], true, false);
+      say(`${why}, so showing ${HOME[0]}. Type coordinates to try another spot, or tap 📍 on the map to try again.`, true);
+      const [x, y] = toPx(HOME[1], HOME[2]); centreOn(x, y, Math.max(sc, 0.6)); lastInside = null;
+      if (watchId == null) { mode = "manual"; $("#gpsBtn").setAttribute("aria-pressed", "false"); }
+    }
+    function manual(lat, lon, why) { stopLive(); mode = "manual"; $("#gpsBtn").setAttribute("aria-pressed", "false"); show(lat, lon, { why, recentre: true }); }
+    document.addEventListener("visibilitychange", () => { if (!M) return; if (document.hidden) stopLive(); else if (mode === "live") startLive(); });   // don't drain the battery in your pocket
+    coord.addEventListener("input", () => { if (mode === "live") { stopLive(); mode = "manual"; $("#gpsBtn").setAttribute("aria-pressed", "false"); say("Live location paused while you type. Press Show me, or tap 📍 on the map to follow you again."); } });
+    $("#posForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const c = parseCoords(coord.value);
+      if (!c) { say("I couldn't read that. Type two numbers like 44.9597, 6.8831 (latitude, then longitude).", true); coord.focus(); return; }
+      if (!T) { say("The map isn't ready yet.", true); return; }
+      coord.blur(); manual(c[0], c[1], "Position set");
+    });
+    preset.addEventListener("change", () => { const p = PRESETS[+preset.value]; if (p && T) manual(p[1], p[2], p[0]); preset.value = ""; });
+    $("#gpsBtn").addEventListener("click", () => { if (T) startLive(); });
+    $("#dbgBtn").addEventListener("click", (e) => { showDbg = !showDbg; e.currentTarget.setAttribute("aria-pressed", String(showDbg)); e.currentTarget.textContent = showDbg ? "🔧 Hide calibration points" : "🔧 Show calibration points"; drawDbg(); });
+
+    // ---------- calibration overlay ----------
+    function drawDbg() {
+      stage.querySelectorAll(".mp-cp").forEach((n) => n.remove());
+      const box = $("#dbgBox"); box.hidden = !showDbg;
+      if (!showDbg || !M || !T) return;
+      let rows = "";
+      M.points.forEach((p) => {
+        const [px, py] = toPx(p.lat, p.lon), [ax, ay] = affine(T, p.lat, p.lon), err = Math.hypot(px - p.x, py - p.y) * mPerPx() / 1000, raw = Math.hypot(ax - p.x, ay - p.y) * mPerPx() / 1000;
+        const el = document.createElement("div"); el.className = "mp-cp" + (p.fit === false ? " unused" : ""); el.style.cssText = `left:${p.x}px;top:${p.y}px`;
+        el.innerHTML = `<span class="d"></span><span class="l">${esc(p.name)}</span>`; stage.append(el);
+        rows += `<tr><td>${esc(p.name)}</td><td>${p.fit === false ? "not used" : "used"}</td><td>${raw.toFixed(2)} km</td><td>${err.toFixed(2)} km</td></tr>`;
+      });
+      box.innerHTML = `<table class="mp-tbl"><tr><th>Point</th><th>In fit?</th><th>Straight-line miss</th><th>After bend fix</th></tr>${rows}</table><div class="fine" style="margin-top:6px">Pink dots are where each place was picked on the picture. “Straight-line miss” is how far a plain formula puts it from there; the bend fix then pulls it back. Scale ≈ ${Math.round(mPerPx())} m per pixel.</div>`;
+      apply();
+    }
+
+    // ---------- start ----------
+    fetch(cfg.data, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((j) => {
+      M = j; M.points = M.points || [];
+      const viewOnly = M.points.filter((p) => p.fit !== false).length < 3;      // too few reference points to line the picture up with GPS
+      if (!viewOnly) {
+        $("#gpsBtn").hidden = false;
+        T = fit(M.points);
+        if (!T) throw new Error("Not enough calibration points");
+        const errs = T.res.map((r) => Math.hypot(r.rx, r.ry) * mPerPx() / 1000);
+        $("#errKm").textContent = "about " + Math.max(1, Math.round(Math.max(...errs) * 10) / 10) + " km";
+      } else {
+        $("#posForm").closest("section").hidden = true; $("#dbgBtn").hidden = true; msg.hidden = true;
+        $("#mapKind").textContent = /small|preview/i.test(M.note || "") ? " · preview picture" : "";
+        document.querySelector(".mp-info").innerHTML = `<b>${/small|preview/i.test(M.note || "") ? "Preview picture." : "Piste map."}</b> ${esc(M.note || "This map doesn't show your position.")}`;
+        if (cfg.links && cfg.links.length) { $("#moreLinks").hidden = false; $("#moreList").innerHTML = linkCards(cfg.links); }
+      }
+      stage.style.width = M.image.w + "px"; stage.style.height = M.image.h + "px";
+      const img = new Image(); img.alt = (area.areaName || area.name) + " piste map"; img.decoding = "async";
+      img.onload = () => {
+        if (img.naturalWidth) { M.image.w = img.naturalWidth; M.image.h = img.naturalHeight; }   // use the real size, so a better picture can simply replace this one
+        img.width = M.image.w; img.height = M.image.h; stage.style.width = M.image.w + "px"; stage.style.height = M.image.h + "px";
+        if (M.credit) $("#mapCredit").textContent = M.credit;
+        $("#load").remove(); fitWhole(); if (!viewOnly) startLive();
+      };
+      img.onerror = () => { $("#load").textContent = "Couldn't load the map image. Check your connection and reload."; };
+      img.src = M.image.file; stage.append(img);
+    }).catch((e) => { $("#load").textContent = "Couldn't set up the map: " + e.message; });
+  })();
+  </script>
+</body>
+</html>

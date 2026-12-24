@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Lifts</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="lifts">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Lifts</h1>
+      <div id="sub" class="muted" style="font-weight:700">Nearest first · <span data-region></span></div>
+    </div>
+
+    <section class="card">
+      <div id="where" class="muted" style="font-weight:700;margin-bottom:10px" aria-live="polite">Tap the button to use your location.</div>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="locBtn" class="btn" type="button" style="flex:1">📍 My location</button>
+        <button id="centreBtn" class="btn" type="button">🏨 Resort centre</button>
+      </div>
+      <p id="note" class="fine" style="margin:10px 0 0"></p>
+    </section>
+
+    <section class="card" id="liveCard">
+      <b>Live open / closed status</b>
+      <p class="fine" style="margin:6px 0 10px">Times below are the resort's published ones, where I have them. They can change with the weather. The resort's own page shows which lifts are running right now.</p>
+      <a id="liveLink" class="btn btn-primary btn-block" href="#" target="_blank" rel="noopener noreferrer">Official lift status ↗</a>
+    </section>
+
+    <div class="seg" id="filters" role="group" aria-label="Lift type" style="margin:4px 0 12px"></div>
+    <div id="results"></div>
+
+    <p class="fine" style="margin-top:6px">Lifts come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Distances are in a straight line from the middle of each lift.</p>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="meet.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="hours.js"></script>
+  <script src="route-checks.js"></script>
+  <script src="lifts.js"></script>
+</body>
+</html>

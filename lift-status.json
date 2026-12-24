@@ -1,0 +1,519 @@
+{
+ "updated": "2026-12-24T08:58:01.044Z",
+ "areas": {
+  "lech": {
+   "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
+   "date": "2026-12-24",
+   "lifts": [
+    {
+     "n": "Albonabahn I",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:00"
+    },
+    {
+     "n": "Albonabahn II",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:00"
+    },
+    {
+     "n": "Albonagratbahn",
+     "s": "open",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
+     "n": "Angerlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "12:45"
+    },
+    {
+     "n": "Fangbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:30"
+    },
+    {
+     "n": "Galzigbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Gampbergbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Gampenbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Kindlisfeldlift",
+     "s": "open",
+     "o": "08:35",
+     "c": "16:40"
+    },
+    {
+     "n": "Maassbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Maienseelift I + II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Maienseelift II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Mattunbahn",
+     "s": "open",
+     "o": "08:50",
+     "c": "16:15"
+    },
+    {
+     "n": "Muldenlift",
+     "s": "open",
+     "o": "08:35",
+     "c": "16:35"
+    },
+    {
+     "n": "Nassereinbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Nassereinlift",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:30"
+    },
+    {
+     "n": "Rauzlift",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
+     "n": "Rendlbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Salzbödenlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Übungslift Gampen I",
+     "s": "open",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
+     "n": "Übungslift Gampen II",
+     "s": "open",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
+     "n": "Übungslift St. Christoph",
+     "s": "open",
+     "o": "09:30",
+     "c": "12:00"
+    },
+    {
+     "n": "Walchlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "12:00"
+    },
+    {
+     "n": "Arlenmähderbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Kapallbahn",
+     "s": "closed",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
+     "n": "Nasserein-Kinderpark (Übungslift)",
+     "s": "closed",
+     "o": "09:00",
+     "c": "12:00"
+    },
+    {
+     "n": "Osthangbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Riffelbahn I",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Riffelbahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Schindlergratbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Schöngrabenlift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "St. Christophbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Tanzbödenbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Valfagehrbahn",
+     "s": "closed",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
+     "n": "Vallugabahn I",
+     "s": "closed",
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Zammermoosbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Babylift Zürs",
+     "s": "open",
+     "o": "09:00",
+     "c": "12:00"
+    },
+    {
+     "n": "Balmengratlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Bergbahn Lech-Oberlech",
+     "s": "open",
+     "o": "07:00",
+     "c": "01:00"
+    },
+    {
+     "n": "Flexenbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:05"
+    },
+    {
+     "n": "Hasensprungbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Hexenbodenbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:00"
+    },
+    {
+     "n": "Hinterwieslift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Kriegerhornbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Madlochbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Muggengratbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Petersbodenbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:30"
+    },
+    {
+     "n": "Rotschrofenbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Rüfikopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
+     "n": "Rüfikopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
+     "n": "Schlegelkopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Schlegelkopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Schlosskopfbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:30"
+    },
+    {
+     "n": "Schüttbodenlift",
+     "s": "open",
+     "o": "09:15",
+     "c": "16:05"
+    },
+    {
+     "n": "Seekopfbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Steinmähderbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "15:45"
+    },
+    {
+     "n": "Superbabylift",
+     "s": "open",
+     "o": "09:00",
+     "c": "12:45"
+    },
+    {
+     "n": "Trittalpbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Trittkopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Trittkopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Übungshangbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Übungslift Flühen",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Übungslift Oberlech",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:45"
+    },
+    {
+     "n": "Weibermahdbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Zugerbergbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Zürserseebahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Auenfeldjet",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Schafalplift",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:05"
+    },
+    {
+     "n": "Dorfbahn Warth",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Hochalpbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Jägeralp-Express",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Karhornbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Kitzeliftle (Übungslift)",
+     "s": "open"
+    },
+    {
+     "n": "Körbliftle",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Kuchlbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Salober-Jet",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Ski-Schaukel-Falken (Körbersee)",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Ski-Schaukel-Falken (Spielboden)",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Sonnen-Jet",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Sonnencruiser",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Steffisalp-Express",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Wannenkopfbahn (Übungslift)",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Wartherhorn-Express",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    }
+   ]
+  }
+ }
+}

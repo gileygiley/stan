@@ -1,0 +1,12 @@
+{
+  "note": "Hand-picked Sestriere après-ski and night venues, from resort guides (Mons Guide, Snowcarbon, Voloscontato). 'match' = words that identify the venue in OpenStreetMap; 'q' = what to search for if OpenStreetMap does not have it; lat/lon only where known (the 'Update places' job never changes this file and skips venues that have them); 'geoSource' and 'geoConfidence' say where a position came from, checked Dec 2026.",
+  "venues": [
+    { "name": "I.GLOO Sky Bar", "match": ["i.gloo", "igloo", "i-gloo"], "q": "I.Gloo Piazzale Kandahar Sestriere", "lat": 44.9567, "lon": 6.88144, "geoSource": "Map embed on igloo-sky-bar-and-food.wheree.com; address Piazzale Kandahar 3 agrees with sestriere.it", "geoConfidence": "medium", "note": "Sky bar facing the slopes, DJ sets, open from 3pm. Igloo dinners out on the snow (book ahead)." },
+    { "name": "Hotel du Col bar", "match": ["hotel du col"], "lat": 44.9597573, "lon": 6.8831028, "note": "Hotel bar. After-ski starts here, at the foot of the piste." },
+    { "name": "GFC Gargote Fashion Café", "match": ["gfc", "gargote"], "q": "Gargote Fashion Cafe Via Sauze di Cesana Sestriere", "lat": 44.95375, "lon": 6.87766, "geoSource": "OpenStreetMap way/217625723 (Gargote Fashion Cafè)", "geoConfidence": "high", "note": "At the foot of the slopes, on Via Sauze di Cesana." },
+    { "name": "Pinky", "match": ["pinky"], "q": "Pinky bar Piazzale Fraiteve Sestriere", "lat": 44.95801, "lon": 6.8792, "geoSource": "OpenStreetMap node/2412410240", "geoConfidence": "high", "note": "Central, on Piazzale Fraitève. Lively after-ski." },
+    { "name": "Black Pepper", "match": ["black pepper"], "lat": 44.95881, "lon": 6.87744, "geoSource": "Plus code XV5G+GX Sestriere from Marcus, 23 Dec 2026", "geoConfidence": "high", "note": "In town, close to Spotti." },
+    { "name": "Spotti", "match": ["spotti"], "q": "Spotti Via Monterotta Sestriere", "lat": 44.95868, "lon": 6.87773, "geoSource": "OpenStreetMap node/9572969618", "geoConfidence": "high", "note": "Gin bar on Via Monterotta." },
+    { "name": "Tabata", "match": ["tabata"], "q": "Tabata discoteca Via Europa Sestriere", "lat": 44.95874, "lon": 6.87683, "geoSource": "OpenStreetMap node/9727730434", "geoConfidence": "high", "note": "Local nightclub, liveliest at weekends." }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "View-only map: the picture is an illustration with no verified reference points, so no GPS dot. For a live position use the Live map and Route pages, which are drawn from OpenStreetMap coordinates.",
+  "image": {
+    "file": "piste-map-sierranevada.jpg",
+    "w": 2600,
+    "h": 1883
+  },
+  "note": "This is the official Sierra Nevada piste map (plan de pistas, updated 1 December 2026), cropped to the map itself. It doesn't show your position. For live lift and piste status use the official links below.",
+  "points": [],
+  "credit": "Piste map © Cetursa Sierra Nevada, S.A. (illustration signed Novat)."
+}

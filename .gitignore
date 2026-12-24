@@ -1,0 +1,4 @@
+# The readable plan must never be committed. Only itinerary.enc.json goes in the repo.
+itinerary.json
+itinerary.txt
+plan.json

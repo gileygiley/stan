@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="home">
+  <main class="app">
+    <section class="hero map-top">
+      <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1 class="sr-only">Ski with Stan</h1>
+      <div class="sub" id="heroSub"> </div>
+    </section>
+
+    <section class="say" aria-label="Stan says">
+      <img id="stanPic" class="stan-pic" src="stan.svg" alt="Stan, in green ski goggles. Tap me!" width="84" height="84" />
+      <div class="say-col">
+        <div id="stanBubble" class="bubble" role="button" tabindex="0" aria-live="polite">Welcome to Ski with Stan.</div>
+        <button id="nyAgain" class="btn btn-sm btn-block" type="button" style="margin-top:8px" hidden>🎆 Play again</button>
+        <div id="bubbleStatus" class="bubble-status hidden"></div>
+      </div>
+    </section>
+
+    <section id="alertBox" class="alerts hidden" role="alert" aria-live="polite"></section>
+
+    <a class="qlink" id="avyCard" href="#" target="_blank" rel="noopener noreferrer" aria-label="Avalanche information (opens the official page)">
+      <section class="card avy" id="avyBox">
+        <div class="card-title"><h2>Avalanche bulletin</h2><span class="muted">↗</span></div>
+        <div id="avyBody"><div class="skel" style="height:48px"></div></div>
+      </section>
+    </a>
+
+    <section class="card" id="kitCard">
+      <div class="card-title"><h2>Stan's recommendations</h2><span id="kitDay" class="badge"></span></div>
+      <div id="kitBody"><div class="skel" style="height:64px"></div></div>
+    </section>
+
+    <section class="sos-row">
+      <button id="shareLoc" class="btn" type="button">📍 Share location</button>
+      <a id="skiAppLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">⛷️ Resort app</a>
+    </section>
+    <p id="shareNote" class="fine hidden" style="margin:8px 0 0"></p>
+
+    <section id="installBar" class="card install hidden">
+      <div class="card-title"><h2>Add to home screen</h2><button id="installNo" class="icon-btn" type="button" aria-label="Dismiss">✕</button></div>
+      <p id="installText" class="muted" style="margin:0 0 10px;font-weight:700">Install Ski with Stan so it opens like an app and works with no signal.</p>
+      <button id="installGo" class="btn btn-block" type="button">⬇️ Install</button>
+    </section>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="newyear.js"></script>
+  <script src="snow-data.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const area = Stan.area;
+
+      // ----- Stan's quotes -----
+      const DEFAULT_LINES = [
+        `Welcome to Ski with Stan in ${area.name}.`,
+        "Check the Snow tab for conditions and new snowfall.",
+        "Practise some local lingo in the Lingo tab before lunch.",
+        "Tap me anytime for another Stan line."
+      ];
+      const bubble = $("#stanBubble");
+      let lines = DEFAULT_LINES, current = -1, taps = 0, timer = null;
+      // With a nickname, Stan's first line is a hello with a tip from the forecast. Jokes start after 15 seconds or a tap.
+      let greeting = false, lastD = null, lastLive = false, lastNote = "";
+      const greet = () => {
+        const nick = Stan.nickShown(), day = new Date(), ny = day.getMonth() === 0 && day.getDate() === 1; if (!nick && !ny) return false;
+        const h = day.getHours(), hello = ny ? `Happy New Year${nick ? ", " + nick : ""}!` : `${h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 && h < 22 ? "Good evening" : "Hello"}, ${nick}!`;
+        const label = lastD && lastD.kit && lastD.kit.label;
+        const tip = label === "Tomorrow" ? "My tips for tomorrow are below." : label === "Today" && lastLive && h >= 6 ? SnowData.vibe(lastD) : "Ready to ski?";
+        greeting = true; current = -1; bubble.textContent = hello + " " + tip;
+        return true;
+      };
+      const showQuote = () => {
+        greeting = false;
+        let n;
+        do { n = Math.floor(Math.random() * lines.length); } while (lines.length > 1 && n === current);
+        current = n;
+        bubble.textContent = lines[n];
+      };
+      const startTimer = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) showQuote(); }, 15000); };
+      const poke = (e) => {
+        showQuote(); startTimer(); Stan.buzz(15); Stan.wiggle($("#stanPic"));
+        if (++taps % 6 === 0) { const r = (e && e.target.getBoundingClientRect) ? e.target.getBoundingClientRect() : null; Stan.confetti(r ? r.left + r.width / 2 : undefined, r ? r.top : undefined, 50); }
+      };
+      $("#stanPic").addEventListener("click", poke);
+      bubble.addEventListener("click", poke);
+      bubble.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(e); } });
+      Stan.fetchText("stan_text.txt").then((txt) => {
+        const parsed = txt.trim().startsWith("<") ? [] : txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+        if (parsed.length) lines = parsed; else throw 0;
+      }).catch(() => { const s = $("#bubbleStatus"); s.textContent = "Offline mode — using built-in Stan quotes"; s.classList.remove("hidden"); })
+        .finally(() => { if (!greeting) showQuote(); startTimer(); });
+      greet();
+      addEventListener("stans-newyear", () => { if (greet()) startTimer(); });      // the app was still open from yesterday
+      addEventListener("stans-nick", () => { if (greet()) startTimer(); if (lastD) renderKit(lastD); });
+
+      // ----- Store links per platform -----
+      // ----- Header and ski-app buttons for the chosen resort -----
+      $("#heroSub").innerHTML = `<span class="hero-name">${Stan.flag(area, true)}${Stan.regionTag()}${area.tag ? `<span class="nowrap">${esc(area.tag)}</span>` : ""}</span>${area.nickname ? `<span class="hero-places">${esc(area.nickname)}</span>` : ""}`;
+      const ski = $("#skiAppLink");
+      ski.href = ResortData.appLink(area, navigator.userAgent || "");
+      ski.textContent = "⛷️ Resort app";
+      ski.setAttribute("aria-label", area.app.name + " (resort app)");
+      // ----- Avalanche danger (saved by the "Update avalanche" job) -----
+      const AV = area.avalanche || {};
+      if (AV.bulletin) $("#avyCard").href = AV.bulletin; else $("#avyCard").hidden = true;
+      const AVY = { 1: ["Low", "#7bd35a", "#10300a"], 2: ["Moderate", "#ffe14d", "#3a3000"], 3: ["Considerable", "#ff9a1f", "#3a1d00"], 4: ["High", "#ff4a3d", "#fff"], 5: ["Very high", "#c0132a", "#fff"] };
+      const fmtM = (v) => (typeof v === "number" ? v.toLocaleString("en-GB") + " m" : v === "treeline" ? "the treeline" : String(v));
+      const avyWhere = (r) => (r.lower != null && r.upper != null ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : r.lower != null ? `above ${fmtM(r.lower)}` : r.upper != null ? `below ${fmtM(r.upper)}` : "");
+      const dd = (iso) => { const d = new Date(iso); return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+      const avyNote = (t) => { $("#avyBody").innerHTML = `<div class="muted" style="font-weight:700">${esc(t)}</div>`; };
+      (async () => {
+        if (!AV.bulletin) return;
+        if (!AV.regions || !AV.regions.length) { avyNote(AV.note || "No rating here yet. Tap to read the official bulletin before you go out."); return; }
+        let e = null;
+        try { e = ((await (await fetch("avalanche.json", { cache: "no-cache" })).json()).areas || {})[area.id]; } catch (_) {}
+        const now = Date.now();
+        if (!e || !(Date.parse(e.to) + 6 * 3600e3 >= now) || !(Date.parse(e.from) - 24 * 3600e3 <= now)) { avyNote("Rating not available right now. Tap to read the official bulletin before you go out."); return; }
+        const lvl = Math.max(1, Math.min(5, e.max)), [name, bg, fg] = AVY[lvl];
+        $("#avyBox").className = "card avy avy-" + lvl;
+        const rows = e.ratings.slice().sort((a, b) => (a.lower ?? -1) - (b.lower ?? -1)).map((r) => {
+          const [n2, bg2, fg2] = AVY[r.level] || ["?", "#888", "#fff"], w = avyWhere(r);
+          return `<span class="avy-chip" style="background:${bg2};color:${fg2}">${r.level} ${esc(n2)}${w ? " · " + esc(w) : ""}</span>`;
+        }).join("");
+        $("#avyBody").innerHTML = `<div class="avy-top"><div class="avy-score${lvl >= 4 ? " avy-flash" : ""}" style="background:${bg};color:${fg}"><b>${lvl}/5</b></div>
+          <div style="min-width:0"><div class="avy-name${lvl >= 4 ? " avy-flash" : ""}">${esc(name)} danger</div><div>${rows}</div></div></div>
+          <div class="fine" style="margin-top:8px">${esc(e.region)} · valid until ${esc(dd(e.to))} · ${esc(e.source)}.${e.missing && e.missing.length ? ` No rating found for ${esc(e.missing.join(", "))}, where it may be higher.` : ""} A guide only: tap to read the full bulletin.</div>`;
+      })();
+
+      // ----- Forecast for the region's first village: alerts, Stan's tips, falling snow -----
+      const MAIN = area.villages[0].id;
+      // ---- Weather alerts banner ----
+      const renderAlerts = (d) => {
+        const box = $("#alertBox"), list = d && d.alerts || [];
+        box.classList.toggle("hidden", !list.length);
+        box.innerHTML = list.map((a) => `<div class="alert ${a.level}"><span aria-hidden="true">${a.icon}</span><span>${esc(a.text)}</span></div>`).join("");
+      };
+
+      // ---- Share my location ----
+      $("#shareLoc").addEventListener("click", () => {
+        const note = $("#shareNote"), say = (t) => { note.textContent = t; note.classList.remove("hidden"); };
+        if (!navigator.geolocation) { say("This phone can't share its location from the browser."); return; }
+        say("Finding you…");
+        navigator.geolocation.getCurrentPosition(async (p) => {
+          const lat = p.coords.latitude.toFixed(5), lon = p.coords.longitude.toFixed(5), acc = Math.round(p.coords.accuracy || 0);
+          const url = `https://maps.google.com/?q=${lat},${lon}`;
+          const text = `I'm here (${lat}, ${lon}${acc ? `, within about ${acc} m` : ""}): ${url}`;
+          try {
+            if (navigator.share) { await navigator.share({ title: "My location", text }); note.classList.add("hidden"); return; }
+          } catch (e) { if (e && e.name === "AbortError") { note.classList.add("hidden"); return; } }
+          try { await navigator.clipboard.writeText(text); say("Copied. Paste it into a message to your group."); }
+          catch (_) { say(text); }
+        }, (e) => say(e && e.code === 1 ? "Location is blocked for this site. Allow it in the browser's site settings." : "Couldn't get a location fix. Try again outdoors."),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+      });
+
+      // ---- Install prompt ----
+      (() => {
+        const bar = $("#installBar"), isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+        let dismissed = false; try { dismissed = !!localStorage.getItem("stans-install-dismissed"); } catch (_) {}
+        if (standalone || dismissed) return;
+        const show = () => {
+          if (isIos) { $("#installText").textContent = "To install, tap the Share button in Safari, then Add to Home Screen. It will then work with no signal."; $("#installGo").classList.add("hidden"); }
+          bar.classList.remove("hidden");
+        };
+        if (isIos) show();
+        else if (window.__installEvt) show();
+        addEventListener("stans-installable", show);
+        addEventListener("appinstalled", () => bar.classList.add("hidden"));
+        $("#installGo").addEventListener("click", async () => {
+          const e = window.__installEvt; if (!e) return;
+          e.prompt(); try { await e.userChoice; } catch (_) {}
+          window.__installEvt = null; bar.classList.add("hidden");
+        });
+        $("#installNo").addEventListener("click", () => { bar.classList.add("hidden"); try { localStorage.setItem("stans-install-dismissed", "1"); } catch (_) {} });
+      })();
+
+      // Stan's day plan (bag, lunch, where to ski), then every extra tip for this forecast. All shown at once: nothing here is behind a button
+      const tipsHtml = (d) => {
+        const x = d.extra; if (!x || !x.plan) return "";
+        return `<div class="mini-list">${[...x.plan, ...x.items].map((i) => `<div class="mini-row"><b class="ico" style="font-size:1.2rem" aria-hidden="true">${i.icon}</b><span>${i.head ? `<strong>${esc(i.head)}:</strong> ` : ""}${esc(i.text)}</span></div>`).join("")}</div>`;
+      };
+      const renderKit = (d) => {
+        const k = d.kit, old = lastNote ? `<div class="fine" style="margin-top:8px">${esc(lastNote)}</div>` : "";
+        // Stan's recommendations start with the best-time-to-ski tip, then what to wear
+        const tip = d.tip ? `<div class="mini-row"><b class="ico" style="font-size:1.2rem">🕘</b><span>${esc(d.tip.text)}</span></div>` : "";
+        if (!k) { $("#kitBody").innerHTML = (tip ? `<div class="mini-list">${tip}</div>` : "") + '<div class="muted"' + (tip ? ' style="margin-top:8px"' : "") + '>No forecast right now. Dress in layers you can add or remove.</div>' + old; return; }
+        $("#kitDay").textContent = k.label;
+        $("#kitBody").innerHTML = `<div class="mini-list">${tip}${k.items.map((i) => `<div class="mini-row"><b class="ico" style="font-size:1.2rem">${i.icon}</b><span>${esc(SnowData.personal(i.text, Stan.nickShown()))}</span></div>`).join("")}</div>${tipsHtml(d)}
+          <div class="fine" style="margin-top:8px">Mid-mountain, 09:00–16:00: ${k.min}° to ${k.max}°, gusts up to ${k.gust} km/h.</div>${old}`;
+      };
+      const show = (d, note, live) => {
+        lastD = d; lastLive = !!live; lastNote = note || ""; if (greeting) greet();
+        renderKit(d);
+        renderAlerts(d);
+        Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
+      };
+      const cached = SnowData.peek(MAIN);
+      if (cached) show(cached.data);
+      SnowData.get(MAIN).then((r) => show(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : "", r.source !== "stale"))
+        .catch(() => { if (!cached) $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; });
+    })();
+  </script>
+</body>
+</html>

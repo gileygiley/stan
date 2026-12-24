@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Find a route · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .rt-field { display: block; margin: 0 0 8px; }
+    label.rt-field { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; }   /* name beside its list, to save height */
+    label.rt-field > span { margin: 0 0 0 2px; }
+    .rt-field > span { display: block; font-size: .78rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; opacity: .8; margin: 0 0 4px 2px; }
+    .rt-sel { width: 100%; min-height: 48px; font: inherit; font-weight: 800; font-size: 1rem; padding: 11px 10px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--card-solid, var(--card)); color: inherit; }
+    .rt-pills { display: flex; flex-wrap: nowrap; gap: 4px; }
+    .rt-pill { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 6px; border-radius: 999px; border: 2px solid var(--pc); background: transparent; color: inherit; font: inherit; font-weight: 800; font-size: .8rem; white-space: nowrap; cursor: pointer; opacity: .6; }
+    .rt-pill[aria-pressed="true"] { background: var(--pc); color: #fff; opacity: 1; }
+    .rt-pill[data-c="k"] { --pc: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.5); } .rt-pill[data-c="k"][aria-pressed="true"] { box-shadow: 0 0 0 1px rgba(255,255,255,.5); }   /* solid black; the thin light ring keeps it visible on the dark theme */
+    .rt-pill[data-c="g"] { --pc: #18803e; } .rt-pill[data-c="b"] { --pc: #2670d8; } .rt-pill[data-c="r"] { --pc: #d63c32; } .rt-pill[data-c="i"] { --pc: #d97a0a; }
+    @media (max-width: 345px) { .rt-pill { font-size: .72rem; padding: 0 4px; } }
+    .rt-pills-note { display: block; font-size: .8rem; opacity: .75; margin: 5px 2px 0; }
+    .rt-way { --pad: calc(10% - 15px); }   /* the thumb (30 px) stops above the middle of each of the five labels */
+    .rt-way input { -webkit-appearance: none; appearance: none; display: block; width: calc(80% + 30px); height: 44px; margin: 0 var(--pad); padding: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+    .rt-way input::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #1f9d4c, #2670d8 50%, #d63c32); }
+    .rt-way input::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #1f9d4c, #2670d8 50%, #d63c32); }
+    .rt-way input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; border: 4px solid #fff; background: var(--wc); box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+    .rt-way input::-moz-range-thumb { box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 4px solid #fff; background: var(--wc); box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+    .rt-way input:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 0; }
+    .rt-ways { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: -6px; }
+    .rt-ways button { min-width: 0; min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .78rem; font-weight: 700; white-space: nowrap; opacity: .75; cursor: pointer; }
+    .rt-ways button.on { font-weight: 900; opacity: 1; }
+    .rt-way small { display: block; font-size: .8rem; line-height: 1.35; opacity: .8; margin: 0 2px; min-height: 2.7em; }
+    .rt-way .rt-now { min-height: 1.35em; margin: 2px 2px 0; font-size: .88rem; font-weight: 800; line-height: 1.35; }
+    @media (max-width: 345px) { .rt-ways button { font-size: .7rem; } .rt-way .rt-now { font-size: .8rem; white-space: nowrap; } }
+    .rt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 4px 0 10px; }
+    .rt-top > div { min-width: 0; }
+    #setOv .seg { margin-bottom: 0; }
+    .rt-set { margin-top: 14px; }
+    .rt-set > b { display: block; margin-bottom: 6px; }
+    .rt-set small { display: block; margin-top: 6px; font-size: .84rem; opacity: .8; line-height: 1.35; }
+    .rt-go { width: 100%; min-height: 52px; font-size: 1.05rem; position: sticky; bottom: calc(92px + var(--safe-bottom, 0px)); z-index: 3; box-shadow: 0 2px 12px rgba(0,10,30,.35); }   /* stays above the tab bar while any of the form is on screen */
+    .rt-go.hard, .rt-go.hard:hover { background: #c2362d; border-color: #c2362d; color: #fff; }   /* Harder and Hardest: their own colour so it is obvious which mode will run */
+    .rt-msg { font-weight: 700; line-height: 1.4; margin: 12px 2px 0; }
+    .rt-msg.bad { color: var(--nick-err); }
+    .rt-sumhead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 10px; }
+    .rt-sumhead h2 { flex: 1 1 150px; min-width: 0; }
+    .rt-sumhead .rt-acts { margin-left: auto; }
+    .rt-sum h2 { margin: 0 0 4px; }
+    .rt-print { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.25)); background: transparent; color: inherit; cursor: pointer; }
+    .rt-acts { display: flex; gap: 8px; flex: none; }
+    .rt-opt { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; min-height: 56px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.25)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    .rt-opt span { display: block; opacity: .8; font-size: .88rem; margin-top: 2px; }
+    .rt-opt[aria-pressed="true"] { border: 2px solid var(--accent, #35d0ff); padding: 9px 11px; }
+    .rt-opt:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; }
+    #choice h2 { margin: 0 0 4px; } #choice p { margin: 0; }
+    .rt-print[disabled] { opacity: .5; cursor: progress; }
+    .rt-print:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; }
+    .rt-print svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .rt-sum p { margin: 2px 0; line-height: 1.4; }
+    .rt-warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(255,180,84,.16); border: 1px solid rgba(255,180,84,.5); font-weight: 700; line-height: 1.35; }
+    .rt-map { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: #eaf3fb; }
+    .rt-steps { list-style: none; margin: 0; padding: 0; }
+    .rt-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line, rgba(255,255,255,.14)); }
+    .rt-steps li:first-child { border-top: 0; }
+    .rt-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; font-size: .85rem; background: var(--accent, #35d0ff); color: var(--accent-ink, #04202e); }
+    .rt-steps b { font-weight: 900; }
+    .rt-steps .sub { display: block; font-size: .84rem; opacity: .85; margin-top: 2px; line-height: 1.35; }
+    .rt-chip { display: inline-block; font-size: .74rem; font-weight: 900; padding: 1px 8px; border-radius: 999px; background: rgba(53,208,255,.18); border: 1px solid rgba(53,208,255,.5); margin-left: 4px; white-space: nowrap; }
+    .rt-steps li[data-c] { border-left: 4px solid var(--pc); padding-left: 8px; }
+    .rt-steps li[data-c="g"] { --pc: #2fb457; } .rt-steps li[data-c="b"] { --pc: #2a86f0; } .rt-steps li[data-c="r"] { --pc: #e5483f; } .rt-steps li[data-c="k"] { --pc: #8b95a1; } .rt-steps li[data-c="i"] { --pc: #f0953a; }
+    .rt-chip.warn { background: rgba(255,180,84,.2); border-color: rgba(255,180,84,.6); }
+    .rt-chip.bad { background: rgba(255,90,90,.18); border-color: rgba(255,90,90,.55); }
+    .rt-avoid { display: inline-block; margin-top: 4px; font: inherit; font-size: .78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.3)); background: transparent; color: inherit; cursor: pointer; }
+    .rt-avoid:focus-visible, .rt-recent button:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; }
+    .rt-recent { margin: 10px 2px 0; } .rt-recent b { font-size: .86rem; } .rt-recent div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rt-recent button { font: inherit; font-size: .82rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.3)); background: transparent; color: inherit; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rt-avoidbar { margin: 8px 2px 0; font-size: .86rem; font-weight: 700; }
+    .rt-avoidbar button { font: inherit; font-weight: 800; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 4px; }
+    .rt-warn.bad { background: rgba(255,90,90,.16); border-color: rgba(255,90,90,.6); }
+    .rt-link { font: inherit; font-weight: 800; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 0; }
+    .rt-warn .rt-link { display: block; margin-top: 6px; min-height: 40px; text-align: left; }
+    .rt-time { font: inherit; font-weight: 800; font-size: 1.05rem; min-height: 48px; width: 100%; padding: 6px 12px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.3)); background: transparent; color: inherit; }
+    .rt-snow { padding: 8px 0; border-top: 1px solid var(--line, rgba(255,255,255,.14)); line-height: 1.35; } .rt-snow:first-of-type { border-top: 0; }
+    .rt-snow span { display: block; font-size: .88rem; opacity: .9; }
+    .rt-homebar { margin: 0 0 6px; }
+    .rt-homebar .btn { font-size: 1.05rem; }
+    .rt-homebar p { margin: 4px 2px 0; text-align: center; font-size: .88rem; font-weight: 700; }
+    .rt-homebar .rt-link { min-height: 36px; padding: 2px 6px; }
+    .rt-home h2 { margin: 0 0 2px; } .rt-home p { margin: 6px 0 0; line-height: 1.4; }
+    .rt-home .big { margin: 0; font-size: 1.65rem; font-weight: 900; line-height: 1.2; }
+    .rt-home.go { border: 2px solid #ffb454; } .rt-home.late { border: 2px solid #ff5a5a; }
+    .rt-home ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.4; } .rt-home li { margin: 4px 0; }
+    .rt-chip.good { background: rgba(80,220,140,.18); border-color: rgba(80,220,140,.55); }
+  </style>
+</head>
+<body data-page="map">
+  <main class="app">
+    <div class="rt-top map-top">
+      <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <div>
+        <h1>Route</h1>
+        <div id="sub" class="muted" style="font-weight:700"><span data-region></span></div>
+      </div>
+      <button type="button" id="gearBtn" data-cog="🧭 Route settings" aria-haspopup="dialog" hidden></button>
+    </div>
+
+    <section id="meetCard" class="card meet-card" aria-label="Meeting place" hidden></section>
+    <div class="rt-homebar">
+      <button type="button" id="homeBtn" class="btn btn-primary btn-block">🏠 Get me home</button>
+      <p>to <span id="homeName"></span><button type="button" class="rt-link" id="homeChange">Change</button></p>
+    </div>
+
+    <form id="form" class="card" novalidate>
+      <label class="rt-field"><span>From</span><select id="from" class="rt-sel"></select></label>
+      <label class="rt-field"><span>Go to</span><select id="to" class="rt-sel"></select></label>
+      <label class="rt-field"><span>Leaving</span><select id="leave" class="rt-sel"><option value="now">Now</option></select></label>
+      <div class="rt-field"><span id="pillsLbl">Runs to use</span>
+        <div class="rt-pills" id="pills" role="group" aria-labelledby="pillsLbl">
+          <button type="button" class="rt-pill" data-c="g" aria-pressed="true">Green</button>
+          <button type="button" class="rt-pill" data-c="b" aria-pressed="true">Blue</button>
+          <button type="button" class="rt-pill" data-c="r" aria-pressed="true">Red</button>
+          <button type="button" class="rt-pill" data-c="k" aria-pressed="false">Black</button>
+          <button type="button" class="rt-pill" data-c="i" aria-pressed="false" aria-label="Ski routes" title="Ski routes: marked and avalanche-controlled, but ungroomed and unpatrolled">Ski routes</button>
+        </div>
+        <small class="rt-pills-note" id="pillsNote" hidden><b>Ski routes:</b> marked and avalanche-controlled, but ungroomed and unpatrolled.</small>
+      </div>
+      <div class="rt-field rt-way" id="wayBox"><span id="wayLbl">Difficulty</span>
+        <input type="range" id="way" min="0" max="4" step="1" value="0" aria-labelledby="wayLbl" aria-describedby="wayNote" />
+        <div class="rt-ways" id="ways" aria-hidden="true"></div>
+        <small id="wayNote"></small>
+        <div class="rt-now" id="wayNow" role="status" aria-live="polite"></div>
+      </div>
+      <button id="go" class="btn btn-primary rt-go" type="submit">Find easiest route</button>
+      <button id="meetBtn" class="btn btn-block" type="button" style="margin-top:10px">🤝 Meet there</button>
+      <div id="msg" class="rt-msg" role="status" aria-live="polite"></div>
+    </form>
+    <div id="avoidBar" class="rt-avoidbar" hidden></div>
+    <div id="recent" class="rt-recent" hidden><b>Recent routes</b><div id="recentList"></div></div>
+
+    <section id="result" hidden>
+      <section id="homeCard" class="card rt-home" style="margin-top:12px" aria-live="polite" hidden></section>
+      <section id="choice" class="card" style="margin-top:12px" hidden></section>
+      <section id="sum" class="card rt-sum" style="margin-top:12px"></section>
+      <section id="snowCard" class="card" style="margin-top:12px" hidden></section>
+      <section id="mapCard" class="card" style="margin-top:12px"><svg id="mini" class="rt-map" role="img" aria-label="Map of the suggested route"></svg><p class="fine" style="margin:8px 2px 0">A = start, B = destination. Numbers match the steps below. Solid coloured lines are pistes, blue dashes are lifts, dots are walking. Faint lines are other lifts and pistes. Terrain &copy; OpenTopoMap (CC-BY-SA), &copy; OpenStreetMap contributors.</p></section>
+      <section id="stepsCard" class="card" style="margin-top:12px"><b id="stepsHead">Your route</b><ol id="steps" class="rt-steps" style="margin-top:6px"></ol></section>
+    </section>
+
+    <p class="fine" style="margin:12px 2px 4px">A suggestion built from OpenStreetMap lifts and pistes: it prefers high-speed chairs and gondolas and avoids cable cars, magic carpets and, unless you slide towards Hardest, steeper pistes. Ski routes are used only when nothing else gets you there, with a warning. It can't see queues, piste closures or avalanche danger, and the map has gaps. Always follow the signs and the official piste map. <span id="liftSrc"></span></p>
+    <p class="fine copyright"><a href="about.html">© 2026 Marcus Giles</a></p>
+  </main>
+    <div id="setOv" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <div class="modal" style="max-height:90vh;overflow:auto">
+        <h2 id="setTitle" style="margin:0 0 4px">Route settings</h2>
+        <div class="rt-set" id="homeSet"><b><label for="homeSel">Home village</label></b>
+          <select id="homeSel" class="rt-sel"></select>
+          <small>Where <b>Get me home</b> takes you.</small>
+        </div>
+        <div class="rt-set"><b id="simLbl">How much detail</b>
+          <div class="seg" role="group" aria-labelledby="simLbl">
+            <button type="button" data-k="simplify" data-v="1" aria-pressed="true">Simplified route</button>
+            <button type="button" data-k="simplify" data-v="0" aria-pressed="false">Detailed route</button>
+          </div>
+          <small><b>Simplified</b> joins pieces of the same piste (same number, even if the rest of the name differs, or same name if it has none) into one step, and drops any walk between them. <b>Detailed</b> shows every piece the map data has.</small>
+        </div>
+        <div class="rt-set"><b id="lbLbl">Piste labels</b>
+          <div class="seg" role="group" aria-labelledby="lbLbl">
+            <button type="button" data-k="label" data-v="num" aria-pressed="true">Number</button>
+            <button type="button" data-k="label" data-v="name" aria-pressed="false">Name</button>
+            <button type="button" data-k="label" data-v="both" aria-pressed="false">Name (no.)</button>
+          </div>
+          <small>How pistes are shown in the steps, print and PDF: <b>Number</b> only, <b>Name</b> only, or <b>Name (number)</b>. Where a piste has no number or no name, whichever it has is shown.</small>
+        </div>
+        <div class="rt-set"><b><label for="assumed">Last lift, if no time is published</label></b>
+          <input type="time" id="assumed" class="rt-time" />
+          <small>Used only for lifts with no closing time of their own, to warn you when a route is too late. The starting value is a cautious guess, not a real closing time: change it if a sign at the lift says something else. <button type="button" class="rt-link" id="assumedReset">Reset</button></small>
+        </div>
+        <button type="button" class="btn btn-block" style="margin-top:14px" id="setClose">Close</button>
+      </div>
+    </div>
+
+
+  <script src="resorts.js"></script>
+  <script src="meet.js"></script>
+  <script src="hours.js"></script>
+  <script src="route.js"></script>
+  <script src="route-checks.js"></script>
+  <script src="routepdf.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script>
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const area = (window.ResortData && ResortData.current && ResortData.current()) || null;
+    if (!area) return;                                   // app.js shows the welcome / region picker
+    const C = area.centre;
+    const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    const msg = (t, bad) => { const m = $("#msg"); m.textContent = t || ""; m.className = "rt-msg" + (bad ? " bad" : ""); };
+    // Where `centre` is labelled with the default village's name, that village's point is `centre`.
+    const villages = (area.villages || []).filter((v) => typeof v.lat === "number" && typeof v.lon === "number")
+      .map((v) => (C && v === area.villages[0] && C.label === v.name ? Object.assign({}, v, { lat: C.lat, lon: C.lon }) : v));
+
+    // ----- the two dropdowns -----
+    // Villages first, then (if the resort has any) a group of areas and lift stations. Spots are added to `villages` once the lift data is in, so indexes stay stable.
+    const GROUP = "Areas & lift stations";
+    const MEET_GROUP = "Meeting place";
+    let meet = null;                                                // the meeting place on the card at the top, if there is one (see "meeting place" below)
+    const fillSel = () => {
+      const opt = (v, i) => `<option value="${i}">${esc(v.name)}</option>`;
+      const list = (sel) => {
+        const vs = villages.map((v, i) => [v, i]), a = vs.filter((x) => !x[0].spot).map((x) => opt(x[0], x[1])).join("");
+        const groups = [...new Set(vs.filter((x) => x[0].spot).map((x) => x[0].group || GROUP))];
+        return sel + a + groups.map((g) => `<optgroup label="${esc(g)}">${vs.filter((x) => x[0].spot && (x[0].group || GROUP) === g).map((x) => opt(x[0], x[1])).join("")}</optgroup>`).join("");
+      };
+      const keepF = $("#from").value, keepT = $("#to").value;
+      $("#from").innerHTML = list(`<option value="gps">📍 My location</option>`);
+      $("#to").innerHTML = list("");
+      if (keepF && [...$("#from").options].some((o) => o.value === keepF)) $("#from").value = keepF;
+      const savedTo = keepT || store.get("stans-route-to"); if (savedTo != null && villages[+savedTo]) $("#to").value = savedTo;
+    };
+    fillSel();
+    // Turn each spot of the resort into a place: a lift station found by name in the saved lift data (no hand-typed coordinates), or a fixed point.
+    function addSpots(items) {
+      let n = 0;
+      for (const sp of area.spots || []) {
+        if (typeof sp.lat === "number" && typeof sp.lon === "number") { villages.push({ name: sp.name, lat: sp.lat, lon: sp.lon, spot: true }); n++; continue; }
+        if (!sp.lift) continue;
+        let re; try { re = new RegExp(sp.lift, "i"); } catch (e) { continue; }
+        const hit = items.filter((l) => re.test(l.name || "") && Array.isArray(l.path) && l.path.length > 1)
+          .sort((a, b) => ((b.to && b.to.e) || 0) - ((a.to && a.to.e) || 0) || b.path.length - a.path.length)[0];
+        if (!hit) continue;                                         // not in the data (yet): leave it out rather than guess
+        const p = sp.end === "bottom" ? hit.path[0] : hit.path[hit.path.length - 1];
+        villages.push({ name: sp.name, lat: p[0], lon: p[1], spot: true }); n++;
+      }
+    }
+    // On-mountain eat and drink, in two sections (restaurants & cafes, bars & apres). A place counts if it is within 100 m of a piste or lift line and either
+    // 500 m or more from the village points, or within 30 m of the bottom end of a piste (the run-out apres). Run-out places are always kept;
+    // the rest fill up to 60 per section, nearest the resort centre first. Each section is listed A to Z.
+    const EAT_GROUP = "On-mountain restaurants & cafés", DRINK_GROUP = "On-mountain bars & après";
+    function addPlaces(places, liftItems, runs) {
+      if (!places || !places.length || !C) return;
+      const KY = 110574, KX = 111320 * Math.cos(C.lat * Math.PI / 180), X = (p) => [(p[1] - C.lon) * KX, (p[0] - C.lat) * KY];
+      const segs = [], ends = [];
+      for (const r of runs || []) { const q = (r.p || []).map(X); for (let i = 0; i + 1 < q.length; i++) segs.push([q[i], q[i + 1]]); if (q.length > 1) ends.push(q[q.length - 1]); }   // runs are saved top to bottom
+      for (const l of liftItems || []) { const q = (l.path || []).map(X); for (let i = 0; i + 1 < q.length; i++) segs.push([q[i], q[i + 1]]); }
+      if (!segs.length) return;
+      const dseg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy)); };
+      const vpts = villages.filter((v) => !v.spot).map((v) => X([v.lat, v.lon])).concat([[0, 0]]);
+      const out = [], seen = [];
+      for (const pl of places) {
+        if (typeof pl.lat !== "number" || typeof pl.lon !== "number" || !pl.name) continue;
+        const p = X([pl.lat, pl.lon]);
+        let near = false; for (const s of segs) { if (dseg(p, s[0], s[1]) <= 100) { near = true; break; } }
+        if (!near) continue;
+        const runOut = ends.some((e) => Math.hypot(p[0] - e[0], p[1] - e[1]) <= 30);
+        if (!runOut && vpts.some((v) => Math.hypot(p[0] - v[0], p[1] - v[1]) < 500)) continue;      // in a village and not at a run-out
+        if (seen.some((s) => s.n === pl.name.toLowerCase() && Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 150)) continue;   // the same place mapped twice
+        seen.push({ n: pl.name.toLowerCase(), p });
+        const drink = pl.kind === "drink";
+        out.push({ name: (drink ? "🍺 " : "🍴 ") + pl.name, lat: pl.lat, lon: pl.lon, spot: true, group: drink ? DRINK_GROUP : EAT_GROUP, d: Math.hypot(p[0], p[1]), runOut });
+      }
+      const label = (o) => o.name.replace(/^\S+\s/, "");
+      for (const g of [EAT_GROUP, DRINK_GROUP]) {
+        const mine = out.filter((o) => o.group === g), keep = mine.filter((o) => o.runOut), rest = mine.filter((o) => !o.runOut).sort((a, b) => a.d - b.d).slice(0, Math.max(0, 60 - keep.length));
+        keep.concat(rest).sort((a, b) => label(a).localeCompare(label(b), "en")).forEach((o) => villages.push(o));
+      }
+    }
+
+    // ----- data -----
+    let lifts = null, pistes = null, ready = false, dataNote = "";
+    Promise.all([
+      fetch("lifts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("lifts " + r.status)))).catch(() => null),
+      fetch(`pistes-lines-${area.id}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("pistes " + r.status)))).catch(() => null),
+      fetch("places.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    ]).then(([lj, pj, plj]) => {
+      const items = (lj && lj.areas && lj.areas[area.id] && lj.areas[area.id].items) || [];
+      lifts = items.filter((l) => Array.isArray(l.path) && l.path.length > 1);
+      pistes = (pj && pj.runs) || [];
+      try { addSpots(items); addPlaces((plj && plj.areas && plj.areas[area.id] && plj.areas[area.id].items) || [], lifts, pistes); } catch (e) {}
+      listMeet(); fillSel(); if (meetOpened) pickMeet();             // last in the list, so it never shifts the numbers of the others
+      if (!items.length) dataNote = "No lift data is saved for this resort yet. Run “Update lifts” in GitHub.";
+      else if (!lifts.length) dataNote = "The saved lifts have no lines yet. Run “Update lifts” in GitHub, then try again.";
+      else if (!pj || !pistes.length) dataNote = "No piste lines are saved for this resort yet. Run “Update pistes” in GitHub, then try again.";
+      else if (pj.v !== 2) dataNote = "The saved pistes don't have their downhill direction yet. Run “Update pistes” in GitHub once, then try again.";
+      ready = !dataNote;
+      if (dataNote) msg(dataNote, true);
+      else if (pending) { const p = pending; pending = null; if (p.home) goHome(); else applyRoute(p.f, p.t); }
+      else if (meetAuto) { meetAuto = false; goMeet(); }
+    });
+
+    // ----- lift times, last lift and snow (route-checks.js) -----
+    const RC = window.RouteChecks, TT = RC.TIMES[area.id] || { assumed: "15:45", url: "" };
+    let report = null, depths = {}, dep = null;                    // this region's daily lift report, snow depths, and the departure the route is worked out for
+    const checksIn = Promise.all([
+      fetch("lift-status.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("snow-depths.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    ]).then(([ls, sd]) => { report = (ls && ls.areas && ls.areas[area.id]) || null; depths = (sd && sd.resorts) || {}; });
+    const LKEY = "stans-last-lift:" + area.id;
+    const assumed = () => (RC.toMin(store.get(LKEY)) == null ? TT.assumed : store.get(LKEY));
+    const resortNow = () => { const n = Hours.italyNow(), z = (x) => String(x).padStart(2, "0"); return { day: `${n.y}-${z(n.m)}-${z(n.d)}`, min: n.h * 60 + n.mi }; };   // every region is on the same clock as Italy
+    const LIFTS_OFF = 17 * 60 + 30, LIFTS_ON = 7 * 60 + 30, MORNING = 9 * 60;
+    function fillLeave() {
+      const sel = $("#leave"), was = sel.value, n = resortNow(), tm = RC.addDays(n.day, 1);
+      const opts = (day, from) => { let h = ""; for (let m = 8 * 60; m <= 16 * 60 + 30; m += 30) if (m > from) h += `<option value="${day}|${m}">${day === n.day ? "Today" : "Tomorrow"} ${RC.hhmm(m)}</option>`; return h; };
+      const inTime = meet && Meet.minsUntil(meet, n) > 0 ? `<option value="meet">In time to meet at ${RC.hhmm(meet.min)}${meet.day === n.day ? "" : ", " + RC.dShort(meet.day)}</option>` : "";
+      sel.innerHTML = inTime + `<option value="now">Now</option>` + opts(n.day, n.min) + opts(tm, 0);
+      sel.value = [...sel.options].some((o) => o.value === was) ? was : "now";
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && document.activeElement !== $("#leave")) fillLeave(); });
+    function leaving() {
+      const n = resortNow(), v = $("#leave").value;
+      const at = (day, min, x) => Object.assign({ day, min, word: day === n.day ? "" : day === RC.addDays(n.day, 1) ? " tomorrow" : " on " + RC.dShort(day) }, x);
+      if (v === "meet") {                                            // a first guess; planToMeet moves it
+        const from = meet.day === n.day ? n.min : 8 * 60;
+        if (Meet.minsUntil(meet, n) > 0) return at(meet.day, Math.max(from, Math.min(meet.min - 60, LIFTS_OFF - 60)), { earliest: from, meet: true });
+        fillLeave();
+      } else if (v !== "now") { const [d, m] = v.split("|"); if (d > n.day || (d === n.day && +m >= n.min)) return at(d, +m); fillLeave(); }   // a time that has passed means now
+      if (n.min >= LIFTS_OFF) return at(RC.addDays(n.day, 1), MORNING, { auto: "The lifts have stopped for today" });
+      if (n.min < LIFTS_ON) return at(n.day, MORNING, { auto: "The lifts aren't running yet" });
+      return at(n.day, n.min, { now: true });
+    }
+    const timesOf = (l) => RC.liftTimes(area.id, l, report, { day: dep.day, assumed: assumed() });
+    const reportFresh = () => !!report && Math.abs(RC.daysBetween(report.date, dep.day)) <= RC.REPORT_CLOSED_DAYS;
+    const andList = (a) => { const u = [...new Set(a)]; return u.length > 1 ? u.slice(0, -1).join(", ") + " and " + u[u.length - 1] : u[0] || ""; };
+    const lateAvoid = new Set(); let useClosed = false;            // lifts we'd reach too late (left out to look for another way), and whether closed lifts may be used after all
+    $("#assumed").value = assumed();
+    $("#assumed").addEventListener("change", (ev) => { if (RC.toMin(ev.target.value) != null) { store.set(LKEY, ev.target.value); redo(); } else ev.target.value = assumed(); });
+    $("#assumedReset").addEventListener("click", () => { try { localStorage.removeItem(LKEY); } catch (e) {} $("#assumed").value = assumed(); redo(); });
+    const redo = () => { if (!$("#result").hidden) { try { $("#form").requestSubmit(); } catch (e) {} } };
+    $("#leave").addEventListener("change", () => { homeMode = false; redo(); });
+
+    let graphs = {};
+    let homeMode = false, runId = 0;                               // "Get me home" is on; and a counter that stops a slow search for an older request
+    const bare = (n) => n.replace(/ \(by bus\)$/, "");
+    const avoid = new Map();                                       // lifts the skier says aren't running: id -> name. Kept for this visit only.
+    // Run colours the skier allows (green, blue, red, black, itinerary). Remembered between visits.
+    const ALLC = "gbrki";
+    let on = new Set(["g", "b", "r"]);
+    try { const s = localStorage.getItem("stans-route-colours"); if (s !== null) on = new Set(s.split("").filter((c) => ALLC.includes(c))); } catch (e) {}
+    // Easy pistes first. Black runs, then itineraries, are used only if nothing easier gets you there.
+    // Riding a lift DOWN is the last resort: a black piste or an itinerary is preferred to it, so the levels are tried without it first.
+    // Only the colours switched on are searched; tiers that would search the same set of colours are dropped.
+    const BASE = [{ black: false, itin: false, down: false }, { black: true, itin: false, down: false }, { black: true, itin: true, down: false },
+                  { black: false, itin: false, down: true }, { black: true, itin: false, down: true }, { black: true, itin: true, down: true }];
+    // Harder and Hardest: black runs allowed from the start.
+    const BASE_HARD = [{ black: true, itin: false, down: false }, { black: true, itin: true, down: false }, { black: true, itin: true, down: true }];
+    const effective = (t) => ["g", "b", "r"].concat(t.black ? ["k"] : [], t.itin ? ["i"] : []).filter((c) => on.has(c)).join("");
+    const tiersFor = () => { const seen = new Set(); return (steep() ? BASE_HARD : BASE).map((t) => ({ ...t, colours: effective(t) })).filter((t) => { const k = t.colours + "|" + t.down; if (seen.has(k)) return false; seen.add(k); return true; }); };
+    const level = (t) => (t.colours.includes("i") ? 2 : t.colours.includes("k") ? 1 : 0);   // how hard the pistes it allows are
+    // The slider under the run colours, gentlest first. The ids are what is saved: "harder" is shown as Hardest, because that is what it was before the slider
+    // and saved settings and backups still say it. "hard" is the new stop in between.
+    const WAYS = [["easiest", "Easiest", "The gentlest pistes, even if it takes longer."], ["easier", "Easier", "Gentler pistes, if they don't take much longer."], ["quickest", "Quickest", "The shortest time."],
+                  ["hard", "Harder", "Steeper pistes, if they don't take much longer."], ["harder", "Hardest", "The steepest pistes, even if it takes longer."]];
+    const wayName = (w) => WAYS.find((x) => x[0] === w)[1], steep = () => SET.way === "hard" || SET.way === "harder";
+    // Route settings (the gear, and the slider): remembered on this phone. Defaults: Simplified and Easiest.
+    const SET = { simplify: true, way: "easiest", label: "num", home: {} };   // home: region id -> village id, for "Get me home". label: how pistes are shown: num = number only, name = name only, both = name (number)
+    try { const s = JSON.parse(localStorage.getItem("stans-route-opts") || "null"); if (s) { SET.simplify = s.simplify !== false; SET.way = WAYS.some((x) => x[0] === s.way) ? s.way : s.easiest === false ? "quickest" : "easiest"; if (["num", "name", "both"].includes(s.label)) SET.label = s.label; if (s.home && typeof s.home === "object") SET.home = s.home; } } catch (e) {}
+    let TIERS = tiersFor();
+    // How a piste is called, by the "Piste labels" setting. The number is the ref, or the number at the front of the name ("70 alta" -> 70); the name is the map's name.
+    const pisteLabel = (l) => {
+      const m = (t) => { const x = String(t || "").trim().match(/^(?:piste|pista|p\.?)?\s*(\d{1,3})(?!\d)/i); return x ? x[1] : ""; };
+      const num = m(l.number) || m(l.fullName) || m(l.name) || String(l.number || "").trim(), nm = String(l.fullName || "").trim();
+      const numTxt = num ? "Piste " + num : (nm || l.name || "Piste");
+      if (SET.label === "name") return nm || numTxt;
+      if (SET.label === "both") return nm && num && nm !== num ? nm + " (" + num + ")" : nm || numTxt;
+      return numTxt;                                              // number only; with no number the name is all there is
+    };
+    const paintSet = () => document.querySelectorAll("#setOv .seg button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.k === "label" ? SET.label : SET[b.dataset.k] ? "1" : "0") === b.dataset.v ? "true" : "false"));
+    $("#ways").innerHTML = WAYS.map((w, i) => `<button type="button" tabindex="-1" data-i="${i}">${w[1]}</button>`).join("");
+    const paintGo = () => {
+      const g = $("#go"), i = WAYS.findIndex((w) => w[0] === SET.way), el = $("#way");
+      g.textContent = "Find " + WAYS[i][1].toLowerCase() + " route"; g.classList.toggle("hard", steep());
+      el.value = String(i); el.setAttribute("aria-valuetext", WAYS[i][1]); $("#wayBox").style.setProperty("--wc", ["#1f9d4c", "#1f7f95", "#2670d8", "#8a54a0", "#d63c32"][i]);
+      document.querySelectorAll("#ways button").forEach((b, j) => b.classList.toggle("on", j === i));
+      $("#wayNote").textContent = WAYS[i][2] + (i > 1 && !on.has("k") ? " Black pistes only if you switch on Black." : "");
+    };
+    paintGo();
+    // Moving the slider. With a route showing it is worked out again, without the page jumping away from the slider (quiet); `shown` is the route to compare with.
+    let quietNext = false, stay = false, shown = null, wayTimer = 0;
+    function setWay(way, quiet) {
+      if (way === SET.way) return;
+      SET.way = way; store.set("stans-route-opts", JSON.stringify(SET)); $("#wayNow").textContent = "";
+      graphs = {}; TIERS = tiersFor(); paintGo(); clearTimeout(wayTimer);
+      if (quiet) wayTimer = setTimeout(() => { if ($("#result").hidden) return; quietNext = true; try { $("#form").requestSubmit(); } finally { quietNext = false; } }, 250); else redo();
+    }
+    $("#way").addEventListener("input", (ev) => setWay(WAYS[+ev.target.value][0], true));
+    $("#ways").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setWay(WAYS[+b.dataset.i][0], true); });
+    // The line under the slider: what the last move changed.
+    function sayWay(r, legs, total, tot) {
+      const key = [$("#from").value, $("#to").value, $("#leave").value, [...on].sort().join(""), avoid.size].join("|"), was = shown && shown.key === key ? shown : null;
+      const sig = legs.filter((l) => l.kind !== "walk").map((l) => l.kind + l.name + (l.down ? "v" : "")).join("|");
+      const d = was ? total - was.total : 0;
+      if (stay) $("#wayNow").textContent = r.way && r.way !== SET.way ? "Time is short, so it stays on the quickest route." : was && was.sig === sig && !d ? `Same route as ${wayName(was.way)}.`
+        : `About ${total} min${d ? ` (${Math.abs(d)} ${d > 0 ? "longer" : "shorter"})` : ""}${tot.down ? ` · ⬇ ${tot.down.toLocaleString("en-GB")} m` : ""}`;
+      shown = { key, sig, total, way: r.way || SET.way };
+    }
+    paintSet();
+    const setOv = $("#setOv"), gear = $("#gearBtn");
+    const openSet = () => { setOv.classList.add("open"); $("#setClose").focus({ preventScroll: true }); };
+    const closeSet = () => { setOv.classList.remove("open"); $("#settingsBtn").focus({ preventScroll: true }); };
+    gear.addEventListener("click", openSet);
+    $("#setClose").addEventListener("click", closeSet);
+    setOv.addEventListener("click", (ev) => { if (ev.target === setOv) closeSet(); });
+    addEventListener("keydown", (ev) => { if (ev.key === "Escape" && setOv.classList.contains("open")) closeSet(); });
+    setOv.addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest(".seg button"); if (!b) return;
+      SET[b.dataset.k] = b.dataset.k === "label" ? b.dataset.v : b.dataset.v === "1";
+      try { localStorage.setItem("stans-route-opts", JSON.stringify(SET)); } catch (e) {}
+      paintSet();
+      if (!$("#result").hidden || $("#choice").hidden === false) { try { $("#form").requestSubmit(); } catch (e) {} }   // a route is showing: redo it with the new setting
+    });
+    const graphFor = (t) => graphs[t] || (graphs[t] = RouteFinder.buildGraph(lifts, pistes, {
+      centre: C, allowBlack: TIERS[t].black, allowItinerary: TIERS[t].itin, colours: TIERS[t].colours, allowDownLift: TIERS[t].down, way: SET.way, ...(area.route || {}),   // area.route: lifts that never run, and lifts normally ridden down (resorts.js)
+      liftOpen: (l) => {
+        try {
+          if (avoid.has(l.id) || lateAvoid.has(l.id)) return false;
+          if (useClosed) return null;
+          if (timesOf(l).status === "closed") return false;
+          if (!l.hours || !window.Hours) return null;
+          const [y, m, d] = dep.day.split("-").map(Number); return Hours.status(l.hours, { y, m, d, h: Math.floor(dep.min / 60), mi: dep.min % 60 }).state === "closed" ? false : null;
+        } catch (e) { return null; }
+      }
+    }));
+    const paintPills = () => { document.querySelectorAll("#pills .rt-pill").forEach((p) => p.setAttribute("aria-pressed", on.has(p.dataset.c) ? "true" : "false")); $("#pillsNote").hidden = !on.has("i"); };
+    paintPills();
+    // "Ski routes" shows in full when it fits; on a very narrow screen or with large text it shortens to "Routes" (the full name stays in the tooltip and the note underneath).
+    const fitPillLabel = () => {
+      const p = document.querySelector('#pills [data-c="i"]'), row = $("#pills"); if (!p || !row) return;
+      p.textContent = "Ski routes";
+      const tight = () => row.scrollWidth > row.clientWidth + 1 || [...row.children].some((x) => x.scrollWidth > x.clientWidth + 1);
+      if (tight()) p.textContent = "Routes";
+    };
+    fitPillLabel(); window.addEventListener("resize", fitPillLabel); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPillLabel);
+    document.querySelectorAll("#pills .rt-pill").forEach((p) => p.addEventListener("click", () => {
+      const c = p.dataset.c; if (on.has(c)) on.delete(c); else on.add(c);
+      try { localStorage.setItem("stans-route-colours", ALLC.split("").filter((x) => on.has(x)).join("")); } catch (e) {}
+      paintPills(); paintGo(); $("#wayNow").textContent = ""; TIERS = tiersFor(); graphs = {}; $("#msg").textContent = ""; $("#msg").className = "rt-msg";
+    }));
+    // Quickest means the fastest of all five stops: with their own likes and dislikes the others sometimes find a faster way. Uses black pistes only if Black is on, and never a ski route or a lift down for speed.
+    // Gentler ways come first, so on equal minutes the gentler one stays. Getting home in a hurry on another setting keeps to the easy pistes (calm).
+    let calm = false;
+    function fastest(r, t, start, dest) {
+      if (calm || SET.way !== "quickest" || level(TIERS[t]) > 1) return r;
+      const top = TIERS.map((_, i) => i).filter((i) => !TIERS[i].down && level(TIERS[i]) <= 1).pop(), needed = level(TIERS[t]) === 1;
+      let best = r;
+      for (const i of new Set([t, top])) for (const w of ["easiest", "easier", "quickest", "hard", "harder"]) {
+        if (i === t && w === "quickest") continue;
+        const g = RouteFinder.steer(graphFor(i), w), q = RouteFinder.findRoute(g, start, dest);
+        if (q.ok && mins(q.secs) < mins(best.secs) && q.endWalkM < r.endWalkM + 300) { q.graph = g; best = q; }
+      }
+      if (!needed) best.warnings = best.warnings.map((w) => (/^This route includes a black piste/.test(w) ? "This route includes a black piste, because Black is switched on and it's the fastest way. Black pistes are steep, so only take it if you are confident." : w));
+      return best;
+    }
+    function routeWithFallback(start, dest) {
+      const tryTier = (t) => { const g = graphFor(t), r = RouteFinder.findRoute(g, start, dest); if (r.ok) r.graph = g; return r; };
+      const idx = TIERS.map((_, i) => i), noDown = idx.filter((i) => !TIERS[i].down), withDown = idx.filter((i) => TIERS[i].down);
+      let last = null;
+      for (const i of noDown) {                                    // no lift ridden down
+        let r = tryTier(i);
+        if (r.ok) {
+          r = fastest(r, i, start, dest);
+          const lv = level(TIERS[i]); if (lv === 0 || steep()) return r;
+          // this one needed harder pistes: is there an easier way that rides a lift down? If so the skier chooses.
+          for (const j of withDown) { if (level(TIERS[j]) >= lv) continue; const alt = tryTier(j); if (alt.ok && alt.legs.some((l) => l.kind === "lift" && l.down && !l.link)) { r.alt = alt; break; } }
+          return r;
+        }
+        last = r;
+      }
+      for (const j of withDown) { const r = tryTier(j); if (r.ok) return r; last = r; }   // lift down as the last resort
+      return last;
+    }
+    // The best route for this departure. Lifts reported closed are left out. If the route would reach a lift after it stops, look for one that doesn't.
+    function plan(start, goal) {
+      const again = () => { graphs = {}; return routeWithFallback(start, goal); };
+      const lateOf = (r) => RC.timeline(r, dep.min, timesOf, TT.through).late;
+      const fine = (q) => q.ok && !lateOf(q).length && q.endWalkM < first.endWalkM + 300;   // stopping further out is no answer: the map doesn't know if that walk is uphill
+      lateAvoid.clear(); useClosed = false;
+      const first = again();
+      if (!first.ok) return first;
+      const quick = () => { const way = SET.way; try { calm = homeMode; SET.way = "quickest"; TIERS = tiersFor(); return again(); } finally { calm = false; SET.way = way; TIERS = tiersFor(); graphs = {}; } };
+      // Going home, making the last lift matters more than the Easiest or Harder setting: if time is short, use the quickest route when it leaves more of it (same run colours).
+      const home = (q) => RC.setOff(RC.timeline(q, dep.min, timesOf, TT.through), RC.toMin(assumed()));
+      const hurry = (q) => {
+        if (!homeMode || SET.way === "quickest" || q.closed) return q;
+        const h = home(q); if (h.state === "ok") return q;
+        const k = quick(); if (!fine(k)) return q;
+        const kh = home(k); if (kh.state === "late" || (h.state !== "late" && !(kh.latest == null ? h.latest != null : h.latest != null && kh.latest > h.latest + 5))) return q;
+        k.way = "quickest"; return k;
+      };
+      let r = first; const missed = [];
+      for (let i = 0; i < 4 && r.ok; i++) {
+        const late = lateOf(r).filter((x) => x.leg.id != null); if (!late.length) break;
+        late.forEach((x) => { lateAvoid.add(x.leg.id); if (!i) missed.push(x.leg.name); }); r = again();
+      }
+      lateAvoid.clear(); graphs = {};
+      if (missed.length && fine(r)) { r.instead = missed; return hurry(r); }
+      if (missed.length && SET.way !== "quickest") {                // still too late: would the quickest route make it?
+        const q = quick();
+        if (fine(q)) { if (homeMode) { q.way = "quickest"; return q; } first.quickest = RC.timeline(q, dep.min, timesOf, TT.through).arrive; }
+      }
+      return missed.length ? first : hurry(first);
+    }
+    // "In time to meet": the latest start that still gets there about 5 minutes early, and never reaches a lift after its last ride.
+    function planToMeet(start, goal) {
+      let r = plan(start, goal), best = null;
+      for (let i = 0; i < 5 && r.ok; i++) {
+        const tl = RC.timeline(r, dep.min, timesOf, TT.through), arrive = Math.ceil(tl.arrive), early = meet.min - arrive;
+        if (!tl.late.length && early >= 0 && (!best || dep.min > best.dep.min)) best = { r, dep };
+        if (!tl.late.length && early >= 0 && early <= 12) break;
+        let next = dep.min + early - 5;
+        if (tl.worst && tl.worst.spare - 15 < next - dep.min) next = dep.min + tl.worst.spare - 15;
+        next = Math.max(dep.earliest, Math.floor(next / 5) * 5);
+        if (next === dep.min || (best && next <= best.dep.min)) break;
+        dep = Object.assign({}, dep, { min: next }); r = plan(start, goal);
+      }
+      if (best) { dep = best.dep; graphs = {}; return best.r; }
+      return r;
+    }
+    // Nothing without the closed lifts: the route that needs them, to show what is stopping it. Null if closed lifts aren't the reason.
+    function planWithClosed(start, goal) {
+      try { useClosed = true; graphs = {}; const r = routeWithFallback(start, goal); if (!r.ok) return null; r.closed = r.legs.filter((l) => l.kind === "lift" && timesOf(l).status === "closed").map((l) => l.name); return r.closed.length ? r : null; }
+      finally { useClosed = false; graphs = {}; }
+    }
+    // No route with the colours switched on: which switched-off colours would make one? "" if none would.
+    function coloursThatHelp(start, dest) {
+      const saved = on, savedT = TIERS, savedG = graphs;
+      try {
+        const off = ["g", "b", "r", "k", "i"].filter((c) => !saved.has(c));
+        const sets = off.map((c) => [c]).concat(off.length > 1 ? [off] : []);
+        for (const add of sets) {
+          on = new Set([...saved, ...add]); TIERS = tiersFor(); graphs = {};
+          const r = routeWithFallback(start, dest);
+          if (r && r.ok) { const used = add.filter((c) => r.legs.some((l) => l.kind === "piste" && l.colour === c)); return used.map((c) => ({ g: "Green", b: "Blue", r: "Red", k: "Black", i: "Ski routes" }[c])).join(" and "); }
+        }
+      } catch (e) {} finally { on = saved; TIERS = savedT; graphs = savedG; }
+      return "";
+    }
+    const km = (m) => (m >= 950 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + " km" : Math.round(m / 10) * 10 + " m");
+    const mins = (s) => Math.max(1, Math.round(s / 60));
+    const hm = (n) => (typeof n === "number" ? n.toLocaleString("en-GB") + " m" : "");
+    const DOT = { g: "🟢", b: "🔵", r: "🔴", k: "⚫", i: "🟠" };
+
+    function whereAmI() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("This phone can't share its location here."));
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+          (e) => reject(new Error(e && e.code === 1 ? "Location is blocked. Allow it in your browser settings, or pick a start village." : "Couldn't get your location. Try again, or pick a start village.")),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 15000 });
+      });
+    }
+    const far = (a, b) => Math.hypot((a.lon - b.lon) * 111320 * Math.cos((b.lat * Math.PI) / 180), (a.lat - b.lat) * 110574);
+
+    $("#form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!ready) { msg(dataNote || "Still loading the lift and piste data. Try again in a moment.", !!dataNote); return; }
+      const dest = villages[+$("#to").value]; if (!dest) return;
+      if (!on.size) { msg("Switch on at least one run colour (green, blue, red, black or ski routes).", true); return; }
+      if (homeMode && dest !== homeV()) homeMode = false;
+      if (!homeMode && !dest.meet) store.set("stans-route-to", $("#to").value);
+      const quiet = quietNext, y = scrollY, clear = () => { $("#homeCard").hidden = $("#result").hidden = $("#choice").hidden = true; cleared = true; };
+      let cleared = false;
+      runId++; clearTimeout(wayTimer); $("#go").disabled = true; if (!quiet) { clear(); $("#wayNow").textContent = ""; }     // quiet: the old route stays until the new one is ready, so the page doesn't jump
+      try {
+        let start, startName;
+        if ($("#from").value === "gps") {
+          msg("Finding your position…");
+          start = await whereAmI(); startName = "your location";
+          const gv = villages.find((v) => v.gate && far(start, v) < 1000); if (gv) start.gate = gv.gate;      // in a village that is reached by a lift further away
+          if (far(start, C) > 30000) { msg(`You're about ${Math.round(far(start, C) / 1000)} km from ${area.name}, so there's no ski route from here. Pick a start village instead.`, true); return; }
+        } else { const v = villages[+$("#from").value]; start = { lat: v.lat, lon: v.lon, gate: v.gate }; startName = v.name; }
+        if (far(start, dest) < 250) { msg(homeMode ? `You're already home in ${bare(dest.name)}.` : `You're already at ${dest.name}.`); return; }
+        msg("Working out the best way…");
+        const goal = { lat: dest.lat, lon: dest.lon, name: dest.name, gate: dest.gate };
+        if (homeMode && far(start, dest) < 600) { msg(`You're nearly home: ${bare(dest.name)} is only about ${km(far(start, dest))} away.`); return; }
+        await checksIn; dep = leaving(); clear(); stay = quiet;
+        if (homeMode && resortNow().min >= LIFTS_OFF) { msg(""); noWayHome("The lifts have stopped for today", `It's ${RC.hhmm(resortNow().min)}, so there's no safe way home on skis tonight.`, start, true); return; }
+        let r = dep.meet ? planToMeet(start, goal) : plan(start, goal);
+        if (!r.ok) {
+          const help = r.reason === "no-route" ? coloursThatHelp(start, goal) : "";
+          if (help && homeMode) { msg(""); noWayHome("No way home on these runs", `I found no way to ${bare(dest.name)} with the run colours you have switched on${reportFresh() ? " and the lifts reported open" : ""}. Switching on ${help} below finds one, but only use it if everyone with you can ski it.`, start); return; }
+          if (help) { msg(`There's no way to ${dest.name} with the run colours you have switched on${reportFresh() ? " and the lifts reported open" : ""}. Switching on ${help} above finds one.`, true); return; }
+          // "(by bus)" villages are separate ski areas. `linked` in resorts.js names the group for those that do connect with each other.
+          const bus = (v) => (v && / \(by bus\)$/.test(v.name) ? v.linked || v.id : ""), fromV = villages[+$("#from").value];
+          if (r.reason === "no-route" && fromV && !fromV.spot && !dest.spot && bus(fromV) !== bus(dest)) {
+            const nm = (v) => v.name.replace(/ \(by bus\)$/, "");
+            msg(`${nm(fromV)} and ${nm(dest)} are separate ski areas with no lifts or pistes between them, so you'd go by bus.`, true); return;
+          }
+          const shut = planWithClosed(start, goal);
+          if (shut) { msg(""); render(shut, startName, dest, start); return; }
+          if (homeMode) {
+            msg("");
+            if (r.reason === "start-far") noWayHome("No lift or piste near you", `The nearest one I know of is about ${km(r.nearestM)} away, so I can't plan a way home from here.`, start, true);
+            else noWayHome("No way home by lift and piste", `I couldn't join up a route to ${bare(dest.name)}. ${/ \(by bus\)$/.test(dest.name) ? "It's a separate ski area from some of the others, so you may need the bus." : "There may be a gap in my map, so ask the lift staff too."}`, start);
+            return;
+          }
+          if (r.reason === "start-far") msg(`I can't find a lift or piste within 300 m of ${startName === "your location" ? "you" : startName} (nearest is about ${km(r.nearestM)} away). Try a start village, or move closer to a lift.`, true);
+          else msg(`I couldn't join up a route to ${dest.name} from the lifts and pistes in the map data. ${r.destNearestM > 800 ? `The nearest lift or piste to ${dest.name} is about ${km(r.destNearestM)} from its centre, so it may not be connected to the ski area.` : r.reachNearestM != null ? `From ${startName === "your location" ? "here" : startName} I can get within about ${km(r.reachNearestM)} of ${dest.name} before the map data stops joining up (${r.reachNodes} places reachable).` : "There may be a gap in the map data."} Try a different start or destination, or check the official piste map.`, true);
+          return;
+        }
+        msg(start.acc ? `Using your location (±${Math.round(start.acc)} m).${start.acc > 300 ? " That's rough, so check the first step makes sense. Open sky helps." : ""}` : "");
+        if (r.alt) offerChoice(r, startName, dest, start); else render(r, startName, dest, start);
+      } catch (e) { msg(e.message || "Something went wrong. Try again.", true); }
+      finally { if (!cleared) clear(); if (quiet) scrollTo(0, y); stay = false; $("#go").disabled = false; }
+    });
+
+    // ----- "Get me home" (also route.html?home=1, from the #GetMeHome link) -----
+    // homeMode stays on while the route is redone (a lift isn't running, a setting changed) and ends when another destination or leaving time is picked.
+    const homeVillages = villages.filter((v) => v.id && !v.spot);
+    const homeV = () => homeVillages.find((v) => v.id === SET.home[area.id]) || homeVillages[0];
+    const paintHome = () => {
+      $("#homeName").textContent = bare(homeV().name); $("#homeSel").innerHTML = homeVillages.map((v) => `<option value="${esc(v.id)}"${v === homeV() ? " selected" : ""}>${esc(bare(v.name))}</option>`).join("");
+      $("#homeChange").hidden = $("#homeSet").hidden = homeVillages.length < 2;
+    };
+    paintHome();
+    function goHome() {
+      if (!ready) { if (dataNote) msg(dataNote, true); else { pending = { home: true }; msg("Loading the lifts and pistes…"); } return; }
+      homeMode = true; $("#from").value = "gps"; $("#to").value = String(villages.indexOf(homeV())); $("#leave").value = "now";
+      $("#msg").scrollIntoView({ block: "center" });                // where "Finding your position" and any problem with it are shown
+      try { $("#form").requestSubmit(); } catch (e) {}
+    }
+    $("#homeBtn").addEventListener("click", goHome);
+    $("#homeChange").addEventListener("click", () => { openSet(); $("#homeSet").scrollIntoView({ block: "center" }); $("#homeSel").focus(); });
+    $("#homeSel").addEventListener("change", (ev) => {
+      SET.home = Object.assign({}, SET.home, { [area.id]: ev.target.value });
+      store.set("stans-route-opts", JSON.stringify(SET)); paintHome();
+      if (homeMode) { $("#to").value = String(villages.indexOf(homeV())); redo(); }
+    });
+    $("#to").addEventListener("change", () => { homeMode = false; });
+    const five = (m) => RC.hhmm(Math.floor(m / 5) * 5);
+    const HOME_HELP = `<ul><li>Ask the nearest lift or piste staff for the way down and for buses. I don't have bus or taxi times.</li><li>Don't ski a closed piste. After closing, grooming machines work there, some on steel cables.</li><li>Stuck on the mountain, hurt or very cold? Tap <b>SOS</b> at the top of this page.</li></ul>`;
+    function showHome(cls, html) { const c = $("#homeCard"); c.className = "card rt-home " + cls; c.innerHTML = html; c.hidden = false; $("#result").hidden = false; }
+    const toHomeCard = () => stay || $("#homeCard").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // The top card once there is a route: when to set off, and what that rests on.
+    function homeAdvice(r, tl, start) {
+      const h = RC.setOff(tl, RC.toMin(assumed())), name = esc(bare(homeV().name)), x = h.ride, head = `<h2>Home to ${name}</h2>`;
+      if (r.closed) { showHome("late", `${head}<p class="big">Closed lift on the way</p><p>The only way I found needs ${esc(andList(r.closed))}, listed as closed on ${RC.dShort(report.date)}. Ask the lift staff before you count on it.</p><div id="homeAlt"></div>${HOME_HELP}`); otherVillages(start); return; }
+      if (h.state === "late") {
+        const sure = x && x.kind !== "assumed";
+        showHome("late", `${head}<p class="big">${sure ? "Too late for the lifts home" : !x && tl.lifts.length ? "Too late to get home safely" : "Probably too late"}</p><p>${x ? `You'd reach ${esc(x.leg.name)} at about ${RC.hhmm(x.at)}, and its last ride is ${sure ? `at ${RC.hhmm(x.close)}` : `probably about ${RC.hhmm(x.close)} (a guess: no time is published)`}. The route you'd miss is below.` : tl.lifts.length ? `You might make the last lifts, but you'd still be skiing at about ${RC.hhmm(tl.skiEnd)}, when pistes are probably closed and it may be dark. That's a cautious guess: I have no piste closing times. The route is below, but I wouldn't take it.` : "No lift is needed, but the pistes have probably closed by now. That's a guess: I have no piste closing times."}</p><div id="homeAlt"></div>${HOME_HELP}`);
+        otherVillages(start); return;
+      }
+      const foot = r.legs.reduce((s, l) => s + (l.kind === "walk" ? l.lenM : 0), 0) + (r.endWalkM || 0);
+      const guess = five(RC.toMin(assumed()));
+      const why = !x && !tl.lifts.length ? `No lifts to catch. I have no piste closing times, but lifts start to close at about ${guess}, so ${h.state === "go" ? "a piste could close soon. Follow the signs" : "that's my cautious guess"}.`
+        : !x ? `${h.dark ? `You'd make the last lifts, but you'd still be skiing at about ${RC.hhmm(tl.skiEnd)}, when pistes may already be closed. Follow the signs.` : `That gets you off the pistes by about ${five(tl.skiEnd + h.by - tl.depart)}. Later than that they may be closed. It's a guess: I have no piste closing times.`}`
+        : `${esc(x.leg.name)} decides it: last ride ${x.kind === "assumed" ? `assumed ${RC.hhmm(x.close)}, because no time is published` : RC.hhmm(x.close)}. ${h.state === "ok" ? `This leaves about ${Math.round((h.latest - Math.floor(h.by / 5) * 5) / 5) * 5} min spare for queues and stops.` : `You'd get there at about ${RC.hhmm(x.at)}, so a long queue could make you miss it.`}`;
+      showHome(h.state === "go" ? "go" : "", `${head}<p class="big">${h.state === "go" ? "Go now" : `Set off by ${five(h.by)}`}</p><p>${why}</p>
+        ${r.way && r.way !== SET.way ? `<p>Time is short, so this is the quickest route, not the ${wayName(SET.way).toLowerCase()} one.</p>` : ""}
+        ${foot >= 500 ? `<p>🚶 It includes about ${km(foot)} on foot, by the map data. Check the steps below.</p>` : ""}
+        ${start.acc > 300 ? `<p>📍 Your position is rough, up to ${km(start.acc)} out, so check the first step makes sense.</p>` : ""}
+        <p class="fine">I can't see queues${reportFresh() ? "" : " or which lifts are open"}, and lifts can stop early for wind, so leave extra time. This is from where you are now: if you ski on, tap Get me home again.</p>`);
+    }
+    // No route to show at all. off: nothing is running (or nothing is near), so there is no point looking for another village.
+    function noWayHome(title, why, start, off) {
+      ["#choice", "#sum", "#snowCard", "#mapCard", "#stepsCard"].forEach((s) => { $(s).hidden = true; }); lastRoute = null;
+      showHome("late", `<h2>Home to ${esc(bare(homeV().name))}</h2><p class="big">${esc(title)}</p><p>${esc(why)}</p><div id="homeAlt"></div>${HOME_HELP}`);
+      if (off) { const v = nearVillage(start); if (v) $("#homeAlt").innerHTML = `<p>You're near ${esc(bare(v.name))}, so a bus or taxi from there is the likely way home.</p>`; } else otherVillages(start);
+      toHomeCard();
+    }
+    const nearVillage = (start) => homeVillages.filter((v) => v !== homeV() && far(start, v) < 800).sort((a, b) => far(start, a) - far(start, b))[0];
+    // Which other villages can still be reached in time? From there it's a bus or taxi. One village at a time, so the page stays usable.
+    async function otherVillages(start) {
+      const me = runId, box = $("#homeAlt"), near = nearVillage(start), out = [];
+      if (near) { box.innerHTML = `<p>You're near ${esc(bare(near.name))}, so a bus or taxi from there is the likely way home.</p>`; return; }
+      box.innerHTML = `<p>Looking for another village you can still reach…</p>`;
+      for (const v of homeVillages) {
+        if (v === homeV()) continue;
+        await new Promise((ok) => setTimeout(ok, 30)); if (me !== runId) return;
+        const r = plan(start, { lat: v.lat, lon: v.lon, name: v.name, gate: v.gate }); if (!r.ok) continue;
+        const tl = RC.timeline(r, dep.min, timesOf, TT.through), h = RC.setOff(tl, RC.toMin(assumed())); if (h.state !== "late") out.push({ v, tl, h });
+      }
+      out.sort((a, b) => a.tl.arrive - b.tl.arrive);
+      box.innerHTML = out.length ? `<p><b>You can still reach:</b></p>${out.slice(0, 3).map((o) => `<button type="button" class="rt-opt" data-v="${esc(o.v.id)}"><b>${esc(bare(o.v.name))}</b><span>arrive about ${RC.hhmm(o.tl.arrive)}${o.h.state === "go" ? " · go now" : ""}</span></button>`).join("")}<p>From there, look for a bus or taxi home.</p>` : homeVillages.length > 1 ? `<p>I found no other village you can still reach by lift and piste either.</p>` : "";
+    }
+    $("#homeCard").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-v]"); if (!b) return;
+      homeMode = false; $("#to").value = String(villages.findIndex((v) => v.id === b.dataset.v)); try { $("#form").requestSubmit(); } catch (e) {}
+    });
+
+    const paintAvoid = () => {
+      const bar = $("#avoidBar");
+      if (!avoid.size) { bar.hidden = true; bar.innerHTML = ""; return; }
+      bar.innerHTML = `🚫 Avoiding: ${[...avoid.values()].map(esc).join(", ")} <button type="button" id="avoidClear">Clear</button>`; bar.hidden = false;
+    };
+    const rerun = () => { graphs = {}; paintAvoid(); try { $("#form").requestSubmit(); } catch (e) {} };
+    $("#steps").addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest(".rt-avoid"); if (!b) return;
+      avoid.set(isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id, b.dataset.name); rerun();
+    });
+    $("#avoidBar").addEventListener("click", (ev) => { if (ev.target.id === "avoidClear") { avoid.clear(); rerun(); } });
+
+    // ----- recent routes (this phone only) and sharing -----
+    const RKEY = "stans-route-recent";
+    // Routes saved or shared before village points lost their "(place)" suffix still work, and show the plain village name.
+    const plainName = (n) => { const v = villages.find((x) => String(n).startsWith(x.name + " (")); return v ? v.name : n; };
+    const readRecent = () => { try { const a = JSON.parse(store.get(RKEY) || "[]"); return Array.isArray(a) ? a.filter((x) => x && x.a === area.id && x.t).map((x) => Object.assign({}, x, { f: plainName(x.f), t: plainName(x.t) })) : []; } catch (e) { return []; } };
+    const saveRecent = (fromName, toName, gps) => {
+      let all = []; try { all = JSON.parse(store.get(RKEY) || "[]"); if (!Array.isArray(all)) all = []; } catch (e) {}
+      const item = { a: area.id, f: gps ? "gps" : fromName, t: toName };
+      all = [item].concat(all.filter((x) => !(x && x.a === item.a && x.f === item.f && x.t === item.t))).slice(0, 12);
+      store.set(RKEY, JSON.stringify(all)); paintRecent();
+    };
+    const nice = (n) => String(n).replace(/^\S+\s(?=\S)/u, (m) => (/^[\p{Extended_Pictographic}]/u.test(m) ? "" : m));
+    function paintRecent() {
+      const list = readRecent().slice(0, 6), box = $("#recent");
+      if (!list.length) { box.hidden = true; return; }
+      $("#recentList").innerHTML = list.map((x, i) => `<button type="button" data-i="${i}">${x.f === "gps" ? "📍 Here" : esc(nice(x.f))} → ${esc(nice(x.t))}</button>`).join("");
+      box.hidden = false; box._list = list;
+    }
+    const optByName = (sel, name) => [...sel.options].find((o) => (o.textContent || "").trim() === name || (o.textContent || "").trim() === "📍 My location" && name === "gps");
+    function applyRoute(f, t) {
+      f = plainName(f); t = plainName(t);
+      const from = f === "gps" ? [...$("#from").options].find((o) => o.value === "gps") : optByName($("#from"), f), to = optByName($("#to"), t);
+      if (!to || !from) { msg("That start or destination isn't in this resort's list (any more).", true); return; }
+      homeMode = false; $("#from").value = from.value; $("#to").value = to.value;
+      try { $("#form").requestSubmit(); } catch (e) {}
+    }
+    $("#recentList").addEventListener("click", (ev) => { const b = ev.target.closest && ev.target.closest("button"); if (!b) return; const x = $("#recent")._list[+b.dataset.i]; if (x) applyRoute(x.f, x.t); });
+    function shareUrl(fromName, toName, gps) {
+      const p = new URLSearchParams({ a: area.id, f: gps ? "gps" : fromName, t: toName });
+      return location.origin + location.pathname + "#r=" + encodeURIComponent(p.toString());
+    }
+    $("#sum").addEventListener("click", async (ev) => {
+      const b = ev.target.closest && ev.target.closest("#shareBtn"); if (!b || !lastRoute) return;
+      if (lastRoute.dest.meet && meet) { sendMeet(); return; }
+      const url = shareUrl(lastRoute.startName, lastRoute.dest.name, lastRoute.gps);
+      const text = `Ski route: ${lastRoute.gps ? "" : lastRoute.startName + " → "}${lastRoute.dest.name} (${area.name}). Opens in Ski with Stan.`;
+      try { if (navigator.share) { await navigator.share({ title: "Ski with Stan route", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      try { await navigator.clipboard.writeText(url); Stan.toast("Link copied"); } catch (e) { Stan.toast("Couldn't copy the link"); }
+    });
+    paintRecent();
+    // Opened from a shared link: switch to that region first if needed, then run the route once the lift and piste data are in.
+    let pending = null;
+    try { if (new URLSearchParams(location.search).get("home")) { pending = { home: true }; history.replaceState(null, "", location.pathname + location.hash); msg("Loading the lifts and pistes…"); } } catch (e) {}
+    try {
+      const m = /^#r=(.+)$/.exec(location.hash);
+      if (m) { const q = new URLSearchParams(decodeURIComponent(m[1])), a = q.get("a"), f = q.get("f"), t = q.get("t");
+        if (a && f && t) {
+          if (a !== area.id && window.ResortData && ResortData.get(a)) { Stan.chooseArea(a); location.reload(); return; }
+          if (a === area.id) pending = { f, t };
+        } }
+    } catch (e) {}
+
+    // ----- meeting place (meet.js): from a link (#m=…), or the last one sent or opened on this phone -----
+    let meetAuto = false, meetOpened = false;                      // find the way as soon as the data is in; this visit came from a link
+    // Whether you'd make it. Only for a route to the meeting place on the day itself.
+    function meetLine(dest, tl) {
+      if (!dest.meet || !meet || dep.day !== meet.day) return "";
+      const early = Math.floor(meet.min - tl.arrive);
+      return early >= 0 ? `<p>🤝 ${early < 2 ? "Just in time" : `About ${early < 90 ? early + " min" : Math.round(early / 60) + " hours"} early`} for meeting at ${RC.hhmm(meet.min)}.${dep.meet && early > 60 ? " The lifts stop before then, so this gets you there while they're running." : ""}</p>`
+        : `<div class="rt-warn">⏰ You'd be about ${-early} min late for meeting at ${RC.hhmm(meet.min)}.</div>`;
+    }
+    // Keeps one "Meeting place" entry at the end of the list. A village only reached by a lift further off keeps that lift (its gate).
+    function listMeet() {
+      const i = villages.findIndex((v) => v.meet); if (i >= 0) villages.splice(i, 1);
+      if (!meet) return;
+      const gv = villages.find((v) => v.gate && !v.spot && far(meet, v) < 1000);
+      villages.push({ name: meet.name, lat: meet.lat, lon: meet.lon, spot: true, meet: true, group: MEET_GROUP, gate: gv && gv.gate });
+    }
+    function paintMeet() {
+      const box = $("#meetCard"); box.hidden = !meet; if (!meet) { box.innerHTML = ""; return; }
+      const left = Meet.minsUntil(meet, Meet.nowAt(area)), h = Math.floor(left / 60);
+      let was = null; try { was = sessionStorage.getItem("stans-meet-was"); } catch (e) {}
+      const old = was && was !== area.id && ResortData.get(was);
+      box.innerHTML = `<div class="meet-h" role="heading" aria-level="2">🤝 Meet at ${esc(meet.name)}</div>
+        <p><b>${esc(Meet.whenText(meet, Meet.nowAt(area)).replace(/^t/, "T"))}</b>${left < 0 ? ". That time has passed." : left < 600 ? ` · in ${h ? h + " h " : ""}${left % 60} min` : ""}</p>
+        ${old ? `<p class="fine">This meeting is in ${esc(area.name)}, so I switched your region from ${esc(old.name)}. <button type="button" class="rt-link" data-m="back">Switch back</button></p>` : ""}
+        <button type="button" class="btn btn-primary btn-block" data-m="go">🧭 Show my way there</button>
+        <div class="meet-row"><a class="btn btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=${meet.lat},${meet.lon}&travelmode=walking" target="_blank" rel="noopener noreferrer">🚶 Walk</a><button type="button" class="btn btn-sm" data-m="share">📤 Share</button><button type="button" class="btn btn-sm" data-m="close">Remove</button></div>`;
+    }
+    function setMeet(m) {
+      meet = m; paintMeet(); fillLeave();
+      if (!ready && !dataNote) return;                               // the lists are filled once the lift data is in
+      const pick = [$("#from"), $("#to")].map((s) => { const v = villages[+s.value]; return s.value === "gps" ? "gps" : v && !v.meet ? v : null; });
+      listMeet(); fillSel();
+      [$("#from"), $("#to")].forEach((s, i) => { if (pick[i] === "gps") s.value = "gps"; else if (pick[i]) s.value = String(villages.indexOf(pick[i])); else if (!m) s.value = i ? "0" : "gps"; });
+    }
+    const sendMeet = () => Meet.open({ name: meet.name, lat: meet.lat, lon: meet.lon, day: meet.day, min: meet.min });
+    function pickMeet() {
+      const i = villages.findIndex((v) => v.meet); if (i < 0) return false;
+      homeMode = false;
+      $("#to").value = String(i); if ([...$("#leave").options].some((o) => o.value === "meet")) $("#leave").value = "meet";
+      return true;
+    }
+    function goMeet() { if (!pickMeet()) { meetAuto = true; return; } $("#from").value = "gps"; try { $("#form").requestSubmit(); } catch (e) {} }
+    $("#meetCard").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-m]"); if (!b) return;
+      if (b.dataset.m === "go") { if (!ready) { msg(dataNote || "Still loading the lift and piste data. Your way there starts by itself.", !!dataNote); meetAuto = !dataNote; } else goMeet(); }
+      else if (b.dataset.m === "share") sendMeet();
+      else {
+        Meet.forget(); Stan.dropSharedLink();
+        if (b.dataset.m === "back") { let was = ""; try { was = sessionStorage.getItem("stans-meet-was"); sessionStorage.removeItem("stans-meet-was"); } catch (e) {} Stan.chooseArea(was); location.reload(); return; }
+        if (lastRoute && lastRoute.dest.meet) { $("#result").hidden = true; lastRoute = null; }
+        setMeet(null);
+      }
+    });
+    // "Meet there": share whatever is picked under "Go to". A village uses its own point, not the start point the app uses for the main one.
+    $("#meetBtn").addEventListener("click", () => {
+      const v = villages[+$("#to").value]; if (!v) return;
+      const own = v.spot ? v : (area.villages || []).find((x) => x.name === v.name) || v;
+      Meet.open({ name: v.name.replace(/ \(by bus\)$/, ""), lat: own.lat, lon: own.lon });
+    });
+    addEventListener("stans-meet", () => { const m = Meet.saved(area); if (m) { try { sessionStorage.removeItem("stans-meet-was"); } catch (e) {} Stan.dropSharedLink(); setMeet(m); } });
+    addEventListener("hashchange", () => { if (Meet.isLink(location.hash)) location.reload(); });      // another link opened in the same tab
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) paintMeet(); });
+    if (Meet.isLink(location.hash)) {
+      const m = Meet.parse(location.hash);
+      if (!m) msg("This meeting link doesn't work. Part of it may be missing, so ask for it again.", true);
+      else {
+        meet = m; meetOpened = true; if (Meet.minsUntil(m, Meet.nowAt(area)) > 0) Meet.save(m);
+        // Start straight away only if this phone already lets the app see its position, so the browser's question never comes out of nowhere.
+        try { if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted" && Meet.minsUntil(m, Meet.nowAt(area)) > 0) { if (ready) goMeet(); else if (!dataNote) meetAuto = true; } }).catch(() => {}); } catch (e) {}
+      }
+    } else meet = Meet.saved(area);
+    paintMeet(); fillLeave(); if (meet && ready) { listMeet(); fillSel(); }
+
+    let lastRoute = null;
+    // A black piste or itinerary versus riding a lift down: the skier decides.
+    function offerChoice(hard, startName, dest, start) {
+      const names = (list) => { const u = [...new Set(list)]; return u.length > 2 ? u.slice(0, 2).join(", ") + " and more" : u.join(" and "); };
+      const hp = hard.legs.filter((l) => l.kind === "piste" && (l.colour === "i" || l.colour === "k")), itin = hp.some((l) => l.colour === "i");
+      const dn = hard.alt.legs.filter((l) => l.kind === "lift" && l.down && !l.link);
+      const opts = [
+        { r: hard, title: itin ? "Ski a ski route" : "Ski a black piste", sub: `${names(hp.map((l) => pisteLabel(l)))} · about ${mins(hard.secs)} min` + (itin ? " · ungroomed, not patrolled" : " · steep") },
+        { r: hard.alt, title: `Ride ${names(dn.map((l) => l.name))} down`, sub: `${hard.alt.legs.some((l) => l.kind === "piste") ? "then easier pistes · " : ""}about ${mins(hard.alt.secs)} min` }
+      ];
+      const box = $("#choice");
+      box.innerHTML = `<h2>Two ways to get there</h2><p>The only easier way is to ride a lift down. Which do you prefer?</p>` + opts.map((o, i) => `<button type="button" class="rt-opt" data-i="${i}" aria-pressed="false"><b>${esc(o.title)}</b><span>${esc(o.sub)}</span></button>`).join("");
+      box.hidden = false;
+      $("#sum").hidden = true; $("#snowCard").hidden = true; $("#mapCard").hidden = true; $("#stepsCard").hidden = true; $("#result").hidden = false; lastRoute = null;
+      box.onclick = (ev) => {
+        const b = ev.target.closest && ev.target.closest(".rt-opt"); if (!b) return;
+        box.querySelectorAll(".rt-opt").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        render(opts[+b.dataset.i].r, startName, dest, start);
+      };
+      msg("Two ways to get there. Pick one below.");
+      if (homeMode && !stay) box.scrollIntoView({ block: "start" });
+    }
+    // What to say about times, closed lifts and snow. Plain text, so the page, the print and the PDF all use the same words.
+    function checks(r, tl) {
+      const bad = [], warn = [], T = RC.hhmm;
+      if (r.closed) bad.push(`Blocked for now: ${andList(r.closed)} ${new Set(r.closed).size > 1 ? "were" : "was"} listed as closed in the lift report for ${RC.dShort(report.date)}, and I found no way round.`);
+      const one = (x, late) => {
+        const nm = x.leg.name, at = T(x.at), c = T(x.close);
+        if (x.kind === "assumed") return late ? `${nm} has probably stopped by the time you get there, at about ${at}. It has no published closing time, so I assume ${c}.` : `${nm} could be tight. You'd get there at about ${at}. It has no published closing time, so I assume ${c}.`;
+        return late ? `Too late for ${nm}. Its last ride is at ${c} and you'd get there at about ${at}.` : `Tight for ${nm}. Its last ride is at ${c} and you'd get there at about ${at}, before any queue.`;
+      };
+      if (tl.late.length) bad.push(one(tl.late[0], true) + (tl.late.length > 1 ? ` ${tl.late.length - 1} more lift${tl.late.length > 2 ? "s" : ""} after it would be shut too.` : "") + (tl.depart + tl.worst.spare > 9 * 60 + 30 ? ` You'd need to leave by about ${T(Math.floor((tl.depart + tl.worst.spare) / 5) * 5)}.` : ""));
+      else if (tl.tight.length) { const w = tl.tight.reduce((a, b) => (b.spare < a.spare ? b : a)); warn.push(one(w, false)); }
+      const may = tl.lifts.filter((x) => x.maybe).map((x) => x.leg.name);
+      if (may.length) warn.push(`${andList(may)} may not be running: the resort only opens ${new Set(may).size > 1 ? "them" : "it"} when it decides to. Check before you rely on ${new Set(may).size > 1 ? "them" : "it"}.`);
+      const snow = RC.snowOnRoute(r, area.villages, depths), thin = snow.filter((x) => x.thin);
+      const range = (x) => { const v = x.used.map((k) => x[k]).filter((n) => n != null), a = Math.min(...v), b = Math.max(...v); return a === b ? `${a} cm` : `${a} to ${b} cm`; };
+      if (thin.length) warn.push(`Thin snow reported near ${andList(thin.map((x) => `${x.name} (${range(x)}${x.date ? " on " + RC.dShort(x.date) : ""})`))}. Expect stones or bare patches, and check the pistes are open.`);
+      return { bad, warn, snow, when: `Leave ${T(tl.depart)}${dep.word}, arrive about ${T(tl.arrive)}` };
+    }
+    const reportLink = (t) => (TT.url ? `<a href="${esc(TT.url)}" target="_blank" rel="noopener noreferrer">${t} ↗</a>` : t);
+    // Where the lift times came from and whether closed lifts could be left out: only what we really know.
+    function liftNote(tl) {
+      const mine = tl.lifts, unk = mine.filter((x) => x.kind === "assumed").length, out = [];
+      if (reportFresh()) {
+        const shut = (lifts || []).filter((l) => timesOf(l).status === "closed").length, no = mine.filter((x) => !x.status).length;
+        out.push(`🚡 Lift report for ${RC.dShort(report.date)}: ${shut ? `${shut} closed lift${shut === 1 ? "" : "s"} left out` : "no closed lifts on this map"}.${no ? ` ${no === mine.length ? "None" : no} of this route's lifts ${no === mine.length ? "are" : no === 1 ? "isn't" : "aren't"} in it.` : ""}`);
+      } else if (mine.length) out.push("🚡 I don't know which lifts are open, so this route may use a closed one.");
+      if (unk) out.push(`${unk} lift${unk === 1 ? " has" : "s have"} no published closing time, so I assume ${assumed()}. <button type="button" class="rt-link" data-assumed>Change</button>`);
+      out.push(reportLink("Official lift report"));
+      return out.join(" ");
+    }
+    $("#sum").addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-assumed]")) { openSet(); $("#assumed").scrollIntoView({ block: "center" }); }
+      else if (ev.target.closest("[data-quick]")) setWay("quickest");
+    });
+    checksIn.then(() => { $("#liftSrc").innerHTML = (report ? `Lifts listed as closed in the resort's report are left out when that report is recent (latest: ${RC.dShort(report.date)}).` : "It doesn't know which lifts are open.") + " " + reportLink("Official lift report"); });
+    function drawSnow(snow) {
+      const box = $("#snowCard"), today = resortNow().day; box.hidden = !snow.length; if (!snow.length) return;
+      box.innerHTML = `<b>Snow on this route</b>` + snow.map((x) => {
+        const n = x.date ? RC.daysBetween(x.date, today) : null;
+        const part = [["lower", "low"], ["mid", "middle"], ["upper", "top"]].filter(([k]) => x[k] != null).map(([k, w]) => `${x[k]} cm ${w}`).join(" · ");
+        return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : ""}<span>${x.none ? "No reported depth." : esc(part) + "."}${x.none ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
+      }).join("") + `<p class="fine" style="margin:8px 0 0">Depths reported for each village's slopes, not for each piste. A piste counts towards its nearest village, which is a rough match.</p>`;
+    }
+    function render(r, startName, dest, start) {
+      if (SET.simplify) r = RouteFinder.simplify(r);
+      r = Object.assign({}, r, { warnings: steep() ? r.warnings.filter((w) => !/^This route includes a black piste/.test(w)) : r.warnings, legs: r.legs.map((l) => (l.kind === "piste" ? Object.assign({}, l, { name: pisteLabel(l) }) : l)) });   // piste label setting; everything downstream reads l.name
+      const legs = r.legs.filter((l, i) => !(l.kind === "walk" && l.lenM < 30 && r.legs.length > 1));
+      const total = mins(r.secs + 0);
+      const tl = RC.timeline(r, dep.min, timesOf, TT.through), C$ = checks(r, tl);
+      r.warnings = C$.bad.concat(C$.warn, r.warnings);              // print and PDF read these too
+      const warnBox = (w) => { const b = C$.bad.includes(w); return `<div class="rt-warn${b ? " bad" : ""}">${b ? "🛑" : "⚠️"} ${esc(w)}${b && r.quickest != null && w === C$.bad[C$.bad.length - 1] ? `<button type="button" class="rt-link" data-quick>The quickest route makes it, arriving about ${RC.hhmm(r.quickest)}. Show it</button>` : ""}</div>`; };
+      const stepOf = (l) => tl.lifts.find((x) => x.leg === l);
+      const sum = $("#sum");
+      const tot = { down: 0, up: 0 };                              // rough vertical totals, from the station and piste heights we have
+      for (const l of legs) {
+        if (l.kind === "piste" && typeof l.fromE === "number" && typeof l.toE === "number" && l.fromE > l.toE) tot.down += l.fromE - l.toE;
+        else if (l.kind === "lift" && typeof l.gain === "number" && l.gain > 0 && !l.down) tot.up += l.gain;
+      }
+      tot.down = Math.round(tot.down / 10) * 10; tot.up = Math.round(tot.up / 10) * 10;
+      const modeTxt = (SET.simplify ? "Simplified" : "Detailed") + ", " + wayName(r.way || SET.way);   // the settings this route was made with
+      lastRoute = { r, legs, tot, startName, dest, gps: startName === "your location", mode: modeTxt, when: C$.when, snow: C$.snow, area: area.name + (area.areaName ? " · " + area.areaName : "") };
+      sayWay(r, legs, total, tot);
+      $("#stepsHead").textContent = "Your route (Mode: " + modeTxt + ")";
+      sum.innerHTML = `<div class="rt-sumhead"><h2>${r.closed ? "Closed lift on the way" : `About ${total} min`} to ${esc(dest.name)}</h2><div class="rt-acts"><button type="button" class="rt-print" id="saveBtn" aria-label="Save this route as an A4 PDF" title="Save as A4 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="rt-print" id="gpxBtn" aria-label="Export this route as a GPX file" title="Export as GPX (for a maps or tracking app)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8 17c7 0 1-9 8-10.5"/></svg></button><button type="button" class="rt-print" id="shareBtn" aria-label="Share this route" title="Share this route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></button><button type="button" class="rt-print" id="printBtn" aria-label="Print this route" title="Print this route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div></div>
+        <p><b>🕒 ${esc(C$.when)}</b></p>${meetLine(dest, tl)}${homeMode || tl.tight.length || tl.late.length || r.closed || !tl.worst ? "" : `<p>✅ In time for every lift.${dep.meet ? "" : ` Leave by about ${RC.hhmm(Math.floor((tl.depart + tl.worst.spare) / 5) * 5)} at the latest.`}</p>`}${C$.bad.map(warnBox).join("")}
+        <p>${r.lifts} lift${r.lifts === 1 ? "" : "s"}${r.lifts ? ` (${r.hsLifts} high-speed or gondola)` : ""} · ${km(r.skiM)} of piste${r.pistes ? ` (${[...new Set(legs.filter((l) => l.kind === "piste").map((l) => l.colourName))].join(", ")})` : ""}</p>
+        ${tot.down || tot.up ? `<p>${tot.down ? `⬇ about ${tot.down.toLocaleString("en-GB")} m of descent` : ""}${tot.down && tot.up ? " · " : ""}${tot.up ? `⬆ about ${tot.up.toLocaleString("en-GB")} m by lift` : ""}</p>` : ""}
+        ${dep.auto ? `<p class="fine">${dep.auto}, so this assumes you leave at ${RC.hhmm(dep.min)}${dep.word}. You can change that under Leaving.</p>` : ""}
+        <p class="fine">Rough times, without queues. From ${esc(startName)}.</p>
+        ${r.instead ? `<p class="fine">🕒 This goes round ${esc(andList(r.instead))}, because you'd get there after the last ride.</p>` : ""}
+        <p class="fine">${liftNote(tl)}</p>` + r.warnings.filter((w) => !C$.bad.includes(w)).map(warnBox).join("");
+      drawSnow(C$.snow);
+      const rows = legs.map((l, i) => {
+        let body;
+        if (l.kind === "lift") {
+          const sp = (l.hs && l.cls.cls !== "gondola" ? `<span class="rt-chip good">${"high-speed" + (l.hsGuess ? " (likely)" : "")}</span>` : l.cls.cls === "cable" ? `<span class="rt-chip">cable car</span>` : l.cls.cls === "carpet" ? `<span class="rt-chip">carpet</span>` : "");
+          const route = `${l.fromName ? esc(l.fromName) : "bottom station"} → ${l.toName ? esc(l.toName) : "top station"}`;
+          const x = stepOf(l), lchip = x.status === "closed" ? `<span class="rt-chip bad">closed</span>` : x.state === "late" ? `<span class="rt-chip bad">too late</span>` : x.state === "tight" ? `<span class="rt-chip warn">${Math.floor(x.spare)} min to spare</span>` : "";
+          const when = `<span class="sub">🕒 Get there about ${RC.hhmm(x.at)}${x.wait >= 1 ? `, opens ${RC.hhmm(x.open)}` : ""} · last ride ${x.kind === "assumed" ? `assumed ${RC.hhmm(x.close)}` : RC.hhmm(x.close)}</span>`;
+          body = `${l.icon} Take <b>${esc(l.name)}</b> ${esc(l.label.toLowerCase())}${l.down ? " <b>down</b>" : ""}${sp}${lchip}<span class="sub">${route}${l.toE ? ` · ${l.down ? "down" : "up"} to ${hm(l.toE)}` : ""} · about ${mins(l.secs)} min incl. waiting</span>${when}${l.id != null ? `<button type="button" class="rt-avoid" data-id="${esc(l.id)}" data-name="${esc(l.name)}">Not running? Find another way</button>` : ""}`;
+        } else if (l.kind === "piste") {
+          body = `${DOT[l.colour]} Ski <b>${esc(l.name)}</b> (${l.colourName})${l.partial ? " from where you are" : ""}<span class="sub">${km(l.lenM)} · about ${mins(l.secs)} min${l.toE ? ` · down to ${hm(l.toE)}` : ""}${l.toName ? ` · to ${esc(l.toName)}` : ""}${l.number && l.fullName && l.fullName !== "Piste " + l.number ? ` · ${esc(l.fullName)}` : ""}</span>`;
+        } else body = `🚶 Walk about <b>${km(l.lenM)}</b>${l.toName ? ` to ${esc(l.toName)}` : ""}<span class="sub">about ${mins(l.secs)} min${l.gate ? ", or go by road" : ""}</span>`;
+        return `<li${l.kind === "piste" ? ` data-c="${l.colour}"` : ""}><span class="rt-n" aria-hidden="true">${i + 1}</span><div>${body}</div></li>`;
+      });
+      rows.push(`<li><span class="rt-n" aria-hidden="true">🏁</span><div>Arrive at <b>${esc(dest.name)}</b>${r.endWalkM > 60 ? `<span class="sub">then walk about ${km(r.endWalkM)} to the village centre</span>` : ""}</div></li>`);
+      $("#steps").innerHTML = rows.join("");
+      if (!dest.meet) saveRecent(startName === "your location" ? "" : startName, dest.name, startName === "your location");
+      try { drawMini(r, legs, start, dest); $("#mapCard").hidden = false; } catch (e) { $("#mapCard").hidden = true; }
+      $("#sum").hidden = false; $("#stepsCard").hidden = false; $("#result").hidden = false;
+      if (homeMode) { homeAdvice(r, tl, start); toHomeCard(); }
+      else if (!stay) $("#sum").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+
+    // ----- printable report: built as its own little HTML page and sent to the print dialog -----
+    function buildReport(stanImg) {
+      const { r, legs, startName, dest, area: areaLine } = lastRoute;
+      const stamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+      const from = startName === "your location" ? "Your location (GPS)" : startName;
+      const rows = legs.map((l, i) => {
+        let what, detail;
+        if (l.kind === "lift") {
+          what = `Take <b>${esc(l.name)}</b> (${esc(l.label.toLowerCase())}${l.down ? ", downhill" : ""}${l.hs && l.cls.cls !== "gondola" && !l.down ? ", high-speed" + (l.hsGuess ? " (likely)" : "") : ""})`;
+          detail = `${l.fromName ? esc(l.fromName) : "bottom station"} to ${l.toName ? esc(l.toName) : "top station"}${l.toE ? `, ${l.down ? "down" : "up"} to ${hm(l.toE)}` : ""}`;
+        } else if (l.kind === "piste") {
+          what = `Ski <b>${esc(l.name)}</b> (${esc(l.colourName)})${l.partial ? " from where you are" : ""}`;
+          detail = `${km(l.lenM)}${l.toE ? `, down to ${hm(l.toE)}` : ""}${l.toName ? `, to ${esc(l.toName)}` : ""}`;
+        } else { what = `Walk about <b>${km(l.lenM)}</b>${l.toName ? ` to ${esc(l.toName)}` : ""}`; detail = ""; }
+        return `<tr><td class="n">${i + 1}</td><td><span class="k k-${l.kind === "piste" ? l.colour : l.kind}"></span>${what}${detail ? `<div class="d">${detail}</div>` : ""}</td><td class="t">${mins(l.secs)} min</td></tr>`;
+      });
+      rows.push(`<tr><td class="n">&#10003;</td><td>Arrive at <b>${esc(dest.name)}</b>${r.endWalkM > 60 ? `<div class="d">then walk about ${km(r.endWalkM)} to the village centre</div>` : ""}</td><td class="t"></td></tr>`);
+      const lifts = legs.filter((l) => l.kind === "lift");
+      const liftList = lifts.length ? `<h2>Lifts on this route</h2><ol class="ll">${lifts.map((l) => `<li><b>${esc(l.name)}</b> (${esc(l.label.toLowerCase())}${l.down ? ", downhill" : ""}), ${l.fromName ? esc(l.fromName) : "bottom"} to ${l.toName ? esc(l.toName) : "top"}</li>`).join("")}</ol>` : "";
+      const mini = $("#mini"), mapHtml = mini && mini.getAttribute("viewBox") && !$("#mapCard").hidden ? `<div class="map">${mini.outerHTML.replace(/ id="mini"| class="rt-map"/g, "").replace(/<image /g, '<image onload="parent.__tl&&parent.__tl()" onerror="parent.__tl&&parent.__tl()" ')}<p>A = start, B = destination. Numbers match the steps below. Coloured lines are pistes, blue dashes are lifts, dots are walking. Faint lines are other lifts and pistes. Terrain &copy; OpenTopoMap (CC-BY-SA), &copy; OpenStreetMap contributors.</p></div>` : "";
+      const warn = r.warnings.length ? `<div class="warn"><b>Take care</b><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ski with Stan: route from ${esc(from)} to ${esc(dest.name)}</title>
+<meta name="robots" content="noindex, nofollow"><style>
+@page { size: 210mm 297mm; margin: 6mm; }   /* A4 (ISO A4) with minimal margins */
+* { box-sizing: border-box; }
+body { font: 11pt/1.35 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111; background: #fff; margin: 0; }
+h1 { font-size: 16pt; line-height: 1.2; margin: 0 0 1pt; } h2 { font-size: 12pt; margin: 9pt 0 3pt; break-after: avoid; }
+.hd { display: flex; align-items: center; gap: 12pt; margin-bottom: 4pt; } .stan { width: 46pt; height: 46pt; border-radius: 10pt; flex: none; }
+.app { font-weight: 800; letter-spacing: .02em; color: #0a6fb8; font-size: 11pt; text-transform: uppercase; }
+.sub { color: #444; margin: 0 0 8pt; }
+.sum { font-size: 12pt; font-weight: 700; margin: 6pt 0 2pt; }
+table { width: 100%; border-collapse: collapse; } .steps td { padding: 3.5pt 4pt; border-top: 1px solid #ccc; vertical-align: top; } tr { break-inside: avoid; }
+.pg > tbody > tr > td, .pg > tfoot > tr > td { padding: 0; border: 0; }
+td.n { width: 22pt; font-weight: 800; } td.t { width: 52pt; text-align: right; white-space: nowrap; } .d { font-size: 10.5pt; color: #444; }
+.k { display: inline-block; width: 9pt; height: 9pt; border-radius: 50%; margin-right: 6pt; border: 1px solid #333; background: #fff; }
+.k-g { background: #22b35e; } .k-b { background: #2f8bff; } .k-r { background: #ff4040; } .k-k { background: #111; } .k-i { background: #ff8a00; } .k-lift { background: #0a6fb8; border-radius: 2pt; } .k-walk { background: #ddd; }
+.ll { margin: 0; padding-left: 18pt; columns: 2; column-gap: 14pt; font-size: 10pt; } .warn { border: 2px solid #c77700; background: #fff6e5; border-radius: 6pt; padding: 6pt 10pt; margin: 10pt 0; } .warn ul { margin: 3pt 0 0; padding-left: 16pt; }
+.fine { font-size: 8.5pt; color: #444; margin-top: 8pt; }
+.d1 { font-size: 10pt; } .d1 .steps td { padding: 2.5pt 4pt; } .d1 .map svg { max-height: 66mm; } .d1 .d { font-size: 9pt; } .d1 .ll { font-size: 9pt; }
+.cols { display: flex; gap: 14pt; align-items: flex-start; } .cols .steps { flex: 1 1 0; min-width: 0; } .cols td.t { width: 38pt; } .cols td.n { width: 16pt; }
+.d2 { font-size: 8.5pt; } .d2 .steps td { padding: 2.2pt 3pt; } .d2 .map svg { max-height: 54mm; } .d2 .d { font-size: 8pt; } .d2 .ll { font-size: 8.5pt; } .d2 h2 { margin: 4pt 0 1pt; } .d2 h1 { font-size: 15pt; } .d2 .stan { width: 34pt; height: 34pt; } .d2 .fine { font-size: 7.5pt; margin-top: 4pt; } .d2 .steps td { padding: 1.4pt 3pt; } .d2 .od, .d2 .warn { margin: 4pt 0; }
+.map { break-inside: avoid; margin: 8pt 0 2pt; } .map svg { display: block; width: 100%; height: auto; max-height: 92mm; border: 1px solid #999; border-radius: 6pt; background: #eaf3fb; } .map p { font-size: 9pt; color: #444; margin: 3pt 0 0; }
+.foot { border-top: 1px solid #999; margin-top: 8pt; padding-top: 5pt; font-size: 9pt; color: #333; display: flex; justify-content: space-between; gap: 10pt; }
+</style></head><body>
+<table class="pg ${legs.length > 10 ? "d2" : legs.length > 8 ? "d1" : ""}"><tbody><tr><td>
+<div class="hd">${stanImg ? `<img class="stan" src="${stanImg}" alt="Stan">` : ""}<div><div class="app">Ski with Stan</div>
+<h1>Route from ${esc(from)} to ${esc(dest.name)}</h1>
+<p class="sub">${esc(areaLine)}</p><p class="sub">Mode: ${esc(lastRoute.mode)}</p></div></div>
+<div class="sum">${esc(lastRoute.when)}</div>
+<div class="sum">About ${mins(r.secs)} min &middot; ${r.lifts} lift${r.lifts === 1 ? "" : "s"} &middot; ${km(r.skiM)} of piste${lastRoute.tot && lastRoute.tot.down ? ` &middot; about ${lastRoute.tot.down.toLocaleString("en-GB")} m descent` : ""}${lastRoute.tot && lastRoute.tot.up ? ` &middot; about ${lastRoute.tot.up.toLocaleString("en-GB")} m by lift` : ""}</div>
+${warn}
+${mapHtml}
+<h2>Step by step</h2>${legs.length > 10 ? `<div class="cols"><table class="steps">${rows.slice(0, Math.ceil(rows.length / 2)).join("")}</table><table class="steps">${rows.slice(Math.ceil(rows.length / 2)).join("")}</table></div>` : `<table class="steps">${rows.join("")}</table>`}
+${liftList}
+<p class="fine">A suggestion built from OpenStreetMap lifts and pistes. Times are rough and have no queues. Lift times, closures and snow are from the last reports saved and can change. It can't see piste closures or avalanche danger, and the map has gaps. Always follow the signs and the official piste map.</p>
+</td></tr></tbody><tfoot><tr><td><div class="foot"><span>Generated ${stamp}</span><span>&copy; 2026 Marcus Giles &middot; Ski with Stan</span></div></td></tr></tfoot></table>
+</body></html>`;
+    }
+    // Stan's picture is turned into a data link first, so it is already in the page when the print dialog opens
+    async function stanData() {
+      try { const r = await fetch("stan.svg"); if (!r.ok) return ""; const t = await r.text(); return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(t))); } catch (e) { return ""; }
+    }
+
+    // ---------- Save as an A4 PDF (built in the page by routepdf.js, so the paper size never depends on the print dialog) ----------
+    const loadImg = (src, cors) => new Promise((res) => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); setTimeout(() => res(null), 8000); im.src = src; });
+    async function mapJpeg() {
+      const svg = $("#mini"); if (!svg || !svg.getAttribute("viewBox") || $("#mapCard").hidden) return null;
+      const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, S = 4, cv = document.createElement("canvas");
+      cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+      const ctx = cv.getContext("2d"); ctx.fillStyle = "#eaf3fb"; ctx.fillRect(0, 0, cv.width, cv.height);
+      const tiles = [...svg.querySelectorAll("image")];
+      if (tiles.length) {                                                    // terrain first, with the same snowy tint; a tile the server won't share is simply left out
+        const loaded = await Promise.all(tiles.map((el) => loadImg(el.getAttribute("href"), true)));
+        ctx.save(); ctx.filter = "grayscale(.65) sepia(.35) hue-rotate(180deg) saturate(1.3) brightness(1.1) contrast(.95)";
+        loaded.forEach((im, i) => { if (!im) return; const el = tiles[i]; try { ctx.drawImage(im, +el.getAttribute("x") * S, +el.getAttribute("y") * S, +el.getAttribute("width") * S, +el.getAttribute("height") * S); } catch (e) {} });
+        ctx.restore();
+      }
+      const clone = svg.cloneNode(true);                                     // then the route, markers and labels, without the terrain group
+      clone.querySelectorAll("image").forEach((im) => im.parentNode && im.parentNode.remove());
+      clone.removeAttribute("id"); clone.removeAttribute("class"); clone.setAttribute("font-family", "Helvetica, Arial, Roboto, sans-serif"); clone.setAttribute("xmlns", "http://www.w3.org/2000/svg"); clone.setAttribute("width", W * S); clone.setAttribute("height", H * S);
+      const ov = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone)), false);
+      if (ov) ctx.drawImage(ov, 0, 0, cv.width, cv.height);
+      return { data: cv.toDataURL("image/jpeg", 0.88), w: cv.width, h: cv.height };
+    }
+    async function stanJpeg() {
+      const src = await stanData(); if (!src) return null;
+      const im = await loadImg(src, false); if (!im) return null;
+      const cv = document.createElement("canvas"); cv.width = cv.height = 180; const c = cv.getContext("2d");
+      c.fillStyle = "#fff"; c.fillRect(0, 0, 180, 180); c.save(); c.beginPath(); c.roundRect ? c.roundRect(0, 0, 180, 180, 36) : c.rect(0, 0, 180, 180); c.clip(); c.drawImage(im, 0, 0, 180, 180); c.restore();
+      return { data: cv.toDataURL("image/jpeg", 0.9), w: 180, h: 180 };
+    }
+    function pdfModel(stan, map) {
+      const { r, legs, startName, dest, area: areaLine } = lastRoute;
+      const from = startName === "your location" ? "Your location (GPS)" : startName;
+      const steps = legs.map((l, i) => {
+        let segs, detail = "";
+        if (l.kind === "lift") {
+          segs = [["Take ", 0], [l.name, 1], [` (${l.label.toLowerCase()}${l.down ? ", downhill" : ""}${l.hs && l.cls.cls !== "gondola" && !l.down ? ", high-speed" + (l.hsGuess ? " (likely)" : "") : ""})`, 0]];
+          detail = `${l.fromName || "bottom station"} to ${l.toName || "top station"}${l.toE ? `, ${l.down ? "down" : "up"} to ${hm(l.toE)}` : ""}`;
+        } else if (l.kind === "piste") {
+          segs = [["Ski ", 0], [l.name, 1], [` (${l.colourName})${l.partial ? " from where you are" : ""}`, 0]];
+          detail = `${km(l.lenM)}${l.toE ? `, down to ${hm(l.toE)}` : ""}${l.toName ? `, to ${l.toName}` : ""}`;
+        } else segs = [["Walk about ", 0], [km(l.lenM), 1], [l.toName ? ` to ${l.toName}` : "", 0]];
+        return { n: String(i + 1), kind: l.kind, colour: l.colour, segs, detail, mins: mins(l.secs) + " min" };
+      });
+      steps.push({ n: "check", kind: "end", segs: [["Arrive at ", 0], [dest.name, 1]], detail: r.endWalkM > 60 ? `then walk about ${km(r.endWalkM)} to the village centre` : "", mins: "" });
+      const lifts = legs.filter((l) => l.kind === "lift").map((l) => [[l.name, 1], [` (${l.label.toLowerCase()}${l.down ? ", downhill" : ""}), ${l.fromName || "bottom"} to ${l.toName || "top"}`, 0]]);
+      return { title: `Route from ${from} to ${dest.name}`, sub: areaLine + " \u00b7 Mode: " + lastRoute.mode, app: "Ski with Stan",
+        summary: `${lastRoute.when} \u00b7 About ${mins(r.secs)} min \u00b7 ${r.lifts} lift${r.lifts === 1 ? "" : "s"} \u00b7 ${km(r.skiM)} of piste`, warnings: r.warnings.slice(), map, stan,
+        mapCaption: "A = start, B = destination. Numbers match the steps below. Coloured lines are pistes, blue dashes are lifts, dots are walking. Faint lines are other lifts and pistes. Terrain \u00a9 OpenTopoMap (CC-BY-SA), \u00a9 OpenStreetMap contributors.",
+        steps, lifts, fine: "A suggestion built from OpenStreetMap lifts and pistes. Times are rough and have no queues. Lift times, closures and snow are from the last reports saved and can change. It can't see piste closures or avalanche danger, and the map has gaps. Always follow the signs and the official piste map.",
+        stamp: new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" };
+    }
+    async function savePdf() {
+      if (!lastRoute || !window.RoutePdf) return;
+      const btn = $("#saveBtn"); if (btn) { btn.disabled = true; btn.title = "Making the PDF…"; }
+      try {
+        const [stan, map] = await Promise.all([stanJpeg(), mapJpeg()]);
+        const model = pdfModel(stan, map), bytes = RoutePdf.build(model);
+        const clean = (s) => s.replace(/[^A-Za-z0-9\u00c0-\u024f ._-]/g, "").replace(/\s+/g, " ").trim();
+        const name = `Ski with Stan route ${clean(model.title.replace(/^Route from /, "").replace(" to ", " to "))}.pdf`.slice(0, 120);
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })); a.download = name; a.style.display = "none";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        if (window.Stan && Stan.toast) Stan.toast("Saved " + name);
+      } catch (e) {
+        if (window.Stan && Stan.toast) Stan.toast("Couldn't make the PDF. Try Print instead.");
+      } finally { if (btn) { btn.disabled = false; btn.title = "Save as A4 PDF"; } }
+    }
+    async function printReport() {
+      if (!lastRoute) return;
+      const html = buildReport(await stanData());
+      const f = document.createElement("iframe");
+      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(f);
+      const done = () => { try { f.remove(); } catch (e) {} };
+      const btn = $("#printBtn"); if (btn) btn.disabled = true;
+      const idle = () => { if (btn) btn.disabled = false; };
+      try {
+        const tiles = (html.match(/<image /g) || []).length;
+        const ready = new Promise((res) => { let n = 0; window.__tl = () => { if (++n >= tiles) res(); }; if (!tiles) res(); setTimeout(res, 7000); });   // wait for the terrain, but never longer than 7 s
+        const d = f.contentWindow.document; d.open(); d.write(html); d.close();
+        f.contentWindow.addEventListener("afterprint", () => setTimeout(done, 500));
+        await ready; idle();
+        setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { done(); } }, 250);
+        setTimeout(done, 120000);
+      } catch (e) {
+        idle();
+        done();
+        const w = window.open("", "_blank"); if (w) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300); }
+      }
+    }
+    // GPX file of the route: one track per step (so a maps app can show lifts, pistes and walks apart) plus waypoints for the start, each lift station and the end.
+    function buildGpx() {
+      const { r, legs, startName, dest, area: areaLine } = lastRoute;
+      const x = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const pt = (p, tag, extra) => `<${tag} lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${extra || ""}</${tag}>`;
+      const from = startName === "your location" ? "Your location" : startName;
+      const first = legs.find((l) => l.path && l.path.length), last = [...legs].reverse().find((l) => l.path && l.path.length);
+      const wpts = [], trks = [];
+      if (first) wpts.push(pt(first.path[0], "wpt", `<name>Start: ${x(from)}</name><sym>Flag, Green</sym>`));
+      legs.forEach((l, i) => {
+        if (!l.path || l.path.length < 2) return;
+        let name, type;
+        if (l.kind === "lift") { name = `${i + 1}. Take ${l.name} (${l.label.toLowerCase()}${l.down ? ", downhill" : ""})`; type = "lift"; wpts.push(pt(l.path[0], "wpt", `<name>${x(l.name)} bottom</name><desc>${x(name)}</desc><sym>Ski Resort</sym>`)); }
+        else if (l.kind === "piste") { name = `${i + 1}. Ski ${l.name} (${l.colourName})`; type = "piste " + l.colourName; }
+        else { name = `${i + 1}. Walk${l.toName ? " to " + l.toName : ""}`; type = "walk"; }
+        trks.push(`<trk><name>${x(name)}</name><type>${x(type)}</type><trkseg>${l.path.map((p) => pt(p, "trkpt")).join("")}</trkseg></trk>`);
+      });
+      if (last) wpts.push(pt(last.path[last.path.length - 1], "wpt", `<name>End: ${x(dest.name)}</name><sym>Flag, Red</sym>`));
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Ski with Stan" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>${x(`Route from ${from} to ${dest.name}`)}</name><desc>${x(`${areaLine}. Mode: ${lastRoute.mode}. About ${mins(r.secs)} min, rough estimate without queues. A suggestion built from OpenStreetMap lifts and pistes: follow the signs and the official piste map.`)}</desc><author><name>Ski with Stan</name></author><copyright author="Marcus Giles"><year>2026</year></copyright><time>${new Date().toISOString()}</time></metadata>
+${wpts.join("\n")}
+${trks.join("\n")}
+</gpx>
+`;
+    }
+    function saveGpx() {
+      if (!lastRoute) return;
+      try {
+        const xml = buildGpx(), { dest, startName } = lastRoute;
+        const clean = (t) => t.replace(/[^A-Za-z0-9\u00c0-\u024f ._-]/g, "").replace(/\s+/g, " ").trim();
+        const name = `Ski with Stan route ${clean((startName === "your location" ? "Your location GPS" : startName) + " to " + dest.name)}.gpx`.slice(0, 120);
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "application/gpx+xml" })); a.download = name; a.style.display = "none";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        if (window.Stan && Stan.toast) Stan.toast("Saved " + name);
+      } catch (e) { if (window.Stan && Stan.toast) Stan.toast("Couldn't make the GPX file."); }
+    }
+    $("#sum").addEventListener("click", (ev) => { const t = ev.target.closest && ev.target; if (!t) return; if (t.closest("#printBtn")) printReport(); else if (t.closest("#saveBtn")) savePdf(); else if (t.closest("#gpxBtn")) saveGpx(); });
+
+    // ----- little map of the route, with the rest of the network faint behind it -----
+    function drawMini(r, legs, start, dest) {
+      const svg = $("#mini"), W = 360, kx = 111320 * Math.cos((C.lat * Math.PI) / 180), ky = 110574;
+      const xy = (p) => [(p[1] - C.lon) * kx, -(p[0] - C.lat) * ky];
+      const routePts = legs.flatMap((l) => l.path.map(xy)).concat([xy([start.lat, start.lon]), xy([dest.lat, dest.lon])]);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; routePts.filter((q) => isFinite(q[0]) && isFinite(q[1])).forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      const padX = Math.max(250, (x1 - x0) * 0.1), padY = Math.max(250, (y1 - y0) * 0.1); x0 -= padX; x1 += padX; y0 -= padY; y1 += padY;
+      let bw = x1 - x0, bh = y1 - y0; const asp = Math.min(1.1, Math.max(0.62, bh / bw)); if (bh / bw < asp) { const nh = bw * asp, d = (nh - bh) / 2; y0 -= d; y1 += d; bh = nh; } else { const nw = bh / asp, d = (nw - bw) / 2; x0 -= d; x1 += d; bw = nw; }
+      if (![x0, x1, y0, y1, bw, bh].every(isFinite) || bw <= 0 || bh <= 0) throw new Error("bad map bounds");
+      const s = W / bw, H = Math.round(bh * s); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+      const sx = (x) => ((x - x0) * s).toFixed(1), sy = (y) => ((y - y0) * s).toFixed(1), pts = (path) => path.map((p) => { const q = xy(p); return sx(q[0]) + "," + sy(q[1]); }).join(" ");
+      const COL = { g: "#22b35e", b: "#2f8bff", r: "#ff4040", k: "#14181d", i: "#ff8a00" };
+      // mountain terrain behind everything: OpenTopoMap tiles with the same snowy tint as the live map
+      let terrain = "";
+      try {
+        const ll = (x, y) => [C.lat - y / ky, C.lon + x / kx];            // metres back to lat/lon
+        const [latN, lonW] = ll(x0, y0), [latS, lonE] = ll(x1, y1);
+        const tx = (lon, z) => Math.floor(((lon + 180) / 360) * 2 ** z);
+        const ty = (lat, z) => { const q = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(q) + 1 / Math.cos(q)) / Math.PI) / 2) * 2 ** z); };
+        const lonOf = (X, z) => (X / 2 ** z) * 360 - 180, latOf = (Y, z) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * Y) / 2 ** z))) * 180) / Math.PI;
+        let z = 16; while (z > 10 && (tx(lonE, z) - tx(lonW, z) + 1) * (ty(latS, z) - ty(latN, z) + 1) > 24) z--;   // at most 24 tiles
+        for (let X = tx(lonW, z); X <= tx(lonE, z); X++) for (let Y = ty(latN, z); Y <= ty(latS, z); Y++) {
+          const a = xy([latOf(Y, z), lonOf(X, z)]), b = xy([latOf(Y + 1, z), lonOf(X + 1, z)]);
+          terrain += `<image href="https://${"abc"[(X + Y) % 3]}.tile.opentopomap.org/${z}/${X}/${Y}.png" x="${sx(a[0])}" y="${sy(a[1])}" width="${(+sx(b[0]) - +sx(a[0]) + 0.4).toFixed(1)}" height="${(+sy(b[1]) - +sy(a[1]) + 0.4).toFixed(1)}" preserveAspectRatio="none"/>`;
+        }
+        if (terrain) terrain = `<g style="filter:grayscale(.65) sepia(.35) hue-rotate(180deg) saturate(1.3) brightness(1.1) contrast(.95)">${terrain}</g>`;
+      } catch (e) { terrain = ""; }
+      let out = "";
+      // faint network (only what is inside the view)
+      const g = r.graph;
+      g.pistes.forEach((e) => { const a = e.path[0], b = e.path[e.path.length - 1]; if (Math.max(a[0], b[0]) < x0 - 400 || Math.min(a[0], b[0]) > x1 + 400 || Math.max(a[1], b[1]) < -y1 - 400 || Math.min(a[1], b[1]) > -y0 + 400) return; out += `<polyline points="${e.path.map((p) => sx(p[0]) + "," + sy(-p[1])).join(" ")}" fill="none" stroke="${COL[e.k]}" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>`; });
+      g.lifts.forEach((e) => { out += `<polyline points="${e.path.map((p) => sx(p[0]) + "," + sy(-p[1])).join(" ")}" fill="none" stroke="#5d7489" stroke-opacity=".7" stroke-width="1.3" stroke-dasharray="4 3"/>`; });
+      // villages
+      villages.forEach((v) => { const q = xy([v.lat, v.lon]); if (q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) return; out += `<circle cx="${sx(q[0])}" cy="${sy(q[1])}" r="3" fill="#0b1b2e"/><text x="${(+sx(q[0]) + (+sx(q[0]) + 6 + v.name.length * 5.4 > W ? -5 : 5)).toFixed(1)}" y="${(+sy(q[1]) - 4).toFixed(1)}"${+sx(q[0]) + 6 + v.name.length * 5.4 > W ? ' text-anchor="end"' : ""} font-size="9" font-weight="800" fill="#0b1b2e" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(v.name)}</text>`; });
+      // the route
+      legs.forEach((l, i) => {
+        const d = pts(l.path);
+        if (l.kind === "piste") out += `<polyline points="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${d}" fill="none" stroke="${COL[l.colour]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        else if (l.kind === "lift") out += `<polyline points="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polyline points="${d}" fill="none" stroke="#0a6fb8" stroke-width="3.5" stroke-dasharray="7 4" stroke-linecap="round"/>`;
+        else out += `<polyline points="${d}" fill="none" stroke="#0b1b2e" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+        const mid = l.path[Math.floor(l.path.length / 2)], q = xy(mid);
+        out += `<circle cx="${sx(q[0])}" cy="${sy(q[1])}" r="9" fill="#0a6fb8" stroke="#fff" stroke-width="2"/><text x="${sx(q[0])}" y="${(+sy(q[1]) + 3.8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">${i + 1}</text>`;
+      });
+      const st = xy([start.lat, start.lon]), en = xy([dest.lat, dest.lon]);
+      out += `<circle cx="${sx(st[0])}" cy="${sy(st[1])}" r="8" fill="#3ddc84" stroke="#fff" stroke-width="2"/><text x="${sx(st[0])}" y="${(+sy(st[1]) + 3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#042">A</text>`;
+      out += `<circle cx="${sx(en[0])}" cy="${sy(en[1])}" r="8" fill="#ff5c5c" stroke="#fff" stroke-width="2"/><text x="${sx(en[0])}" y="${(+sy(en[1]) + 3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">B</text>`;
+      svg.innerHTML = terrain + out;
+    }
+  })();
+  </script>
+</body>
+</html>

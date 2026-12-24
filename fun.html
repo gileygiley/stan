@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Fun</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .kd-done:focus-visible, .kd-tick:focus-visible, .kd-sum:focus-visible, .kd-chip:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; }
+    .sl-card { padding: 0; overflow: hidden; } .sl-card canvas { display: block; width: 100%; height: clamp(160px, 25vh, 250px); background: #1f86d6; cursor: pointer; } .sl-in { padding: 14px 16px 16px; }
+    .sl-in p { margin: 6px 0 0; font-weight: 700; } .sl-in .btn { margin-top: 12px; } .sl-in [data-g="go"] { min-height: 58px; font-size: 1.12rem; } .sl-in [hidden], #kdGames [hidden] { display: none; }
+    .gm-card { margin-top: 12px; } .gm-card canvas { height: 156px; } .gm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gm-pick { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-weight: 800; } .gm-pick select { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-solid); color: var(--text); font: inherit; font-weight: 800; }
+    .sl-facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 12px 0 0; } .sl-facts div { background: var(--card-2); border-radius: 14px; padding: 8px 4px; text-align: center; }
+    .sl-facts b { display: block; font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; } .sl-facts span { font-size: .82rem; font-weight: 700; color: var(--muted); } .sl-facts small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; font-weight: 800; } .sl-facts small:empty { display: none; }
+    .kd-rank .pts { font-variant-numeric: tabular-nums; }
+    .sl-cups { display: flex; gap: 6px; flex: none; } .sl-cups i { font-style: normal; font-weight: 900; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #2b1d00; font-size: .95rem; }
+    .sl-cups .g { background: #ffc93c; } .sl-cups .s { background: #cfd9e2; } .sl-cups .b { background: #e09a5f; } .sl-cups .z { opacity: .4; }
+    @media (max-width: 340px) { .sl-cups { gap: 3px; } .sl-cups i { width: 28px; height: 28px; } }
+    .kd-level { display: flex; align-items: center; gap: 12px; }
+    .kd-lv { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--accent); color: var(--accent-ink); font-size: 1.7rem; }
+    .kd-bar { height: 10px; border-radius: 999px; background: var(--card-2); overflow: hidden; margin-top: 6px; }
+    .kd-bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s; }
+    .kd-lvs summary { min-height: 40px; display: flex; align-items: center; margin-top: 4px; font-size: .86rem; font-weight: 800; color: var(--accent-text); cursor: pointer; list-style: none; }
+    .kd-lvs summary::-webkit-details-marker { display: none; }
+    .kd-lvs summary::after { content: "▾"; margin-left: 6px; }
+    .kd-lvs[open] summary::after { content: "▴"; }
+    .kd-lvs summary:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; border-radius: 8px; }
+    .kd-lvs ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+    .kd-lvs ol li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 12px; background: var(--card-2); border: 1px solid transparent; }
+    .kd-lvs ol li.now { border-color: var(--accent); }
+    .kd-lvs ol li.off { opacity: .6; }
+    .kd-ch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+    #chalList .kd-ch { padding: 10px 14px; margin: 0 0 8px; }
+    .kd-ch .tier { font-size: .74rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-text); }
+    .kd-ch p { margin: 2px 0 0; font-weight: 800; line-height: 1.3; }
+    .kd-ch small { display: block; margin-top: 3px; color: var(--muted); font-weight: 700; }
+    .kd-done { min-width: 92px; min-height: 48px; padding: 6px 12px; border-radius: 14px; border: 2px solid var(--accent); background: transparent; color: inherit; font: inherit; font-weight: 900; cursor: pointer; }
+    .kd-done[aria-pressed="true"] { background: var(--good, #4ade80); color: #052e1a; border-color: transparent; }
+    .kd-ch.is-done p { text-decoration: line-through; opacity: .75; }
+    .kd-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .kd-rank { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--line); margin-top: 8px; }
+    .kd-rank.me { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .kd-rank .pos { flex: 0 0 auto; min-width: 26px; text-align: center; font-weight: 800; }
+    .kd-rank .who { flex: 1 1 auto; min-width: 0; }
+    #saveMsg, [data-g="note"] { overflow-wrap: anywhere; }
+    .kd-rank .who b { display: block; overflow-wrap: anywhere; }
+    .kd-rank .pts { flex: 0 0 auto; text-align: right; font-weight: 800; }
+    .kd-rank .gap { display: block; }
+    .kd-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: var(--card-2); border: 1px solid var(--line); }
+    .kd-badge.off { opacity: .45; filter: grayscale(1); }
+    .kd-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .kd-col { padding: 8px 10px; border-radius: 14px; background: var(--card-2); font-weight: 800; font-size: .9rem; }
+    .kd-col .kd-bar { height: 7px; }
+    .kd-grp { margin-top: 8px; border-radius: 16px; background: var(--card-2); }
+    .kd-sum { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 12px; font-weight: 900; cursor: pointer; border-radius: 16px; }
+    .kd-sum::-webkit-details-marker { display: none; }
+    .kd-sub { padding: 0 0 4px; }
+    .kd-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 12px 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .kd-subhead b { color: var(--accent-text); }
+    .kd-list { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; }
+    .kd-tick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+    .kd-tick .box { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--accent); font-weight: 900; }
+    .kd-tick[aria-pressed="true"] .box { background: var(--accent); color: var(--accent-ink); }
+    .kd-tick small { margin-left: auto; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .kd-safe { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,180,84,.16); border: 1px solid rgba(255,180,84,.5); font-weight: 700; line-height: 1.35; }
+    #kdPass[hidden], #kdChal[hidden] { display: none; }
+  </style>
+</head>
+<body data-page="kids">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1 id="kdTitle">Challenges</h1>
+      <div id="areaLine" class="muted" style="font-weight:700">Fun · <span data-region></span></div>
+    </div>
+
+    <section class="card" id="lvCard">
+      <div class="kd-level">
+        <div id="lvIcon" class="kd-lv" aria-hidden="true">🐣</div>
+        <div style="flex:1;min-width:0">
+          <b id="lvName">Rookie</b> <span id="lvXp" class="fine"></span>
+          <div class="kd-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lvBar" style="width:0%"></i></div>
+          <div id="lvNext" class="fine" style="margin-top:4px"></div>
+        </div>
+      </div>
+      <details class="kd-lvs"><summary id="lvAllSum">See all levels</summary><ol id="lvAll"></ol></details>
+      <div id="streak" class="fine" style="margin-top:4px"></div>
+      <div id="carvXp" class="fine" style="margin-top:4px" hidden></div>
+      <div id="saveMsg" class="fine" style="margin-top:8px"></div>
+    </section>
+
+    <section id="kdChal">
+      <div id="chalList"></div>
+      <p class="fine" style="margin:4px 2px 0">Six new challenges every day (at midnight, resort time). Be honest: tick it only when you've done it.</p>
+      <button type="button" id="carvBtn" class="btn btn-block" aria-pressed="false" style="margin-top:12px">📈 I ski with Carv</button>
+      <p class="fine" id="carvNote" style="margin:4px 2px 0"></p>
+      <button type="button" class="btn btn-block kd-reset" data-reset="chal" style="margin-top:12px">↺ Reset challenges</button>
+    </section>
+
+    <div id="kdGames"></div>
+
+    <section id="kdPass" hidden>
+      <div class="card">
+        <b id="passHead" data-hdr>Piste Passport</b>
+        <p class="fine" id="passSub" style="margin:4px 0 0"></p>
+        <div id="passCols" class="kd-cols"></div>
+        <b data-hdr style="display:block;margin-top:14px">Badges</b>
+        <div id="badges" class="kd-badges"></div>
+      </div>
+      <div id="passList"></div>
+      <button type="button" id="getBackup" class="btn btn-block" style="margin-top:12px" hidden>☁️ Get my backup</button>
+      <button type="button" class="btn btn-block kd-reset" data-reset="pass" style="margin-top:12px">↺ Reset passport</button>
+    </section>
+
+    <section id="kdRes" hidden>
+      <div class="card">
+        <b data-hdr>Everyone's saved results</b>
+        <p class="fine" id="resSub" style="margin:4px 0 0">Everyone's Fun points and best game scores of the day. Each phone reports its own, so they run on trust.</p>
+        <button type="button" id="resRefresh" class="btn btn-block" style="margin-top:10px">↻ Refresh results</button>
+      </div>
+      <div id="resSeg" class="seg" role="group" aria-label="Which score" style="margin-top:12px">
+        <button type="button" data-v="pts" aria-pressed="true">Points</button>
+        <button type="button" data-v="carv" aria-pressed="false" hidden>Carv</button>
+        <button type="button" data-v="games" aria-pressed="false">Games</button>
+      </div>
+      <div id="resList" aria-live="polite"></div>
+      <button type="button" id="picChange" class="btn btn-block" style="margin-top:12px" hidden>🎨 Change my picture</button>
+      <button type="button" id="nickChange" class="btn btn-block" style="margin-top:10px" hidden>✏️ Change my nickname</button>
+      <button type="button" id="srvRemove" class="btn btn-block" style="margin-top:10px" hidden>🗑️ Delete my account</button>
+    </section>
+
+    <a id="slSos" data-sos href="tel:112" hidden>Emergency</a>
+
+    <div class="kd-safe">⛷️ <b>Ski safe.</b> Only tick runs you have actually skied and felt good on. Stay on marked pistes, ski at your own level, never go off-piste or faster than feels comfortable for a challenge or a Carv score, and keep an eye on your group. Ski routes (ungroomed, unpatrolled) aren't part of the passport.</div>
+    <p class="fine" style="margin-top:12px">Your ticks, points and badges are saved on this phone. If you have a nickname, your points, Carv score, streak and number of pistes, and your best score each day in Stan's games, are also sent by themselves and shown with your nickname in Results. Turn that off with "Share my scores" under ⚙️ > Profile. With a PIN of your own, Stan's server also keeps a private backup of your ticks and settings up to date, which your nickname and PIN can bring to a new phone. Piste lists come from OpenStreetMap volunteers, so a piste can be missing or have the wrong colour: check the official piste map.</p>
+    <p class="fine copyright"><a href="about.html">© 2026 Marcus Giles</a></p>
+  </main>
+
+  <div id="kdOv" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="kdOvTitle" aria-describedby="kdOvText">
+    <div class="modal">
+      <h2 id="kdOvTitle" style="margin:0 0 6px">Reset?</h2>
+      <p id="kdOvText" style="margin:0 0 12px;font-weight:700;line-height:1.4"></p>
+      <button id="kdOvYes" class="btn btn-danger btn-block" type="button">Yes, reset</button>
+      <button id="kdOvNo" class="btn btn-block" type="button" style="margin-top:10px">Cancel</button>
+    </div>
+  </div>
+
+  <script src="resorts.js"></script>
+  <script src="server-config.js"></script>
+  <script src="avatar.js"></script>
+  <script src="app.js"></script>
+  <script src="scores.js"></script>
+  <script src="slalom.js"></script>
+  <script src="slalom-fun.js"></script>
+  <script src="yeti.js"></script>
+  <script src="stacker.js"></script>
+  <script src="freestyle.js"></script>
+  <script src="jump.js"></script>
+  <script src="snowball.js"></script>
+  <script src="bigcheese.js"></script>
+  <script src="bluebird.js"></script>
+  <script src="tracks.js"></script>
+  <script src="sos.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const AREA = Stan.area;
+      if (!AREA) return;                                   // app.js shows the welcome / region picker
+
+      // ---------- storage (this phone only) ----------
+      const KEY = "stans-kids";
+      const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && typeof o === "object" ? Stan.tidyTicks(o) : {}; } catch (e) { return {}; } };
+      let S = load(); S.passport = S.passport || {}; S.days = S.days || {};
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} Stan.saveSoon(); setTimeout(() => paintNote()); };      // app.js sends the points and the backup
+      addEventListener("stans-kids", () => { S = load(); S.passport = S.passport || {}; S.days = S.days || {}; paintChal(); paintPass(); paintLevel(); });      // ticks came in from a backup
+      const myPass = () => (S.passport[AREA.id] = S.passport[AREA.id] || {});
+
+      // ---------- label setting (shared with route planner and Snow) ----------
+      const labelMode = () => { try { const v = (JSON.parse(localStorage.getItem("stans-route-opts") || "null") || {}).label; return ["num", "name", "both"].includes(v) ? v : "num"; } catch (e) { return "num"; } };
+
+      // ---------- today in resort time ----------
+      const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: AREA.tz || "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const dayAdd = (d, n) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+      const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+      const rng = (seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+
+      // ---------- pistes, merged into one entry per piste ----------
+      const COL = { g: ["Green", "🟢", 1], b: ["Blue", "🔵", 2], r: ["Red", "🔴", 3], k: ["Black", "⚫", 4] };
+      const SUFFIX = /\s+(alta|bassa|media|superiore|inferiore|dx|sx|bis|stadio|upper|lower|mid|top|bottom)$/i;
+      const numOf = (r) => { const m = (t) => { const x = String(t || "").trim().match(/^(?:piste|pista|p\.?)?\s*(\d{1,4})(?!\d)/i); return x ? x[1] : ""; }; return m(r.f) || m(r.n); };
+      const lenM = (p) => { let m = 0; for (let i = 1; i < (p || []).length; i++) { const a = p[i - 1], b = p[i]; m += Math.hypot((b[1] - a[1]) * 111320 * Math.cos(a[0] * Math.PI / 180), (b[0] - a[0]) * 110574); } return m; };
+      let PISTES = [], LIFTS = [];
+      function buildPistes(runs) {
+        const by = new Map();
+        for (const r of runs || []) {
+          if (!r || r.c === "i" || !COL[r.c]) continue;                         // ski routes are left out on purpose
+          const num = numOf(r), nm0 = String(r.n || "").trim(), nm1 = nm0.replace(SUFFIX, "").trim(), nm = /^(?:piste|pista|p\.?)?\s*\d+[a-z]?$/i.test(nm1) || /^(?:piste|pista|p\.?)?\s*\d/i.test(nm1) ? "" : nm1;   // a "name" that starts with the number ("Piste 1 tris", "26") is no name
+          let key = num ? "#" + num : nm ? "n:" + nm.toLowerCase() : "";
+          if (!key) continue;
+          // Separate ski areas in one region each start from piste 1, so they get their own entries (`zones` in resorts.js; the first zone keeps the plain key)
+          const m0 = (r.p || [])[Math.floor(((r.p || []).length - 1) / 2)], zone = m0 && AREA.zones ? ResortData.zoneOf(AREA, m0[0], m0[1]) : "";
+          if (zone && zone !== AREA.zones[0].id) key = zone + ":" + key;
+          const e = by.get(key) || { key, num, name: "", len: 0, byCol: {}, sl: 0, sy: 0, sx: 0 };
+          if (!e.name && nm) e.name = nm;
+          const L = lenM(r.p); e.len += L; e.byCol[r.c] = (e.byCol[r.c] || 0) + L;
+          const mid = (r.p || [])[Math.floor(((r.p || []).length - 1) / 2)]; if (mid) { const w = L || 1; e.sl += w; e.sy += mid[0] * w; e.sx += mid[1] * w; }   // length-weighted middle, to find the nearest village
+          by.set(key, e);
+        }
+        const vs = (AREA.villages || []).filter((v) => typeof v.lat === "number");
+        return [...by.values()].map((e) => {
+          e.c = Object.entries(e.byCol).sort((a, b) => b[1] - a[1])[0][0];
+          e.v = "";
+          if (e.sl && vs.length) {                                                // nearest village: a rough guide, since pistes carry no resort tag
+            const y = e.sy / e.sl, x = e.sx / e.sl; let best = Infinity;
+            for (const v of vs) { const d = Math.hypot((x - v.lon) * 111320 * Math.cos(y * Math.PI / 180), (y - v.lat) * 110574); if (d < best) { best = d; e.v = v.id; } }
+          }
+          return e;
+        });
+      }
+      const pText = (p) => {
+        const num = p.num ? "Piste " + p.num : "", mode = labelMode();
+        if (mode === "name") return p.name || num || "Piste";
+        if (mode === "both") return p.name && p.num ? p.name + " (" + p.num + ")" : p.name || num;
+        return num || p.name;
+      };
+      // The passport always shows both: "Name (number)", or whichever one the map has.
+      const pBoth = (p) => (p.name && p.num ? p.name + " (" + p.num + ")" : p.name || (p.num ? "Piste " + p.num : "Piste"));
+      const vName = (id) => { const v = (AREA.villages || []).find((x) => x.id === id); return v ? v.name.replace(/ \(by bus\)/, "") : "Other"; };
+      const km = (m) => (m >= 950 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + " km" : Math.round(m / 10) * 10 + " m");
+      const sortP = (a, b) => (a.num && b.num ? +a.num - +b.num : a.num ? -1 : b.num ? 1 : a.name.localeCompare(b.name, "en"));
+
+      // ---------- points, levels, streak ----------
+      // The level is always worked out from the points, here and in Results, so levels can be added without touching the results server.
+      // Never raise a threshold or remove a level: someone would drop.
+      const LEVELS = [
+        [0, "Rookie", "🐣"], [40, "Snow Cub", "🐻‍❄️"], [80, "Snow Fox", "🦊"], [120, "Carver", "⛷️"], [190, "Slope Explorer", "🧭"],
+        [260, "Piste Pro", "🏂"], [350, "Summit Seeker", "🔭"], [450, "Mountain Legend", "🏔️"], [570, "Ice Dragon", "🐉"], [700, "Stan's Champion", "👑"],
+        [900, "Golden Eagle", "🦅"], [1150, "Alpine Star", "🌟"], [1500, "Snow Wizard", "🧙"], [2000, "Friendly Yeti", "👣"], [2600, "Hall of Fame", "🏆"]
+      ];
+      const levelAt = (x) => { let i = 0; LEVELS.forEach((l, j) => { if (x >= l[0]) i = j; }); return i; };
+      const isCarv = (id) => id.indexOf("c-") === 0;
+      const tally = () => Stan.tally(S, AREA.id);                              // app.js, which also sends it to Results
+      const carvXp = () => tally().carv;                                      // Carv points: their own score, never part of the points or the level
+      const xp = () => tally().points;
+      function paintLevel() {
+        const x = xp(), i = levelAt(x);
+        const cur = LEVELS[i], nxt = LEVELS[i + 1];
+        $("#lvIcon").textContent = cur[2]; $("#lvName").textContent = cur[1]; $("#lvXp").textContent = "· " + x + " points";
+        const pct = nxt ? Math.round(((x - cur[0]) / (nxt[0] - cur[0])) * 100) : 100;
+        $("#lvBar").style.width = pct + "%"; $("#lvBar").parentNode.setAttribute("aria-valuenow", pct);
+        $("#lvNext").textContent = nxt ? (nxt[0] - x) + " points to " + nxt[1] + " " + nxt[2] : "Top level. Legend!";
+        $("#lvAllSum").textContent = "Level " + (i + 1) + " of " + LEVELS.length + " · see them all";
+        $("#lvAll").innerHTML = LEVELS.map((l, j) => `<li class="${j === i ? "now" : j > i ? "off" : ""}"${j === i ? ' aria-current="true"' : ""}><span aria-hidden="true">${l[2]}</span><b>${j + 1}. ${esc(l[1])}</b><span class="fine">${l[0]} pts</span></li>`).join("");
+        const s = tally().streak; $("#streak").textContent = s ? "🔥 " + s + " day" + (s === 1 ? "" : "s") + " in a row" : "🔥 Finish a challenge today to start a streak";
+        const cx = carvXp(); $("#carvXp").hidden = !carvOn() && !cx; $("#carvXp").textContent = "📈 Carv score: " + cx + " points";
+        return i;
+      }
+
+      // ---------- daily challenges ----------
+      // Challenges are deliberately generic (no named pistes or lifts): you may not be in this resort today.
+      // Safe by design: marked pistes, the skier's own level, nothing that rewards speed, and no black pistes.
+      // `g` marks challenges that are too alike to share a day. Keep an even number (a multiple of 4) and the same number in every tier.
+      // Ids are what a day's ticks are stored under, so don't reuse one for something else.
+      const POOL = {
+        easy: [
+          { id: "e-newgb", text: "Ski a green or blue piste you haven't skied before", sub: "Tick it in the Piste Passport", pts: 10, g: "new" },
+          { id: "e-lift", text: "Ride a chairlift or gondola and tell Stan what the view was like", sub: "", pts: 10 },
+          { id: "e-choc", text: "Hot chocolate stop at a mountain hut 🍫", sub: "Warm hands count as training", pts: 10, g: "hut" },
+          { id: "e-sign", text: "Find three different piste signs and read the numbers out loud", sub: "", pts: 10 },
+          { id: "e-smooth", text: "Ski one whole run without stopping, with smooth round turns", sub: "Pick a piste that feels easy for you", pts: 10 },
+          { id: "e-warm", text: "Warm up for two minutes before your first run", sub: "Arm circles, leg swings and gentle squats", pts: 10 },
+          { id: "e-hello", text: "Say hello and thank you in the local language", sub: "The Lingo page has the words", pts: 10, g: "lingo" },
+          { id: "e-peaks", text: "Stop for a view and count the mountain tops you can see", sub: "Stop at the side, where others can see you", pts: 10 },
+          { id: "e-snowman", text: "Build a mini snowman ⛄", sub: "Well away from the piste", pts: 10 },
+          { id: "e-sun", text: "Put on sun cream and lip balm before you go up", sub: "The sun is strong up high, even through cloud", pts: 10 },
+          { id: "e-water", text: "Drink some water at three different stops today", sub: "", pts: 10 },
+          { id: "e-snack", text: "Try a local dish or snack you haven't had before", sub: "", pts: 10, g: "hut" },
+          { id: "e-photo", text: "Take a photo with the mountains behind you", sub: "Somewhere flat, off the piste", pts: 10 },
+          { id: "e-memory", text: "Ask someone for their best skiing memory", sub: "A lift ride is just right for this", pts: 10 },
+          { id: "e-map", text: "Look at the piste map and pick your next run from it", sub: "", pts: 10 },
+          { id: "e-kind", text: "Help somebody today: carry, buckle or find something for them", sub: "", pts: 10 },
+          { id: "e-stretch", text: "Stretch your legs when you've finished skiing", sub: "Your legs will thank you tomorrow", pts: 10 },
+          { id: "e-snow", text: "Check the snow and the weather before you set off", sub: "It's all on the Snow page", pts: 10 },
+          { id: "e-name", text: "Give your favourite run a funny new name", sub: "", pts: 10 },
+          { id: "e-colours", text: "Spot something red, something yellow and something blue from a lift", sub: "", pts: 10 }
+        ],
+        medium: [
+          { id: "m-newbr", text: "Ski a blue or red piste you haven't skied before", sub: "Tick it in the Piste Passport", pts: 20, g: "new" },
+          { id: "m-three", text: "Ski three different pistes today", sub: "Tick them in the Piste Passport", pts: 20, g: "count" },
+          { id: "m-lifts", text: "Ride three different lifts", sub: "", pts: 20, g: "lifts" },
+          { id: "m-early", text: "First lift of the morning, first tracks on a groomed piste", sub: "With your group, if they're up for it", pts: 20 },
+          { id: "m-twice", text: "Ski the same piste twice and make the second run smoother", sub: "", pts: 20, g: "twice" },
+          { id: "m-turns", text: "Make ten round turns in a row, all about the same size", sub: "On a piste that feels easy for you", pts: 20, g: "turns" },
+          { id: "m-stops", text: "Practise gentle, controlled stops: three facing left, three facing right", sub: "At the side of an easy piste", pts: 20 },
+          { id: "m-follow", text: "Follow a friend's turns down an easy run, then swap over", sub: "Leave plenty of space between you", pts: 20 },
+          { id: "m-plan", text: "Plan a route in the app, then ski it", sub: "Easiest mode is a good place to start", pts: 20, g: "plan" },
+          { id: "m-meet", text: "Agree a meeting point, in case anyone gets separated", sub: "Make sure everyone can find it", pts: 20 },
+          { id: "m-hut", text: "Take a break at a mountain hut you haven't been to before", sub: "", pts: 20, g: "hut" },
+          { id: "m-skill", text: "Pick one thing to improve and practise it on three runs", sub: "On pistes that feel easy for you", pts: 20 },
+          { id: "m-two", text: "Ski two pistes of different colours", sub: "Only colours you're happy on", pts: 20, g: "colour" },
+          { id: "m-teach", text: "Teach someone one skiing tip that helped you", sub: "", pts: 20 },
+          { id: "m-order", text: "Order a drink or a snack in the local language", sub: "The Lingo page can help", pts: 20, g: "lingo" },
+          { id: "m-area", text: "Explore a part of the ski area you haven't been to yet", sub: "Check the last lift home first", pts: 20, g: "new" },
+          { id: "m-rules", text: "Name three of the ten FIS safety rules for skiers", sub: "Look them up together if you get stuck", pts: 20 },
+          { id: "m-shape", text: "Ski a run with short turns, then again with long ones", sub: "On a quiet, easy piste", pts: 20, g: "twice" },
+          { id: "m-easy", text: "Finish the day with an easy run, before your legs get tired", sub: "", pts: 20 },
+          { id: "m-wave", text: "Thank a lift attendant in their own language", sub: "", pts: 20, g: "lingo" }
+        ],
+        hard: [
+          { id: "h-newred", text: "Ski a red you haven't skied yet", sub: "Only if it feels right for you today", pts: 30, g: "new" },
+          { id: "h-long", text: "Go the distance: ski one long piste, over 1 km, in one go", sub: "Take breaks when you need to", pts: 30, g: "long" },
+          { id: "h-five", text: "Ski five different pistes in one day", sub: "Tick them in the Piste Passport", pts: 30, g: "count" },
+          { id: "h-mix", text: "Ski a blue and a red in the same morning and tell Stan which was your favourite", sub: "", pts: 30, g: "colour" },
+          { id: "h-lifts5", text: "Ride five different lifts in one day", sub: "", pts: 30, g: "lifts" },
+          { id: "h-again", text: "Ski a red twice and make the second run calmer and smoother", sub: "Only if reds feel right for you today", pts: 30, g: "twice" },
+          { id: "h-lead", text: "Lead the way down a run you know well", sub: "Stop in safe places and wait for everyone", pts: 30 },
+          { id: "h-twenty", text: "Link twenty smooth, round turns without a break", sub: "On a piste that feels easy for you", pts: 30, g: "turns" },
+          { id: "h-trip", text: "Plan a trip to another part of the ski area and back, then ski it", sub: "Check the last lifts before you go", pts: 30, g: "plan" },
+          { id: "h-full", text: "Ski in the morning and the afternoon, with a proper lunch break between", sub: "Stop early if your legs are tired", pts: 30 },
+          { id: "h-new3", text: "Ski three pistes you've never skied before", sub: "Tick them in the Piste Passport", pts: 30, g: "new" },
+          { id: "h-tip", text: "Take a lesson, or ask a good skier for a tip, and use it all day", sub: "", pts: 30 },
+          { id: "h-seven", text: "Ski seven different pistes in one day", sub: "At your own pace, with breaks", pts: 30, g: "count" },
+          { id: "h-down", text: "Ski from a high lift all the way down to a village", sub: "Open pistes at your level. Riding a lift down is fine too", pts: 30, g: "long" },
+          { id: "h-ahead", text: "Ski a whole run with your head up, looking well ahead", sub: "On a piste you know", pts: 30 },
+          { id: "h-compare", text: "Ski the same piste in the morning and the afternoon. How did the snow change?", sub: "", pts: 30, g: "twice" },
+          { id: "h-hunt", text: "Photo hunt: a piste number, a flag, a mountain hut, a gondola and a snowman", sub: "Stop at the side before you take your phone out", pts: 30 },
+          { id: "h-lines", text: "Leave two clean, curved lines in the snow with your edges", sub: "Slowly, on a wide and easy piste", pts: 30 },
+          { id: "h-picks", text: "Everyone picks one run, then you ski them all together", sub: "Every run has to suit the whole group", pts: 30 },
+          { id: "h-back", text: "Ski last for a whole run and make sure nobody is left behind", sub: "", pts: 30 }
+        ]
+      };
+      // For people who ski with Carv, shown only when they switch it on. Names are Carv's own (getcarv.com, read Dec 2026).
+      // Edge Angle and G-force are left out on purpose: the easy way to raise them is to ski faster.
+      const CARV = { carv: [
+          { id: "c-iq5", text: "Raise your Ski:IQ by 5 points today", sub: "From your first run to your best one", pts: 30, g: "iq" },
+          { id: "c-three", text: "Ski three runs with Carv and find your best Ski:IQ", sub: "", pts: 10 },
+          { id: "c-parallel", text: "Raise your Parallel Skis score from one run to the next", sub: "On a piste that feels easy for you", pts: 20 },
+          { id: "c-focus", text: "Find your lowest Carv metric and work on it for three runs", sub: "Carv has tips for each one", pts: 20 },
+          { id: "c-shape", text: "Raise your Turn Shape score from one run to the next", sub: "Finish each turn, nice and round", pts: 20 },
+          { id: "c-steady", text: "Ski two runs in a row with a Ski:IQ within 5 points of each other", sub: "Being steady is a skill too", pts: 20 },
+          { id: "c-iq3", text: "Ski the same piste twice and raise your Ski:IQ by 3 points", sub: "Smoother, not faster", pts: 20, g: "iq" },
+          { id: "c-early", text: "Raise your Early Edging score from one run to the next", sub: "On a wide, easy piste", pts: 20 },
+          { id: "c-similar", text: "Raise your Edging Similarity score from one run to the next", sub: "Tip both skis together", pts: 20 },
+          { id: "c-best", text: "Beat your best Ski:IQ from your last ski day", sub: "Even one point counts", pts: 30, g: "iq" },
+          { id: "c-forward", text: "Raise your Early Forward Movement score from one run to the next", sub: "On a piste that feels easy for you", pts: 20 },
+          { id: "c-better", text: "Compare today with your last ski day in Carv and find one thing that got better", sub: "", pts: 10 }
+      ] };
+      const PER_TIER = 2;                                                    // of each tier a day: six challenges, plus two for Carv
+      // Every challenge comes round once before any comes back. The first half of each list is always used in the first half of a round
+      // and the rest in the second, so the same one never returns within five days, even where two rounds meet.
+      function challengesFor(date, pool) {
+        const tiers = Object.keys(pool), n = pool[tiers[0]].length, span = n / PER_TIER;
+        const dayNo = Math.round(Date.parse(date + "T00:00:00Z") / 864e5), round = Math.floor(dayNo / span), at = dayNo - round * span;
+        const mix = (a, R) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        let days;
+        for (let t = 0; t < 300; t++) {                                      // reshuffle until no day holds two that are alike
+          const R = rng(hash(AREA.id + "|" + round + "|" + t));
+          const order = tiers.map((k) => [...mix(pool[k].slice(0, n / 2), R), ...mix(pool[k].slice(n / 2), R)].map((c) => ({ tier: k, ...c })));
+          days = Array.from({ length: span }, (_, d) => order.flatMap((o) => o.slice(d * PER_TIER, (d + 1) * PER_TIER)));
+          if (days.every((l) => { const g = l.map((c) => c.g).filter(Boolean); return new Set(g).size === g.length; })) break;
+        }
+        return days[at];
+      }
+      // A list made by an older version had three: keep those (and their ticks) and fill up to today's number.
+      function topUp(list, date) {
+        const fresh = challengesFor(date, POOL), out = [];
+        for (const t of Object.keys(POOL)) {
+          const have = list.filter((c) => c.tier === t);
+          const spare = [...fresh.filter((c) => c.tier === t), ...POOL[t].map((c) => ({ tier: t, ...c }))];
+          for (const c of spare) if (have.length < PER_TIER && !have.some((h) => h.id === c.id)) have.push(c);
+          out.push(...have);
+        }
+        return out;
+      }
+      const TIER = { easy: ["Easy", "🟢"], medium: ["Medium", "🔵"], hard: ["Hard", "🔴"], carv: ["Carv", "📈"] };
+      const CARV_KEY = "stans-carv", carvOn = () => { try { return localStorage.getItem(CARV_KEY) === "1"; } catch (e) { return false; } };
+      // Today's challenges are made once and then kept for the day.
+      let dataIn = false;
+      function paintChal() {
+        const date = today(), k = AREA.id + "|" + date;
+        const day = (S.days[k] = S.days[k] || { done: {} });
+        if (day.list && day.list.some((c) => c.piste) && !Object.keys(day.done || {}).length) day.list = null;   // an older, piste-specific list that nothing was ticked on
+        if (!day.list) { day.list = challengesFor(date, POOL); S.days = pruneDays(S.days); save(); }
+        else if (day.list.length < PER_TIER * 3) { day.list = topUp(day.list, date); save(); }
+        if (carvOn() && !day.carv) { day.carv = challengesFor(date, CARV); save(); }
+        const done = day.done || {}, list = [...day.list, ...(day.carv || []).filter((c) => carvOn() || done[c.id])];   // switched off: only the ones already ticked stay
+        $("#carvBtn").setAttribute("aria-pressed", carvOn() ? "true" : "false"); $("#carvBtn").textContent = carvOn() ? "✓ Carv challenges on" : "📈 I ski with Carv";
+        $("#carvNote").textContent = carvOn() ? "Two extra a day, with their own Carv score. Tap again to turn them off." : "Adds two Carv challenges a day, such as raising your Ski:IQ. They have their own score.";
+        $("#chalList").innerHTML = list.map((c) => `<section class="card kd-ch${done[c.id] ? " is-done" : ""}">
+          <div><span class="tier">${TIER[c.tier][1]} ${TIER[c.tier][0]} · ${c.pts} points</span><p>${esc(c.text)}</p>${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</div>
+          <button type="button" class="kd-done" data-id="${esc(c.id)}" data-pts="${c.pts}" data-piste="${esc(c.piste || "")}" aria-pressed="${done[c.id] ? "true" : "false"}">${done[c.id] ? "✓ Done" : "Done?"}</button></section>`).join("");
+      }
+      $("#carvBtn").addEventListener("click", () => { try { if (carvOn()) localStorage.removeItem(CARV_KEY); else localStorage.setItem(CARV_KEY, "1"); } catch (e) {} Stan.buzz(8); paintChal(); paintLevel(); });
+      $("#chalList").addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest(".kd-done"); if (!b) return;
+        const k = AREA.id + "|" + today(), day = (S.days[k] = S.days[k] || { done: {} }); day.done = day.done || {};
+        const before = levelIdx();
+        if (day.done[b.dataset.id]) { delete day.done[b.dataset.id]; Stan.buzz(8); }
+        else {
+          day.done[b.dataset.id] = +b.dataset.pts; Stan.buzz(20);
+          if (b.dataset.piste && !myPass()[b.dataset.piste]) myPass()[b.dataset.piste] = Date.now();   // skiing the challenge piste stamps the passport too
+          const r = b.getBoundingClientRect(); try { Stan.confetti(r.left + r.width / 2, r.top, 50); } catch (x) {}
+          Stan.toast("+" + b.dataset.pts + (isCarv(b.dataset.id) ? " Carv points 📈" : " points ⛷️"));
+        }
+        S.days = pruneDays(S.days); save(); paintChal(); paintLevel(); paintPass(); celebrate(before);
+      });
+      // Old days keep their points for good; only days with nothing ticked, and old lists of challenges, are tidied away.
+      const pruneDays = (d) => { const recent = dayAdd(today(), -2), o = {}; for (const k of Object.keys(d)) { const x = d[k] || {}, date = k.split("|")[1]; if (date >= recent) o[k] = x; else if (Object.keys(x.done || {}).length) o[k] = { done: x.done }; } return o; };
+      const levelIdx = () => levelAt(xp());
+      const celebrate = (before) => { const i = levelIdx(); if (i > before) { Stan.toast("Level up" + (Stan.nick() ? ", " + Stan.nickShown() : "") + "! " + LEVELS[i][2] + " " + LEVELS[i][1]); try { Stan.confetti(innerWidth / 2, innerHeight / 3, 110); } catch (x) {} } };
+
+      // ---------- passport ----------
+      const BADGES = [
+        ["first", "🎿", "First run", (c) => c.total >= 1], ["five", "5️⃣", "5 pistes", (c) => c.total >= 5], ["ten", "🔟", "10 pistes", (c) => c.total >= 10],
+        ["quarter", "🏅", "25 pistes", (c) => c.total >= 25], ["fifty", "🥇", "50 pistes", (c) => c.total >= 50],
+        ["green", "🟢", "Green machine", (c) => c.g >= Math.min(5, c.all.g || 5) && c.g > 0], ["blue", "🔵", "Blue cruiser", (c) => c.b >= 10],
+        ["red", "🔴", "Red rider", (c) => c.r >= 10], ["black", "⚫", "Black belt", (c) => c.k >= 1],
+        ["rainbow", "🌈", "Rainbow: one of every colour", (c) => c.g > 0 && c.b > 0 && c.r > 0 && c.k > 0]
+      ];
+      function counts() {
+        const mine = myPass(), c = { g: 0, b: 0, r: 0, k: 0, total: 0, all: { g: 0, b: 0, r: 0, k: 0 } };
+        for (const p of PISTES) { c.all[p.c]++; if (mine[p.key]) { c[p.c]++; c.total++; } }
+        return c;
+      }
+      let openCols = new Set();
+      function paintPass() {
+        const mine = myPass();
+        if (!PISTES.length) {
+          $("#passSub").textContent = "No piste list is saved for " + AREA.name + " yet, so there's nothing to tick. Ask the grown-up to run “Update pistes” in GitHub. Daily challenges still work.";
+          $("#passCols").innerHTML = ""; $("#passList").innerHTML = "";
+        } else {
+          const c = counts();
+          $("#passSub").textContent = c.total + " of " + PISTES.length + " pistes ticked in " + AREA.name + ". Tap a colour to open its list, grouped by the nearest village (a rough guide).";
+          $("#passCols").innerHTML = Object.keys(COL).map((k) => `<div class="kd-col">${COL[k][1]} ${COL[k][0]} <span class="fine">${c[k]} / ${c.all[k]}</span><div class="kd-bar"><i style="width:${c.all[k] ? Math.round((c[k] / c.all[k]) * 100) : 0}%"></i></div></div>`).join("");
+          const vOrder = (AREA.villages || []).map((v) => v.id).concat([""]);
+          $("#passList").innerHTML = Object.keys(COL).filter((k) => c.all[k]).map((k) => {
+            const inCol = PISTES.filter((p) => p.c === k);
+            const subs = vOrder.map((vid) => ({ vid, items: inCol.filter((p) => (vOrder.includes(p.v) ? p.v : "") === vid).sort(sortP) })).filter((g) => g.items.length);
+            return `<details class="kd-grp" data-k="${k}"${openCols.has(k) ? " open" : ""}><summary class="kd-sum"><span>${COL[k][1]} ${COL[k][0]} pistes</span><span class="fine">${c[k]} / ${c.all[k]}</span></summary>${subs.map((g) => {
+              const got = g.items.filter((p) => mine[p.key]).length;
+              return `<div class="kd-sub"><div class="kd-subhead"><b>${esc(g.vid ? vName(g.vid) : "Other")}</b><span class="fine">${got} / ${g.items.length}</span></div><ul class="kd-list">${g.items.map((p) =>
+                `<li><button type="button" class="kd-tick" data-key="${esc(p.key)}" aria-pressed="${mine[p.key] ? "true" : "false"}"><span class="box" aria-hidden="true">${mine[p.key] ? "✓" : ""}</span><span>${esc(pBoth(p))}</span>${p.len > 300 ? `<small>${km(p.len)}</small>` : ""}</button></li>`).join("")}</ul></div>`;
+            }).join("")}</details>`;
+          }).join("");
+          const bc = counts();
+          if (dataIn) Stan.badgeCount(AREA.id, BADGES.filter((b) => b[3](bc)).length);
+          $("#badges").innerHTML = BADGES.map((b) => { const on = b[3](bc); return `<span class="kd-badge${on ? "" : " off"}" title="${on ? "Earned" : "Not yet"}">${b[1]} ${esc(b[2])}${on ? "" : ' <span class="fine">(locked)</span>'}</span>`; }).join("");
+        }
+        if (!PISTES.length) $("#badges").innerHTML = "";
+      }
+      $("#passList").addEventListener("toggle", (e) => { const d = e.target; if (d && d.dataset && d.dataset.k) { if (d.open) openCols.add(d.dataset.k); else openCols.delete(d.dataset.k); } }, true);
+      $("#passList").addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest(".kd-tick"); if (!b) return;
+        const mine = myPass(), k = b.dataset.key, before = levelIdx(), badgesBefore = BADGES.filter((x) => x[3](counts())).length;
+        if (mine[k]) { delete mine[k]; Stan.buzz(8); } else { mine[k] = Date.now(); Stan.buzz(15); }
+        save(); const y = window.scrollY; paintPass(); paintLevel(); window.scrollTo(0, y);
+        const f = document.querySelector('.kd-tick[data-key="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (f) f.focus({ preventScroll: true });
+        const nb = BADGES.filter((x) => x[3](counts())).length;
+        if (nb > badgesBefore) { Stan.toast("New badge! 🏅"); try { Stan.confetti(innerWidth / 2, innerHeight / 3, 90); } catch (x) {} }
+        celebrate(before);
+      });
+
+      const GAMES = window.StanGames && Stan.server ? StanGames.start($("#kdGames"), { onResults: () => { resView = "games"; show("res"); scrollTo(0, 0); }, open: (s) => Stan.openSection("fun.html?s=" + s) }) : { has() {}, show() {}, results() {}, refresh() {}, hide() {} };
+
+      // ---------- reset (one section at a time, this region only) ----------
+      const RESET = {
+        chal: { title: "Reset challenges?", text: () => `This clears every challenge you've ticked in ${AREA.name}, along with the points, Carv points and day streak they gave you. Your passport stays as it is. You'll start the challenges again from day one. Results and your private backup are updated too, so it can't be undone.`,
+                run: () => { Object.keys(S.days).filter((k) => k.indexOf(AREA.id + "|") === 0).forEach((k) => delete S.days[k]); } },
+        pass: { title: "Reset passport?", text: () => `This clears every piste you've ticked in ${AREA.name} and the badges they earned, which also takes off the 5 points each tick gave. Your challenges stay as they are. You'll start the passport again from day one. Results and your private backup are updated too, so it can't be undone.`,
+                run: () => { S.passport[AREA.id] = {}; } }
+      };
+      let resetWhich = null, resetBtn = null;
+      const ov = $("#kdOv");
+      const closeOv = () => { ov.classList.remove("open"); resetWhich = null; if (resetBtn) resetBtn.focus(); };
+      const openOv = (which, b) => {
+        resetWhich = which; resetBtn = b; const r = RESET[which];
+        $("#kdOvTitle").textContent = r.title; $("#kdOvText").textContent = r.text(); $("#kdOvYes").textContent = r.yes || "Yes, reset"; $("#kdOvNo").textContent = r.noLabel || "Cancel";
+        ov.classList.add("open"); $("#kdOvNo").focus({ preventScroll: true });
+      };
+      document.querySelectorAll(".kd-reset").forEach((b) => b.addEventListener("click", () => openOv(b.dataset.reset, b)));
+      $("#kdOvNo").addEventListener("click", () => { const w = resetWhich; if (w && RESET[w].no) RESET[w].no(); closeOv(); });
+      ov.addEventListener("click", (e) => { if (e.target === ov) closeOv(); });
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.classList.contains("open")) closeOv(); });
+      $("#kdOvYes").addEventListener("click", () => {
+        const w = resetWhich; if (!w) return;
+        if (RESET[w].go) { RESET[w].go(); closeOv(); return; }
+        RESET[w].run(); Stan.pointsReset(AREA.id, w === "chal"); save(); openCols = new Set();
+        closeOv(); paintChal(); paintPass(); paintLevel();
+        Stan.buzz(20); Stan.toast(w === "chal" ? "Challenges reset" : "Passport reset");
+      });
+
+      // ---------- results ----------
+      const URL_SRV = (window.STAN_RESULTS_URL || "").replace(/\/+$/, "");
+      const getId = Stan.nickId;                                                // the app-wide nickname (app.js)
+      const isSaved = (id) => !!id.nick && (id.saved !== false || typeof id.pinned === "boolean");
+      const lvInfo = (points) => LEVELS[levelAt(points)];                       // from the points, not the saved name: the server only knows the first six names
+      const areaName = (id) => { try { return ResortData.get(id).name; } catch (e) { return id; } };
+      function paintNote() { $("#saveMsg").textContent = Stan.pointsNote(); }      // points and backup are sent by app.js, "Points and backup save themselves"
+      ["stans-points", "stans-nick", "stans-share"].forEach((ev) => addEventListener(ev, () => { paintNote(); if (!$("#kdRes").hidden && resView !== "games") paintRes(); }));
+      const api = (path, method, body) => fetch(URL_SRV + path, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined, cache: "no-store" })
+        .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, status: r.status, j })));
+
+      const paintGet = () => { $("#getBackup").hidden = !Stan.nick() || !URL_SRV; };
+      paintGet(); addEventListener("stans-nick", paintGet);
+      $("#getBackup").addEventListener("click", async () => { const b = $("#getBackup"); b.disabled = true; await Stan.restoreBackup({ say: true }); b.disabled = false; });
+
+      $("#srvRemove").addEventListener("click", async () => { if (await Stan.deleteAccount()) loadResults(); });
+      $("#nickChange").addEventListener("click", async () => {
+        const n = await Stan.changeNick();
+        if (n) { Stan.toast("Nickname changed to " + Stan.titleCase(n) + ". " + (Stan.movedText() || "Everything you saved came with you.")); loadResults(); }
+      });
+
+      let RES = null, resAt = 0, resErr = "", resView = "pts";
+      document.querySelectorAll("#resSeg button").forEach((b) => b.addEventListener("click", () => { Stan.buzz(8); resView = b.dataset.v; paintRes(); if (resView === "games") GAMES.refresh(); }));
+      function paintRes() {
+        const id = getId();
+        $("#nickChange").hidden = $("#picChange").hidden = !id.nick; $("#srvRemove").hidden = !id.nick || !URL_SRV;
+        const carvAll = (RES || []).some((r) => r.carv > 0 && (Stan.isAdmin() || String(r.nick).toLowerCase() !== "stan"));
+        document.querySelector('#resSeg [data-v="carv"]').hidden = !carvOn() && !carvAll;                  // nobody with Carv: nothing extra to see
+        delete $("#resList").dataset.html; GAMES.hide();
+        if (resView === "games") { document.querySelectorAll("#resSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === "games" ? "true" : "false")); GAMES.results($("#resList")); return; }
+        document.querySelectorAll("#resSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === resView ? "true" : "false"));
+        if (!URL_SRV) { $("#resList").innerHTML = '<section class="card"><b>Not set up yet</b><p class="fine" style="margin:4px 0 0">The results server hasn\u2019t been connected, so there is nothing to show.</p></section>'; return; }
+        if (resErr) { $("#resList").innerHTML = '<section class="card"><b>' + esc(resErr) + "</b></section>"; return; }
+        if (!RES) { $("#resList").innerHTML = '<section class="card"><b>Loading results…</b></section>'; return; }
+        // This phone's own rows as they are now, also before they have been sent
+        const own = Stan.myResults(RES, resAt), nk = String(id.nick || "").toLowerCase(), isOwn = (r) => String(r.nick).toLowerCase() === nk;
+        const ALL = [...RES.filter((r) => !isOwn(r) || !own.some((o) => o.area === r.area)), ...own.map((o) => ({ ...RES.find((r) => isOwn(r) && r.area === o.area), ...o }))]
+          .filter((r) => r.points > 0 || r.carv > 0).sort((a, b) => b.points - a.points || b.pistes - a.pistes);
+        const list = Stan.isAdmin() ? ALL : ALL.filter((r) => String(r.nick).toLowerCase() !== "stan");      // Stan's own row is shown only to Stan; positions are counted without it
+        const carvRows = list.filter((r) => r.carv > 0).sort((a, b) => b.carv - a.carv), isC = resView === "carv" && (carvOn() || carvRows.length > 0);
+        document.querySelectorAll("#resSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === (isC ? "carv" : "pts") ? "true" : "false"));
+        if (isC && !carvRows.length) { $("#resList").innerHTML = '<section class="card"><b>No Carv scores yet</b><p class="fine" style="margin:4px 0 0">Tick a Carv challenge and your score shows here by itself.</p></section>'; return; }
+        if (!list.length) { $("#resList").innerHTML = '<section class="card"><b>No results yet</b><p class="fine" style="margin:4px 0 0">Be the first: tick a challenge or a piste.</p></section>'; return; }
+        $("#resList").innerHTML = (isC ? carvRows : list).map((r, i) => { const l = lvInfo(r.points), me = isSaved(id) && r.nick.toLowerCase() === id.nick.toLowerCase();
+          return `<div class="kd-rank${me ? " me" : ""}"><span class="pos">${i + 1}</span>${Stan.picSee(r.nick, r.pic, me)}<div class="who"><b>${esc(Stan.titleCase(r.nick))}${me ? " (you)" : ""}</b><span class="fine">${isC ? esc(areaName(r.area)) : `${l[2]} ${esc(l[1])} · ${esc(areaName(r.area))} · ${+r.pistes || 0} piste${r.pistes === 1 ? "" : "s"}${r.streak ? " · 🔥" + (+r.streak || 0) : ""}`}</span></div><span class="pts">${isC ? +r.carv : +r.points || 0}<span class="fine"> pts</span></span></div>`; }).join("");
+      }
+      ["stans-nick", "stans-pic"].forEach((ev) => addEventListener(ev, paintRes));
+      $("#picChange").addEventListener("click", () => { Stan.buzz(8); Stan.changePic(); });
+      async function loadResults() {
+        paintRes(); if (!URL_SRV) return; Stan.saveSoon(500);
+        try { const r = await api("/results", "GET"); if (!r.ok) throw 0; RES = Array.isArray(r.j.rows) ? r.j.rows : []; resAt = Date.now(); resErr = ""; }
+        catch (e) { resErr = RES ? "" : "Couldn\u2019t load the results. Check your signal and tap Refresh."; }
+        paintRes();
+      }
+      $("#resRefresh").addEventListener("click", () => { Stan.buzz(8); loadResults(); GAMES.refresh(); });
+
+      // ---------- sections ----------
+      function show(s) {
+        $("#kdChal").hidden = s !== "chal"; $("#kdPass").hidden = s !== "pass"; $("#kdRes").hidden = s !== "res";
+        const url = s === "chal" ? "fun.html" : "fun.html?s=" + s;
+        $("#kdTitle").textContent = { chal: "Challenges", pass: "Passport", res: "Results" }[s] || GAMES.title(s);
+        Stan.markMenu(url);
+        $("#lvCard").hidden = s === "games";      // Marcus: not on the games homepage
+        $("#saveMsg").hidden = GAMES.has(s);      // the games have a line of their own
+        document.querySelector(".kd-safe").hidden = s === "res" || s === "games";      // Marcus: not on Results or the games homepage
+        try { history.replaceState(null, "", url); } catch (e) {}
+        if (s === "res") { loadResults(); if (resView === "games") GAMES.refresh(); }
+        GAMES.show(s);
+      }
+      const section = (s) => (["pass", "res"].includes(s) || GAMES.has(s) ? s : "chal");
+      // The sections are picked in the Fun tab's pop-up menu (app.js), which asks here first so the page doesn't reload
+      Stan.openSection = (href) => {
+        const m = /^fun\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
+        show(section(m[1])); scrollTo({ top: 0, behavior: "instant" }); return true;
+      };
+
+      // ---------- data ----------
+      paintLevel(); paintChal(); paintPass(); paintNote();
+      if (/[?&]s=pic\b/.test(location.search)) setTimeout(() => { if (!document.querySelector("#welcome, .modal-backdrop.open")) Stan.openPic(); }, 600);      // a link to the picture maker: it opens on top of the challenges
+      show(/^#pass/i.test(location.hash) ? "pass" : section((location.search.match(/[?&]s=(\w+)/) || [])[1]));
+      Promise.all([
+        fetch(`pistes-lines-${AREA.id}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("lifts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      ]).then(([pj, lj]) => {
+        dataIn = true;
+        PISTES = buildPistes(pj && pj.runs);
+        LIFTS = ((lj && lj.areas && lj.areas[AREA.id] && lj.areas[AREA.id].items) || []).filter((l) => l && l.name);
+        paintChal(); paintPass(); paintLevel();
+      });
+    })();
+  </script>
+</body>
+</html>

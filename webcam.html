@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Webcams</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+<style>
+    #camTitle.long { font-size:clamp(1rem, 5.2vw, 1.35rem); }      /* one line beside the SOS button */
+    .official-links { display:flex; flex-direction:column; gap:6px; margin:0 0 12px; }
+    .official-links a { font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+    .official-links:empty { display:none; }
+  </style>
+</head>
+<body data-page="cams">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1 id="camTitle">Webcams</h1>
+      <div id="areaLine" class="muted" style="font-weight:700">Webcams · <span data-region></span></div>
+    </div>
+
+    <div class="card-title" style="margin-bottom:12px">
+      <span class="fine">Tap a preview to enlarge it<br><span id="fresh"></span></span>
+      <button id="refreshBtn" class="tool-btn" type="button" style="margin-left:auto" aria-label="Refresh previews" title="Refresh previews">↻</button>
+    </div>
+
+    <div id="official" class="official-links"></div>
+    <div id="grid" class="camgrid"></div>
+    <div id="liveOnly" class="official-links" style="margin-top:16px"></div>
+
+    <p id="credit" class="fine" style="margin-top:16px"></p>
+  </main>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lbTitle">
+    <img id="lbImg" class="lb-img" alt="" />
+    <div class="lb-bar">
+      <b id="lbTitle"></b>
+      <div class="row">
+        <a id="lbLive" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Live 360° ↗</a>
+        <button id="lbClose" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const AREA = Stan.area;
+      const CAMS = AREA.cams;
+      const NAMES = { all: "All", ...Object.fromEntries(AREA.villages.map((v) => [v.id, v.name])) };
+      $("#credit").innerHTML = esc(AREA.camCredit || "") + ". Previews can lag behind real time or be unavailable. Tap <b>Live ↗</b> for the real-time view on the camera's own page.";
+
+      let filter = AREA.villages[0].id;
+      try { const s = localStorage.getItem("stans-resort"); if (NAMES[s]) filter = s; } catch (_) {}
+      let bust = "";
+
+      const grid = $("#grid"), lb = $("#lightbox");
+
+      // The village is picked in the Cams tab's pop-up menu (app.js), which asks here first so the page doesn't reload.
+      // webcam.html alone opens the saved village; an unknown one (after a change of region) does the same.
+      function town(s) {
+        if (Object.hasOwn(NAMES, s || "")) filter = s;
+        $("#camTitle").textContent = filter === "all" ? "All webcams" : NAMES[filter].replace(/ \(by bus\)$/, "");
+        $("#camTitle").classList.toggle("long", $("#camTitle").textContent.length > 14);
+        const url = "webcam.html?s=" + filter;
+        Stan.markMenu(url);
+        return url;
+      }
+      Stan.openSection = (href) => {
+        const m = /^webcam\.html\?s=(\w+)$/.exec(href); if (!m) return false;
+        try { history.replaceState(null, "", town(m[1])); } catch (_) {}
+        drawGrid(); scrollTo({ top: 0, behavior: "instant" }); return true;
+      };
+
+      // Try each address in turn; if none loads the card keeps its "tap for live" placeholder and moves to the bottom of the list.
+      // Some cameras (webcam-hd.com) send big, slow pictures: the card says so while it waits, and a refresh keeps the old picture until the new one is here.
+      const SLOW = 8000, got = new Map();   // got: camera page -> the last picture that loaded
+      const watch = new IntersectionObserver((es) => es.forEach((e) => {   // pictures only start loading near the screen, so the wait counts from there
+        if (!e.isIntersecting) return;
+        watch.unobserve(e.target);
+        setTimeout(() => { const say = e.target.querySelector(".cam-say"); if (say && !e.target.dataset.loaded && !e.target.dataset.failed) say.textContent = "Still loading, slow camera…"; }, SLOW);
+      }));
+      function loadPreview(img, cam) {
+        const media = img.closest(".cam-media"), urls = cam.preview, old = got.get(cam.live);
+        const at = (u) => (bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
+        const show = (src) => { img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = src; got.set(cam.live, src); };
+        if (old) {
+          img.src = old; show(old);
+          const get = (n) => {
+            if (n >= urls.length) return;
+            const fresh = new Image();
+            fresh.onload = () => { if (img.isConnected) { img.src = fresh.src; show(fresh.src); } };
+            fresh.onerror = () => get(n + 1);
+            fresh.src = at(urls[n]);
+          };
+          if (at(urls[0]) !== old) get(0);
+          return;
+        }
+        let n = 0;
+        const next = () => {
+          if (n < urls.length) { img.src = at(urls[n++]); return; }
+          media.dataset.failed = "1";
+          media.querySelector(".cam-say").textContent = "No preview right now";
+          const card = img.closest(".cam");
+          if (card.parentNode) card.parentNode.appendChild(card);
+        };
+        img.addEventListener("load", () => show(img.currentSrc));
+        img.addEventListener("error", next);
+        next();
+        watch.observe(media);
+      }
+
+      function drawGrid() {
+        if (Stan.isOffline()) {
+          $("#official").replaceChildren(); $("#liveOnly").replaceChildren();
+          grid.innerHTML = '<div class="card"><h2 style="margin-top:0">Webcams need a signal</h2><p class="muted" style="margin:6px 0 0">They come back by themselves when you\'re online again.</p></div>';
+          return;
+        }
+        const all = ResortData.camsFor(AREA, filter);
+        // Official webcam sites have no preview: show them as text links above the previews, opening in a new tab.
+        $("#official").replaceChildren(...all.filter((c) => c.official).map((c) => {
+          const a = document.createElement("a");
+          a.href = c.live; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.innerHTML = `${esc(c.name)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>`;
+          return a;
+        }));
+        // Cameras that offer no picture for other sites are plain links under the previews, not cards that never load.
+        const bare = all.filter((c) => !c.official && !c.preview);
+        $("#refreshBtn").parentNode.style.display = all.some((c) => c.preview) ? "" : "none";   // nothing to enlarge or refresh
+        $("#liveOnly").innerHTML = bare.length ? "<h2>Live view only</h2>" + bare.map((c) =>
+          `<a href="${esc(c.live)}" target="_blank" rel="noopener noreferrer">${esc(c.name)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`).join("") : "";
+        grid.replaceChildren(...all.filter((c) => !c.official && c.preview).map((c) => {
+          const el = document.createElement("article");
+          el.className = "cam";
+          el.innerHTML = `
+            <button class="cam-media" type="button" aria-label="Enlarge preview of ${esc(c.name)}">
+              <img alt="" loading="lazy" decoding="async">
+              <div class="cam-ph"><div>📷<br><span class="cam-say">Preview loading…</span><small>tap to open live</small></div></div>
+              ${!c.elev ? "" : `<span class="cam-badge">${esc(c.elev)}</span>`}
+            </button>
+            <div class="cam-body">
+              <div><b>${esc(c.name)}</b><small>${[esc(c.by || ""), esc(c.elev)].filter(Boolean).join(" · ")}</small></div>
+              <a class="btn btn-primary btn-sm" href="${c.live}" target="_blank" rel="noopener noreferrer">Live ↗</a>
+            </div>`;
+          const media = el.querySelector(".cam-media");
+          const img = el.querySelector("img");
+          loadPreview(img, c);
+          media.addEventListener("click", () => {
+            Stan.buzz(10);
+            if (media.dataset.loaded) {
+              $("#lbImg").src = media.dataset.src; $("#lbImg").alt = c.name + " webcam preview";
+              $("#lbTitle").textContent = c.name; $("#lbLive").href = c.live;
+              lb.showModal();
+            } else {
+              window.open(c.live, "_blank", "noopener");
+            }
+          });
+          return el;
+        }));
+      }
+
+      // Freshness: the cameras don't tell us when each picture was taken, so this says when this phone last fetched them. They refresh themselves every 5 minutes while the page is open.
+      let loadedAt = Date.now();
+      const paintFresh = () => {
+        const m = Math.floor((Date.now() - loadedAt) / 60000);
+        $("#fresh").textContent = Stan.isOffline() ? "" : "Previews fetched " + (m < 1 ? "just now" : m === 1 ? "1 min ago" : m + " min ago");
+      };
+      const refresh = (quiet) => { bust = "?t=" + Date.now(); loadedAt = Date.now(); drawGrid(); paintFresh(); if (!quiet) Stan.toast("Refreshing previews…"); };
+      $("#refreshBtn").addEventListener("click", () => { Stan.buzz(10); refresh(false); });
+      setInterval(() => { if (!document.hidden) { if (Date.now() - loadedAt >= 300000 && !Stan.isOffline()) refresh(true); else paintFresh(); } }, 30000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt >= 300000 && !Stan.isOffline()) refresh(true); else paintFresh(); });
+      // Going offline keeps the pictures that are already on the screen
+      addEventListener("stans-net", () => { if (!Stan.isOffline()) refresh(true); else if (!grid.querySelector("[data-loaded]")) { drawGrid(); paintFresh(); } });
+      paintFresh();
+      $("#lbClose").addEventListener("click", () => lb.close());
+      lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+
+      const asked = new URLSearchParams(location.search).get("s"), url = town(asked);
+      if (asked && asked !== filter) try { history.replaceState(null, "", url + location.hash); } catch (_) {}
+      drawGrid();
+    })();
+  </script>
+</body>
+</html>

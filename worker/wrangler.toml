@@ -1,0 +1,13 @@
+name = "stan-results"
+main = "stan-results.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "RESULTS"
+id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+
+[vars]
+ALLOW_ORIGIN = "https://gileygiley.github.io"
+
+[triggers]
+crons = ["40 * * * *"]   # hourly check that the app's data is still updating

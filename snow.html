@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Snow</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="snow">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <button type="button" id="pisteGear" data-cog="🎿 How pistes are shown" aria-haspopup="dialog" hidden></button>
+      <h1 id="snowTitle">Now</h1>
+      <div id="areaLine" class="muted" style="font-weight:700">Live conditions · <span data-region></span></div>
+    </div>
+
+    <div id="resortChips" class="chips" role="group" aria-label="Choose resort"></div>
+
+    <div class="card-title" style="margin-bottom:12px">
+      <span id="status" class="fine status-text" aria-live="polite">Loading…</span>
+      <span class="tool-btns">
+        <button id="refreshBtn" class="tool-btn" type="button" aria-label="Refresh" title="Refresh">↻</button>
+      </span>
+    </div>
+    <div id="tiles" class="tiles"><div class="card"><div class="skel" style="height:96px"></div></div></div>
+    <p class="fine" style="margin:14px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). Snow depths come from SkiWeather.eu and Snow-Forecast.com, refreshed several times a day. Check the official report for what is open.</p>
+
+    <template id="officialTpl">
+    <section class="card">
+      <h2 style="margin-bottom:10px">Official reports &amp; forecasts</h2>
+      <div id="linkgrid" class="linkgrid"></div>
+    </section>
+    </template>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="resort-pick.js"></script>
+  <script src="snow-data.js"></script>
+  <script src="sun.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan;
+      const chips = $("#resortChips"), content = $("#tiles"), statusEl = $("#status"), refreshBtn = $("#refreshBtn");
+      let resortId = new URLSearchParams(location.search).get("resort");
+      try { resortId = resortId || localStorage.getItem("stans-resort"); } catch (_) {}
+      if (!SnowData.RESORTS.some((r) => r.id === resortId)) resortId = Stan.area.villages[0].id;
+
+      // ---- The three sections, picked in the Snow tab's pop-up menu (app.js), which asks here first so the page doesn't reload ----
+      const SECTIONS = {
+        now: { title: "Now", tiles: ["summary", "depth"] },
+        forecast: { title: "Forecast", tiles: ["snowfall", "forecast", "official"] },
+        ski: { title: "Where to ski", tiles: SnowData.RESORTS.length > 1 ? ["resort", "sun"] : ["sun"] }
+      };
+      const bodies = {};
+      content.replaceChildren(...Object.values(SECTIONS).flatMap((x) => x.tiles).map((id) => {
+        const el = document.createElement("div");
+        el.className = "tile"; el.dataset.tile = id; el.innerHTML = '<div class="tile-body"></div>';
+        bodies[id] = el.firstChild;
+        return el;
+      }));
+      bodies.official.append(document.getElementById("officialTpl").content.cloneNode(true));
+      const setTiles = (map) => { for (const id in bodies) if (id !== "official" && id !== "resort") bodies[id].innerHTML = map[id] || ""; };
+      // The cog at the top is for how pistes are named, so it shows only where they are listed
+      let onSki = false, hasPistes = false;
+      // Where to ski opens on "Best" (all resorts compared). Sun and slopes show only once a resort's button is tapped. A region with one resort has no "Best".
+      const hasBest = !!bodies.resort;
+      let best = false;
+      const paintTiles = (s) => content.querySelectorAll(".tile").forEach((t) => { const id = t.dataset.tile; t.hidden = !SECTIONS[s].tiles.includes(id) || (s === "ski" && hasBest && (id === "resort") !== best); });
+      function setBest(on) { best = on && hasBest; paintTiles("ski"); paintCog(); drawChips(); paintStatus(); if (best) loadPick(false); }
+      const says = { pick: "Loading…", resort: "Loading…" };      // the line above the cards: about the comparison under "Best", else about the chosen resort
+      const paintStatus = () => { statusEl.textContent = best ? says.pick : says.resort; };
+      const say = (which, text) => { says[which] = text; paintStatus(); };
+      const paintCog = () => { document.getElementById("pisteGear").hidden = !(onSki && !best && hasPistes); };
+      function section(s) {
+        if (s === "snowfall") s = "forecast";      // had a tab of its own in v187
+        if (!Object.hasOwn(SECTIONS, s || "")) s = "now";
+        $("#snowTitle").textContent = SECTIONS[s].title;
+        const url = s === "now" ? "snow.html" : "snow.html?s=" + s;
+        Stan.markMenu(url);
+        onSki = s === "ski"; best = false; paintTiles(s);
+        if (onSki) setBest(true); else { paintCog(); drawChips(); paintStatus(); }
+        return url;
+      }
+      Stan.openSection = (href) => {
+        const m = /^snow\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
+        try { history.replaceState(null, "", section(m[1])); } catch (_) {}
+        scrollTo({ top: 0, behavior: "instant" }); return true;
+      };
+      // A link to something in a section that isn't showing opens that section first (deep links and section links in app.js)
+      Stan.reveal = (el) => {
+        const t = el.closest(".tile"); if (!t || !t.hidden) return;
+        const s = Object.keys(SECTIONS).find((k) => SECTIONS[k].tiles.includes(t.dataset.tile));
+        if (!(onSki && s === "ski")) try { history.replaceState(null, "", section(s) + location.hash); } catch (_) {}
+        if (s === "ski") setBest(t.dataset.tile === "resort");
+      };
+
+      // ---- Best for weather and snow: all the region's villages compared (SnowData.compare). Asked for only when this section is open. ----
+      const PICK_HEAD = '<h2 style="margin:0 0 6px">Best for weather and snow</h2>';
+      if (hasBest) bodies.resort.innerHTML = `<section class="card">${PICK_HEAD}<div class="skel" style="height:140px"></div></section>`;      // the heading is there from the start, so a link to it works
+      function loadPick(fresh) {
+        if (!bodies.resort) return;
+        SnowData.compare(fresh, (r) => {
+          bodies.resort.innerHTML = pickCard(r);
+          say("pick", !r ? "⚠️ Couldn't refresh" : statusText({ t: r.t, source: r.stale ? "stale" : Date.now() - r.t < 60000 ? "live" : "cache" }));
+        });
+      }
+      const LEVEL = { lower: "low", mid: "mid", upper: "top" };
+      const depthLine = (x) => x.depth ? `${x.thin ? "⚠️ " : ""}Depth ${x.depth.at.map(([k, cm], i, l) => `${cm}${i === l.length - 1 ? " cm" : ""} ${LEVEL[k]}`).join(", ")} · ${esc(new Date(x.depth.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}${x.depth.unsure ? " · unsure" : ""}` : "No recent depth report";
+      function pickCard(r) {
+        const head = PICK_HEAD, p = r && r.pick;
+        if (!p) return `<section class="card">${head}<p class="muted" style="margin:0">Stan can't compare the resorts right now, because there is no recent forecast for them. Try again when you have a signal.</p></section>`;
+        const day = new Date(r.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+        return `<section class="card">${head}
+          <p class="fine" style="margin:0 0 10px">${r.day}, ${esc(day)}, ${String(r.from).padStart(2, "0")}:00 to 16:00</p>
+          <div class="bubble"><b class="pick-title">${esc(p.title)}</b>${esc(p.text)}</div>
+          <ol class="pick-list">${p.list.map((x) => `<li${x.top ? ' class="top"' : ""}><span class="i" aria-hidden="true">${x.icon}</span><span><b>${esc(x.name)}${x.bus ? " (by bus)" : ""}</b><small>${Math.round(x.temp) || 0}° · gusts ${x.gust} km/h · ${x.snow >= 1 ? `${Math.round(x.snow)} cm to fall` : x.rain >= 2 ? "rain" : `${x.sun} h sun`}</small><small>${depthLine(x)}</small></span>${x.top ? '<span class="star" role="img" aria-label="Stan\'s pick">⭐</span>' : ""}</li>`).join("")}</ol>
+          <p class="fine" style="margin:10px 0 0">Best first, by the forecast (wind, rain, fog, falling snow, sun and temperature) at mid mountain and the top, and by the last reported snow depth. Under 40 cm counts against a resort. Depths older than a week aren't counted.${p.list.some((x) => x.depth && x.depth.unsure) ? " Unsure means the figure jumped, so the lower one counts." : ""} It doesn't look at open lifts or avalanche danger, so check those too${r.day === "Today" ? ", and that you can get back before the lifts close" : ""}.</p></section>`;
+      }
+      section(new URLSearchParams(location.search).get("s"));
+
+      const links = [...Stan.area.links];
+      const v0 = Stan.area.villages[0];
+      if (v0.snowForecast) links.push({ title: v0.name + " 6-day forecast", sub: "snow-forecast.com · freezing level, wind", url: `https://www.snow-forecast.com/resorts/${v0.snowForecast}/6day/mid` });
+      if (v0.skiweather) links.push({ title: "SkiWeather snow report", sub: "Measured depths and history", url: `https://skiweather.eu/snowcondition/${v0.skiweather}` });
+      $("#linkgrid").innerHTML = links.map((l) => `<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></div><span class="go">Open ↗</span></a>`).join("");
+      let seq = 0;
+
+      function drawChips() {
+        chips.replaceChildren(...[...(onSki && hasBest ? [{ id: "", name: "⭐ Best" }] : []), ...SnowData.RESORTS].map((r) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = r.name;
+          b.setAttribute("aria-pressed", best ? !r.id : r.id === resortId);
+          b.addEventListener("click", () => {
+            Stan.buzz(10);
+            if (!r.id) return setBest(true);
+            resortId = r.id; best = false; if (onSki) setBest(false);
+            try { localStorage.setItem("stans-resort", r.id); } catch (_) {}
+            drawChips(); load(false);
+          });
+          return b;
+        }));
+        chips.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+      }
+
+      const dayName = (iso, i) => {
+        const dt = new Date(iso + "T12:00:00");
+        const wd = i === 0 ? "Today" : dt.toLocaleDateString("en-GB", { weekday: "short" });
+        return `${wd}<small style="display:block;font-weight:600;opacity:.7;font-size:.78em">${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })}</small>`;
+      };
+      const fmt = (v) => (v == null ? "–" : v);
+
+      function depthCard(d, rep) {
+        if (!rep) return `<section class="card"><h2 style="margin-bottom:6px">Snow depth</h2>
+          <p class="muted" style="margin:0">No resort-reported depth for ${esc(d.name)} yet. Check the <a href="#Official">official reports</a> for what's on the ground.</p></section>`;
+        const el = rep.elev || [];
+        const dShort = (iso) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "earlier");
+        const KEY = { Lower: "lower", Mid: "mid", Upper: "upper" }, notes = {}, stales = {};
+        for (const n of Object.keys(KEY)) {
+          const k = KEY[n], u = rep.unreliable && rep.unreliable[k], s = rep.stale && rep.stale[k];
+          if (s) { stales[n] = true; notes[n] = `<div class="fine lv-note">⚠️ Stale: not given today, last read ${esc(dShort(rep.asOf && rep.asOf[k]))}</div>`; }
+          if (u) notes[n] = `<div class="fine lv-note bad">⚠️ Unreliable: jumped from ${u.old} cm${u.oldAsOf ? ` (${esc(dShort(u.oldAsOf))})` : ""}</div>`;
+        }
+        const anyUnreliable = Object.keys(notes).some((n) => rep.unreliable && rep.unreliable[KEY[n]]), anyStale = Object.keys(stales).length > 0;
+        const cols = [["Lower", rep.lower, el[0]], ["Mid", rep.mid, el[1]], ["Upper", rep.upper, el[2]]].filter((c) => c[1] != null);
+        const days = SnowData.age(rep.reported);
+        const hrsSinceCheck = rep.checked ? (Date.now() - new Date(rep.checked)) / 36e5 : null;
+        const checkFailing = hrsSinceCheck != null && hrsSinceCheck > 36;   // the automatic update has stopped reading the source
+        const stale = checkFailing || (days != null && days >= 3);
+        const when = rep.reported ? new Date(rep.reported + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "unknown date";
+        const warn = anyUnreliable || anyStale;
+        const badge = checkFailing ? `⚠️ not refreshed for ${Math.floor(hrsSinceCheck / 24)} days` : anyUnreliable ? "⚠️ Unreliable" : anyStale ? "⚠️ Partly stale" : stale ? `⚠️ ${days} days old` : "Resort reported";
+        const savedAt = rep.fetched ? new Date(rep.fetched).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+        const checkedTxt = (rep.fetched ? ` Data file saved ${savedAt}.` : "") + (rep.checked ? ` Checked ${SnowData.ago(new Date(rep.checked).getTime())}${checkFailing ? ", but the automatic update has since failed" : ""}.` : "");
+        return `<section class="card">
+          <div class="card-title"><h2>Snow depth</h2><span class="badge${stale || warn ? "" : " good"}">${badge}</span></div>
+          <div class="levels" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(([n, v, e]) => `
+            <div class="level"${stales[n] ? ' style="opacity:.75"' : ""}>
+              <div class="lv-name">${n}${e ? `<small style="display:block;font-weight:600;opacity:.7">${e} m</small>` : ""}</div>
+              <div class="stake" aria-hidden="true"><i data-h="${Math.min(100, (v / 150) * 100)}"></i></div>
+              <div class="lv-depth">${v}<small style="font-size:.6em"> cm</small></div>
+              ${notes[n] || ""}
+            </div>`).join("")}</div>
+          <p class="fine" style="margin:12px 0 0">Source report dated ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day.${anyStale ? " Stale means the source gave no figure for that level, so the last real reading is shown." : ""}${anyUnreliable ? " Unreliable means the figure moved 40% or more from the previous one, so treat both with caution until a later report confirms it." : ""}${checkedTxt} Lower/upper are the resort's own measuring points.</p>
+        </section>`;
+      }
+
+      // Cloud with one to five snowflakes underneath, depending on how much snow is forecast for the day.
+      function fdayIcon(x) {
+        const n = SnowData.flakes(x.snow);
+        if (!n) { const w = SnowData.WMO(x.code); return `<div class="i" aria-hidden="true">${w.snow ? "☁️" : w.icon}</div>`; }
+        return `<div class="i cloudflakes" role="img" aria-label="Snow forecast, about ${x.snow} cm"><span class="cl">☁️</span><span class="fl">${"❄".repeat(n)}</span></div>`;
+      }
+
+      // ---- Which runs, lifts and mountains are in the sun (from pistes-<area>.json, saved weekly by a GitHub job) ----
+      let pistes = null, lastRender = null;
+      const rad = (x) => (x * Math.PI) / 180;
+      const metres = (a, b) => {
+        const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+        const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+        return 2 * 6371000 * Math.asin(Math.sqrt(x));
+      };
+      const angleGap = (x, y) => { const d = Math.abs(x - y) % 360; return d > 180 ? 360 - d : d; };
+      const DOT = { g: "🟢", b: "🔵", r: "🔴", k: "⚫", i: "🟠" };
+      // Prefer the piste number (shown on the signs and the printed map); fall back to the name. Older saved files only have "Piste 12" as the name, so read the number from that.
+      const runLabel = (r) => String(r.f || ((/^Piste\s+(\S+)$/i.exec(r.n || "") || [])[1]) || r.n || "").trim();
+      // How a run is shown, by the "Piste labels" setting. It is the same setting as in the route settings (stans-route-opts), so one choice covers the whole app. Default: number only.
+      const labelMode = () => { try { const v = (JSON.parse(localStorage.getItem("stans-route-opts") || "null") || {}).label; return ["num", "name", "both"].includes(v) ? v : "num"; } catch (e) { return "num"; } };
+      const runText = (r) => {
+        const num = runLabel(r), pm = /^Piste\s+\S+$/i.test(r.n || ""), nm = pm || !r.n ? "" : String(r.n).trim();   // "Piste 12" is a number, not a name
+        const mode = labelMode();
+        if (mode === "name") return nm || num;
+        if (mode === "both") return nm && num && nm !== num ? nm + " (" + num + ")" : nm || num;
+        return num || nm;
+      };
+      const setPisteLabel = (v) => { try { const o = JSON.parse(localStorage.getItem("stans-route-opts") || "null") || {}; o.label = v; localStorage.setItem("stans-route-opts", JSON.stringify(o)); } catch (e) {} };
+      function sunnyRuns(az, here) {
+        if (!pistes || !Array.isArray(pistes.runs)) return null;
+        const seen = new Set(), out = [];
+        for (const x of pistes.runs.map((r) => ({ r, d: metres(here, { lat: r.t[0], lon: r.t[1] }) })).filter((x) => x.d <= 4500 && angleGap(x.r.a, az) <= 50).sort((p, q) => p.d - q.d)) {
+          const key = runLabel(x.r) + "|" + (x.r.c || "") + (x.r.n === "Ski route" ? "|" + x.r.t.join(",") : "");   // unnamed ski routes are different routes, so keep each
+          if (seen.has(key)) continue;
+          seen.add(key); out.push(x.r);
+        }
+        return out;
+      }
+      function pisteLines(az, here, slot) {
+        const runs = sunnyRuns(az, here);
+        if (runs == null) return "";
+        if (!runs.length) return `<small class="piste-line">No mapped runs near ${esc(Stan.area.name)} face the sun at this time.</small>`;
+        const lifts = [...new Set(runs.flatMap((r) => r.l || []))].slice(0, 8), peaks = [...new Set(runs.map((r) => r.m).filter(Boolean))].slice(0, 4);
+        return `<span class="piste-block" data-slot="${esc(slot)}" data-az="${az}" data-lat="${here.lat}" data-lon="${here.lon}">`
+          + `<small class="piste-line">🎿 ${runs.map((r) => `${DOT[r.c] || "⛷️"} ${esc(runText(r))}`).join(" · ")}</small>`
+          + (lifts.length ? `<small class="piste-line">🚡 ${lifts.map(esc).join(" · ")}</small>` : "")
+          + (peaks.length ? `<small class="piste-line">⛰️ Below ${peaks.map(esc).join(" · ")}</small>` : "") + `</span>`;
+      }
+      (async () => {
+        try {
+          const res = await fetch(`pistes-${Stan.area.id}.json`, { cache: "no-store" });
+          if (!res.ok) return;
+          const j = await res.json();
+          if (j && Array.isArray(j.runs) && j.runs.length) { pistes = j; if (lastRender) render(lastRender.d, lastRender.rep); }
+        } catch (_) {}
+      })();
+
+      function sunCard(d) {
+        const A = Stan.area, sky = d.sky;
+        if (!sky || !A || !window.SunGuide) return '<section class="card"><h2 style="margin-bottom:6px">Sun and slopes</h2><p class="muted" style="margin:0">There is no hourly forecast right now, so Stan can\'t say which slopes get the sun. Try again later.</p></section>';
+        const S = SunGuide, tz = A.tz || "Europe/Rome";
+        const v = SnowData.RESORTS.find((r) => r.id === resortId), here = { lat: (v || A.centre).lat, lon: (v || A.centre).lon };
+        const cloudy = (c) => c === 3 || c === 45 || c === 48 || (c >= 51 && c <= 99);
+        const rows = sky.hours.map((x) => {
+          const p = S.position(A.centre.lat, A.centre.lon, S.localToMs(tz, sky.date, x.h));
+          const dir = S.NAMES[S.compass(p.az)], icon = x.code == null ? "" : SnowData.WMO(x.code).icon;
+          let txt, extra = "";
+          if (p.elev < 3) txt = "Sun is very low or behind the ridges, so most slopes are in shade.";
+          else if (x.code != null && cloudy(x.code)) txt = `Cloud cover, so slope direction matters little. The sun would be in the ${dir}.`;
+          else { txt = `Sun in the ${dir}, ${Math.round(p.elev)}° high. ${S.SHORT[S.compass(p.az)]}-facing slopes get it most.`; extra = pisteLines(p.az, here, sky.date + "-" + x.h); }
+          return `<div class="mini-row"><b style="min-width:3.2rem">${String(x.h).padStart(2, "0")}:00</b><span aria-hidden="true" style="font-size:1.2rem">${icon}</span><span>${esc(txt)}${extra}</span></div>`;
+        }).join("");
+        const mid = sky.hours.filter((x) => x.temp != null), avg = mid.length ? mid.reduce((s, x) => s + x.temp, 0) / mid.length : null;
+        let hint = "";
+        if (avg != null) hint = avg >= 0 ? "Mild day: sunny slopes will soften and turn heavy. Ski south and west-facing slopes in the morning, then north and east-facing ones in the afternoon."
+          : avg <= -8 ? "Cold day: snow should stay dry everywhere, and north-facing slopes keep the best snow. The sun will be welcome on the lifts."
+          : "Cool day: snow should hold well on all slopes. Sunny slopes are the comfortable choice.";
+        hasPistes = !!pistes; paintCog();
+        return `<section class="card"><div class="sun-head"><h2 style="margin:0">Sun and slopes <span class="fine">(${esc(sky.label.toLowerCase())}, ${esc(A.name)} time)</span></h2></div>
+          <p class="sun-intro">Below are recommended slopes to catch the most sun rays and enjoy slightly softer snow, for each time of day.${pistes ? " Every sun-facing run is listed, nearest first, by piste number where one is mapped (otherwise by name), with the lifts that reach them." : ""}</p>
+          <div class="mini-list">${rows}</div>
+          ${hint ? `<div class="bubble" style="margin-top:12px">${esc(hint)}</div>` : ""}
+          <p class="fine" style="margin:10px 0 0">Sun position is calculated for ${esc(A.name)} and cloud comes from the mid-mountain forecast. Snow advice is a general guide, not a measurement.${pistes ? " Runs, lifts and peaks come from OpenStreetMap volunteers. The direction of a run is its overall way downhill, so winding runs are rough, and unnamed runs are left out. Shade from neighbouring peaks is not modelled, so check on the hill." : ""}</p></section>`;
+      }
+
+      // ---- Piste label settings popup (the cog at the top of Where to ski) ----
+      {
+        const st = document.createElement("style");
+        st.textContent = ".sun-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; } .pl-opt:focus-visible { outline:3px solid var(--accent, #35d0ff); outline-offset:2px; } .pl-opt { display:block; width:100%; min-height:48px; margin-top:8px; padding:8px 12px; border-radius:14px; border:1px solid var(--line, rgba(255,255,255,.3)); background:transparent; color:inherit; font:inherit; font-weight:800; text-align:left; cursor:pointer; } .pl-opt[aria-pressed=true] { border:2px solid var(--accent, #35d0ff); padding:7px 11px; }";
+        document.head.append(st);
+        const ov = document.createElement("div");
+        ov.className = "modal-backdrop"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "plTitle");
+        ov.innerHTML = `<div class="modal"><h2 id="plTitle" style="margin:0 0 4px">Piste labels</h2><p class="fine" style="margin:0 0 6px">How runs are shown. The route planner uses the same choice.</p>
+          <button type="button" class="pl-opt" data-v="num">Piste number only <span class="fine">(e.g. 27)</span></button>
+          <button type="button" class="pl-opt" data-v="name">Piste name only <span class="fine">(e.g. Alta)</span></button>
+          <button type="button" class="pl-opt" data-v="both">Piste name (number) <span class="fine">(e.g. Alta (27))</span></button>
+          <button type="button" id="plClose" class="btn btn-block" style="margin-top:14px">Close</button></div>`;
+        document.body.append(ov);
+        const paint = () => ov.querySelectorAll(".pl-opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === labelMode() ? "true" : "false"));
+        const close = () => { ov.classList.remove("open"); const g = document.getElementById("settingsBtn"); if (g) g.focus({ preventScroll: true }); };
+        document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#pisteGear")) { paint(); ov.classList.add("open"); ov.querySelector("#plClose").focus({ preventScroll: true }); } });
+        ov.addEventListener("click", (e) => {
+          const b = e.target.closest && e.target.closest(".pl-opt");
+          if (b) { setPisteLabel(b.dataset.v); paint(); if (lastRender) render(lastRender.d, lastRender.rep); return; }
+          if (e.target === ov || e.target.id === "plClose") close();
+        });
+        addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.classList.contains("open")) close(); });
+      }
+
+      addEventListener("stans-nick", () => { if (lastRender) render(lastRender.d, lastRender.rep); });
+      function render(d, rep) {
+        lastRender = { d, rep };
+        const powder = d.snow.next24 >= 10;
+        const lv = d.levels;
+        setTiles({
+          summary: `
+          <section class="card now-card">
+            ${powder ? '<div class="ribbon">POWDER</div>' : ""}
+            <div class="now-main">
+              <div class="now-icon" aria-hidden="true">${d.now.icon}</div>
+              <div style="flex:1">
+                <div class="now-temp">${d.now.temp}°</div>
+                <div class="now-desc">${esc(d.now.text)} · feels ${d.now.feels}°</div>
+              </div>
+            </div>
+            <div class="bubble" style="margin-top:14px">${esc(SnowData.personal(SnowData.vibe(d), Stan.nickShown()))}</div>
+            ${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)} <span class="fine">(resort time)</span></span></div>` : ""}
+            <div class="stat-row" style="margin-top:12px">
+              <div class="stat"><b>${d.now.wind}</b><span>km/h wind</span></div>
+              <div class="stat"><b>${d.now.gust}</b><span>km/h gusts</span></div>
+              <div class="stat"><b>${d.freezing == null ? "–" : d.freezing}</b><span>m freezing lvl</span></div>
+            </div>
+          </section>
+          ${(d.alerts || []).length ? `<section class="alerts">${d.alerts.map((a) => `<div class="alert ${a.level}"><span aria-hidden="true">${a.icon}</span><span>${esc(a.text)}</span></div>`).join("")}</section>` : ""}`,
+          snowfall: `
+          <section class="card">
+            <h2 style="margin-bottom:10px">Snowfall</h2>
+            <div class="snowchips">
+              <div class="stat"><b>${d.snow.past24}</b><span>cm last 24h</span></div>
+              <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
+              <div class="stat"><b>${d.snow.next72}</b><span>cm next 3 days</span></div>
+            </div>
+          </section>`,
+          depth: depthCard(d, rep),
+          sun: sunCard(d),
+          forecast: `
+          <section class="card">
+            <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>
+            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to 5 cm, 3 up to 10 cm, 4 up to 20 cm, 5 more than 20 cm.</div>
+            <div class="forecast">${d.daily.map((x, i) => `
+              <div class="fday">
+                <div class="d">${dayName(x.date, i)}</div>
+                ${fdayIcon(x)}
+                <div class="t">${x.max}° / ${x.min}°</div>
+                <div class="s">${x.snow > 0 ? "❄ " + x.snow + " cm" : "dry"}</div>
+              </div>`).join("")}</div>
+          </section>`
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => content.querySelectorAll(".stake i").forEach((el) => { el.style.height = el.dataset.h + "%"; })));
+        Stan.setSnow(d.now.snowing ? 110 : d.snow.next24 >= 5 ? 60 : 34, d.now.gust >= 40 ? 40 : 0);
+      }
+
+      const setStatus = (res) => say("resort", statusText(res));
+      function statusText(res) {
+        const when = SnowData.ago(res.t);
+        return res.source === "stale" ? `⚠️ Offline: showing saved data from ${when}`
+          : res.source === "cache" ? `Saved ${when} · tap ↻ for the latest`
+          : `Updated ${when} · live from Open-Meteo`;
+      }
+
+      async function load(fresh) {
+        const my = ++seq;
+        const rep = await SnowData.report(resortId);
+        if (my !== seq) return;
+        const cached = SnowData.peek(resortId);
+        if (cached) { render(cached.data, rep); setStatus({ t: cached.t, source: "cache" }); }
+        else { const sk = '<div class="card"><div class="skel" style="height:96px"></div></div><div class="card"><div class="skel" style="height:200px"></div></div>'; setTiles({ summary: sk, forecast: sk, sun: sk }); }
+        if (!cached) say("resort", "Loading…");
+        refreshBtn.disabled = true;
+        try {
+          const res = await SnowData.get(resortId, fresh || !!cached && Date.now() - cached.t > 20 * 60000);
+          if (my !== seq) return;
+          render(res.data, rep); setStatus(res);
+        } catch (_) {
+          if (my !== seq) return;
+          if (!cached) {
+            const no = '<div class="card"><h2>Can\'t reach live data</h2><p class="muted">No signal, or the weather service is busy. Try again in a moment, or use the <a href="#Official">official reports</a>.</p></div>';
+            setTiles({ summary: no, forecast: no, sun: no, depth: rep ? depthCard({}, rep) : "" });
+          }
+          say("resort", "⚠️ Couldn't refresh");
+        } finally {
+          if (my === seq) refreshBtn.disabled = false;
+        }
+      }
+
+      refreshBtn.addEventListener("click", () => { Stan.buzz(10); load(true); if (best) loadPick(true); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(false); if (best) loadPick(false); } });
+      drawChips();
+      load(false);
+    })();
+  </script>
+</body>
+</html>

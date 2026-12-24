@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>About · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="about">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 12px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>About</h1>
+      <div class="muted" style="font-weight:700">Ski with Stan</div>
+    </div>
+
+    <section class="card">
+      <b>What is this?</b>
+      <p style="margin:8px 0 0">A pocket guide for a ski holiday: snow, weather, avalanche ratings, webcams, lifts, maps, routes, places to eat and drink, handy phrases, and some fun on the way. It covers Via Lattea, Arlberg, Silvretta Montafon, Ötztal, Silvretta Arena, Les 3 Vallées and Sierra Nevada. Tap the region's name under a page title to switch.</p>
+    </section>
+
+    <h2 class="about-part">How it works</h2>
+    <section class="card">
+      <span id="s-where-the-information-comes-from"></span>
+      <p style="margin:0">The app collects public information and works out tips and routes from it. Tap a subject to see where it comes from and how far to trust it.</p>
+      <details class="about-more">
+        <summary>Weather, snow and avalanche danger</summary>
+        <ul class="about-list">
+          <li><b>Weather and snowfall</b> are Open-Meteo forecasts. Temperatures and wind are model figures for each height, not measurements.</li>
+          <li><b>Snow depths</b> come from public snow reports (SkiWeather and Snow-Forecast), collected a few times a day. They aren't official piste measurements.</li>
+          <li><b>Best for weather and snow</b> compares the forecasts and reported depths, not open lifts or avalanche danger.</li>
+          <li><b>Sunny, shaded and tree-lined runs</b> are worked out from maps and heights. They are a rough guide and ignore shade from neighbouring peaks.</li>
+          <li><b>Avalanche danger</b> is a summary of the official regional bulletin. Where a region covers several bulletin areas, you see the highest danger and the area it is for. Sierra Nevada has no official bulletin, so no rating is shown.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Lifts and opening times</summary>
+        <ul class="about-list">
+          <li><b>Lifts</b> come from OpenStreetMap, which is written by volunteers, so some are missing or out of date.</li>
+          <li><b>Times</b> are the ones the resorts publish: the Vialattea 2026/27 leaflet (read 23 December 2026), and the Ski Arlberg, Silvretta Montafon, Silvretta Arena, Sölden, Gurgl, Hochoetz and Vent pages (read 22 December 2026) and the Les 3 Vallées page (read 24 December 2026). Resorts can change them at any time, for example for wind. A lift with no published time gets a cautious guess, marked "assumed", which you can change in the route settings.</li>
+          <li><b>Closed lifts</b> are known only for Ski Arlberg, from its daily report. Routes avoid them while the report is no more than two days old. Elsewhere, check the resort's own report.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Maps, routes and Get me home</summary>
+        <ul class="about-list">
+          <li><b>The live map</b> is drawn from real coordinates and shows your position as accurately as your phone's GPS. Dashed lines are ski routes: marked runs that aren't groomed or patrolled. The terrain behind it needs a signal and can be switched off with the 🏔️ button.</li>
+          <li><b>The picture maps</b> are the resorts' own. Only the Sestriere one shows your position, and it can be more than a kilometre out, so don't navigate by it. Gurgl's map and those of Les 3 Vallées are links only.</li>
+          <li><b>Routes</b> are suggestions from OpenStreetMap lift and piste lines. They favour fast chairs and gondolas. The slider goes from Easiest through Quickest to Hardest. Black runs are used only if you switch them on, and runs harder than you need come with a warning. "Not running?" on a lift step plans again without that lift.</li>
+          <li><b>Last lifts:</b> the route shows when you'd reach each lift, without queues, and warns if that is close to its last ride. Snow under 20 cm, as reported for the nearest villages, is called thin.</li>
+          <li><b>Get me home</b> suggests when to set off, with time to spare for queues. No piste closing times are in the app, so it guesses about an hour after the first main lifts close. It has no bus or taxi times.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Places, webcams and phrases</summary>
+        <ul class="about-list">
+          <li><b>Places to eat and drink</b> come from OpenStreetMap, with notes summarised from Monsguide and Gambero Rosso. Après venues come from resort guides. Directions open Google Maps.</li>
+          <li><b>Webcam previews</b> come from the resorts, tourist offices and camera companies.</li>
+          <li><b>Phrases and translations</b> were made with AI (Claude, by Anthropic). They may contain mistakes, so don't rely on them for anything important, such as allergies or safety.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Fun, points and games</summary>
+        <ul class="about-list">
+          <li><b>Challenges, passport and games</b> run on trust: nothing checks where you've skied, your Carv scores (the app isn't connected to Carv) or your game scores.</li>
+          <li><b>Piste lists</b> come from OpenStreetMap, so a piste can be missing or have the wrong colour. Ski routes are left out on purpose.</li>
+          <li><b>Reset</b> clears one Fun section for the chosen region, after a warning. Your results and private backup are updated too.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Saving and offline</summary>
+        <ul class="about-list">
+          <li><b>Your region's files</b> (lifts, pistes, places, snow, weather and avalanche danger) are saved on your phone by themselves. "Save all regions now" under ⚙️ > Offline and saved data does it for every region.</li>
+          <li><b>With little or no signal</b> you see the last saved copy, and the app says so. A saved forecast is used for up to two days. Buttons that need a signal are greyed out.</li>
+          <li><b>Points, scores and your private backup</b> are saved by themselves too, later if there is no signal. Privacy, below, says what is sent and how to stop it.</li>
+          <li><b>The trip plan</b> (Via Lattea only) is for people with a nickname. It also needs the trip password, unless Stan has switched that off.</li>
+        </ul>
+      </details>
+    </section>
+
+    <h2 class="about-part">Legal</h2>
+    <section class="card">
+      <b>Safety and disclaimer</b>
+      <span id="s-please-note"></span>
+      <ul class="about-list">
+        <li><b>In an emergency call <a href="tel:112" data-sos>112</a>.</b> It works in Italy, France, Austria, Switzerland and Spain. The SOS button at the top of every page also has the ski patrol or mountain rescue where a number is known, and shows your GPS coordinates to read out. "Show my what3words" there opens the what3words app, if it is on your phone; Stan sends it nothing. The position works without signal, but a call needs a mobile network, so don't rely on the app to get help.</li>
+        <li><b>This is a guide, not an official source.</b> Conditions, lifts and times change quickly. Check the resort's own information before you go out, and follow the signs and the official piste map.</li>
+        <li><b>Avalanches:</b> the rating shown can be out of date or cover a larger area than where you are. <b>Always read the full official bulletin</b>, linked on the home page, before you leave the pistes. In Sierra Nevada, ask the resort or ski patrol.</li>
+        <li><b>Routes</b> can't see queues, closed pistes or avalanche danger. They don't tell you what is open or safe.</li>
+        <li><b>Fun:</b> ski at your own level and stay on marked pistes. Play the games on a break, never while skiing or on a lift.</li>
+        <li><b>Independent:</b> Ski with Stan is not affiliated with, or endorsed by, any resort, lift company, data provider or Carv.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <b>Privacy</b>
+      <p style="margin:8px 0 0">Here, "Stan" means the real person who runs Ski with Stan, not just the cartoon. "Stan's server" is where nicknames and results are kept.</p>
+      <ul class="about-list">
+        <li><b>No adverts, no tracking.</b> A nickname is optional. Only the trip plan, the results lists and the private backup need one.</li>
+        <li><b>Your location never goes to Stan's server.</b> It works on your phone. If the saved lists have nothing near you, it is sent to OpenStreetMap search services to look up what's nearby.</li>
+        <li><b>Everyone using Ski with Stan can see</b> your nickname and picture, your Fun points and what goes with them (region, Carv score, pistes ticked, streak), and your best game scores. These are sent by themselves. To stop sending new ones, turn off "Share my scores" under ⚙️ > Profile.</li>
+        <li><b>Only you get your backup</b> of ticks and settings. It is kept if you have chosen your own PIN, and updates by itself.</li>
+        <li><b>Stan can see</b> every nickname and what is stored on the server, including the backups. PINs are stored scrambled. Stan is emailed about new, changed and deleted nicknames.</li>
+        <li><b>To delete your account:</b> ⚙️ > Profile > "Delete my account". It is hidden at once and erased after 30 days, and you can change your mind until then.</li>
+        <li><b>Other companies</b> supply forecasts, webcams, map backgrounds and hosting, and can see your phone's internet address, as any website can.</li>
+      </ul>
+      <details class="about-more">
+        <summary>Your nickname and PIN</summary>
+        <ul class="about-list">
+          <li><b>Reserving it:</b> your nickname goes to Stan's server with a random code from your phone, which marks it as yours. Please don't use your real name. Anyone who picks the same one is told it's taken.</li>
+          <li><b>New people:</b> Stan is emailed each new nickname and the time, and can choose to let people in one by one. Your nickname is then a request. The server keeps it for up to 180 days, also if you are turned away, with the time, your ski region and your phone's scrambled code. Stan is emailed the nickname, region, time and any earlier nickname this phone was turned away with. You can use the rest of the app meanwhile, or take it back with "Cancel my request" under ⚙️ > Profile.</li>
+          <li><b>Changing it</b> moves your results, scores, picture, PIN and backup to the new nickname, and frees the old one. Stan is emailed both names and the time. If your phone still has results under an earlier nickname, you're asked once whether to move them too.</li>
+          <li><b>Your PIN</b> (4 digits) moves your nickname and everything with it to another phone, which then replaces the old one. The server keeps it scrambled and your phone doesn't keep it. After 5 wrong tries, moving is locked for a while on that internet connection. For this the server keeps a scrambled code of the connection for up to 7 days. Until you choose one, your nickname can't be moved to another phone.</li>
+          <li><b>The Admin tab,</b> which only the nickname Stan gets, lists every registered nickname, whether it has results, and any that are waiting or deleted.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>What Stan's server keeps</summary>
+        <ul class="about-list">
+          <li><b>For your nickname:</b> your picture if you made one, your PIN and your phone's code (both scrambled), and when they last changed.</li>
+          <li><b>Your picture</b> is a short code for the ready-made parts you picked, never a photo. Without one, people see your first letter.</li>
+          <li><b>Your results,</b> for each region where you have ticked something: points, Carv score, number of pistes, badges, streak and the time they were sent. You aren't asked each time.</li>
+          <li><b>Your game scores:</b> the best of each day in each game, with one more number, such as missed gates. They expire after about 40 days. How you played is never sent.</li>
+          <li><b>"Share my scores"</b> covers points and games. With it off, new ones stay on your phone. Points already shared stay in Results until you delete your account. Turning it on again, or adding a nickname, also sends your best game scores from the last two weeks.</li>
+          <li><b>Your private backup,</b> only with your own PIN and also when you don't share scores: which pistes and challenges you ticked in every region and when, and your settings (region and village, theme, snow effect, Lingo language and voice, map and route choices, last lift times you set, the hidden map notice and the Carv switch). It is only sent to the phone that has your nickname.</li>
+          <li><b>Never:</b> your real name, email, phone number, position, recent routes, or the trip plan's password.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Deleting your account</summary>
+        <ul class="about-list">
+          <li><b>Straight away</b> your results, scores and picture are hidden from everyone (it can take a minute or so) and the trip plan is closed to you. Nobody else can take your nickname. Stan is emailed the nickname, any earlier ones, the time and the date it will be erased, and can still see the nickname and date in the Admin tab.</li>
+          <li><b>For 30 days</b> you can bring it all back under Profile on the same phone, or on another phone with your nickname and PIN. Without a PIN of your own, only the same phone can.</li>
+          <li><b>After that</b> your nickname, PIN, picture, results, scores, backup and phone's code are erased by themselves, with any earlier nicknames from the same phone. Emails already sent to Stan are not. To have it done sooner, ask Stan.</li>
+          <li><b>On your phone</b> your ticks, points, scores and settings stay, and your points are shared again if you pick a new nickname. "Clear saved data" removes the ticks, points and scores, but doesn't delete your account.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Your phone, shared links and the trip plan</summary>
+        <ul class="about-list">
+          <li><b>Kept on your phone:</b> your choices, recent routes, ticks, points, scores and the saved files. They only leave it as described here.</li>
+          <li><b>Sharing a route</b> sends the region and the names of the start and destination, never your position.</li>
+          <li><b>"Meet here"</b> sends the region, the place's name and position, the day and the time. Your own position is in it only if you choose where you are as the meeting place. The link isn't kept on Stan's server. Your phone keeps the last meeting place until 3 hours after the time, or until you remove it.</li>
+          <li><b>"Share location"</b> on Home sends your position, only to whoever you choose.</li>
+          <li><b>The trip plan</b> is stored encrypted. The password is never sent anywhere. Your phone keeps the unlocking key until you tap "Lock on this phone" or Clear saved data. If Stan switches the password off, the server gives the key to any phone with a nickname that opens the plan, and your phone keeps it until the password is switched on again.</li>
+        </ul>
+      </details>
+      <details class="about-more">
+        <summary>Location and other companies</summary>
+        <ul class="about-list">
+          <li><b>Your location</b> is used only if you allow it: to sort places and lifts by distance, show you on the maps, start a route, share your position when you ask, and show it in the SOS box.</li>
+          <li><b>OpenStreetMap search services,</b> run by several organisations, get your position from the Eat, Drink and Lifts pages if the saved list has nothing near you. Your phone keeps it with the results until the next lookup or Clear saved data. They may also be asked to look up bar names.</li>
+          <li><b>Loaded straight from others:</b> forecasts from Open-Meteo, webcam pictures from the camera owners, and terrain from OpenTopoMap (live map, route maps, printed routes and PDFs), which can tell which area you are viewing.</li>
+          <li><b>Google Translate</b> gets a phrase if the app has no saved translation for it.</li>
+          <li><b>Hosting:</b> GitHub hosts the app, Cloudflare runs Stan's server, and Resend delivers its emails to Stan.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <b>Credits and licences</b>
+      <span id="s-open-source-and-credits"></span>
+      <ul class="about-list">
+        <li><b>Map data</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database Licence</a>.</li>
+        <li><b>Weather</b> by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</li>
+        <li><b>Terrain</b> by OpenTopoMap, CC-BY-SA 3.0, from OpenStreetMap data and SRTM heights.</li>
+        <li><b>Avalanche ratings</b> through <a href="https://avalanche.report/" target="_blank" rel="noopener noreferrer">avalanche.report</a>: AINEVA (Piedmont), the Vorarlberg and Tyrol avalanche services, SLF (Samnaun) and Météo-France (Vanoise).</li>
+        <li><b>Tree-lined runs</b> from <a href="https://esa-worldcover.org/" target="_blank" rel="noopener noreferrer">ESA WorldCover</a> 2021, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</li>
+        <li><b>Heights</b> from OpenTopoData (EU-DEM) and Open-Meteo.</li>
+        <li><b>Snow reports:</b> SkiWeather and Snow-Forecast. <b>Restaurant notes:</b> Monsguide and Gambero Rosso.</li>
+        <li><b>Piste map pictures:</b> Sestriere © Via Lattea (Vialattea SpA). Arlberg © Ski Arlberg. Montafon © Silvretta Montafon. Sölden © Bergbahnen Sölden, winter 2026/27, panorama by Prof. Franz Stummvoll, shown unaltered. Ischgl © Silvretta Arena Ischgl / Samnaun, from 2023 or earlier. Sierra Nevada © Cetursa Sierra Nevada, S.A., updated 1 December 2026.</li>
+        <li><b>Webcams:</b> snow-online.de, Panomax, feratel, webcam-hd.com, the resorts (including Cetursa Sierra Nevada) and their tourist offices. Each camera belongs to its owner.</li>
+        <li><b>Nunito</b> typeface © The Nunito Project Authors, <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</li>
+      </ul>
+    </section>
+
+    <p class="fine copyright">© 2026 Marcus Giles. All rights reserved.</p>
+    <p class="fine" style="text-align:center;margin:0 0 16px">Third-party data, images and names remain the property of their owners.</p>
+    <a class="btn btn-block" href="index.html">← Back to home</a>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+</body>
+</html>

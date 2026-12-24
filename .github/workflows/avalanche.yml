@@ -1,0 +1,47 @@
+name: Update avalanche
+
+on:
+  schedule:
+    - cron: "30 6,17,19 * * *"   # morning, and after the evening bulletin (UTC)
+  workflow_dispatch:           # run by hand from the Actions tab
+  push:
+    branches: [main]
+    paths: ["scripts/update-avalanche.mjs", "resorts.js", ".github/workflows/avalanche.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/update-avalanche.mjs
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain avalanche.json)" ]; then
+            git config user.name "avalanche-bot"
+            git config user.email "avalanche-bot@users.noreply.github.com"
+            git add avalanche.json
+            git commit -m "Update avalanche"
+            # If someone else pushed in the meantime and the data file clashes, don't try to merge it:
+            # start again from the newest commit, regenerate the data on top of it, and push that.
+            pushed=0
+            for attempt in 1 2 3; do
+              if git pull --rebase && git push; then pushed=1; break; fi
+              echo "Push clashed with a newer commit; rebuilding on top of it (attempt $attempt)."
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              node scripts/update-avalanche.mjs
+              git add avalanche.json
+              git commit -m "Update avalanche" || { echo "Nothing left to commit after refresh."; pushed=1; break; }
+            done
+            if [ "$pushed" != 1 ]; then echo "Could not push after 3 attempts."; exit 1; fi
+            echo "Committed new avalanche.json."
+          else
+            echo "avalanche.json unchanged, nothing to commit."
+          fi

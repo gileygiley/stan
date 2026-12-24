@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Edit the plan · Ski with Stan</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="plan">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 12px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Edit the plan</h1>
+    </div>
+    <div id="lock"></div>
+    <div id="editor" class="hidden">
+      <label class="fine" for="day">Day</label>
+      <select id="day" class="plan-field"></select>
+      <label class="fine" for="title">Title</label>
+      <input id="title" class="plan-field" />
+      <div id="list"></div>
+      <button id="add" class="btn btn-block" type="button" style="margin-bottom:16px">+ Add an entry</button>
+
+      <details class="card"><summary><b>Links, trip info and the rest</b></summary>
+        <p class="fine">The whole plan as text (JSON). Tap Apply after changing it.</p>
+        <textarea id="raw" class="plan-field" rows="14" spellcheck="false" aria-label="Whole plan as JSON"></textarea>
+        <button id="apply" class="btn btn-block" type="button">Apply</button>
+      </details>
+
+      <details class="card"><summary><b>Change the password</b></summary>
+        <p class="fine">Everyone will be asked for the new one. Use at least 12 characters, ideally four random words: the locked file is public, so a short password could be guessed. Older versions still open with the old password.</p>
+        <label class="fine" for="newPw">New password</label>
+        <input id="newPw" class="plan-field" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </details>
+
+      <section class="card">
+        <b>Publish</b>
+        <ol class="about-list">
+          <li>Tap Copy locked plan.</li>
+          <li>Open the file on GitHub, select everything in it and paste.</li>
+          <li>Tap Commit changes. The site updates in a minute or two.</li>
+        </ol>
+        <button id="copy" class="btn btn-block" type="button">🔒 Copy locked plan</button>
+        <a class="btn btn-block" style="margin-top:10px" href="https://github.com/gileygiley/stan/edit/main/itinerary.enc.json" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+        <p id="msg" class="fine" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="plan-lock.js"></script>
+  <script>
+    Stan.needNick(Stan.$("#lock"), async () => {
+      const { $, esc } = Stan;
+      let plan, key, day, dirty = false;
+      const msg = (t) => { $("#msg").textContent = t; };
+      const changed = () => { dirty = true; msg("Changes not published yet."); };
+      const list = () => plan.days[day].entries;
+      const syncRaw = () => { $("#raw").value = JSON.stringify(plan, null, 1); };
+      function draw() {
+        const days = Object.keys(plan.days);
+        if (!days.includes(day)) day = days[0];
+        $("#day").innerHTML = days.map((d) => `<option${d === day ? " selected" : ""}>${esc(d)}</option>`).join("");
+        $("#title").value = plan.days[day].title || "";
+        $("#list").innerHTML = list().map((e, i) => `<section class="card" data-i="${i}">
+          <label class="fine" for="t${i}">Time</label><input id="t${i}" class="plan-field" data-f="time" value="${esc(e.time)}" />
+          <label class="fine" for="x${i}">What</label><textarea id="x${i}" class="plan-field" data-f="text" rows="4">${esc(e.text)}</textarea>
+          ${e.tag === "Lunch" ? `<label class="plan-show"><input type="checkbox" data-f="booked"${e.booked ? " checked" : ""} /> Table booked</label>` : ""}
+          <div class="plan-tools"><button class="tool-btn" type="button" data-do="up" aria-label="Move up"${i ? "" : " disabled"}>↑</button><button class="tool-btn" type="button" data-do="down" aria-label="Move down"${i < list().length - 1 ? "" : " disabled"}>↓</button><button class="tool-btn" type="button" data-do="del" aria-label="Delete">✕</button></div>
+        </section>`).join("");
+        syncRaw();
+      }
+      $("#day").addEventListener("change", (e) => { day = e.target.value; draw(); });
+      $("#title").addEventListener("input", (e) => { plan.days[day].title = e.target.value; syncRaw(); changed(); });
+      $("#list").addEventListener("input", (e) => {
+        const f = e.target.dataset.f; if (!f) return;
+        const item = list()[+e.target.closest("[data-i]").dataset.i];
+        if (f === "booked") { if (e.target.checked) item.booked = true; else delete item.booked; } else item[f] = e.target.value;
+        syncRaw(); changed();
+      });
+      $("#list").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-do]"); if (!b) return;
+        const l = list(), i = +b.closest("[data-i]").dataset.i, what = b.dataset.do;
+        if (what === "del") { if (!confirm("Delete this entry?")) return; l.splice(i, 1); }
+        else { const [x] = l.splice(i, 1); l.splice(what === "up" ? i - 1 : i + 1, 0, x); }
+        draw(); changed();
+      });
+      $("#add").addEventListener("click", () => { list().push({ time: "", text: "" }); draw(); changed(); $("#list").lastElementChild.querySelector("input").focus(); });
+      let rawDirty = false;
+      $("#raw").addEventListener("input", () => { rawDirty = true; changed(); });
+      function applyRaw() {
+        try {
+          const p = JSON.parse($("#raw").value), days = p && p.days && Object.values(p.days);
+          if (!days || !days.length || !days.every((d) => d && Array.isArray(d.entries))) throw new Error("it needs days, each with entries");
+          if (!Object.keys(p.days).every((l) => /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/.test(l))) throw new Error('days must look like "Mon 1 Jan"');
+          plan = p; rawDirty = false; draw(); return true;
+        } catch (err) { Stan.toast("Can't use that text: " + err.message); return false; }
+      }
+      $("#apply").addEventListener("click", () => { if (applyRaw()) { changed(); Stan.toast("Applied"); } });
+      $("#copy").addEventListener("click", async () => {
+        if (rawDirty && !applyRaw()) return;
+        const pw = $("#newPw").value;
+        if (pw && PlanLock.tidy(pw).length < PlanLock.MIN) { msg(`Use at least ${PlanLock.MIN} characters for the new password.`); return; }
+        // Stamp the copy only. A new password isn't remembered here: until it's published, the old file still needs the old one.
+        const text = JSON.stringify(await PlanLock.seal({ ...plan, updated: new Date().toISOString().slice(0, 10) }, pw ? await PlanLock.newKey(pw) : key));
+        try { await navigator.clipboard.writeText(text); dirty = false; msg("Copied. Now paste it over the file on GitHub."); }
+        catch (_) { msg("Couldn't copy. Allow clipboard access and try again."); }
+      });
+      addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
+      try {
+        // Always the newest published file, so an old saved copy never overwrites someone's later change.
+        const res = await fetch(PlanLock.FILE, { cache: "reload" });
+        if (!res.ok) throw new Error(res.status);
+        await PlanLock.unlock($("#lock"), await res.json(), (p, k) => { plan = p; key = k; $("#editor").classList.remove("hidden"); draw(); });
+      } catch (_) { $("#lock").innerHTML = '<p class="card">Couldn\'t load the plan. Check your signal and reopen this page.</p>'; }
+    });
+  </script>
+</body>
+</html>

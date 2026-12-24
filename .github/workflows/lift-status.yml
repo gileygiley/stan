@@ -1,0 +1,49 @@
+name: Update lift status
+
+on:
+  schedule:
+    - cron: "12 6,7,8,11,15 * * *"   # around the resort's own updates (UTC)
+  workflow_dispatch:                 # lets you run it by hand from the Actions tab
+  push:                              # also refreshes right after you deploy a new scraper
+    branches: [main]
+    paths: ["scripts/update-lift-status.mjs", ".github/workflows/lift-status.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/update-lift-status.mjs
+      - name: Show what was saved
+        run: cat lift-status.json
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain lift-status.json)" ]; then
+            git config user.name "lifts-bot"
+            git config user.email "lifts-bot@users.noreply.github.com"
+            git add lift-status.json
+            git commit -m "Update lift status"
+            # If someone else pushed in the meantime and the data file clashes, don't try to merge it:
+            # start again from the newest commit, regenerate the data on top of it, and push that.
+            pushed=0
+            for attempt in 1 2 3; do
+              if git pull --rebase && git push; then pushed=1; break; fi
+              echo "Push clashed with a newer commit; rebuilding on top of it (attempt $attempt)."
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --hard origin/main
+              node scripts/update-lift-status.mjs
+              git add lift-status.json
+              git commit -m "Update lift status" || { echo "Nothing left to commit after refresh."; pushed=1; break; }
+            done
+            if [ "$pushed" != 1 ]; then echo "Could not push after 3 attempts."; exit 1; fi
+            echo "Committed new lift status."
+          else
+            echo "lift-status.json unchanged, nothing to commit."
+          fi

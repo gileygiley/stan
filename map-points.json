@@ -1,0 +1,12 @@
+{
+  "_note": "Control points that tie the Via Lattea piste map to GPS. x,y are pixels on piste-map.jpg (3134 x 1843), picked by eye from the village icon clusters. lat,lon are approximate village centres (Sestriere is exact); the printed map is an illustrated panorama, so expect errors of 0.5 to 1.5 km. Set fit:false to show a point for checking without using it.",
+  "image": { "file": "piste-map.jpg", "w": 3134, "h": 1843, "mapBottom": 1500 },
+  "points": [
+    { "name": "Sestriere", "lat": 44.9597573, "lon": 6.8831028, "x": 1210, "y": 588, "fit": true },
+    { "name": "Pragelato", "lat": 44.9833, "lon": 6.9333, "x": 440, "y": 670, "fit": true },
+    { "name": "Cesana Torinese", "lat": 44.9578, "lon": 6.7994, "x": 1795, "y": 1052, "fit": true },
+    { "name": "Claviere", "lat": 44.9333, "lon": 6.75, "x": 2310, "y": 990, "fit": true },
+    { "name": "Montgenèvre", "lat": 44.9333, "lon": 6.7167, "x": 2728, "y": 877, "fit": true },
+    { "name": "Sauze d'Oulx", "lat": 45.0289, "lon": 6.8631, "x": 560, "y": 1172, "fit": true }
+  ]
+}
