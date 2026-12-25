@@ -731,6 +731,16 @@
     }
     await Stan.changePic();
   };
+  // "Log in" = having a nickname. The usual nickname box, which also moves an existing nickname here with its PIN. Not a second request while they wait to be let in, and a deleted
+  // account is offered back first. `why` = a sentence in front, from whatever needs it (the games). Answers true when there is a nickname.
+  Stan.logIn = async (why = "") => {
+    const g = goneNick(), a = Stan.nickId().ask, pre = why ? why + " " : ""; if (Stan.nick()) return true;
+    if (a) { await askBox({ id: "logWait", title: "Not just yet", no: "OK", note: `${pre}You can play again as soon as ${Stan.titleCase(a.nick)} has been let in.` }); return !!Stan.nick(); }
+    if (g) return !!(await Stan.comeBack(g));
+    const n = await Stan.chooseNick({ title: "Log in", note: pre + "Type your nickname. If you use it on another phone, its PIN moves it here. New here? Pick any nickname you like.", yes: "Continue" });
+    if (n) Stan.toast(("Hello, " + Stan.titleCase(n) + "! 🎿 " + Stan.movedText()).trim());
+    return !!n;
+  };
   setTimeout(() => sendPic(), 4000);
   addEventListener("stans-nick", () => setTimeout(() => sendPic(), 1500)); addEventListener("stans-net", () => setTimeout(() => sendPic(), 3000));
 
@@ -1298,13 +1308,8 @@
       const n = await Stan.changeNick();
       if (n) { Stan.toast(("Hello, " + Stan.titleCase(n) + "! 🎿 " + Stan.movedText()).trim()); }
     });
-    // "Log in" under the app's name, only without a nickname (Marcus): the usual nickname box, which also moves an existing nickname here with its PIN
-    $("#logIn").addEventListener("click", async () => {
-      Stan.buzz(10);
-      const g = goneNick(); if (g) { Stan.comeBack(g); return; }
-      const n = await Stan.chooseNick({ title: "Log in", note: "Type your nickname. If you use it on another phone, its PIN moves it here. New here? Pick any nickname you like.", yes: "Continue" });
-      if (n) Stan.toast(("Hello, " + Stan.titleCase(n) + "! 🎿 " + Stan.movedText()).trim());
-    });
+    // "Log in" under the app's name, only without a nickname (Marcus)
+    $("#logIn").addEventListener("click", () => { Stan.buzz(10); Stan.logIn(); });
     $("#pinBtn").addEventListener("click", () => Stan.setPin());
     $("#delBtn").addEventListener("click", () => Stan.deleteAccount());
     $("#backBtn").addEventListener("click", () => { const g = goneNick(); if (g) Stan.comeBack(g); });
@@ -1325,10 +1330,10 @@
       offNote.textContent = failed.length ? `Couldn't save everything for ${failed.join(", ")}. Try again with a better signal.` : `All regions saved for offline (${stampText(Date.now())}).`;
     });
     $("#clearBtn").addEventListener("click", async () => {
-      if (!confirm("Clear saved data? Your region and display choices are kept. Your nickname is cleared from this phone, so Stan will ask for it again."
+      if (!confirm("Clear saved data? Your region, your display choices and which games you have played without logging in are kept. Your nickname is cleared from this phone, so Stan will ask for it again."
         + (Stan.nick() ? "\n\nThis doesn't delete your account: your nickname and results stay on the server, and you'll need your PIN to get it back, with your backup if you had chosen a PIN. Ticks that aren't backed up are lost. To remove them, cancel and tap Delete my account first." : "")
         + (goneNick() ? `\n\n${Stan.titleCase(goneNick().nick)} is deleted but can still be brought back until ${dayText(goneNick().until)}. ${goneNick().pin ? "After this you need its PIN for that." : "It has no PIN, so after this it can't be brought back."}` : ""))) return;
-      const KEEP = ["stans-area", "stans-area-geo", "stans-lang", "stans-theme-mode", "stans-snow-mode", "stans-voice"];
+      const KEEP = ["stans-area", "stans-area-geo", "stans-lang", "stans-theme-mode", "stans-snow-mode", "stans-voice", "stans-guest"];
       try { Object.keys(localStorage).filter((k) => k.indexOf("stans-") === 0 && KEEP.indexOf(k) < 0).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
       try { if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k))); } catch (_) {}
       // Remove the offline worker too, so the reload installs it again and the pages are saved again.

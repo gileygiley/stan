@@ -13,6 +13,9 @@ window.StanGames = (() => {
   // One game sends at a time, so a nickname the server doesn't know yet is registered once (and Marcus gets one email)
   let line = Promise.resolve();
   const inTurn = (f) => { const r = line.then(f); line = r.catch(() => {}); return r; };
+  // Without a nickname ("not logged in") each game can be played once, ever (Marcus). `stans-guest` = ids of the games this phone has started without one. Clear saved data keeps it.
+  const GUEST = "stans-guest", guests = () => { try { const a = JSON.parse(localStorage.getItem(GUEST) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const guestPlays = (id) => { try { localStorage.setItem(GUEST, JSON.stringify([...new Set([...guests(), id])])); } catch (e) {} };
   let when = "day";                                                            // Results > Games: today's scores ("day"), the game's medals ("cup") or the medals of all games together ("all")
   const seg = () => `<div class="seg" role="group" aria-label="Today, medals or overall" style="margin-top:12px">${[["day", "Today"], ["cup", "Medals"], ["all", "Overall"]].map(([k, t]) => `<button type="button" data-w="${k}" aria-pressed="${when === k}">${t}</button>`).join("")}</div>`;
   const rank = (pos, nick, pic, me, sub, end) => `<div class="kd-rank${me ? " me" : ""}"><span class="pos">${pos}</span>${Stan.picSee(nick, pic, me)}<div class="who"><b>${Stan.esc(Stan.titleCase(nick))}${me && nick !== "You" ? " (you)" : ""}</b>${sub ? `<span class="fine">${sub}</span>` : ""}</div>${end}</div>`;
@@ -28,12 +31,22 @@ window.StanGames = (() => {
     card: "Today's " + cfg.name.toLowerCase(), about: "The same for everyone today, new tomorrow. Your best score counts.", desc: "", rule: "", gap: false, sub: () => "", result: (r) => (Number.isFinite(r.t) ? { v: Math.round(r.t * c.scale), path: r.path } : null), ...cfg };
   const KEY = c.key || "stans-game-" + c.id, PATH = c.path || "/scores", E = c.engine, better = (a, b) => (c.low ? a < b : a > b);
   const F = c.format || ((v) => (v / c.scale).toLocaleString("en-GB", { minimumFractionDigits: Math.round(Math.log10(c.scale)), maximumFractionDigits: Math.round(Math.log10(c.scale)) })), FU = (v) => F(v) + (c.unit ? " " + c.unit : "");
-  const things = c.thing + "s", OFF = `Only on this phone: "Share my scores" is off under the ⚙️ button.`, NONICK = "Add a nickname with the ⚙️ button to be on today's list.";
+  const things = c.thing + "s", OFF = `Only on this phone: "Share my scores" is off under the ⚙️ button.`;
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && typeof o === "object" ? { ...o, days: o.days && typeof o.days === "object" ? o.days : {} } : { days: {} }; } catch (e) { return { days: {} }; } };
   const keep = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const change = (f) => { const o = load(); f(o); const t = today(), days = Object.keys(o.days).sort().slice(-KEEP); o.days = Object.fromEntries(days.map((d) => { const x = { ...o.days[d] }; if (d !== t) delete x.path; return [d, x]; })); keep(o); return o; };
   const sharing = (o) => Stan.scoreShare.of(o);
   const mine = () => { const m = load().days[today()]; return m && m.t !== undefined ? m : null; };
+  // The one go without logging in is used up when it starts, so leaving halfway doesn't give another. Goes from before this rule count too.
+  const waiting = () => !Stan.nick() && Stan.nickId().ask, spent = () => !Stan.nick() && (guests().includes(c.id) || Object.values(load().days).some((d) => d && d.runs > 0));
+  const label = (t, short) => (!spent() ? t : waiting() ? (short ? "Waiting" : "Waiting to be let in") : short ? "Log in" : "Log in to play again");
+  const noNick = () => (waiting() ? `You can play again once ${Stan.titleCase(waiting().nick)} has been let in.` : spent() ? "You've had your one go without logging in. Log in to play again and to be on today's list." : "You can play once without logging in. Log in to play as often as you like and to be on today's list.");
+  let asking = false;
+  async function admit() {
+    if (asking) return false; asking = true;
+    try { return await Stan.logIn(`You've had your one go at ${c.name}.`); } finally { asking = false; }
+  }
+  const relabel = () => document.querySelectorAll(".sl .go[data-label], .game-full .go[data-label]").forEach((b) => { b.textContent = label(b.dataset.label); });      // the finish card, after logging in on top of it
   let BOARD = null, PICS = {}, state = "", drawn = "", at = 0;                      // BOARD: everybody's days from the server. state: "", "old" (server without this game), "off" (no answer), "taken"
 
   // ---------- server ----------
@@ -96,7 +109,7 @@ window.StanGames = (() => {
   }
   // The top of the finish card: the place today, and the person just below. It goes by the day's best score, as the list in Results does,
   // so after a worse go it still says where the best one stands. Equal scores share a place. Without fresh scores from the server it claims nothing.
-  const why = (m) => (!sharing(load()) ? OFF : !Stan.nick() ? NONICK : NOTE[state] || (m.local ? "Only on this phone." : "Not saved yet. It's sent by itself later."));      // why a score isn't on the server
+  const why = (m) => (!Stan.nick() ? noNick() : !sharing(load()) ? OFF : NOTE[state] || (m.local ? "Only on this phone." : "Not saved yet. It's sent by itself later."));      // why a score isn't on the server
   function placing(day, fresh, slower) {
     const m = load().days[day], all = todayRows(), me = all.find((r) => r.me);
     if (!fresh || day !== today() || !m || m.t === undefined || !me) return { note: day !== today() ? "" : NOTE[state] ? NOTE[state] + " Your place shows when it answers." : "" };
@@ -126,8 +139,8 @@ window.StanGames = (() => {
     <p class="fine" style="margin:0 0">For a break or the evening, never while you're skiing or on a lift. ${esc(c.name)} is a separate score: it doesn't add to your points or level.</p>`;
   function paint() {
     const o = load(), m = mine(), runs = (o.days[today()] || {}).runs || 0, wait = unsent(o).length;
-    $('[data-g="best"]').textContent = m ? F(m.t) : "–"; const w = goal(), cell = $('[data-g="goal"]'); cell.hidden = !w; if (w) { cell.children[0].textContent = F(w.v); cell.children[1].textContent = w.label; cell.children[2].textContent = w.who; } $('[data-g="runs"]').textContent = runs; $('[data-g="go"]').textContent = m ? c.again : c.play;
-    $('[data-g="note"]').textContent = !URL_SRV ? "" : !sharing(o) ? OFF : !Stan.nick() ? NONICK : state && (wait || state === "old") ? NOTE[state]
+    $('[data-g="best"]').textContent = m ? F(m.t) : "–"; const w = goal(), cell = $('[data-g="goal"]'); cell.hidden = !w; if (w) { cell.children[0].textContent = F(w.v); cell.children[1].textContent = w.label; cell.children[2].textContent = w.who; } $('[data-g="runs"]').textContent = runs; $('[data-g="go"]').textContent = label(m ? c.again : c.play);
+    $('[data-g="note"]').textContent = !Stan.nick() ? noNick() : !URL_SRV ? "" : !sharing(o) ? OFF : state && (wait || state === "old") ? NOTE[state]
       : (m && m.sent ? "Saved ✔ " : "") + `Your best ${c.thing} each day shows in Results as ${Stan.nickShown()}. Turn this off with the ⚙️ button.`;
     $('[data-g="note"]').hidden = !$('[data-g="note"]').textContent;
     if (!box.hidden && drawn !== today() + innerWidth) { drawn = today() + innerWidth; E().poster($('[data-g="pic"]'), today()); }
@@ -154,9 +167,11 @@ window.StanGames = (() => {
   let opening = false;
   async function race() {
     if (opening) return;
+    if (spent() && (!(await admit()) || box.hidden)) return;
     if (!BOARD && !state && URL_SRV && navigator.onLine) { opening = true; await Promise.race([refresh(), new Promise((f) => setTimeout(f, 1200))]); opening = false; if (box.hidden) return; }      // the others' scores are still on their way: a moment, to show the right one to beat
     const day = today(), o = load(), m = o.days[day]; let shown = null;
-    E().play({ day, sound: !o.mute, best: m && m.t !== undefined ? { t: m.t / c.scale, x: m.m, path: m.path } : null,
+    E().play({ day, may: () => { if (spent()) { admit(); return false; } if (!Stan.nick()) guestPlays(c.id); return true; }, again: label,      // `may`: asked at every start, says no and opens the log in box; `again`: the words on the finish card's button
+      sound: !o.mute, best: m && m.t !== undefined ? { t: m.t / c.scale, x: m.m, path: m.path } : null,
       goal: () => (shown = day === today() || !shown ? goal() : shown),      // { t, stan, me, label, who, row } or null, as it stands now: ask again before every go
       others: () => todayRows().filter((r) => !r.me && day === today()).map((r) => ({ nick: Stan.titleCase(r.nick), t: r.t / c.scale, x: r.m })),      // today's other scores, best first, never with Stan (except on Stan's own phone)
       onSound: (on) => change((p) => { p.mute = !on; }), onClose: paint, onSos: () => { const a = document.querySelector("#slSos"); if (a) a.click(); },
@@ -171,7 +186,7 @@ window.StanGames = (() => {
       } });
   }
   $('[data-g="go"]').addEventListener("click", race); $('[data-g="pic"]').addEventListener("click", race);
-  addEventListener("stans-nick", () => { paint(); if (sharing(load())) sync(); });
+  addEventListener("stans-nick", () => { paint(); relabel(); if (sharing(load())) sync(); });
   addEventListener("stans-pic", paint);
   addEventListener("stans-share", () => { paint(); if (sharing(load())) sync(); });      // the switch under ⚙️
   addEventListener("online", () => setTimeout(sync, 1000)); addEventListener("resize", () => { if (!box.hidden) paint(); });
@@ -180,7 +195,7 @@ window.StanGames = (() => {
   paint(); sync();
   return {
     c, show: (on) => { box.hidden = !on; if (on) { drawn = ""; paint(); refresh(); } }, results, refresh, hide: () => { list = null; },
-    race, today: () => { const m = mine(); return { runs: ((load().days[today()] || {}).runs) || 0, best: m ? FU(m.t) : "" }; }, poster: (canvas) => E().poster(canvas, today()),
+    race, today: () => { const m = mine(); return { runs: ((load().days[today()] || {}).runs) || 0, best: m ? FU(m.t) : "" }; }, label, poster: (canvas) => E().poster(canvas, today()),
     medals, isMe, picOf, loaded: () => !!BOARD, age: () => Date.now() - at
   };
   }
@@ -202,14 +217,16 @@ window.StanGames = (() => {
         home.innerHTML = listed().map(({ id }) => { const { c } = all.get(id); return `<div class="card sl-card gm-card" data-id="${id}"><canvas role="img" aria-label="${Stan.esc(c.picture || c.name)}"></canvas><div class="sl-in">
           <h2>${Stan.esc(c.name)}</h2><p>${Stan.esc(c.desc || c.about)}</p><p class="fine" data-best></p>
           <div class="gm-two"><button class="btn btn-primary" data-play type="button" aria-label="Play ${Stan.esc(c.name)}">Play</button><button class="btn" data-res type="button" aria-label="Results of ${Stan.esc(c.name)}">Results</button></div></div></div>`; }).join("")
-          + `<p class="fine" style="margin:12px 0 0">For a break or the evening, never while you're skiing or on a lift. Every game is new each day and the same for everyone.</p>`;
+          + `<p class="fine" data-guest style="margin:12px 0 0">Without logging in you can play each game once.</p><p class="fine" style="margin:12px 0 0">For a break or the evening, never while you're skiing or on a lift. Every game is new each day and the same for everyone.</p>`;
         // One picture at a time, so the page can be scrolled while they are drawn
         const todo = [...home.querySelectorAll(".gm-card")], mineTurn = ++turn, next = () => { const card = todo.shift(); if (!card || mineTurn !== turn || home.hidden) { if (card) made = ""; return; } all.get(card.dataset.id).poster(card.querySelector("canvas")); setTimeout(next, 16); };
         next();
       }
-      home.querySelectorAll(".gm-card").forEach((card) => { const t = all.get(card.dataset.id).today(), p = card.querySelector("[data-best]"); p.hidden = !t.runs; p.textContent = t.best ? "Your best today: " + t.best : "Played today, no score yet"; });
+      home.querySelectorAll(".gm-card").forEach((card) => { const t = all.get(card.dataset.id).today(), p = card.querySelector("[data-best]"); p.hidden = !t.runs; p.textContent = t.best ? "Your best today: " + t.best : "Played today, no score yet"; const b = card.querySelector("[data-play]"), g = all.get(card.dataset.id); b.textContent = g.label("Play", true); b.setAttribute("aria-label", b.textContent + (b.textContent === "Log in" ? " to play " : ": ") + g.c.name); });
+      home.querySelector("[data-guest]").hidden = !!Stan.nick();
     }
     home.addEventListener("click", (e) => { const card = e.target.closest(".gm-card"); if (!card) return; if (e.target.closest("[data-res]")) seeResults(card.dataset.id); else if (e.target.closest("[data-play], canvas")) play(card.dataset.id); });
+    addEventListener("stans-nick", () => { paintHome(); const b = el && when !== "all" && el.querySelector("[data-again]"); if (b) b.textContent = all.get(shown).label(all.get(shown).today().runs ? "Play again" : "Play"); });
     addEventListener("resize", paintHome); document.addEventListener("visibilitychange", () => { if (!document.hidden) paintHome(); });
     if (document.fonts) document.fonts.ready.then(() => { made = ""; paintHome(); });
     const listed = () => (Stan.GAMES || []).filter((g) => all.has(g.id)), pick = (id) => { shown = id; };
@@ -241,7 +258,7 @@ window.StanGames = (() => {
     function results(to) {
       hide(); el = to; const g = cur(); if (!g) return;
       const many = listed().length > 1; if (!many && when === "all") when = "cup";
-      el.innerHTML = `${many ? `<label class="gm-pick"><span>Game</span><select>${when === "all" ? '<option value="" selected>🏆 All games</option>' : ""}${listed().map((x) => `<option value="${x.id}"${when !== "all" && x.id === shown ? " selected" : ""}>${x.emoji} ${Stan.esc(x.label)}</option>`).join("")}</select></label>` : ""}<div></div><button class="btn btn-primary btn-block" data-again type="button" style="margin-top:12px">${when === "all" ? "Play a game" : all.get(shown).today().runs ? "Play again" : "Play"}</button>`;
+      el.innerHTML = `${many ? `<label class="gm-pick"><span>Game</span><select>${when === "all" ? '<option value="" selected>🏆 All games</option>' : ""}${listed().map((x) => `<option value="${x.id}"${when !== "all" && x.id === shown ? " selected" : ""}>${x.emoji} ${Stan.esc(x.label)}</option>`).join("")}</select></label>` : ""}<div></div><button class="btn btn-primary btn-block" data-again type="button" style="margin-top:12px">${when === "all" ? "Play a game" : all.get(shown).label(all.get(shown).today().runs ? "Play again" : "Play")}</button>`;
       el.querySelector("[data-again]").addEventListener("click", () => { if (when === "all") { Stan.buzz(8); open("games"); } else play(shown); });
       if (when === "all") { loadAll(FRESH); overall(); } else g.results(list());
       if (many) el.querySelector("select").addEventListener("change", (e) => { Stan.buzz(8); if (when === "all") when = "cup"; pick(e.target.value); results(el); refresh(); el.querySelector("select").focus({ preventScroll: true }); });
