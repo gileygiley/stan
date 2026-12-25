@@ -478,3 +478,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - A goat may block a hut from the second round, never the last free one. At a hut that is shut, or beside a door, the hop is refused and costs nothing.
 - The extra number saved is the round reached. The game isn't in the server's `GAMES` table: the limits for any new game apply and no deploy was needed.
 - Stan's target is 3,000. Set with simulated players only: a middling one gets about 1,600, a good one 5,000.
+
+## Christmas Day (Dec 2026, v250, TEMPORARY)
+- **Remove this in the first build on or after 26 December 2026, whatever that build is for** (Marcus asked). Delete `christmas.js`, its script line in `index.html`, `"christmas.js"` in `sw.js` and this section. Nothing else uses it. New Year's Day (`newyear.js`) stays.
+- Until then: Home shows Stan's "Happy Christmas <nickname>" once per phone, on 25 December 2026 only (`stans-christmas`). `index.html?christmas=1` shows it at any time.
