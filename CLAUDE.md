@@ -115,6 +115,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 - Plan > Itinerary always opens on today (v253, Marcus asked): on loading, when picked in the menu, and when an app left open comes back on a new day. Before the trip it opens on the first day, after it on the last. Days gone by are faded in the day row, the day itself and Lunch bookings, but stay readable and tappable.
 - Swiping left or right anywhere on the Itinerary, except on the row of dates, goes to the next or previous day (Marcus asked). It stops at the first and last day.
+- The New Year banner, confetti and 🎆 in the day row are on 1 January, not New Year's Eve (Marcus asked).
 
 ## Route facts the map data lacks (Dec 2026)
 - `resorts.js` sestriere `route: { downOk, notRunning }` is passed into `buildGraph`. `downOk` lifts are ridden down at every tier (leg has `link: true`, own warning, not offered as the "ride a lift down" choice). Rafuyel (lift 44) is there because the official piste map shows the runs from Sagnalonga ending at its top station and none going on to Cesana; without it Claviere and Montgenèvre could not reach Cesana, Sansicario, Sestriere or Sauze. That it carries people down rests on local press from 2016, not a current official page, so the route tells the skier to ask the staff.

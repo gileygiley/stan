@@ -27,8 +27,8 @@
     <section id="secDays">
     <div id="dayChips" class="daychips" role="group" aria-label="Choose a day"></div>
 
-    <div id="nye" class="fireworks hidden" role="button" tabindex="0" aria-label="Happy New Year's Eve! Tap for confetti">
-      🎆 Happy New Year's Eve! 🎇
+    <div id="newYear" class="fireworks hidden" role="button" tabindex="0" aria-label="Happy New Year! Tap for confetti">
+      🎆 Happy New Year! 🎇
       <span class="spark" style="color:#fde047"></span><span class="spark" style="color:#38bdf8"></span>
       <span class="spark" style="color:#f472b6"></span><span class="spark" style="color:#4ade80"></span>
     </div>
@@ -51,11 +51,11 @@
   <script>
     (() => {
       const { $, esc } = Stan;
-      const chips = $("#dayChips"), tl = $("#timeline"), nye = $("#nye");
+      const chips = $("#dayChips"), tl = $("#timeline"), newYear = $("#newYear");
       let entries = {};
       let days = [], selected = "";
       const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const isNYE = (label) => /\b31 Dec$/.test(label);
+      const isNewYear = (label) => /\b1 Jan$/.test(label);
 
       const EMOJI = [
         [/hot drink/i, "☕"], [/split\b/i, "🔀"],
@@ -150,7 +150,7 @@
 
       function pick(d) {
         Stan.buzz(10); selected = d.label; drawChips(); drawDay();
-        if (isNYE(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
+        if (isNewYear(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
       }
 
       // ---- Swipe left for the next day, right for the one before. The row of dates keeps its own sideways scrolling. ----
@@ -180,7 +180,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "daychip" + (st === "past" ? " past" : "") + (st === "today" ? " today" : "") + (d.label === selected ? " active" : "");
-          b.innerHTML = `<small>${wd}</small><b>${Stan.dm(d)}</b><em>${isNYE(d.label) ? "🎆" : ""}</em>`;
+          b.innerHTML = `<small>${wd}</small><b>${Stan.dm(d)}</b><em>${isNewYear(d.label) ? "🎆" : ""}</em>`;
           b.setAttribute("aria-pressed", d.label === selected);
           b.addEventListener("click", () => pick(d));
           return b;
@@ -192,7 +192,7 @@
         const d = days.find((x) => x.label === selected);
         $("#dayTitle").textContent = Stan.dayLabel(d) + (titles[selected] ? " · " + titles[selected] : "") + (Stan.dayState(d) === "today" ? " · today" : "");
         $("#secDays").classList.toggle("past", Stan.dayState(d) === "past");
-        nye.classList.toggle("hidden", !isNYE(selected));
+        newYear.classList.toggle("hidden", !isNewYear(selected));
         const list = entries[selected.toLowerCase()] || [];
         if (!list.length) { tl.innerHTML = `<div class="tl-item"><div class="tl-text muted">Nothing scheduled for ${esc(Stan.dayLabel(d))}.</div></div>`; return; }
         const isToday = Stan.dayState(d) === "today";
@@ -241,8 +241,8 @@
       }
       $("#lockBtn").addEventListener("click", (e) => { e.preventDefault(); PlanLock.forget(); location.reload(); });
 
-      nye.addEventListener("click", () => { Stan.buzz([20, 40, 20]); Stan.confetti(innerWidth / 2, innerHeight / 3, 90); });
-      nye.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nye.click(); } });
+      newYear.addEventListener("click", () => { Stan.buzz([20, 40, 20]); Stan.confetti(innerWidth / 2, innerHeight / 3, 90); });
+      newYear.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); newYear.click(); } });
       Stan.needNick($("#lock"), load);
     })();
   </script>
