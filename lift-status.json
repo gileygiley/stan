@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-24T15:53:31.847Z",
+ "updated": "2026-12-25T07:11:05.097Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "lifts": [
     {
      "n": "Albonabahn I",
@@ -264,6 +264,12 @@
      "c": "16:30"
     },
     {
+     "n": "Kriegerhornbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
      "n": "Petersbodenbahn",
      "s": "open",
      "o": "08:45",
@@ -286,6 +292,12 @@
      "s": "open",
      "o": "08:45",
      "c": "16:30"
+    },
+    {
+     "n": "Steinmähderbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "15:45"
     },
     {
      "n": "Superbabylift",
@@ -330,6 +342,12 @@
      "c": "16:00"
     },
     {
+     "n": "Zugerbergbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
      "n": "Auenfeldjet",
      "s": "closed",
      "o": "09:15",
@@ -346,12 +364,6 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:15"
-    },
-    {
-     "n": "Kriegerhornbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:30"
     },
     {
      "n": "Madlochbahn",
@@ -402,22 +414,10 @@
      "c": "16:00"
     },
     {
-     "n": "Steinmähderbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "15:45"
-    },
-    {
      "n": "Trittalpbahn",
      "s": "closed",
      "o": "09:00",
      "c": "16:15"
-    },
-    {
-     "n": "Zugerbergbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:30"
     },
     {
      "n": "Zürserseebahn",
