@@ -472,7 +472,6 @@
     if (ios) return a.app.ios || `https://apps.apple.com/search?term=${encodeURIComponent(a.app.name + " " + (a.areaName || a.name))}`;
     return a.app.android || `https://play.google.com/store/search?q=${encodeURIComponent(a.app.name + " " + (a.areaName || a.name))}&c=apps`;
   };
-  const camsFor = (a, villageId) => a.cams.filter((c) => c.at === "all" || villageId === "all" || c.at.includes(villageId));
 
   // Which of a region's `zones` a point is in (nearest first), or null. Regions without zones count everything as inside.
   const zoneOf = (a, lat, lon) => {
@@ -485,5 +484,5 @@
   };
   const inRegion = (a, lat, lon) => !a.zones || !!zoneOf(a, lat, lon);
 
-  return { zoneOf, inRegion, AREAS, ORDER, KEY, get, chosenId, current, appLink, camsFor };
+  return { zoneOf, inRegion, AREAS, ORDER, KEY, get, chosenId, current, appLink };
 });

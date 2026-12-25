@@ -504,3 +504,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The five higher Montgenèvre cameras have `wifi` instead of `preview`: about 2 MB each. webcam.html loads them only when `navigator.connection.type` is "wifi" and data saver is off, and fetches them again after 30 minutes at the earliest (the ↻ button does it at once). Only Chrome-like browsers on Android tell; iPhones and most computers show links. A phone's hotspot counts as Wi-Fi.
 - The Bandablu pages say CC BY 4.0, so keep the credit under the previews and in About. It may only be their software's default.
 - Left out on 25 December 2026: Alpette (a pole in the view), Alpe Pintas (out of focus), Clotes and Sises (not running), Chalvet (page not found), Fraiteve and Colle Bercia (Panomax has them).
+
+## Cams on one page, in sections (Dec 2026, v265; replaces "one village at a time" under "Webcam menu")
+- Marcus: "Put webcams into resort sections on the same page". webcam.html has a section for every village, in the order of `villages`. The Cams menu stays: a village jumps to its section (`jump`), All goes to the top, and the menu highlights the section on the screen. `webcam.html?s=<village>` still works. Without `?s=` the page opens at the top, no longer at the saved village.
+- Each camera is shown once, under the FIRST village in its `at`; the others get an "Also for ..." line that links to its card. So the order inside `at` matters.
+- Pictures load only within 300 px of the screen (`whenNear`), also after a refresh. Keep that: a region can have 30 cameras.
+- A camera called "Village · Something" is shown as "Something" in that village's own section.
