@@ -526,3 +526,8 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Prefer the resort's own feratel or Panomax picture to snow-online's copy, which can be hours old.
 - Feratel ids next to each other can be anywhere (15115 is in Mallorca): always look at the picture.
 - Left out: Körbersee (dirty lens), La Masse base station (picture from September), Tiefenbachkogl, Funpark Idalp (none), La Tania ESF (blurred).
+
+## Changing the number in a Lingo phrase (Dec 2026, v271)
+- Marcus asked for it: in a phrase with one number from two to nine, tapping the number (in either language, on a card or in the list) offers 1 to 9. Listen and Show staff use the new number. It goes back to the original when Lingo is opened again.
+- Found by itself from `phrases.txt` (`numberIn` in language.html). "Two" to "nine" are swapped by word; "one" changes the grammar, so it is written out for each phrase under `one` in `translations.json` (number in `{ }`). A new phrase with a number needs an entry there, or it offers only 2 to 9. "A" and "an" don't count, and the Numbers topic is left alone.
+- The "one" phrases were written by Claude, not checked by a native speaker.

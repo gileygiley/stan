@@ -450,5 +450,49 @@
   "what time does it open?": "¿A qué hora abre?",
   "five random shots please": "Cinco chupitos al azar, por favor",
   "how do i get back to <resort>?": "¿Cómo vuelvo a <resort>?"
+ },
+ "one": {
+  "two small/large beers please": {
+   "en": "{One} small/large beer please",
+   "it": "{Una} birra piccola/grande, per favore",
+   "fr": "{Une} petite/grande bière, s'il vous plaît",
+   "de": "{Ein} kleines/großes Bier, bitte",
+   "es": "{Una} caña pequeña/grande, por favor"
+  },
+  "three coke zeros please": {
+   "en": "{One} coke zero please",
+   "it": "{Una} Coca-Cola Zero, per favore",
+   "fr": "{Un} Coca Zéro, s'il vous plaît",
+   "de": "{Ein} Cola Zero, bitte",
+   "es": "{Una} Coca-Cola Zero, por favor"
+  },
+  "five random shots please": {
+   "en": "{One} random shot please",
+   "it": "{Uno} shot a caso, per favore",
+   "fr": "{Un} shot au hasard, s'il vous plaît",
+   "de": "{Einen} zufälligen Shot, bitte",
+   "es": "{Un} chupito al azar, por favor"
+  },
+  "a table for seven please": {
+   "en": "A table for {one} please",
+   "it": "Un tavolo per {una} persona, per favore",
+   "fr": "Une table pour {une} personne, s'il vous plaît",
+   "de": "Einen Tisch für {eine} Person, bitte",
+   "es": "Una mesa para {una} persona, por favor"
+  },
+  "i have a reservation for seven people": {
+   "en": "I have a reservation for {one} person",
+   "it": "Ho una prenotazione per {una} persona",
+   "fr": "J'ai une réservation pour {une} personne",
+   "de": "Ich habe eine Reservierung für {eine} Person",
+   "es": "Tengo una reserva para {una} persona"
+  },
+  "do you have a table for seven?": {
+   "en": "Do you have a table for {one}?",
+   "it": "Avete un tavolo per {una} persona?",
+   "fr": "Avez-vous une table pour {une} personne ?",
+   "de": "Haben Sie einen Tisch für {eine} Person?",
+   "es": "¿Tienen una mesa para {una} persona?"
+  }
  }
 }

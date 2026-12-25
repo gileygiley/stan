@@ -78,6 +78,14 @@
     </div>
   </div>
 
+  <div id="numAsk" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="numTitle">
+    <div class="modal">
+      <h2 id="numTitle" style="margin:0 0 12px">How many?</h2>
+      <div id="numGrid" class="num-grid"></div>
+      <button id="numShut" class="btn btn-block" type="button" style="margin-top:14px">Cancel</button>
+    </div>
+  </div>
+
   <div id="voiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
     <div class="modal">
       <h2 id="vmTitle" style="margin:0 0 4px">Voice needed</h2>
@@ -151,6 +159,66 @@
       }
       const tr = async (card) => (card.tr[LANGS[langIdx].code] ||= fill(await translate(card.en, LANGS[langIdx].code)));
 
+      // ---------- Changing the number in a phrase (1 to 9) ----------
+      // From two to nine only the number word changes, in all four languages. "One" changes the rest of the
+      // phrase too ("una birra piccola"), so those are written out under "one" in translations.json, the number
+      // in { }. A phrase without an entry there offers 2 to 9. Phrases that count (several numbers) stay as they are.
+      const WORDS = {
+        en: ["two", "three", "four", "five", "six", "seven", "eight", "nine"],
+        it: ["due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
+        fr: ["deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"],
+        de: ["zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"],
+        es: ["dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
+      };
+      const word = (code, n) => WORDS[code][n - 2];
+      function numberIn(en) {
+        const all = en.toLowerCase().match(/[a-z]+/g) || [];
+        const hits = all.filter((w) => w === "one" || w === "ten" || WORDS.en.includes(w));
+        return hits.length === 1 && WORDS.en.includes(hits[0]) ? WORDS.en.indexOf(hits[0]) + 2 : 0;
+      }
+      const oneOf = (card) => (bundled.one || {})[norm(card.en)];
+      // The phrase as [before, number, after], or [text] when its number can't be changed
+      function parts(card, code) {
+        const text = code === "en" ? fill(card.en) : card.tr[code];
+        if (!card.num || !text) return [text];
+        const cut = (l, t) => { const m = t && new RegExp(`(^|[^\\p{L}])(${word(l, card.num)})(?!\\p{L})`, "iu").exec(t); return m && [t.slice(0, m.index + m[1].length), m[2], t.slice(m.index + m[0].length)]; };
+        const p = cut(code, text), here = LANGS[langIdx].code;
+        if (!p || !cut(here, card.tr[here])) return [text];
+        const n = card.n || card.num;
+        if (n === 1) return oneOf(card)[code].split(/[{}]/);
+        const w = word(code, n);
+        return [p[0], /^\p{Lu}/u.test(p[1]) ? w[0].toUpperCase() + w.slice(1) : w, p[2]];
+      }
+      const said = (card) => card && parts(card, LANGS[langIdx].code).join("");
+      function put(el, card, code) {
+        const p = parts(card, code);
+        if (p.length === 1) { el.textContent = p[0]; return; }
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "num"; b.textContent = p[1]; b.setAttribute("aria-label", `${p[1]}, change the number`);
+        b.addEventListener("click", () => askNum(card, el));
+        el.replaceChildren(p[0], b, p[2]);
+      }
+      let numFrom = null;
+      const shutNum = () => { $("#numAsk").classList.remove("open"); const b = numFrom && numFrom.querySelector(".num"); if (b) b.focus({ preventScroll: true }); };
+      function askNum(card, el) {
+        Stan.buzz(8); numFrom = el;
+        const now = card.n || card.num;
+        $("#numGrid").replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n > 1 || oneOf(card)).map((n) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "btn"; b.textContent = n; b.setAttribute("aria-pressed", n === now);
+          b.addEventListener("click", () => { Stan.buzz(10); card.n = n;
+            const item = el.closest(".all-item");
+            if (item) item.querySelectorAll("[data-say]").forEach((x) => put(x, card, x.dataset.say === "en" ? "en" : LANGS[langIdx].code)); else paintCard(card);
+            shutNum();
+          });
+          return b;
+        }));
+        $("#numAsk").classList.add("open");
+        $('#numGrid [aria-pressed="true"]').focus();
+      }
+      $("#numShut").addEventListener("click", shutNum);
+      $("#numAsk").addEventListener("click", (e) => { if (e.target.id === "numAsk") shutNum(); });
+
       // ---------- Parsing ----------
       function parse(raw) {
         const out = Object.fromEntries(SECTIONS.map((s) => [s.id, []]));
@@ -162,7 +230,7 @@
           if (p < 0) return;
           const sec = SECTIONS.find((s) => s.id.toLowerCase() === t.slice(0, p).trim().toLowerCase());
           const en = t.slice(p + 1).trim();
-          if (sec && en) out[sec.id].push({ id: sec.id + n, en, tr: {} });
+          if (sec && en) out[sec.id].push({ id: sec.id + n, en, tr: {}, num: numberIn(en) });
         });
         return SECTIONS.some((s) => out[s.id].length) ? out : parse(FALLBACK);
       }
@@ -238,22 +306,23 @@
         $("#allMode").classList.toggle("hidden", !viewAll);
         if (viewAll) { $("#counter").textContent = `${list.length} total`; await renderAll(); } else await renderCard();
       }
+      const paintCard = (card) => { put($("#enText"), card, "en"); put($("#trText"), card, LANGS[langIdx].code); };
       async function renderCard(dir) {
         const my = ++token;
         if (!list.length) { $("#counter").textContent = "0 / 0"; $("#enText").textContent = "No phrases here yet."; $("#trText").textContent = ""; $("#trNote").hidden = true; return; }
         idx = Math.max(0, Math.min(idx, list.length - 1));
         const card = list[idx];
         $("#counter").textContent = `${idx + 1} / ${list.length}`;
-        $("#enText").textContent = fill(card.en);
+        put($("#enText"), card, "en");
         $("#trNote").hidden = !card.note; $("#trNote").textContent = card.note || "";
         const fl = $("#flash");
         fl.classList.remove("swipe-l", "swipe-r");
         if (dir) { void fl.offsetWidth; fl.classList.add(dir > 0 ? "swipe-l" : "swipe-r"); }
         const code = LANGS[langIdx].code;
         if (!card.tr[code]) $("#trText").textContent = "…";
-        const text = await tr(card);
+        await tr(card);
         if (my !== token) return;
-        $("#trText").textContent = text;
+        paintCard(card);
         if (list[idx + 1]) tr(list[idx + 1]);
       }
       async function renderAll() {
@@ -263,13 +332,14 @@
         box.replaceChildren(...list.map((c) => {
           const d = document.createElement("div");
           d.className = "all-item";
-          d.innerHTML = `<div class="all-en">🇬🇧 ${esc(fill(c.en))}</div><div class="all-tr">${esc(c.tr[lang.code])}</div>${c.note ? `<div class="all-en">${esc(c.note)}</div>` : ""}`;
+          d.innerHTML = `<div class="all-en">🇬🇧 <span data-say="en"></span></div><div class="all-tr"><span data-say="tr"></span></div>${c.note ? `<div class="all-en">${esc(c.note)}</div>` : ""}`;
+          put(d.querySelector('[data-say="en"]'), c, "en"); put(d.querySelector('[data-say="tr"]'), c, lang.code);
           const b = document.createElement("button");
           b.type = "button"; b.className = "btn btn-good btn-sm"; b.textContent = "🔊 Listen";
-          b.addEventListener("click", () => speak(c.tr[lang.code]));
+          b.addEventListener("click", () => speak(said(c)));
           const s = document.createElement("button");
           s.type = "button"; s.className = "btn btn-sm"; s.textContent = "📋 Show";
-          s.addEventListener("click", () => show(c.tr[lang.code]));
+          s.addEventListener("click", () => show(said(c)));
           const row = document.createElement("div"); row.className = "row"; row.append(b, s);
           d.append(row);
           return d;
@@ -285,7 +355,7 @@
         const ok = await Stan.say(text, lang.code, lang.def);
         if (!ok) $("#voiceModal").classList.add("open");
       }
-      const current = () => list[idx] && list[idx].tr[LANGS[langIdx].code];
+      const current = () => said(list[idx]);
 
       // ---------- Events ----------
       $("#topicsBtn").addEventListener("click", () => { Stan.buzz(8); drawHome(); });
@@ -316,7 +386,8 @@
         if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
       }, { passive: true });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") { $("#voiceModal").classList.remove("open"); if ($("#swearAsk").classList.contains("open")) shutSwear(); }
+        if (e.key === "Escape") { $("#voiceModal").classList.remove("open"); if ($("#swearAsk").classList.contains("open")) shutSwear(); if ($("#numAsk").classList.contains("open")) shutNum(); }
+        if ($("#numAsk").classList.contains("open")) return;
         if (section && !viewAll) { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }
       });
       const guide = (a) => {

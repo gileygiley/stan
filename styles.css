@@ -365,6 +365,12 @@ body[data-page="plan"] main { touch-action: pan-y pinch-zoom; }     /* sideways 
 @keyframes swl { from { transform: translateX(40px); opacity: .2; } }
 @keyframes swr { from { transform: translateX(-40px); opacity: .2; } }
 .flash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+/* a number in a Lingo phrase that can be changed: ::after makes it easier to hit without making the line taller */
+.num { position: relative; font: inherit; color: inherit; background: rgba(127, 160, 190, .24); border: 0; border-bottom: 2px dashed currentColor; border-radius: 8px 8px 0 0; padding: 0 .3em; cursor: pointer; }
+.num::after { content: ""; position: absolute; inset: -8px -6px; }
+.num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.num-grid .btn { min-height: 56px; font-size: 1.4rem; }
+.num-grid [aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .swear-note { margin-top: 10px; font-weight: 700; line-height: 1.35; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .all-item { padding: 14px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); margin-bottom: 12px; }
