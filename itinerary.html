@@ -40,7 +40,6 @@
     </section>
     <section id="secLunch" class="card" hidden></section>
     <section id="secInfo" class="card" hidden></section>
-    <p class="fine" style="margin:16px 0 0"><a href="#" id="lockBtn" role="button">Lock on this phone</a></p>
     </div>
   </main>
 
@@ -240,11 +239,9 @@
         toToday(); drawInfo();
       }
       async function load() {
-        try { await PlanLock.openOrUnlock($("#lock"), JSON.parse(await Stan.fetchText(PlanLock.FILE)), Stan.planKey, (p, k, free) => { $("#lockBtn").hidden = free; show(p); }); }
+        try { await PlanLock.openOrUnlock($("#lock"), JSON.parse(await Stan.fetchText(PlanLock.FILE)), Stan.planKey, show); }
         catch (_) { $("#lock").innerHTML = '<p class="card">Couldn\'t load the plan. Check your signal and reopen this page.</p>'; }
       }
-      $("#lockBtn").addEventListener("click", (e) => { e.preventDefault(); PlanLock.forget(); location.reload(); });
-
       newYear.addEventListener("click", () => { Stan.buzz([20, 40, 20]); Stan.confetti(innerWidth / 2, innerHeight / 3, 90); });
       newYear.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); newYear.click(); } });
       Stan.needNick($("#lock"), load);

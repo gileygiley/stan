@@ -32,7 +32,6 @@
   // The key the results server gives out while the password is switched off. Kept apart from the phone's own key, only so the plan still opens without signal.
   const lent = () => { try { return JSON.parse(localStorage.getItem(OPEN)); } catch (_) { return null; } };
   const lend = (k) => { try { if (k) localStorage.setItem(OPEN, JSON.stringify(k)); else localStorage.removeItem(OPEN); } catch (_) {} };
-  const forget = () => { try { localStorage.removeItem(STORE); } catch (_) {} };
 
   // The password card, shared by the Plan page and the editor. Calls done(plan, key) once open.
   function gate(box, file, done) {
@@ -64,18 +63,18 @@
     if (fits(k, file)) { try { const plan = await open(file, k); box.replaceChildren(); done(plan, k); return; } catch (_) {} }
     gate(box, file, done);
   }
-  // For the Plan page: like unlock, but without the password while that is switched off in the Admin tab. `ask` = Stan.planKey. done's third answer: opened that way.
+  // For the Plan page: like unlock, but without the password while that is switched off in the Admin tab. `ask` = Stan.planKey.
   async function openOrUnlock(box, file, ask, done) {
     const own = saved();
-    if (fits(own, file)) { try { const plan = await open(file, own); done(plan, own, false); return; } catch (_) {} }
+    if (fits(own, file)) { try { const plan = await open(file, own); done(plan, own); return; } catch (_) {} }
     let state = "wait";                                     // then "gate", "nick", "lent" or "own"
     const useKey = async (k) => {
       if (state === "lent" || state === "own" || !fits(k, file)) return false;
       let plan; try { plan = await open(file, k); } catch (_) { return false; }
       if (state === "own") return true;
-      state = "lent"; box.replaceChildren(); done(plan, k, true); return true;
+      state = "lent"; box.replaceChildren(); done(plan, k); return true;
     };
-    const showGate = () => { if (state === "gate" || state === "own") return; state = "gate"; gate(box, file, (plan, k) => { state = "own"; done(plan, k, false); }); };
+    const showGate = () => { if (state === "gate" || state === "own") return; state = "gate"; gate(box, file, (plan, k) => { state = "own"; done(plan, k); }); };
     const answer = ask().then(async ({ status, j }) => {
       const was = state;
       if (status === 403 && j.error === "nick") {          // no password needed, but the server doesn't know this phone's nickname
@@ -97,5 +96,5 @@
     await Promise.race([answer, new Promise((r) => setTimeout(r, 2500))]);      // a late answer still opens it
     if (state === "wait") showGate();
   }
-  return { FILE, MIN, tidy, newKey, keyFor, open, seal, save, saved, forget, fits, unlock, openOrUnlock };
+  return { FILE, MIN, tidy, newKey, keyFor, open, seal, save, saved, fits, unlock, openOrUnlock };
 });
