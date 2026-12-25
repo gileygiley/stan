@@ -484,5 +484,6 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Stan's target is 3,000. Set with simulated players only: a middling one gets about 1,600, a good one 5,000.
 
 ## Christmas Day (Dec 2026, v250, TEMPORARY)
-- **Remove this in the first build on or after 26 December 2026, whatever that build is for** (Marcus asked). Delete `christmas.js`, its script line in `index.html`, `"christmas.js"` in `sw.js` and this section. Nothing else uses it. New Year's Day (`newyear.js`) stays.
-- Until then: Home shows Stan's "Happy Christmas <nickname>" once per phone, on 25 December 2026 only (`stans-christmas`). `index.html?christmas=1` shows it at any time.
+- **Remove this in the first build on or after 4 January 2027, whatever that build is for** (Marcus asked; it was 26 December at first). Delete `christmas.js`, its script lines in `index.html` and `itinerary.html`, `"christmas.js"` in `sw.js` and this section. Nothing else uses it. New Year's Day (`newyear.js`) stays.
+- Home shows Stan's "Happy Christmas <nickname>" once per phone, on 25 December 2026 only (`stans-christmas`). `index.html?christmas=1` shows it at any time.
+- Plan > Itinerary has a button under 25 December that plays it again (Marcus asked). `christmas.js` makes the button, so it goes with the file; the day itself is in the locked plan and stays.

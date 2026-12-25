@@ -1,11 +1,12 @@
-// Stan's Christmas Day 2026 message. TEMPORARY: Marcus asked for it to be taken out in the first build on or after 26 December 2026.
-// To remove it: delete this file, its script line in index.html, "christmas.js" in sw.js and "Christmas Day" in CLAUDE.md. Nothing else uses it.
+// Stan's Christmas Day 2026 message. TEMPORARY: Marcus asked for it to be taken out in the first build on or after 4 January 2027.
+// To remove it: delete this file, its script lines in index.html and itinerary.html, "christmas.js" in sw.js and "Christmas Day" in CLAUDE.md. Nothing else uses it.
 // Silent, drawn here in code, nothing to download, so it works with no signal. The New Year fireworks (newyear.js) are separate and stay.
 (() => {
   "use strict";
   // Only on Home, the first time it is opened (or come back to) on 25 December 2026 by the phone's own date: once on each phone.
   // index.html?christmas=1 shows it at any time and doesn't count.
-  if (!document.body || document.body.dataset.page !== "home" || !window.Stan || !Stan.area) return;
+  const dayTitle = document.getElementById("dayTitle"), timeline = document.getElementById("timeline");      // only on Plan > Itinerary
+  if (!document.body || !window.Stan || !Stan.area || (document.body.dataset.page !== "home" && !(dayTitle && timeline))) return;
   const KEY = "stans-christmas", BUSY = "#welcome, #nickAsk, #pinAsk, #pinClaim, .ny, .modal-backdrop.open, .confirm-overlay:not(.hidden)";
   let preview = /[?&]christmas=1\b/.test(location.search), wait = 0, live = false;
 
@@ -105,6 +106,17 @@
     if (!calm) raf = requestAnimationFrame(frame);
     requestAnimationFrame(() => el.classList.add("on"));
   };
+
+  // On the Itinerary: a button under 25 December that plays the message again, on any date. It is made here, so it goes when this file goes.
+  if (dayTitle && timeline) {
+    const b = document.createElement("button");
+    b.id = "xmAgain"; b.type = "button"; b.className = "btn btn-block"; b.style.marginTop = "14px"; b.hidden = true; b.textContent = "🎄 Replay Stan's message";
+    b.addEventListener("click", () => { if (!live) show(); });
+    timeline.after(b);
+    const paint = () => { b.hidden = !/\b25\/12\b/.test(dayTitle.textContent); };
+    new MutationObserver(paint).observe(dayTitle, { childList: true, characterData: true, subtree: true }); paint();
+    return;
+  }
 
   const check = () => {
     clearTimeout(wait);
