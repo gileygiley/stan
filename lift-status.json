@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T11:44:57.749Z",
+ "updated": "2026-12-25T15:48:24.762Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -342,12 +342,6 @@
      "c": "16:00"
     },
     {
-     "n": "Steinmähderbahn",
-     "s": "open",
-     "o": "09:15",
-     "c": "15:45"
-    },
-    {
      "n": "Superbabylift",
      "s": "open",
      "o": "09:00",
@@ -424,6 +418,12 @@
      "s": "closed",
      "o": "09:15",
      "c": "16:05"
+    },
+    {
+     "n": "Steinmähderbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "15:45"
     },
     {
      "n": "Dorfbahn Warth",
