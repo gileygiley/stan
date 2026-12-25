@@ -312,6 +312,8 @@ dialog.lightbox::backdrop { background: rgba(2, 10, 24, .82); }
 .daychip.past { opacity: .5; }
 .daychip.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 .daychip.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; opacity: 1; }
+.daychip.active.past { opacity: .7; }
+#secDays.past > :is(h2, .timeline, .fireworks), .lunch-card.past { opacity: .6; }     /* days gone by: faded, still readable and tappable */
 .daychip.active small, .daychip.active em { color: inherit; }
 .timeline { position: relative; display: grid; gap: 12px; padding-left: 14px; }
 .timeline::before { content: ""; position: absolute; left: 4px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--line); }

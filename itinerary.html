@@ -125,7 +125,7 @@
         const left = rows.filter((r) => !r.e.booked).length;
         const intro = left === rows.length ? "None of these lunches are booked yet." : left ? `${left} of ${rows.length} lunches are still to book.` : "All of these lunches are booked.";
         $("#secLunch").innerHTML = `<p style="margin:0 0 14px;font-weight:800">${plan.lunchIntro ? esc(plan.lunchIntro) + " " : ""}${esc(intro)}</p>` +
-          rows.map(({ d, e }) => `<section class="info-sec lunch-card"><div class="lunch-head"><h3>${esc(Stan.dayLabel(d))}</h3>${flagHtml(e)}</div><p class="tl-lines" style="margin:0 0 8px">${lines(e.text)}</p>${e.links && e.links.length ? `<div class="tl-links">${e.links.map(linkHtml).join("")}</div>` : ""}</section>`).join("") +
+          rows.map(({ d, e }) => `<section class="info-sec lunch-card${Stan.dayState(d) === "past" ? " past" : ""}"><div class="lunch-head"><h3>${esc(Stan.dayLabel(d))}</h3>${flagHtml(e)}</div><p class="tl-lines" style="margin:0 0 8px">${lines(e.text)}</p>${e.links && e.links.length ? `<div class="tl-links">${e.links.map(linkHtml).join("")}</div>` : ""}</section>`).join("") +
           (plan.bookingNote ? `<p class="fine" style="margin:6px 0 0">${esc(plan.bookingNote)}</p>` : "");
       }
 
@@ -143,7 +143,7 @@
         const m = /^itinerary\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
         const url = section(m[1]);
         try { history.replaceState(null, "", url); } catch (_) {}
-        if (plan) drawChips();               // puts the chosen day in view, which can't be done while the row is hidden
+        if (plan) toToday();                 // also puts the day in view, which can't be done while the row is hidden
         scrollTo({ top: 0, behavior: "instant" }); return true;
       };
       section(new URLSearchParams(location.search).get("s"));
@@ -169,6 +169,7 @@
       function drawDay() {
         const d = days.find((x) => x.label === selected);
         $("#dayTitle").textContent = Stan.dayLabel(d) + (titles[selected] ? " · " + titles[selected] : "") + (Stan.dayState(d) === "today" ? " · today" : "");
+        $("#secDays").classList.toggle("past", Stan.dayState(d) === "past");
         nye.classList.toggle("hidden", !isNYE(selected));
         const list = entries[selected.toLowerCase()] || [];
         if (!list.length) { tl.innerHTML = `<div class="tl-item"><div class="tl-text muted">Nothing scheduled for ${esc(Stan.dayLabel(d))}.</div></div>`; return; }
@@ -189,6 +190,17 @@
         wireCams(tl);
       }
 
+      // The day to open on: today, the first day before the trip, the last day after it.
+      const currentDay = () => days.find((d) => Stan.dayState(d) !== "past") || days[days.length - 1];
+      let drawnOn = "";                      // the date the page was drawn, so an app left open overnight moves on to the new day
+      function toToday() {
+        drawnOn = new Date().toDateString(); selected = currentDay().label;
+        drawChips(); drawDay(); drawLunches();
+      }
+      const newDay = () => { if (plan && !document.hidden && drawnOn !== new Date().toDateString()) toToday(); };
+      document.addEventListener("visibilitychange", newDay);
+      setInterval(newDay, 60000);
+
       function show(p) {
         plan = p; titles = {}; entries = {};
         days = Object.keys(p.days).map((label) => { const [, d, m] = label.split(" "); return { label, day: +d, month: MONTHS.indexOf(m) }; });
@@ -197,10 +209,9 @@
           entries[d.label.toLowerCase()] = (info.entries || []).map((e) => ({ time: e.time, activity: e.text, links: e.links, cam: e.cam, tag: e.tag, booked: e.booked, bookedNote: e.bookedNote }));
           if (info.title) titles[d.label] = info.title;
         });
-        selected = (days.find((d) => Stan.dayState(d) === "today") || days[0]).label;
         $("#planDates").textContent = `${days[0].label} – ${days[days.length - 1].label}`;
         $("#planBody").classList.remove("hidden");
-        drawChips(); drawDay(); drawInfo(); drawLunches();
+        toToday(); drawInfo();
       }
       async function load() {
         try { await PlanLock.openOrUnlock($("#lock"), JSON.parse(await Stan.fetchText(PlanLock.FILE)), Stan.planKey, (p, k, free) => { $("#lockBtn").hidden = free; show(p); }); }
