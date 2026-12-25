@@ -294,6 +294,7 @@ a { color: inherit; }
 .cam-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; }
 .cam-body b { display: block; font-size: 1.02rem; }
 .cam-body small { color: var(--muted); font-weight: 700; }
+.cam-time { display: block; color: var(--muted); font-weight: 700; }
 dialog.lightbox { width: min(96vw, 720px); max-height: 92dvh; padding: 0; border: 0; border-radius: 24px; background: var(--card-solid); color: var(--text); overflow: hidden; }
 dialog.lightbox::backdrop { background: rgba(2, 10, 24, .82); }
 .lb-img { display: block; width: 100%; max-height: 62dvh; object-fit: contain; background: #04101f; }

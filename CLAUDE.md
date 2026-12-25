@@ -531,3 +531,10 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Marcus asked for it: in a phrase with one number from two to nine, tapping the number (in either language, on a card or in the list) offers 1 to 9. Listen and Show staff use the new number. It goes back to the original when Lingo is opened again.
 - Found by itself from `phrases.txt` (`numberIn` in language.html). "Two" to "nine" are swapped by word; "one" changes the grammar, so it is written out for each phrase under `one` in `translations.json` (number in `{ }`). A new phrase with a number needs an entry there, or it offers only 2 to 9. "A" and "an" don't count, and the Numbers topic is left alone.
 - The "one" phrases were written by Claude, not checked by a native speaker.
+
+## When a webcam picture was taken (Dec 2026, v272)
+- Marcus asked for the time of the snapshot on the previews. Each card and the enlarged view say "Taken 17:35" (resort time, with the date if it wasn't today), "Time is in the picture" (`stamp: true` in resorts.js) or "Time not given". Never show the time the app fetched it as if it were the time it was taken.
+- Where the time comes from is in the comment above `local` in webcam.html. ischgl.com and snow-online.de were checked and can't be used: their dates change while the picture stays the same, and one Ischgl camera's own clock was 14 minutes ahead.
+- For that, eight cameras now come straight from feratel or Panomax, with snow-online's copy as the spare. Via Lattea's six Panomax cameras stay with snow-online: their pictures can't be asked for by time.
+- Panomax is now also asked for the last 15 full hours, because its cameras stop at dusk.
+- Cards for foto-webcam.eu have no height badge: it covered the time in the picture.

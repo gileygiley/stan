@@ -47,7 +47,7 @@
   <dialog id="lightbox" class="lightbox" aria-labelledby="lbTitle">
     <img id="lbImg" class="lb-img" alt="" />
     <div class="lb-bar">
-      <b id="lbTitle"></b>
+      <div><b id="lbTitle"></b><small id="lbTime" class="cam-time"></small></div>
       <div class="row">
         <a id="lbLive" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Live 360° ↗</a>
         <button id="lbClose" class="btn btn-sm" type="button">Close</button>
@@ -107,52 +107,88 @@
 
       // Try each address in turn; if none loads the card keeps its "tap for live" placeholder and moves to the end of its section.
       // Some cameras (webcam-hd.com) send big, slow pictures: the card says so while it waits, and a refresh keeps the old picture until the new one is here.
-      // Panomax: "recent" is sometimes a day or more old, because one of its servers lags behind (seen 25 Dec 2026). So ask for the last 50 minutes by date and time first, newest first; a time without a picture gives an error and the next is tried.
+      // Panomax: "recent" is sometimes a day or more old, because one of its servers lags behind (seen 25 Dec 2026). So ask by date and time first, newest first: the last 80 minutes, then the last 15 full hours (most of these cameras stop at dusk). A time without a picture gives an error and the next is tried.
       const dated = (u) => {
         const m = /^(https:\/\/panodata\.panomax\.com\/cams\/\d+)\/recent_default\.jpg$/.exec(u); if (!m) return [u];
         const out = [];
-        for (let i = 0; i < 5; i++) {
-          const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: AREA.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-            .formatToParts(Date.now() - 60000 - i * 600000).forEach((x) => { p[x.type] = x.value; });
-          out.push(`${m[1]}/${p.year}/${p.month}/${p.day}/${p.hour}-${p.minute[0]}0-00_default.jpg`);
-        }
-        return [...out, u];
+        const add = (ms, full) => {
+          const [d, t] = local(ms).split(" ");
+          out.push(`${m[1]}/${d.replace(/-/g, "/")}/${full ? t.slice(0, 2) + "-00" : t.slice(0, 2) + "-" + t[3] + "0"}-00_default.jpg`);
+        };
+        for (let i = 0; i < 9; i++) add(Date.now() - 60000 - i * 600000);
+        for (let h = 0; h < 15; h++) add(Date.now() - 3600000 - h * 3600000, true);
+        return [...new Set(out), u];
+      };
+
+      // When was the picture taken? Only times that belong to the picture itself count, as "2026-12-25 17:35" in resort time; "" = not known, and then the card says so. Never the time this phone fetched it.
+      // Panomax: the time is in the address. feratel and Bandablu: the file's own date (checked against the time printed in the pictures). webcam-hd.com: written inside the picture file.
+      // Not usable: ischgl.com and snow-online.de, whose dates are those of their last copy, also when the picture hasn't changed.
+      const local = (ms) => {
+        const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: AREA.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+          .formatToParts(ms).forEach((x) => { p[x.type] = x.value; });
+        return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+      };
+      const FILE_DATE = /^https:\/\/(\w+\.feratel\.com|webcam\.bandablu\.it)\//, INSIDE = /^https:\/\/app\.webcam-hd\.com\//;
+      const sane = (t) => (t && t <= local(Date.now() + 180000) ? t : "");   // a camera whose clock is ahead isn't believed
+      async function fetchPic(u) {   // -> { src, time }; throws when there is no picture
+        const m = /\/(\d{4})\/(\d\d)\/(\d\d)\/(\d\d)-(\d\d)-\d\d_default\.jpg$/.exec(u);
+        const plain = (time) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok({ src: u, time }); i.onerror = bad; i.src = u; });
+        if (m) return plain(`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`);
+        if (!FILE_DATE.test(u) && !INSIDE.test(u)) return plain("");
+        let res; try { res = await fetch(u); } catch (_) { return plain(""); }   // the site no longer lets us read it: the picture alone still works
+        if (!res.ok) throw new Error(res.status);
+        const blob = await res.blob();
+        let time = "";
+        if (INSIDE.test(u)) {
+          const x = /(20\d\d):(\d\d):(\d\d) (\d\d:\d\d):\d\d/.exec(new TextDecoder("latin1").decode(await blob.slice(0, 8192).arrayBuffer()));
+          if (x) time = `${x[1]}-${x[2]}-${x[3]} ${x[4]}`;
+        } else { const d = Date.parse(res.headers.get("last-modified") || ""); if (d) time = local(d); }
+        const src = URL.createObjectURL(blob);
+        try { await new Promise((ok, bad) => { const i = new Image(); i.onload = ok; i.onerror = bad; i.src = src; }); } catch (e) { URL.revokeObjectURL(src); throw e; }
+        return { src, time: sane(time) };
+      }
+      const takenText = (time, cam) => {
+        if (!time) return cam.stamp ? "Time is in the picture" : "Time not given";
+        const [d, t] = time.split(" ");
+        if (d === local(Date.now()).slice(0, 10)) return "Taken " + t;
+        return "Taken " + new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ", " + t;
       };
       const SLOW = 8000, got = new Map();   // got: camera page -> the last picture that loaded
       function loadPreview(img, cam) {
         const media = img.closest(".cam-media"), urls = (cam.preview || cam.wifi).flatMap(dated), old = got.get(cam.live);
         const at = (u) => (/\d_default\.jpg$/.test(u) ? u : bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
-        const show = (src) => { img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = src; got.set(cam.live, src); };
+        const show = (pic) => {
+          img.src = pic.src; img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = pic.src;
+          media.parentNode.querySelector(".cam-time").textContent = media.dataset.time = takenText(pic.time, cam);
+          const was = got.get(cam.live); got.set(cam.live, pic);
+          if (was && was.src !== pic.src && was.src.startsWith("blob:") && $("#lbImg").src !== was.src) URL.revokeObjectURL(was.src);
+        };
+        const get = async () => {
+          for (const u of urls) {
+            if (old && at(u) === old.from) return true;   // nothing newer
+            try { const pic = await fetchPic(at(u)); pic.from = at(u); if (img.isConnected) show(pic); return true; } catch (_) {}
+          }
+          return !!old;
+        };
         if (old) {
-          img.src = old; show(old);
-          const get = (n) => {
-            if (n >= urls.length) return;
-            const fresh = new Image();
-            fresh.onload = () => { if (img.isConnected) { img.src = fresh.src; show(fresh.src); } };
-            fresh.onerror = () => get(n + 1);
-            fresh.src = at(urls[n]);
-          };
+          show(old);
           const tapped = byHand;
           whenNear(media, () => {
             if (cam.wifi && !(onWifi() && (tapped || Date.now() - (bigAt.get(cam.live) || 0) >= BIG_AGE))) return;
             if (cam.wifi) bigAt.set(cam.live, Date.now());
-            if (at(urls[0]) !== old) get(0);
+            get();
           });
           return;
         }
-        let n = 0;
-        const next = () => {
-          if (n < urls.length) { img.src = at(urls[n++]); return; }
-          media.dataset.failed = "1";
-          media.querySelector(".cam-say").textContent = "No preview right now";
-          const card = img.closest(".cam");
-          if (card.parentNode) card.parentNode.appendChild(card);
-        };
-        img.addEventListener("load", () => show(img.currentSrc));
-        img.addEventListener("error", next);
         whenNear(media, () => {
           if (cam.wifi) bigAt.set(cam.live, Date.now());
-          next();
+          get().then((ok) => {
+            if (ok || !img.isConnected) return;
+            media.dataset.failed = "1";
+            media.querySelector(".cam-say").textContent = "No preview right now";
+            const card = img.closest(".cam");
+            card.parentNode.appendChild(card);
+          });
           setTimeout(() => { const say = media.querySelector(".cam-say"); if (say && !media.dataset.loaded && !media.dataset.failed) say.textContent = "Still loading, slow camera…"; }, SLOW);
         });
       }
@@ -203,10 +239,10 @@
             <button class="cam-media" type="button" aria-label="${c.direct ? "Open the live page of" : "Enlarge preview of"} ${esc(c.name)}">
               <img alt="" decoding="async">
               <div class="cam-ph"><div>📷<br><span class="cam-say">Preview loading…</span><small>tap to open live</small></div></div>
-              ${!c.elev ? "" : `<span class="cam-badge">${esc(c.elev)}</span>`}
+              ${!c.elev || c.direct ? "" : `<span class="cam-badge">${esc(c.elev)}</span>`}
             </button>
             <div class="cam-body">
-              <div><b>${esc(short)}</b><small>${[esc(c.by || ""), esc(c.elev)].filter(Boolean).join(" · ")}</small></div>
+              <div><b>${esc(short)}</b><small>${[esc(c.by || ""), esc(c.elev)].filter(Boolean).join(" · ")}</small><small class="cam-time"></small></div>
               <a class="btn btn-primary btn-sm" href="${c.live}" target="_blank" rel="noopener noreferrer">Live ↗</a>
             </div>`;
           const media = el.querySelector(".cam-media");
@@ -216,7 +252,7 @@
             Stan.buzz(10);
             if (media.dataset.loaded && !c.direct) {   // `direct`: see foto() in resorts.js
               $("#lbImg").src = media.dataset.src; $("#lbImg").alt = c.name + " webcam preview";
-              $("#lbTitle").textContent = c.name; $("#lbLive").href = c.live;
+              $("#lbTitle").textContent = c.name; $("#lbTime").textContent = media.dataset.time; $("#lbLive").href = c.live;
               lb.showModal();
             } else {
               window.open(c.live, "_blank", "noopener");
@@ -225,7 +261,7 @@
           return el;
       }
 
-      // Freshness: the cameras don't tell us when each picture was taken, so this says when this phone last fetched them. They refresh themselves every 5 minutes while the page is open.
+      // Freshness: when this phone last fetched the previews. When each picture was taken stands on its card (`takenText`). They refresh themselves every 5 minutes while the page is open.
       let loadedAt = Date.now();
       const paintFresh = () => {
         const m = Math.floor((Date.now() - loadedAt) / 60000);

@@ -12,7 +12,8 @@
   const fera = (id) => `https://wtvpict.feratel.com/picture/37/${id}.jpeg`;
   const banda = (id) => ({ live: `https://webcam.bandablu.it/playersite_${id}.html`, preview: [`https://webcam.bandablu.it/memfs/${id}.jpg`], by: "Bandablu" });   // spread into a camera
   // foto-webcam.eu allows its live picture on other pages only if a tap opens the camera's own page there, with the source named: `direct` makes webcam.html skip its enlarged view.
-  const foto = (id) => ({ live: `https://www.foto-webcam.eu/webcam/${id}/`, preview: [`https://www.foto-webcam.eu/webcam/${id}/current/816.jpg`], direct: true, by: "foto-webcam.eu" });
+  const foto = (id) => ({ live: `https://www.foto-webcam.eu/webcam/${id}/`, preview: [`https://www.foto-webcam.eu/webcam/${id}/current/816.jpg`], direct: true, stamp: true, by: "foto-webcam.eu" });
+  // `stamp: true`: the time is written in the picture itself, and webcam.html can't read one any other way (it says so under the picture)
   const tv = (id) => `https://webtv.feratel.com/webtv/?design=v5&cam=${id}`;
 
   const AREAS = {
@@ -133,11 +134,11 @@
         { id: "warth", name: "Warth-Schröcken", lat: 47.2569, lon: 10.1853, elev: [1500, 1950, 2450], skiweather: null, snowForecast: "Warth", approx: true }
       ],
       cams: [
-        { name: "Lech · Kriegerhorn", elev: "", at: ["lech"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c9718/", preview: snow("kriegerhorn-lech_n144690-35106-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Oberlech · Panoramic view", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("panoramic-view-oberlech_n6974-2750-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Oberlech · Flühenlift", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("oberlech-arlberg-mountain-_n6972-2921-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Zürs · Trittkopf summit", elev: "", at: ["zurs"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c3483/", preview: snow("mountain-station-trittkopf_n6975-2666-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Zürs · Seekopf restaurant", elev: "", at: ["zurs"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("mountain-restaurant-seekopf-zuers-_n6973-2834-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Lech · Kriegerhorn", elev: "", at: ["lech"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c9718/", preview: [pano(982), ...snow("kriegerhorn-lech_n144690-35106-0_raw.jpg")], by: "Panomax" },
+        { name: "Oberlech · Panoramic view", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: [fera(5812), ...snow("panoramic-view-oberlech_n6974-2750-0_raw.jpg")], by: "feratel" },
+        { name: "Oberlech · Flühenlift", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: [fera(5810), ...snow("oberlech-arlberg-mountain-_n6972-2921-0_raw.jpg")], by: "feratel" },
+        { name: "Zürs · Trittkopf summit", elev: "", at: ["zurs"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c3483/", preview: [fera(5811), ...snow("mountain-station-trittkopf_n6975-2666-0_raw.jpg")], by: "feratel" },
+        { name: "Zürs · Seekopf restaurant", elev: "", at: ["zurs"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: [fera(5813), ...snow("mountain-restaurant-seekopf-zuers-_n6973-2834-0_raw.jpg")], by: "feratel" },
         { name: "Lech · Zug", elev: "", at: ["lech"], live: "https://www.feratel.com/en/webcams/austria/vorarlberg/lech-am-arlberg-zug", preview: [fera(5814)], by: "feratel" },
         { name: "Lech · Rüfikopf", elev: "2,350 m", at: ["lech"], ...foto("ruefikopf") },
         // St. Anton to Warth: cameras and heights read from skiarlberg.at's webcam pages, 25 Dec 2026.
@@ -149,7 +150,7 @@
         { name: "St. Christoph", elev: "1,770 m", at: ["stchristoph"], live: tv(5695), preview: [fera(5695)], by: "feratel" },
         { name: "Stuben · Flexen gallery", elev: "1,710 m", at: ["stuben"], ...foto("stuben") },
         { name: "Stuben · Albona", elev: "", at: ["stuben"], live: tv(5840), preview: [fera(5840)], by: "feratel" },
-        { name: "Warth village", elev: "", at: ["warth"], live: "https://www.snow-online.com/ski-resort/warth-schroecken/webcam/warth-village-center.htm", preview: snow("warth-village-center_n80478-24246-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Warth village", elev: "", at: ["warth"], live: "https://www.snow-online.com/ski-resort/warth-schroecken/webcam/warth-village-center.htm", preview: snow("warth-village-center_n80478-24246-0_raw.jpg"), stamp: true, by: "snow-online.de" },
         { name: "Salober base", elev: "1,668 m", at: ["warth"], live: "https://warth-schroecken.panomax.com/tal", preview: [pano(751)], by: "Panomax" },
         { name: "Wartherhorn", elev: "2,050 m", at: ["warth"], live: tv(5815), preview: [fera(5815)], by: "feratel" },
         { name: "Saloberjet", elev: "2,050 m", at: ["warth"], live: "https://warth-schroecken.panomax.com/berg", preview: [pano(786)], by: "Panomax" },
@@ -192,13 +193,13 @@
         { id: "gargellen", name: "Gargellen (by bus)", lat: 46.9701, lon: 9.91739, elev: [1400, 1850, 2250], skiweather: "gargellen/367", snowForecast: "Gargellen" }
       ],
       cams: [
-        { name: "Gaschurn · Village", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/zamangspitze.htm", preview: snow("zamangspitze_n7692-5753-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Gaschurn · Valley run", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/silvretta-montafon-valley-run.htm", preview: snow("silvretta-montafon-valley-run_n7691-5755-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Nova Stoba", elev: "1,985 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/view-from-the-nova-stoba.htm", preview: snow("view-from-the-nova-stoba_n144688-35103-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Panorama gondola", elev: "2,375 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/panorama-bahn.htm", preview: snow("panorama-bahn_n144255-34578-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Hochalpila gondola", elev: "2,430 m", at: ["schruns","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/hochalpila-bahn.htm", preview: snow("hochalpila-bahn_n144253-34579-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Garfrescha ski village", elev: "1,457 m", at: ["gaschurn","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/garfrescha.htm", preview: snow("garfrescha_n7689-3194-0_raw.jpg"), by: "snow-online.de" },
-        { name: "St. Gallenkirch", elev: "910 m", at: ["stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/st-gallenkirch.htm", preview: snow("st-gallenkirch_n80538-24248-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Gaschurn · Village", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/zamangspitze.htm", preview: snow("zamangspitze_n7692-5753-0_raw.jpg"), stamp: true, by: "snow-online.de" },
+        { name: "Gaschurn · Valley run", elev: "1,078 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/silvretta-montafon-valley-run.htm", preview: snow("silvretta-montafon-valley-run_n7691-5755-0_raw.jpg"), stamp: true, by: "snow-online.de" },
+        { name: "Nova Stoba", elev: "1,985 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/view-from-the-nova-stoba.htm", preview: [pano(961), ...snow("view-from-the-nova-stoba_n144688-35103-0_raw.jpg")], by: "Panomax" },
+        { name: "Panorama gondola", elev: "2,375 m", at: ["gaschurn"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/panorama-bahn.htm", preview: [pano(962), ...snow("panorama-bahn_n144255-34578-0_raw.jpg")], by: "Panomax" },
+        { name: "Hochalpila gondola", elev: "2,430 m", at: ["schruns","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/hochalpila-bahn.htm", preview: snow("hochalpila-bahn_n144253-34579-0_raw.jpg"), stamp: true, by: "snow-online.de" },
+        { name: "Garfrescha ski village", elev: "1,457 m", at: ["gaschurn","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/garfrescha.htm", preview: snow("garfrescha_n7689-3194-0_raw.jpg"), stamp: true, by: "snow-online.de" },
+        { name: "St. Gallenkirch", elev: "910 m", at: ["stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/st-gallenkirch.htm", preview: snow("st-gallenkirch_n80538-24248-0_raw.jpg"), stamp: true, by: "snow-online.de" },
         { name: "Tschagguns ski jumps", elev: "775 m", at: ["schruns"], ...foto("tschagguns") },
         { name: "Gargellen · North-east", elev: "2,027 m", at: ["gargellen"], ...foto("gargellen") },
         { name: "Gargellen · South", elev: "2,320 m", at: ["gargellen"], ...foto("gargellen-sued") },
@@ -311,7 +312,7 @@
         { title: "Ischgl snow report", sub: "Official depths and piste conditions", url: "https://www.ischgl.com/en/winter/snow-report" },
         { title: "Samnaun", sub: "Official site for the Swiss side", url: "https://www.samnaun.ch/en" }
       ],
-      camCredit: "Previews: snow-online.de and ischgl.com (Silvretta Arena)",
+      camCredit: "Previews: snow-online.de, feratel and ischgl.com (Silvretta Arena)",
       spots: [
         { name: "Idalp (gondola top)", lift: "^Silvrettabahn II$" },
         { name: "Pardatschgrat (top)", lift: "^Pardatschgratbahn$" },
@@ -330,14 +331,14 @@
       // Camera pages read from ischgl.com and snow-online.com on 22 Dec 2026.
       cams: [
         { name: "Ischgl village", elev: "1,357 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/ischgl-ort-.htm", preview: snow("ischgl-ort-_n144204-34517-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Idalp", elev: "2,310 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/idalp_webcam_100178345", preview: snow("ischgl-top-station-idalp_n160107-44137-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Idalp", elev: "2,310 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/idalp_webcam_100178345", preview: snow("ischgl-top-station-idalp_n160107-44137-0_raw.jpg"), stamp: true, by: "snow-online.de" },
         { name: "Pardatschgrat", elev: "2,624 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/pardatschgrat_webcam_100178355", preview: ["https://www.ischgl.com/var/webcams/100178355.jpg", ...snow("pardatschgrat_n6486-2741-0_raw.jpg")], by: "ischgl.com" },
         { name: "Palinkopf", elev: "2,864 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/palinkopf_webcam_100178319", preview: ["https://www.ischgl.com/var/webcams/100178319.jpg", ...snow("palinkopf_n144203-34512-0_raw.jpg")], by: "ischgl.com" },
         { name: "Greitspitz", elev: "2,872 m", at: ["ischgl", "samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/greitspitz_webcam_100000136", preview: ["https://www.ischgl.com/var/webcams/100000136.jpg", ...snow("greitspitze_n9936-2607-0_raw.jpg")], by: "ischgl.com" },
-        { name: "Paznauner Taja", elev: "1,984 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/paznauner-taja.htm", preview: snow("paznauner-taja_n79368-23816-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Paznauner Taja", elev: "1,984 m", at: ["ischgl"], live: "https://www.snow-online.com/ski-resort/ischgl/webcam/paznauner-taja.htm", preview: snow("paznauner-taja_n79368-23816-0_raw.jpg"), stamp: true, by: "snow-online.de" },
         { name: "Samnaun village", elev: "1,840 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/samnaun-dorf_webcam_100178359", preview: snow("samnaun--village_n473572-70751-0_raw.jpg"), by: "snow-online.de" },
         { name: "Alp Trida Sattel", elev: "2,511 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/alp-trida-sattel_webcam_100178343", preview: snow("samnaun--alp-trida-sattel-lift_n473599-70785-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Alp Trida", elev: "2,260 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/alp-trida_webcam_100178341", preview: snow("alp-trida-towards-viderjoch_n147179-37722-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Alp Trida", elev: "2,260 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/alp-trida_webcam_100178341", preview: [fera(4300), ...snow("alp-trida-towards-viderjoch_n147179-37722-0_raw.jpg")], by: "feratel" },
         { name: "Viderjoch lift base", elev: "", at: ["samnaun"], live: "https://www.snow-online.com/ski-resort/samnaun/webcam/samnaun-alp-trida-base-station-viderjoch.htm", preview: snow("samnaun-alp-trida-base-station-viderjoch_n181830-70344-0_raw.jpg"), by: "snow-online.de" },
         { name: "Piz Val Gronda", elev: "2,812 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/piz-val-gronda_webcam_100163839", preview: ["https://www.ischgl.com/var/webcams/100163839.jpg"], by: "ischgl.com" },
         { name: "Compatsch", elev: "1,700 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/samnaun-compatsch_webcam_100178357", preview: ["https://www.ischgl.com/var/webcams/100178357.jpg"], by: "ischgl.com" },
@@ -416,7 +417,7 @@
       ],
       // Camera pages read from les3vallees.com and snow-online.com on 24 Dec 2026.
       cams: [
-        { name: "Méribel · Altiport", elev: "1,720 m", at: ["meribel"], live: "https://www.snow-online.com/ski-resort/les-3-vallees/webcam/meribel--altiport.htm", preview: snow("meribel--altiport_n80155-24624-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Méribel · Altiport", elev: "1,720 m", at: ["meribel"], live: "https://www.snow-online.com/ski-resort/les-3-vallees/webcam/meribel--altiport.htm", preview: snow("meribel--altiport_n80155-24624-0_raw.jpg"), stamp: true, by: "snow-online.de" },
         { name: "La Chaudanne", elev: "1,440 m", at: ["meribel", "brides"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_meribel-chaudanne-1440/mega_meribel_meribel-chaudanne-1440.jpg?config=517"], live: "https://app.webcam-hd.com/meribel/meribel_chaudanne", by: "webcam-hd.com" },
         { name: "Versant Saulire", elev: "2,117 m", at: ["meribel"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_saulire-express/mega_meribel_saulire-express.jpg?config=511"], live: "https://app.webcam-hd.com/meribel/meribel_versant-saulire", by: "webcam-hd.com" },
         { name: "Tougnète", elev: "2,434 m", at: ["meribel", "mottaret", "stmartin"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_tougnete/mega_meribel_tougnete.jpg?config=516"], live: "https://app.webcam-hd.com/meribel/meribel_tougnete", by: "webcam-hd.com" },
