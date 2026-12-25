@@ -37,6 +37,7 @@
     <p id="dayIntro" class="muted" style="margin:-4px 0 12px;font-weight:700"></p>
     <div id="timeline" class="timeline"></div>
     <img id="sleigh" src="sleigh.svg" width="460" height="236" alt="Stan in a Christmas hat, riding in a sleigh pulled by three dogs" style="width:100%;height:auto;margin-top:14px;border-radius:18px" hidden />
+    <img id="gondolas" src="gondolas.svg" width="460" height="312" alt="Stan looking up at ski lift gondolas that read 2026, with a 7 on its way up" style="width:100%;height:auto;margin-top:14px;border-radius:18px" hidden />
     </section>
     <section id="secLunch" class="card" hidden></section>
     <section id="secInfo" class="card" hidden></section>
@@ -195,6 +196,7 @@
         $("#dayTitle").textContent = Stan.dayLabel(d) + (titles[selected] ? " · " + titles[selected] : "") + (Stan.dayState(d) === "today" ? " · today" : "");
         $("#secDays").classList.toggle("past", Stan.dayState(d) === "past");
         $("#sleigh").hidden = !/ 25 Dec$/.test(selected);
+        $("#gondolas").hidden = !/ 31 Dec$/.test(selected);      // temporary, see "New Year's Day" in CLAUDE.md
         newYear.classList.toggle("hidden", !isNewYear(selected));
         const list = entries[selected.toLowerCase()] || [];
         if (!list.length) { tl.innerHTML = `<div class="tl-item"><div class="tl-text muted">Nothing scheduled for ${esc(Stan.dayLabel(d))}.</div></div>`; return; }
