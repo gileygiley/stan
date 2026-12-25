@@ -529,7 +529,11 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 ## Changing the number in a Lingo phrase (Dec 2026, v271)
 - Marcus asked for it: in a phrase with one number from two to nine, tapping the number (in either language, on a card or in the list) offers 1 to 9. Listen and Show staff use the new number. It goes back to the original when Lingo is opened again.
-<<<<<<< HEAD
+- Found by itself from `phrases.txt` (`numberIn` in language.html). "Two" to "nine" are swapped by word; "one" changes the grammar, so it is written out for each phrase under `one` in `translations.json` (number in `{ }`). A new phrase with a number needs an entry there, or it offers only 2 to 9. The Numbers topic is left alone.
+- "A" and "an" too (v272, Marcus asked), but only in the phrases listed under `many` in `translations.json`, which holds the plural in every language with `{}` for the number. Left out on purpose: medic, ambulance, accident, disease, view, a table for tonight, "Another round".
+- German orders drinks without a plural ending ("Zwei Kaffee, bitte"): not a mistake.
+- The "one" and "many" phrases were written by Claude, not checked by a native speaker.
+
 - Found by itself from `phrases.txt` (`numberIn` in language.html). "Two" to "nine" are swapped by word; "one" changes the grammar, so it is written out for each phrase under `one` in `translations.json` (number in `{ }`). A new phrase with a number needs an entry there, or it offers only 2 to 9. "A" and "an" don't count, and the Numbers topic is left alone.
 - The "one" phrases were written by Claude, not checked by a native speaker.
 
@@ -539,9 +543,3 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - For that, eight cameras now come straight from feratel or Panomax, with snow-online's copy as the spare. Via Lattea's six Panomax cameras stay with snow-online: their pictures can't be asked for by time.
 - Panomax is now also asked for the last 15 full hours, because its cameras stop at dusk.
 - Cards for foto-webcam.eu have no height badge: it covered the time in the picture.
-=======
-- Found by itself from `phrases.txt` (`numberIn` in language.html). "Two" to "nine" are swapped by word; "one" changes the grammar, so it is written out for each phrase under `one` in `translations.json` (number in `{ }`). A new phrase with a number needs an entry there, or it offers only 2 to 9. The Numbers topic is left alone.
-- "A" and "an" too (v272, Marcus asked), but only in the phrases listed under `many` in `translations.json`, which holds the plural in every language with `{}` for the number. Left out on purpose: medic, ambulance, accident, disease, view, a table for tonight, "Another round".
-- German orders drinks without a plural ending ("Zwei Kaffee, bitte"): not a mistake.
-- The "one" and "many" phrases were written by Claude, not checked by a native speaker.
->>>>>>> origin/main
