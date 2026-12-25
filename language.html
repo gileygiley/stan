@@ -46,7 +46,7 @@
           <div class="flash-en"><div class="lbl">🇬🇧 English</div><div id="enText" class="phrase"></div></div>
           <div class="flash-tr"><div id="trLabel" class="lbl"></div><div id="trText" class="phrase" aria-live="polite"></div><div id="trNote" class="swear-note" hidden></div></div>
         </div>
-        <div class="flash-actions" id="flashActions">
+        <div class="flash-actions">
           <button id="listenBtn" class="btn btn-good" type="button">🔊 Listen</button>
           <button id="copyBtn" class="btn" type="button">📋 Show staff</button>
         </div>
@@ -232,7 +232,7 @@
         $("#subtitle").textContent = lang.short;
         const law = section === SWEAR && (swears[lang.code] || {}).note;
         $("#swearLaw").hidden = !law; $("#swearLaw").textContent = law || "";
-        $("#copyBtn").hidden = section === SWEAR; $("#flashActions").classList.toggle("one", section === SWEAR);   // nobody shows these to staff
+        $("#copyBtn").textContent = section === SWEAR ? "📋 Show" : "📋 Show staff";
         $("#viewAllBtn").textContent = viewAll ? "🃏 Cards" : "☰ List";
         $("#singleMode").classList.toggle("hidden", viewAll);
         $("#allMode").classList.toggle("hidden", !viewAll);
@@ -267,7 +267,11 @@
           const b = document.createElement("button");
           b.type = "button"; b.className = "btn btn-good btn-sm"; b.textContent = "🔊 Listen";
           b.addEventListener("click", () => speak(c.tr[lang.code]));
-          d.append(b);
+          const s = document.createElement("button");
+          s.type = "button"; s.className = "btn btn-sm"; s.textContent = "📋 Show";
+          s.addEventListener("click", () => show(c.tr[lang.code]));
+          const row = document.createElement("div"); row.className = "row"; row.append(b, s);
+          d.append(row);
           return d;
         }));
       }
@@ -290,16 +294,20 @@
       $("#shuffleBtn").addEventListener("click", () => { Stan.buzz(10); list = shuffle(list); idx = 0; renderSection(); });
       $("#viewAllBtn").addEventListener("click", () => { viewAll = !viewAll; renderSection(); });
       $("#listenBtn").addEventListener("click", () => { Stan.buzz(10); speak(current()); });
-      $("#copyBtn").addEventListener("click", async () => {
-        const t = current(); if (!t) return;
-        // "Show staff": big text full screen so you can just hold your phone up
+      // "Show staff" on a card, "Show" in the list: big text full screen so you can just hold your phone up
+      function show(t) {
+        if (!t) return;
+        const from = document.activeElement;
         const o = document.createElement("div");
         o.style.cssText = "position:fixed;inset:0;z-index:90;background:#fff;color:#0b2545;display:grid;place-items:center;padding:28px;text-align:center;font:900 clamp(2rem,9vw,3.4rem)/1.2 Nunito,system-ui;cursor:pointer";
-        o.textContent = t; o.setAttribute("role", "button"); o.setAttribute("aria-label", "Close");
-        o.addEventListener("click", () => o.remove());
-        document.body.append(o);
+        o.textContent = t; o.setAttribute("role", "button"); o.setAttribute("aria-label", `${t} Tap to close`); o.tabIndex = 0;
+        const shut = () => { o.remove(); if (from) from.focus({ preventScroll: true }); };
+        o.addEventListener("click", shut);
+        o.addEventListener("keydown", (e) => { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); shut(); } });
+        document.body.append(o); o.focus();
         Stan.buzz(15);
-      });
+      }
+      $("#copyBtn").addEventListener("click", () => show(current()));
       const flash = $("#flash");
       flash.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
       flash.addEventListener("touchend", (e) => {
