@@ -11,6 +11,8 @@
   const pano = (id) => `https://panodata.panomax.com/cams/${id}/recent_default.jpg`;
   const fera = (id) => `https://wtvpict.feratel.com/picture/37/${id}.jpeg`;
   const banda = (id) => ({ live: `https://webcam.bandablu.it/playersite_${id}.html`, preview: [`https://webcam.bandablu.it/memfs/${id}.jpg`], by: "Bandablu" });   // spread into a camera
+  // foto-webcam.eu allows its live picture on other pages only if a tap opens the camera's own page there, with the source named: `direct` makes webcam.html skip its enlarged view.
+  const foto = (id) => ({ live: `https://www.foto-webcam.eu/webcam/${id}/`, preview: [`https://www.foto-webcam.eu/webcam/${id}/current/816.jpg`], direct: true, by: "foto-webcam.eu" });
   const tv = (id) => `https://webtv.feratel.com/webtv/?design=v5&cam=${id}`;
 
   const AREAS = {
@@ -85,6 +87,8 @@
         { name: "Crête", elev: "2,465 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_sommet-ts-crete/mega_montgenevre_sommet-ts-crete.jpg?config=541"], live: "https://app.webcam-hd.com/montgenevre/sommet-ts-crete", by: "webcam-hd.com" },
         { name: "Serre Thibaud", elev: "2,550 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_thibaud/mega_montgenevre_thibaud.jpg?config=535"], live: "https://app.webcam-hd.com/montgenevre/serre-thibaud", by: "webcam-hd.com" },
         { name: "Rocher de l'Aigle", elev: "2,595 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_aigle/mega_montgenevre_aigle.jpg?config=538"], live: "https://app.webcam-hd.com/montgenevre/ts-aigle", by: "webcam-hd.com" },
+        { name: "Nordic area", elev: "", at: ["montgenevre"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_espace-ski-nordique/mega_montgenevre_espace-ski-nordique.jpg?config=8575"], live: "https://app.webcam-hd.com/montgenevre/espace-ski-nordique", by: "webcam-hd.com" },
+        { name: "Fourneous summit", elev: "", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_sommet-tc-fourneous/mega_montgenevre_sommet-tc-fourneous.jpg?config=8779"], live: "https://app.webcam-hd.com/montgenevre/sommet-tc-fourneous", by: "webcam-hd.com" },
         { name: "Via Lattea official webcams", elev: "all resorts", at: "all", live: "https://www.vialattea.it/en/webcam/", official: true },
         { name: "Montgenèvre official webcams", elev: "French side", at: ["montgenevre"], live: "https://montgenevre.com/hiver/en-direct/webcams-montgenevre", official: true }
       ]
@@ -109,7 +113,7 @@
         { title: "Ski Arlberg map (PDF)", sub: "Very large file, about 190 MB, year not stated. Download on Wi-Fi.", url: "https://www.skiarlberg.at/api/backend/download/en/asset?id=2082" }
       ] },
       links: [{ title: "Ski Arlberg", sub: "Official site: lifts, pistes, webcams", url: "https://www.skiarlberg.at/en" }],
-      camCredit: "Previews: snow-online.de. Live pages belong to snow-online, bergfex and feratel",
+      camCredit: "Previews: snow-online.de, feratel, Panomax and foto-webcam.eu. The cameras belong to Ski Arlberg and its villages",
       spots: [
         { name: "Rüfikopf (top)", lift: "^R[uü]fikopfbahn II$" },
         { name: "Schlegelkopf (top)", lift: "^Schlegelkopfbahn II$" },
@@ -134,7 +138,21 @@
         { name: "Oberlech · Flühenlift", elev: "", at: ["lech"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("oberlech-arlberg-mountain-_n6972-2921-0_raw.jpg"), by: "snow-online.de" },
         { name: "Zürs · Trittkopf summit", elev: "", at: ["zurs"], live: "https://www.bergfex.at/lech-zuers-arlberg/webcams/c3483/", preview: snow("mountain-station-trittkopf_n6975-2666-0_raw.jpg"), by: "snow-online.de" },
         { name: "Zürs · Seekopf restaurant", elev: "", at: ["zurs"], live: "https://www.snow-online.com/webcams/ski-resort/lech-zuers-am-arlberg.html", preview: snow("mountain-restaurant-seekopf-zuers-_n6973-2834-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Lech · Zug", elev: "", at: ["lech"], live: "https://www.feratel.com/en/webcams/austria/vorarlberg/lech-am-arlberg-zug", by: "feratel" },
+        { name: "Lech · Zug", elev: "", at: ["lech"], live: "https://www.feratel.com/en/webcams/austria/vorarlberg/lech-am-arlberg-zug", preview: [fera(5814)], by: "feratel" },
+        { name: "Lech · Rüfikopf", elev: "2,350 m", at: ["lech"], ...foto("ruefikopf") },
+        // St. Anton to Warth: cameras and heights read from skiarlberg.at's webcam pages, 25 Dec 2026.
+        { name: "Galzigbahn base", elev: "1,320 m", at: ["stanton"], live: tv(5693), preview: [fera(5693)], by: "feratel" },
+        { name: "Gampen", elev: "1,860 m", at: ["stanton"], live: tv(5692), preview: [fera(5692)], by: "feratel" },
+        { name: "Rendl", elev: "2,025 m", at: ["stanton"], live: tv(5694), preview: [fera(5694)], by: "feratel" },
+        { name: "Galzig", elev: "2,080 m", at: ["stanton"], live: tv(5691), preview: [fera(5691)], by: "feratel" },
+        { name: "Valluga", elev: "2,811 m", at: ["stanton"], live: tv(5690), preview: [fera(5690)], by: "feratel" },
+        { name: "St. Christoph", elev: "1,770 m", at: ["stchristoph"], live: tv(5695), preview: [fera(5695)], by: "feratel" },
+        { name: "Stuben · Flexen gallery", elev: "1,710 m", at: ["stuben"], ...foto("stuben") },
+        { name: "Stuben · Albona", elev: "", at: ["stuben"], live: tv(5840), preview: [fera(5840)], by: "feratel" },
+        { name: "Warth village", elev: "", at: ["warth"], live: "https://www.snow-online.com/ski-resort/warth-schroecken/webcam/warth-village-center.htm", preview: snow("warth-village-center_n80478-24246-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Salober base", elev: "1,668 m", at: ["warth"], live: "https://warth-schroecken.panomax.com/tal", preview: [pano(751)], by: "Panomax" },
+        { name: "Wartherhorn", elev: "2,050 m", at: ["warth"], live: tv(5815), preview: [fera(5815)], by: "feratel" },
+        { name: "Saloberjet", elev: "2,050 m", at: ["warth"], live: "https://warth-schroecken.panomax.com/berg", preview: [pano(786)], by: "Panomax" },
         { name: "Ski Arlberg official webcams", elev: "all villages", at: "all", live: "https://www.skiarlberg.at/en", official: true }
       ]
     },
@@ -156,7 +174,7 @@
         { title: "Montafon pistes and lift facilities", sub: "Official Montafon page with lifts and slopes", url: "https://montafon.at/en/cableways/pistes-cableways" }
       ] },
       links: [{ title: "Silvretta Montafon", sub: "Official site: lifts, pistes, conditions", url: "https://www.silvretta-montafon.at/en" }],
-      camCredit: "Previews: snow-online.de. Live pages belong to snow-online and bergfex",
+      camCredit: "Previews: snow-online.de, Panomax and foto-webcam.eu. The cameras belong to Silvretta Montafon and its villages",
       spots: [
         { name: "Versettla (top)", lift: "^Versettla II$" },
         { name: "Valisera (top)", lift: "^Valiserabahn II$" },
@@ -181,8 +199,12 @@
         { name: "Hochalpila gondola", elev: "2,430 m", at: ["schruns","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/hochalpila-bahn.htm", preview: snow("hochalpila-bahn_n144253-34579-0_raw.jpg"), by: "snow-online.de" },
         { name: "Garfrescha ski village", elev: "1,457 m", at: ["gaschurn","stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/garfrescha.htm", preview: snow("garfrescha_n7689-3194-0_raw.jpg"), by: "snow-online.de" },
         { name: "St. Gallenkirch", elev: "910 m", at: ["stgallenkirch"], live: "https://www.snow-online.com/ski-resort/silvretta-montafon/webcam/st-gallenkirch.htm", preview: snow("st-gallenkirch_n80538-24248-0_raw.jpg"), by: "snow-online.de" },
-        { name: "Tschagguns", elev: "", at: ["schruns"], live: "https://www.bergfex.at/silvretta-montafon/webcams/c15382/", by: "bergfex" },
-        { name: "Gargellen", elev: "", at: ["gargellen"], live: "https://www.bergfex.at/gargellen/webcams/c24233/", by: "bergfex" },
+        { name: "Tschagguns ski jumps", elev: "775 m", at: ["schruns"], ...foto("tschagguns") },
+        { name: "Gargellen · North-east", elev: "2,027 m", at: ["gargellen"], ...foto("gargellen") },
+        { name: "Gargellen · South", elev: "2,320 m", at: ["gargellen"], ...foto("gargellen-sued") },
+        { name: "Gargellen · West", elev: "2,320 m", at: ["gargellen"], ...foto("gargellen-west") },
+        { name: "Schruns village", elev: "735 m", at: ["schruns"], ...foto("schruns") },
+        { name: "Valisera", elev: "2,104 m", at: ["stgallenkirch", "gaschurn"], live: "https://silvretta-montafon.panomax.com/valisera", preview: [pano(7671)], by: "Panomax" },
         { name: "Silvretta Montafon official site", elev: "all villages", at: "all", live: "https://www.silvretta-montafon.at/en", official: true }
       ]
     },
@@ -246,6 +268,7 @@
         { name: "Schwarzkogl base", elev: "2,580 m", at: ["solden", "hochsolden"], live: "https://soelden.panomax.com/schwarzkogl-talstation", preview: [pano(6666)], by: "Panomax" },
         { name: "Rettenbach glacier", elev: "2,680 m", at: ["solden"], live: "https://soelden.panomax.com/rettenbach", preview: [pano(196)], by: "Panomax" },
         { name: "Tiefenbach glacier", elev: "2,800 m", at: ["solden"], live: "https://soelden.panomax.com/tiefenbach", preview: [pano(195)], by: "Panomax" },
+        { name: "Schwarze Schneid", elev: "3,000 m", at: ["solden"], live: "https://soelden.panomax.com/schwarzeschneid", preview: [pano(216)], by: "Panomax" },
         { name: "Hohe Mut", elev: "2,670 m", at: ["obergurgl"], live: tv(5650), preview: [fera(5650)], by: "feratel" },
         { name: "Festkogl", elev: "2,670 m", at: ["obergurgl"], live: tv(5651), preview: [fera(5651)], by: "feratel" },
         { name: "Gaisberg", elev: "2,005 m", at: ["obergurgl"], live: tv(5652), preview: [fera(5652)], by: "feratel" },
@@ -316,6 +339,8 @@
         { name: "Alp Trida Sattel", elev: "2,511 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/alp-trida-sattel_webcam_100178343", preview: snow("samnaun--alp-trida-sattel-lift_n473599-70785-0_raw.jpg"), by: "snow-online.de" },
         { name: "Alp Trida", elev: "2,260 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/alp-trida_webcam_100178341", preview: snow("alp-trida-towards-viderjoch_n147179-37722-0_raw.jpg"), by: "snow-online.de" },
         { name: "Viderjoch lift base", elev: "", at: ["samnaun"], live: "https://www.snow-online.com/ski-resort/samnaun/webcam/samnaun-alp-trida-base-station-viderjoch.htm", preview: snow("samnaun-alp-trida-base-station-viderjoch_n181830-70344-0_raw.jpg"), by: "snow-online.de" },
+        { name: "Piz Val Gronda", elev: "2,812 m", at: ["ischgl"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/piz-val-gronda_webcam_100163839", preview: ["https://www.ischgl.com/var/webcams/100163839.jpg"], by: "ischgl.com" },
+        { name: "Compatsch", elev: "1,700 m", at: ["samnaun"], live: "https://www.ischgl.com/en/plan-your-trip/webcams/samnaun-compatsch_webcam_100178357", preview: ["https://www.ischgl.com/var/webcams/100178357.jpg"], by: "ischgl.com" },
         { name: "Silvretta Arena official webcams", elev: "Ischgl and Samnaun", at: "all", live: "https://www.ischgl.com/en/More/Webcams", official: true }
       ]
     },
@@ -393,7 +418,7 @@
       cams: [
         { name: "Méribel · Altiport", elev: "1,720 m", at: ["meribel"], live: "https://www.snow-online.com/ski-resort/les-3-vallees/webcam/meribel--altiport.htm", preview: snow("meribel--altiport_n80155-24624-0_raw.jpg"), by: "snow-online.de" },
         { name: "La Chaudanne", elev: "1,440 m", at: ["meribel", "brides"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_meribel-chaudanne-1440/mega_meribel_meribel-chaudanne-1440.jpg?config=517"], live: "https://app.webcam-hd.com/meribel/meribel_chaudanne", by: "webcam-hd.com" },
-        { name: "Versant Saulire", elev: "2,117 m", at: ["meribel"], live: "https://www.les3vallees.com/en/live/webcams/meribel?webcam=webcam-meribel-versant-saulire#webcam-list", by: "les3vallees.com" },
+        { name: "Versant Saulire", elev: "2,117 m", at: ["meribel"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_saulire-express/mega_meribel_saulire-express.jpg?config=511"], live: "https://app.webcam-hd.com/meribel/meribel_versant-saulire", by: "webcam-hd.com" },
         { name: "Tougnète", elev: "2,434 m", at: ["meribel", "mottaret", "stmartin"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_tougnete/mega_meribel_tougnete.jpg?config=516"], live: "https://app.webcam-hd.com/meribel/meribel_tougnete", by: "webcam-hd.com" },
         { name: "Roc de Fer", elev: "2,290 m", at: ["meribel", "stmartin"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_olympic/mega_meribel_olympic.jpg?config=515"], live: "https://app.webcam-hd.com/meribel/meribel_roc-de-fer", by: "webcam-hd.com" },
         { name: "Méribel-Mottaret", elev: "", at: ["mottaret"], live: "https://www.snow-online.com/ski-resort/les-3-vallees/webcam/font-de-neige-meribel-mottaret.htm", preview: snow("font-de-neige-meribel-mottaret_n79709-24022-0_raw.jpg"), by: "snow-online.de" },
@@ -415,6 +440,9 @@
         { name: "Val Thorens", elev: "2,266 m", at: ["valthorens"], live: "https://www.snow-online.com/ski-resort/les-3-vallees/webcam/les-3-vallees--base-station-val-thorens.htm", preview: snow("les-3-vallees--base-station-val-thorens_n163737-49979-0_raw.jpg"), by: "snow-online.de" },
         { name: "Cime Caron", elev: "3,200 m", at: ["valthorens", "orelle"], live: "https://www.skaping.com/val-thorens/cime-caron", by: "skaping.com" },
         { name: "Orelle · Plan Bouchet", elev: "2,346 m", at: ["orelle"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/orelle_sommet-tc-orelle/mega_orelle_sommet-tc-orelle.jpg?config=555"], live: "https://app.webcam-hd.com/orelle/sommet-orelle", by: "webcam-hd.com" },
+        { name: "Lac de Tueda", elev: "", at: ["mottaret"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/meribel_lac-de-tueda/mega_meribel_lac-de-tueda.jpg?config=513"], live: "https://app.webcam-hd.com/meribel/lac-de-tueda", by: "webcam-hd.com" },
+        { name: "Orelle · Zip line", elev: "2,400 m", at: ["orelle"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/val_thorens_tyrolienne/mega_val_thorens_tyrolienne.jpg?config=847"], live: "https://app.webcam-hd.com/orelle/tyrolienne", by: "webcam-hd.com" },
+        { name: "Brides-les-Bains · Village", elev: "", at: ["brides"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/brides-les-bains_centre-village/mega_brides-les-bains_centre-village.jpg?config=164"], live: "https://app.webcam-hd.com/brides-les-bains/centre-village", by: "webcam-hd.com" },
         { name: "Les 3 Vallées official webcams", elev: "all resorts", at: "all", live: "https://www.les3vallees.com/en/live/webcams", official: true }
       ]
     },
@@ -456,7 +484,9 @@
         { name: "Granados to Morillas runs", elev: "2,800 m", at: ["pradollano"], live: "https://sierranevada.es/en/invierno/the-station/live/webcams/", preview: ["https://wtvhspt.feratel.com/hotspot/37/15111/2.jpeg"], by: "Sierra Nevada / feratel" },
         { name: "Rebeco and Zorro runs", elev: "2,900 m", at: ["pradollano"], live: "https://sierranevada.es/en/invierno/the-station/live/webcams/", preview: ["https://wtvhspt.feratel.com/hotspot/37/15111/3.jpeg"], by: "Sierra Nevada / feratel" },
         { name: "Veleta upper chairlift", elev: "3,030 m", at: ["pradollano"], live: "https://sierranevada.es/en/invierno/the-station/live/webcams/", preview: ["https://webtvhotspot.feratel.com/hotspot/37/15112/0.jpeg"], by: "Sierra Nevada / feratel" },
-        { name: "Montebajo area", elev: "", at: ["pradollano"], live: "https://sierranevada.es/en/invierno/the-station/live/webcams/", preview: ["https://wtvhspt.feratel.com/hotspot/37/15113/0.jpeg"], by: "Sierra Nevada / feratel" }
+        { name: "Montebajo area", elev: "", at: ["pradollano"], live: "https://sierranevada.es/en/invierno/the-station/live/webcams/", preview: ["https://wtvhspt.feratel.com/hotspot/37/15113/0.jpeg"], by: "Sierra Nevada / feratel" },
+        { name: "Mirlo Blanco", elev: "2,150 m", at: ["pradollano"], live: tv(15114), preview: [fera(15114)], by: "Sierra Nevada / feratel" },
+        { name: "Laguna de las Yeguas", elev: "2,603 m", at: ["pradollano"], live: tv(15110), preview: [fera(15110)], by: "Sierra Nevada / feratel" }
       ]
     }
   };

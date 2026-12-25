@@ -518,3 +518,11 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - No "Show staff" button on this topic.
 - Lingo has no ↻ button (Marcus, v267): the word lists are asked for again each time the page opens.
 - Page ids must not clash with the boxes app.js adds to every page: Lingo's "← Topics" button was `#backBtn`, the same as one in Profile, and stayed hidden until v266 (now `#topicsBtn`).
+
+## More cameras in every region (Dec 2026, v269)
+- Marcus asked for them and agreed to the list: 27 new cameras, and pictures for four that were links. All were seen live on 25 December 2026.
+- foto-webcam.eu's rules (its `/webcam/<id>/infos` page): the live picture may be shown elsewhere only if a tap opens that camera's page there, and the source must be named. `foto()` in resorts.js sets `direct` for that: never send these through the enlarged view.
+- Panomax's `recent_default.jpg` comes from two servers, and one was up to two days behind on 25 December 2026. So `dated` in webcam.html asks for the picture by date and resort time first (`/cams/<id>/2026/12/25/16-40-00_default.jpg`, every 10 minutes; Panomax forwards it to its archive or answers 404), and only then for the recent one. The browser can't read a picture's date from another site, so it can't check afterwards.
+- Prefer the resort's own feratel or Panomax picture to snow-online's copy, which can be hours old.
+- Feratel ids next to each other can be anywhere (15115 is in Mallorca): always look at the picture.
+- Left out: Körbersee (dirty lens), La Masse base station (picture from September), Tiefenbachkogl, Funpark Idalp (none), La Tania ESF (blurred).

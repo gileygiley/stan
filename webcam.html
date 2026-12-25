@@ -107,10 +107,21 @@
 
       // Try each address in turn; if none loads the card keeps its "tap for live" placeholder and moves to the end of its section.
       // Some cameras (webcam-hd.com) send big, slow pictures: the card says so while it waits, and a refresh keeps the old picture until the new one is here.
+      // Panomax: "recent" is sometimes a day or more old, because one of its servers lags behind (seen 25 Dec 2026). So ask for the last 50 minutes by date and time first, newest first; a time without a picture gives an error and the next is tried.
+      const dated = (u) => {
+        const m = /^(https:\/\/panodata\.panomax\.com\/cams\/\d+)\/recent_default\.jpg$/.exec(u); if (!m) return [u];
+        const out = [];
+        for (let i = 0; i < 5; i++) {
+          const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: AREA.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+            .formatToParts(Date.now() - 60000 - i * 600000).forEach((x) => { p[x.type] = x.value; });
+          out.push(`${m[1]}/${p.year}/${p.month}/${p.day}/${p.hour}-${p.minute[0]}0-00_default.jpg`);
+        }
+        return [...out, u];
+      };
       const SLOW = 8000, got = new Map();   // got: camera page -> the last picture that loaded
       function loadPreview(img, cam) {
-        const media = img.closest(".cam-media"), urls = cam.preview || cam.wifi, old = got.get(cam.live);
-        const at = (u) => (bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
+        const media = img.closest(".cam-media"), urls = (cam.preview || cam.wifi).flatMap(dated), old = got.get(cam.live);
+        const at = (u) => (/\d_default\.jpg$/.test(u) ? u : bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
         const show = (src) => { img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = src; got.set(cam.live, src); };
         if (old) {
           img.src = old; show(old);
@@ -189,7 +200,7 @@
           el.className = "cam"; el.id = "cam-" + CAMS.indexOf(c);
           const short = c.name.startsWith(t.name + " · ") ? c.name.slice(t.name.length + 3) : c.name;   // the heading already names the village
           el.innerHTML = `
-            <button class="cam-media" type="button" aria-label="Enlarge preview of ${esc(c.name)}">
+            <button class="cam-media" type="button" aria-label="${c.direct ? "Open the live page of" : "Enlarge preview of"} ${esc(c.name)}">
               <img alt="" decoding="async">
               <div class="cam-ph"><div>📷<br><span class="cam-say">Preview loading…</span><small>tap to open live</small></div></div>
               ${!c.elev ? "" : `<span class="cam-badge">${esc(c.elev)}</span>`}
@@ -203,7 +214,7 @@
           loadPreview(img, c);
           media.addEventListener("click", () => {
             Stan.buzz(10);
-            if (media.dataset.loaded) {
+            if (media.dataset.loaded && !c.direct) {   // `direct`: see foto() in resorts.js
               $("#lbImg").src = media.dataset.src; $("#lbImg").alt = c.name + " webcam preview";
               $("#lbTitle").textContent = c.name; $("#lbLive").href = c.live;
               lb.showModal();
