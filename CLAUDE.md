@@ -516,6 +516,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `swear-words.json`: each language has its own list (word, English equivalent, a short note, strength 1 to 3) and a warning above the cards. They are not translations of `phrases.txt`. The words and strengths were written by Claude, not checked by a native speaker.
 - No slurs against groups of people, and no Italian blasphemy (bestemmie): that can bring a fine of €51 to €309 (art. 724 codice penale, read on brocardi.it), so the app warns instead. The French warning comes from justice.fr (outrage à agent).
 - Every phrase in the ☰ List has a "📋 Show" button (Marcus asked: "for each"), swear words too. It does the same as "Show staff" on a card (`show`).
+- The four language buttons all have the flag above the name (v274, Marcus: "consistent"): beside it, only the shorter names fitted on one line.
 - Lingo has no ↻ button (Marcus, v267): the word lists are asked for again each time the page opens.
 - Page ids must not clash with the boxes app.js adds to every page: Lingo's "← Topics" button was `#backBtn`, the same as one in Profile, and stayed hidden until v266 (now `#topicsBtn`).
 

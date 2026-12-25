@@ -268,7 +268,8 @@
       function drawLangs() {
         $("#langSeg").replaceChildren(...LANGS.map((l, i) => {
           const b = document.createElement("button");
-          b.type = "button"; b.textContent = l.short; b.setAttribute("aria-pressed", i === langIdx);
+          const [flag, name] = l.short.split(" ");   // the flag always above the name, so all four look the same
+          b.type = "button"; b.innerHTML = `<span aria-hidden="true">${flag}</span>${name}`; b.setAttribute("aria-pressed", i === langIdx);
           b.addEventListener("click", () => {
             Stan.buzz(10); langIdx = i; try { localStorage.setItem("stans-lang", i); } catch (_) {}
             drawLangs();
