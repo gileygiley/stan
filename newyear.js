@@ -1,4 +1,5 @@
 // Stan's New Year's Day celebration. Everything is drawn here in code: no pictures, sounds or fonts to download, so it works with no signal.
+// TEMPORARY: Marcus asked for it to be taken out in the first build on or after 4 January 2027. What to delete is under "New Year's Day" in CLAUDE.md.
 // NewYear.show({ nick, year, calm, onSos, onClose }) opens it, NewYear.close() shuts it. When it plays by itself is at the end of this file.
 (() => {
   "use strict";
@@ -196,7 +197,23 @@
   // Only on Home, the first time it is opened (or come back to) on 1 January by the phone's own date: once a year on each phone.
   // It waits for the region, nickname, PIN and SOS boxes, and stays away when a link leads to a part of the page, such as #Emergency.
   // index.html?newyear=1 (the button on the Admin page) plays it at any time and doesn't count.
-  if (!document.body || document.body.dataset.page !== "home" || !window.Stan || !Stan.area) return;
+  if (!document.body || !window.Stan || !Stan.area) return;
+  const dayTitle = document.getElementById("dayTitle"), timeline = document.getElementById("timeline");      // only on Plan > Itinerary
+  if (dayTitle && timeline) {
+    // A button under 1 January that plays the fireworks again. Only from 1 January on, so that it doesn't give the surprise away.
+    const b = document.createElement("button");
+    b.id = "nyReplay"; b.type = "button"; b.className = "btn btn-block"; b.style.marginTop = "14px"; b.hidden = true; b.textContent = "🎆 Replay Stan's fireworks";
+    b.addEventListener("click", () => {
+      const d = new Date(); if (live || d.getMonth()) return;
+      if (d.getDate() === 1) { try { localStorage.setItem("stans-newyear", d.getFullYear()); } catch (_) {} }      // so Home doesn't play them once more by itself
+      show({ nick: Stan.nickShown(), year: d.getFullYear(), onSos: () => { const s = document.querySelector("[data-sos]"); if (s) s.click(); } });
+    });
+    timeline.after(b);
+    const paint = () => { b.hidden = new Date().getMonth() !== 0 || !/\b01\/01\b/.test(dayTitle.textContent); };
+    new MutationObserver(paint).observe(dayTitle, { childList: true, characterData: true, subtree: true }); paint();
+    return;
+  }
+  if (document.body.dataset.page !== "home") return;
   const KEY = "stans-newyear", BUSY = "#welcome, #nickAsk, #pinAsk, #pinClaim, .modal-backdrop.open, .confirm-overlay:not(.hidden)";
   const preview = /[?&]newyear=1\b/.test(location.search); let played = 0, wait = 0;
   const sos = () => { const b = document.querySelector("[data-sos]"); if (b) b.click(); };      // the usual emergency box (sos.js)

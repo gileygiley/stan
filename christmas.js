@@ -1,6 +1,6 @@
 // Stan's Christmas Day 2026 message. TEMPORARY: Marcus asked for it to be taken out in the first build on or after 4 January 2027.
 // To remove it: delete this file, its script lines in index.html and itinerary.html, "christmas.js" in sw.js and "Christmas Day" in CLAUDE.md. Nothing else uses it.
-// Silent, drawn here in code, nothing to download, so it works with no signal. The New Year fireworks (newyear.js) are separate and stay.
+// Silent, drawn here in code, nothing to download, so it works with no signal. The New Year fireworks (newyear.js) are separate and come out in the same build.
 (() => {
   "use strict";
   // Only on Home, the first time it is opened (or come back to) on 25 December 2026 by the phone's own date: once on each phone.

@@ -219,7 +219,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Marcus didn't expect to use them. Don't add them back without being asked. The code is in the history before v177 (`teams.js`, "Team games" in the worker). Old invitation links open Challenges.
 - The worker keeps `dropTeamRecords` so Delete my account also clears records of old team games; those expire 60 days after each game's last day. An already deployed worker that still answers `/team` does no harm.
 
-## New Year's Day (Dec 2026, v162)
+## New Year's Day (Dec 2026, v162, TEMPORARY)
+- **Remove this in the first build on or after 4 January 2027, whatever that build is for** (Marcus asked), together with "Christmas Day" at the end of this file. Delete `newyear.js`, its script lines in `index.html` and `itinerary.html`, `"newyear.js"` in `sw.js`, `#nyAgain` and the `stans-newyear` listener in `index.html`, the "New Year's Day" card with Preview fireworks in `admin.html`, and this section. Stan's Happy New Year hello on Home and the Itinerary's own New Year banner and confetti are separate and stay.
+- Plan > Itinerary has a button under 1 January that plays the fireworks again (Marcus asked), only in January so that it doesn't give the surprise away. `newyear.js` makes the button, so it goes with the file.
 - `newyear.js` (Home only, after `sos.js`): Stan's fireworks and "Happy New Year <nickname>", drawn and sounded in code, nothing downloaded. Plays the first time Home is opened, or come back to, on 1 January by the phone's date. The year is kept in `stans-newyear`. No year is written in the code.
 - It waits for the welcome, nickname, PIN and SOS boxes, and doesn't play when the address has a `#`. Its SOS button closes it and opens the usual emergency box. `.ny` is in the `boxes` list in app.js so no PIN question opens on top.
 - Sound is on by default (Marcus's decision). Browsers can hold sound back until the first tap: then the button says "Tap for sound" and any tap starts it. Never queue sounds while the audio isn't running.
@@ -484,6 +486,6 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Stan's target is 3,000. Set with simulated players only: a middling one gets about 1,600, a good one 5,000.
 
 ## Christmas Day (Dec 2026, v250, TEMPORARY)
-- **Remove this in the first build on or after 4 January 2027, whatever that build is for** (Marcus asked; it was 26 December at first). Delete `christmas.js`, its script lines in `index.html` and `itinerary.html`, `"christmas.js"` in `sw.js` and this section. Nothing else uses it. New Year's Day (`newyear.js`) stays.
+- **Remove this in the first build on or after 4 January 2027, whatever that build is for** (Marcus asked; it was 26 December at first). Delete `christmas.js`, its script lines in `index.html` and `itinerary.html`, `"christmas.js"` in `sw.js` and this section. Nothing else uses it. New Year's Day (`newyear.js`) comes out in the same build.
 - Home shows Stan's "Happy Christmas <nickname>" once per phone, on 25 December 2026 only (`stans-christmas`). `index.html?christmas=1` shows it at any time.
 - Plan > Itinerary has a button under 25 December that plays it again (Marcus asked). `christmas.js` makes the button, so it goes with the file; the day itself is in the locked plan and stays.
