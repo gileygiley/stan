@@ -65,6 +65,12 @@
       try { const s = localStorage.getItem("stans-resort"); if (NAMES[s]) filter = s; } catch (_) {}
       let bust = "";
 
+      // Cameras with `wifi` instead of `preview` have very big pictures: they load only when the phone says it is on Wi-Fi (Chrome on Android can, iPhones and most computers can't) and data saver is off.
+      // Everywhere else they are links. Once loaded they stay on the page, and are fetched again by themselves after half an hour at the earliest.
+      const net = navigator.connection, onWifi = () => !!net && net.type === "wifi" && !net.saveData;
+      const BIG_AGE = 1800000, bigAt = new Map();   // camera page -> when its big picture was last asked for
+      let byHand = false;
+
       const grid = $("#grid"), lb = $("#lightbox");
 
       // The village is picked in the Cams tab's pop-up menu (app.js), which asks here first so the page doesn't reload.
@@ -92,7 +98,7 @@
         setTimeout(() => { const say = e.target.querySelector(".cam-say"); if (say && !e.target.dataset.loaded && !e.target.dataset.failed) say.textContent = "Still loading, slow camera…"; }, SLOW);
       }));
       function loadPreview(img, cam) {
-        const media = img.closest(".cam-media"), urls = cam.preview, old = got.get(cam.live);
+        const media = img.closest(".cam-media"), urls = cam.preview || cam.wifi, old = got.get(cam.live);
         const at = (u) => (bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
         const show = (src) => { img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = src; got.set(cam.live, src); };
         if (old) {
@@ -104,9 +110,12 @@
             fresh.onerror = () => get(n + 1);
             fresh.src = at(urls[n]);
           };
+          if (cam.wifi && !(onWifi() && (byHand || Date.now() - (bigAt.get(cam.live) || 0) >= BIG_AGE))) return;
+          if (cam.wifi) bigAt.set(cam.live, Date.now());
           if (at(urls[0]) !== old) get(0);
           return;
         }
+        if (cam.wifi) bigAt.set(cam.live, Date.now());
         let n = 0;
         const next = () => {
           if (n < urls.length) { img.src = at(urls[n++]); return; }
@@ -136,11 +145,12 @@
           return a;
         }));
         // Cameras that offer no picture for other sites are plain links under the previews, not cards that never load.
-        const bare = all.filter((c) => !c.official && !c.preview);
-        $("#refreshBtn").parentNode.style.display = all.some((c) => c.preview) ? "" : "none";   // nothing to enlarge or refresh
+        const pic = (c) => c.preview || (c.wifi && (onWifi() || got.has(c.live)));
+        const bare = all.filter((c) => !c.official && !pic(c));
+        $("#refreshBtn").parentNode.style.display = all.some(pic) ? "" : "none";   // nothing to enlarge or refresh
         $("#liveOnly").innerHTML = bare.length ? "<h2>Live view only</h2>" + bare.map((c) =>
           `<a href="${esc(c.live)}" target="_blank" rel="noopener noreferrer">${esc(c.name)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`).join("") : "";
-        grid.replaceChildren(...all.filter((c) => !c.official && c.preview).map((c) => {
+        grid.replaceChildren(...all.filter((c) => !c.official && pic(c)).map((c) => {
           const el = document.createElement("article");
           el.className = "cam";
           el.innerHTML = `
@@ -176,12 +186,15 @@
         const m = Math.floor((Date.now() - loadedAt) / 60000);
         $("#fresh").textContent = Stan.isOffline() ? "" : "Previews fetched " + (m < 1 ? "just now" : m === 1 ? "1 min ago" : m + " min ago");
       };
-      const refresh = (quiet) => { bust = "?t=" + Date.now(); loadedAt = Date.now(); drawGrid(); paintFresh(); if (!quiet) Stan.toast("Refreshing previews…"); };
+      const refresh = (quiet) => { bust = "?t=" + Date.now(); loadedAt = Date.now(); byHand = !quiet; drawGrid(); byHand = false; paintFresh(); if (!quiet) Stan.toast("Refreshing previews…"); };
       $("#refreshBtn").addEventListener("click", () => { Stan.buzz(10); refresh(false); });
       setInterval(() => { if (!document.hidden) { if (Date.now() - loadedAt >= 300000 && !Stan.isOffline()) refresh(true); else paintFresh(); } }, 30000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt >= 300000 && !Stan.isOffline()) refresh(true); else paintFresh(); });
       // Going offline keeps the pictures that are already on the screen
       addEventListener("stans-net", () => { if (!Stan.isOffline()) refresh(true); else if (!grid.querySelector("[data-loaded]")) { drawGrid(); paintFresh(); } });
+      // Joining or leaving Wi-Fi shows the big pictures, or turns those not loaded yet back into links
+      let wasWifi = onWifi();
+      if (net && net.addEventListener) net.addEventListener("change", () => { if (onWifi() !== wasWifi) { wasWifi = !wasWifi; if (!Stan.isOffline()) drawGrid(); } });
       paintFresh();
       $("#lbClose").addEventListener("click", () => lb.close());
       lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });

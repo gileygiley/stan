@@ -498,3 +498,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `stans-guest` = ids of the games started without a nickname. Clear saved data keeps it. It is a check on the phone only: clearing the browser's own data, or another browser, gives a new go.
 - After that the buttons say "Log in to play again" and open `Stan.logIn` (app.js), the same box as "Log in" at the top. The score of the free go is sent after logging in, like any unsent score.
 - A new game needs both in its engine: `if (o.may && !o.may()) return;` first in `start`, and `data-label` with `o.again` on the finish card's main button.
+
+## More Via Lattea webcams (Dec 2026, v264)
+- Marcus asked for them and agreed to eleven previews and five links, then asked for the five to load on Wi-Fi. Eight are the Italian villages' own (`banda` in resorts.js; every player page lists all the channels), eight are Montgenèvre's (its own webcam page lists them).
+- The five higher Montgenèvre cameras have `wifi` instead of `preview`: about 2 MB each. webcam.html loads them only when `navigator.connection.type` is "wifi" and data saver is off, and fetches them again after 30 minutes at the earliest (the ↻ button does it at once). Only Chrome-like browsers on Android tell; iPhones and most computers show links. A phone's hotspot counts as Wi-Fi.
+- The Bandablu pages say CC BY 4.0, so keep the credit under the previews and in About. It may only be their software's default.
+- Left out on 25 December 2026: Alpette (a pole in the view), Alpe Pintas (out of focus), Clotes and Sises (not running), Chalvet (page not found), Fraiteve and Colle Bercia (Panomax has them).

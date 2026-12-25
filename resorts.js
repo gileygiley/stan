@@ -10,6 +10,7 @@
   const snow = (raw) => [SN + raw.replace("_raw.jpg", "_l.jpg"), SN + raw];
   const pano = (id) => `https://panodata.panomax.com/cams/${id}/recent_default.jpg`;
   const fera = (id) => `https://wtvpict.feratel.com/picture/37/${id}.jpeg`;
+  const banda = (id) => ({ live: `https://webcam.bandablu.it/playersite_${id}.html`, preview: [`https://webcam.bandablu.it/memfs/${id}.jpg`], by: "Bandablu" });   // spread into a camera
   const tv = (id) => `https://webtv.feratel.com/webtv/?design=v5&cam=${id}`;
 
   const AREAS = {
@@ -33,7 +34,7 @@
         { title: "Bergfex snow report", sub: "Daily depths & 9-day outlook", url: "https://www.bergfex.com/sestriere/schneebericht/" },
         { title: "Montgenèvre live piste report", sub: "French side lifts & snow", url: "https://montgenevre.com/hiver/en-direct/ouverture-des-pistes" }
       ],
-      camCredit: "Preview snapshots are © Panomax / Via Lattea, shown via snow-online.de",
+      camCredit: "Previews: © Panomax / Via Lattea via snow-online.de, Unione Montana Comuni Olimpici Via Lattea / Bandablu (CC BY 4.0), and Montgenèvre via webcam-hd.com",
       // Extra route places (see sierranevada for how `spots` work). Patterns checked against the saved lifts.json (Dec 2026).
       spots: [
         { name: "Monte Fraiteve (top)", lift: "^Fraiteve$" },
@@ -66,6 +67,24 @@
         { name: "Tappeti Jolly", elev: "2,030 m", at: ["sestriere", "pragelato"], live: "https://tappetijolly.panomax.com/", preview: snow("sestriere-jolly_n147389-38133-0_raw.jpg"), by: "Panomax" },
         { name: "Monte Triplex", elev: "2,500 m", at: ["sauze"], live: "https://montetriplex.panomax.com/", preview: snow("view-of-sauze-d-oulx_n9355-3677-0_raw.jpg"), by: "Panomax" },
         { name: "Colle Bercia", elev: "2,293 m", at: ["cesana", "claviere", "montgenevre"], live: "https://collebercia.panomax.com/", preview: snow("vialattea--cesana--colle-bercia_n9362-5353-0_raw.jpg"), by: "Panomax" },
+        // The Italian villages' own cameras (Unione Montana Comuni Olimpici Via Lattea, run by Bandablu). Snapshots about a minute old, read 25 Dec 2026.
+        { name: "Tana della Volpe", elev: "", at: ["sestriere"], ...banda("ca1729bd-6536-401c-9ac5-4e783862b7de") },
+        { name: "Sportinia", elev: "", at: ["sauze"], ...banda("e64827c7-ac24-47ca-afb8-f869fa6759fd") },
+        { name: "Sauze d'Oulx village", elev: "", at: ["sauze"], ...banda("187ec888-0cf1-4c42-923c-e4496bbf88e7") },
+        { name: "Cesana village", elev: "", at: ["cesana"], ...banda("9261c862-7d05-4d28-b6e2-609350e0124a") },
+        { name: "Sauze di Cesana", elev: "", at: ["cesana"], ...banda("cd49ee0b-7108-4419-9a1e-ccfde7249510") },
+        { name: "Claviere village", elev: "", at: ["claviere"], ...banda("1f911876-44de-479f-ace8-809d2a1fee01") },
+        { name: "Pragelato · Ski jumps", elev: "", at: ["pragelato"], ...banda("dabc50a3-0b90-409e-aa2f-6b0b3d5031d5") },
+        { name: "Pragelato · Nordic", elev: "", at: ["pragelato"], ...banda("1cf800e6-cbe0-4c6e-b158-379070284f17") },
+        // Montgenèvre's cameras, from its own webcam page. The five higher ones have `wifi` instead of `preview`: their pictures come to about 10 MB together, so they only load on Wi-Fi and are links otherwise.
+        { name: "Montgenèvre village", elev: "1,860 m", at: ["montgenevre"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_eglise/mega_montgenevre_eglise.jpg?config=542"], live: "https://app.webcam-hd.com/montgenevre/eglise", by: "webcam-hd.com" },
+        { name: "Montgenèvre · Pistes", elev: "1,860 m", at: ["montgenevre"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_front-de-neige/mega_montgenevre_front-de-neige.jpg?config=537"], live: "https://app.webcam-hd.com/montgenevre/front-de-neige", by: "webcam-hd.com" },
+        { name: "Montgenèvre · Luge", elev: "1,860 m", at: ["montgenevre"], preview: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_mur-d-escalade/mega_montgenevre_mur-d-escalade.jpg?config=8570"], live: "https://app.webcam-hd.com/montgenevre/mur-d-escalade", by: "webcam-hd.com" },
+        { name: "Brousset", elev: "2,190 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_brousset/mega_montgenevre_brousset.jpg?config=536"], live: "https://app.webcam-hd.com/montgenevre/ts-brousset", by: "webcam-hd.com" },
+        { name: "Gondrans", elev: "2,460 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/mtgenevre_sommet-des-gondrans/mega_mtgenevre_sommet-des-gondrans.jpg?config=540"], live: "https://app.webcam-hd.com/montgenevre/sommet-des-gondrans", by: "webcam-hd.com" },
+        { name: "Crête", elev: "2,465 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_sommet-ts-crete/mega_montgenevre_sommet-ts-crete.jpg?config=541"], live: "https://app.webcam-hd.com/montgenevre/sommet-ts-crete", by: "webcam-hd.com" },
+        { name: "Serre Thibaud", elev: "2,550 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_thibaud/mega_montgenevre_thibaud.jpg?config=535"], live: "https://app.webcam-hd.com/montgenevre/serre-thibaud", by: "webcam-hd.com" },
+        { name: "Rocher de l'Aigle", elev: "2,595 m", at: ["montgenevre"], wifi: ["https://app.webcam-hd.com/api/webcam-image/panorama/montgenevre_aigle/mega_montgenevre_aigle.jpg?config=538"], live: "https://app.webcam-hd.com/montgenevre/ts-aigle", by: "webcam-hd.com" },
         { name: "Via Lattea official webcams", elev: "all resorts", at: "all", live: "https://www.vialattea.it/en/webcam/", official: true },
         { name: "Montgenèvre official webcams", elev: "French side", at: ["montgenevre"], live: "https://montgenevre.com/hiver/en-direct/webcams-montgenevre", official: true }
       ]
