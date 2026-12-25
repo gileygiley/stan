@@ -300,6 +300,7 @@ dialog.lightbox::backdrop { background: rgba(2, 10, 24, .82); }
 .lb-bar { padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
 /* ---------- Itinerary ---------- */
+body[data-page="plan"] main { touch-action: pan-y pinch-zoom; }     /* sideways swipes change the day */
 .daychips { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px 12px; padding: 4px 16px 8px; scrollbar-width: none; }
 .daychips::-webkit-scrollbar { display: none; }
 .daychip {

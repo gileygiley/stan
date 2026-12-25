@@ -148,6 +148,31 @@
       };
       section(new URLSearchParams(location.search).get("s"));
 
+      function pick(d) {
+        Stan.buzz(10); selected = d.label; drawChips(); drawDay();
+        if (isNYE(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
+      }
+
+      // ---- Swipe left for the next day, right for the one before. The row of dates keeps its own sideways scrolling. ----
+      let from = null;
+      const page = document.querySelector("main.app");
+      page.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        from = plan && e.touches.length === 1 && !$("#secDays").hidden && !e.target.closest(".scrollrow, .daychips") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+      }, { passive: true });
+      page.addEventListener("touchcancel", () => { from = null; });
+      page.addEventListener("touchend", (e) => {
+        const f = from, t = e.changedTouches[0]; from = null;
+        if (!f || e.touches.length) return;
+        const dx = t.clientX - f.x, dy = t.clientY - f.y;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy) || e.timeStamp - f.at > 800) return;     // a tap, scrolling, or a slow drag
+        const step = dx < 0 ? 1 : -1, d = days[days.findIndex((x) => x.label === selected) + step];
+        if (!d) return;                      // the first or last day
+        pick(d);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          for (const el of [$("#dayTitle"), tl]) el.animate([{ transform: `translateX(${step * 14}px)`, opacity: 0 }, {}], { duration: 200, easing: "ease-out" });
+      });
+
       function drawChips() {
         chips.replaceChildren(...days.map((d) => {
           const wd = d.label.split(" ")[0];
@@ -157,10 +182,7 @@
           b.className = "daychip" + (st === "past" ? " past" : "") + (st === "today" ? " today" : "") + (d.label === selected ? " active" : "");
           b.innerHTML = `<small>${wd}</small><b>${Stan.dm(d)}</b><em>${isNYE(d.label) ? "🎆" : ""}</em>`;
           b.setAttribute("aria-pressed", d.label === selected);
-          b.addEventListener("click", () => {
-            Stan.buzz(10); selected = d.label; drawChips(); drawDay();
-            if (isNYE(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
-          });
+          b.addEventListener("click", () => pick(d));
           return b;
         }));
         chips.querySelector(".active")?.scrollIntoView({ inline: "center", block: "nearest" });
