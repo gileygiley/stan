@@ -510,3 +510,10 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Each camera is shown once, under the FIRST village in its `at`; the others get an "Also for ..." line that links to its card. So the order inside `at` matters.
 - Pictures load only within 300 px of the screen (`whenNear`), also after a refresh. Keep that: a region can have 30 cameras.
 - A camera called "Village · Something" is shown as "Something" in that village's own section.
+
+## Swearing in Lingo (Dec 2026, v266)
+- Marcus asked for common swear words, and said the kids are old enough, but to keep them behind a tap if that was easy: the Swearing topic asks once each time Lingo is opened (`#swearAsk`).
+- `swear-words.json`: each language has its own list (word, English equivalent, a short note, strength 1 to 3) and a warning above the cards. They are not translations of `phrases.txt`. The words and strengths were written by Claude, not checked by a native speaker.
+- No slurs against groups of people, and no Italian blasphemy (bestemmie): that can bring a fine of €51 to €309 (art. 724 codice penale, read on brocardi.it), so the app warns instead. The French warning comes from justice.fr (outrage à agent).
+- No "Show staff" button on this topic.
+- Page ids must not clash with the boxes app.js adds to every page: Lingo's "← Topics" button was `#backBtn`, the same as one in Profile, and stayed hidden until v266 (now `#topicsBtn`).

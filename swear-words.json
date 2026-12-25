@@ -1,0 +1,78 @@
+{
+ "it": {
+  "note": "Never swear with God's name in Italy. It's called a “bestemmia”, it offends many people, and in public it can bring a fine of €51 to €309.",
+  "words": [
+   {"w": "Accidenti!", "en": "Darn!", "sub": "Safe in front of anyone", "s": 1},
+   {"w": "Cavolo!", "en": "Heck!", "sub": "Says “Cabbage!”, the polite stand-in for “cazzo”", "s": 1},
+   {"w": "Porca miseria!", "en": "Damn it!", "sub": "Says “Pig misery!”", "s": 1},
+   {"w": "Scemo!", "en": "Silly! / Idiot!", "sub": "To a woman: “Scema!”", "s": 1},
+   {"w": "Che palle!", "en": "What a pain!", "sub": "Says “What balls!”", "s": 2},
+   {"w": "Merda!", "en": "Shit!", "sub": "Says exactly that", "s": 2},
+   {"w": "Rompipalle", "en": "Pain in the arse", "sub": "Says “ball-breaker”, for an annoying person", "s": 2},
+   {"w": "Sono incazzato", "en": "I'm pissed off", "sub": "A woman says “incazzata”", "s": 2},
+   {"w": "Cazzo!", "en": "Fuck!", "sub": "Says “Dick!”. Heard all the time", "s": 3},
+   {"w": "Minchia!", "en": "Fuck!", "sub": "Sicilian for “cazzo”, also shows surprise", "s": 3},
+   {"w": "Stronzo!", "en": "Arsehole!", "sub": "Says “turd”. To a woman: “Stronza!”", "s": 3},
+   {"w": "Coglione!", "en": "Dickhead!", "sub": "Says “testicle”", "s": 3},
+   {"w": "Vaffanculo!", "en": "Fuck off!", "sub": "Often with a hand gesture", "s": 3},
+   {"w": "Figlio di puttana!", "en": "Son of a bitch!", "sub": "Can start a fight", "s": 3}
+  ]
+ },
+ "fr": {
+  "note": "Never swear at police or other officials in France. Insulting them is an offence, with fines of up to €15,000 and even prison.",
+  "words": [
+   {"w": "Mince !", "en": "Darn!", "sub": "Says “Thin!”, the polite stand-in for “merde”", "s": 1},
+   {"w": "Punaise !", "en": "Blimey!", "sub": "Says “Drawing pin!”, the polite stand-in for “putain”", "s": 1},
+   {"w": "Zut !", "en": "Drat!", "sub": "Safe in front of anyone", "s": 1},
+   {"w": "Merde !", "en": "Shit!", "sub": "Says exactly that. Also wishes someone good luck", "s": 2},
+   {"w": "Quel con !", "en": "What an idiot!", "sub": "About a woman: “Quelle conne !”", "s": 2},
+   {"w": "Quel bordel !", "en": "What a bloody mess!", "sub": "Says “What a brothel!”", "s": 2},
+   {"w": "Je m'en fous", "en": "I don't give a damn", "sub": "The polite version is “Je m'en fiche”", "s": 2},
+   {"w": "Fait chier !", "en": "What a pain in the arse!", "sub": "Says “It makes you shit”", "s": 2},
+   {"w": "Casse-toi !", "en": "Piss off!", "sub": "Says “Break yourself!”", "s": 2},
+   {"w": "Ta gueule !", "en": "Shut your trap!", "sub": "“Gueule” is an animal's mouth", "s": 3},
+   {"w": "Putain !", "en": "Fuck!", "sub": "Says “Whore!”. Heard all the time", "s": 3},
+   {"w": "Connard !", "en": "Arsehole!", "sub": "To a woman: “Connasse !”", "s": 3},
+   {"w": "Va te faire foutre !", "en": "Fuck off!", "sub": "Can start a fight", "s": 3},
+   {"w": "Fils de pute !", "en": "Son of a bitch!", "sub": "Can start a fight", "s": 3}
+  ]
+ },
+ "de": {
+  "note": "Friends say these to each other as a joke. Keep them away from police, lift staff and waiters.",
+  "words": [
+   {"w": "Oida!", "en": "Dude! / Oh man!", "sub": "Says “Old one!”. The tone decides what it means", "s": 1},
+   {"w": "Das ist mir wurscht", "en": "I couldn't care less", "sub": "Says “That's sausage to me”", "s": 1},
+   {"w": "Verdammt!", "en": "Damn!", "sub": "Understood everywhere", "s": 1},
+   {"w": "Trottel!", "en": "Idiot!", "sub": "An Austrian favourite, also in traffic", "s": 1},
+   {"w": "Vollkoffer!", "en": "Total idiot!", "sub": "Says “Full suitcase!”", "s": 2},
+   {"w": "Schleich di!", "en": "Get lost!", "sub": "Says “Sneak off!”, in dialect", "s": 2},
+   {"w": "Scheiße!", "en": "Shit!", "sub": "Says exactly that", "s": 2},
+   {"w": "So ein Schas!", "en": "What a load of crap!", "sub": "Says “Such a fart!”, in dialect", "s": 2},
+   {"w": "Halt die Goschn!", "en": "Shut your trap!", "sub": "“Goschn” is dialect for mouth", "s": 2},
+   {"w": "Geh scheißen!", "en": "Piss off!", "sub": "Says “Go and shit!”", "s": 3},
+   {"w": "Leck mich am Arsch!", "en": "Kiss my arse!", "sub": "Says “Lick my arse!”. Goethe put it in a play", "s": 3},
+   {"w": "Arschloch!", "en": "Arsehole!", "sub": "In dialect: “Oaschloch!”", "s": 3},
+   {"w": "Verpiss dich!", "en": "Piss off!", "sub": "Can start a fight", "s": 3},
+   {"w": "Fick dich!", "en": "Fuck you!", "sub": "Can start a fight", "s": 3}
+  ]
+ },
+ "es": {
+  "note": "Friends say these to each other as a joke. Keep them away from police, lift staff and waiters.",
+  "words": [
+   {"w": "¡Ostras!", "en": "Blimey!", "sub": "Says “Oysters!”, the polite stand-in for “hostia”", "s": 1},
+   {"w": "¡Jolín!", "en": "Darn!", "sub": "The polite stand-in for “joder”", "s": 1},
+   {"w": "¡Tonto!", "en": "Silly!", "sub": "To a woman: “¡Tonta!”", "s": 1},
+   {"w": "¡Mierda!", "en": "Shit!", "sub": "Says exactly that", "s": 2},
+   {"w": "¡Me cago en la leche!", "en": "Damn it!", "sub": "Says “I shit in the milk!”", "s": 2},
+   {"w": "¡Qué coñazo!", "en": "What a pain!", "sub": "For something boring or annoying", "s": 2},
+   {"w": "Me importa un carajo", "en": "I don't give a damn", "sub": "The polite version is “Me da igual”", "s": 2},
+   {"w": "¡Que te den!", "en": "Up yours!", "sub": "Says “May they give it to you!”", "s": 2},
+   {"w": "¡Hostia!", "en": "Bloody hell!", "sub": "Says “Communion wafer!”. May offend religious people", "s": 3},
+   {"w": "¡Joder!", "en": "Fuck!", "sub": "Heard all the time", "s": 3},
+   {"w": "¡Gilipollas!", "en": "Dickhead!", "sub": "The same for men and women", "s": 3},
+   {"w": "¡Cabrón!", "en": "Bastard!", "sub": "Says “Big goat!”. Friendly between close friends", "s": 3},
+   {"w": "¡Vete a la mierda!", "en": "Fuck off!", "sub": "Says “Go to the shit!”", "s": 3},
+   {"w": "¡Hijo de puta!", "en": "Son of a bitch!", "sub": "Can start a fight", "s": 3}
+  ]
+ }
+}

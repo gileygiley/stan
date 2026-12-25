@@ -33,7 +33,7 @@
 
     <section id="sectionView" class="hidden">
       <div class="card-title">
-        <button id="backBtn" class="btn btn-sm" type="button">← Topics</button>
+        <button id="topicsBtn" class="btn btn-sm" type="button">← Topics</button>
         <div class="row">
           <button id="shuffleBtn" class="btn btn-sm" type="button" aria-label="Shuffle">🔀</button>
           <button id="viewAllBtn" class="btn btn-sm" type="button">☰ List</button>
@@ -41,12 +41,13 @@
       </div>
       <div class="card-title"><h2 id="sectionTitle"></h2><span id="counter" class="muted" style="font-weight:800"></span></div>
 
+      <p id="swearLaw" class="fine" style="margin:0 0 10px" hidden></p>
       <div id="singleMode">
         <div id="flash" class="flash">
           <div class="flash-en"><div class="lbl">🇬🇧 English</div><div id="enText" class="phrase"></div></div>
-          <div class="flash-tr"><div id="trLabel" class="lbl"></div><div id="trText" class="phrase" aria-live="polite"></div></div>
+          <div class="flash-tr"><div id="trLabel" class="lbl"></div><div id="trText" class="phrase" aria-live="polite"></div><div id="trNote" class="swear-note" hidden></div></div>
         </div>
-        <div class="flash-actions">
+        <div class="flash-actions" id="flashActions">
           <button id="listenBtn" class="btn btn-good" type="button">🔊 Listen</button>
           <button id="copyBtn" class="btn" type="button">📋 Show staff</button>
         </div>
@@ -66,6 +67,15 @@
       <p class="fine" style="margin:0 0 12px">Pick the voice Lingo speaks in. Your phone doesn't say whether a voice is male or female, so names that suggest one are marked as a best guess. Choose one and it plays a sample.</p>
       <div id="voiceList"></div>
       <button id="voiceCfgClose" class="btn btn-block" type="button" style="margin-top:14px">Close</button>
+    </div>
+  </div>
+
+  <div id="swearAsk" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="swTitle">
+    <div class="modal">
+      <h2 id="swTitle" style="margin:0 0 4px">Strong language</h2>
+      <p class="muted" style="margin-top:0">These are real swear words, from mild to very rude, with what they mean.</p>
+      <button id="swearYes" class="btn btn-primary btn-block" type="button">Show swear words</button>
+      <button id="swearNo" class="btn btn-block" type="button" style="margin-top:10px">Cancel</button>
     </div>
   </div>
 
@@ -100,7 +110,7 @@
       const { $, esc } = Stan;
       const SECTIONS = [
         { id: "Drink", em: "🍻" }, { id: "Food", em: "🍕" }, { id: "Booking", em: "🪑" },
-        { id: "Skiing", em: "⛷️" }, { id: "Gear", em: "🧤" }, { id: "Help", em: "🆘" }, { id: "Numbers", em: "🔢" }, { id: "Pleasantries", em: "👋" }
+        { id: "Skiing", em: "⛷️" }, { id: "Gear", em: "🧤" }, { id: "Help", em: "🆘" }, { id: "Numbers", em: "🔢" }, { id: "Pleasantries", em: "👋" }, { id: "Swearing", em: "🤬" }
       ];
       const LANGS = [
         { code: "it", label: "🇮🇹 Italiano", short: "🇮🇹 Italian", def: "it-IT" },
@@ -157,14 +167,24 @@
         });
         return SECTIONS.some((s) => out[s.id].length) ? out : parse(FALLBACK);
       }
+      // Swearing: every language has its own words (swear-words.json), so these cards aren't translations of phrases.txt
+      const SWEAR = "Swearing", HOW = ["", "🌶️ Mild", "🌶️🌶️ Rude", "🌶️🌶️🌶️ Very rude"];
+      let swears = {};
+      const cardsOf = (id) => {
+        if (id !== SWEAR) return deck[id];
+        const code = LANGS[langIdx].code;
+        return ((swears[code] || {}).words || []).map((c) => ({ id: c.w, en: c.en, tr: { [code]: c.w }, note: `${HOW[c.s]} · ${c.sub}` }));
+      };
+      const dealt = (id) => (id === SWEAR ? cardsOf(id) : shuffle(cardsOf(id)));   // swear words start with the mildest
       const shuffle = (a) => { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [c[i], c[j]] = [c[j], c[i]]; } return c; };
 
       async function load(fresh) {
         try { bundled = await (await fetch("translations.json")).json(); } catch (_) {}
+        try { swears = await (await fetch("swear-words.json")).json(); } catch (_) {}
         let raw = FALLBACK;
         try { const t = await Stan.fetchText("phrases.txt", fresh); if (t.trim()) raw = t; } catch (_) {}
         deck = parse(raw);
-        if (section) { list = shuffle(deck[section]); idx = 0; await renderSection(); } else drawHome();
+        if (section) { list = dealt(section); idx = 0; await renderSection(); } else drawHome();
       }
 
       // ---------- Views ----------
@@ -174,7 +194,9 @@
           b.type = "button"; b.textContent = l.short; b.setAttribute("aria-pressed", i === langIdx);
           b.addEventListener("click", () => {
             Stan.buzz(10); langIdx = i; try { localStorage.setItem("stans-lang", i); } catch (_) {}
-            drawLangs(); if (section) renderSection();
+            drawLangs();
+            if (section === SWEAR) { list = dealt(section); idx = 0; }
+            if (section) renderSection(); else drawHome();
           });
           return b;
         }));
@@ -184,16 +206,22 @@
         $("#homeView").classList.remove("hidden"); $("#sectionView").classList.add("hidden");
         $("#subtitle").textContent = "Pick a topic";
         $("#sectionsGrid").replaceChildren(...SECTIONS.map((s) => {
-          const n = deck[s.id].length;
+          const n = cardsOf(s.id).length;
           const b = document.createElement("button");
           b.type = "button"; b.className = "section-card";
           b.innerHTML = `<span class="em" aria-hidden="true">${s.em}</span><span><b>${s.id}</b><br><small>${n} phrase${n === 1 ? "" : "s"}</small></span>`;
-          b.addEventListener("click", () => { Stan.buzz(10); open(s.id); });
+          b.addEventListener("click", () => { Stan.buzz(10); if (s.id === SWEAR && !swearOk) askSwear(); else open(s.id); });
           return b;
         }));
       }
+      let swearOk = false;               // asked once each time Lingo is opened
+      const askSwear = () => { $("#swearAsk").classList.add("open"); $("#swearNo").focus(); };
+      const shutSwear = () => { $("#swearAsk").classList.remove("open"); $(".section-card:last-child").focus({ preventScroll: true }); };
+      $("#swearYes").addEventListener("click", () => { swearOk = true; shutSwear(); open(SWEAR); });
+      $("#swearNo").addEventListener("click", shutSwear);
+      $("#swearAsk").addEventListener("click", (e) => { if (e.target.id === "swearAsk") shutSwear(); });
       async function open(id) {
-        section = id; list = shuffle(deck[id]); idx = 0; viewAll = false;
+        section = id; list = dealt(id); idx = 0; viewAll = false;
         $("#homeView").classList.add("hidden"); $("#sectionView").classList.remove("hidden");
         $("#sectionTitle").textContent = id;
         scrollTo({ top: 0 });
@@ -203,6 +231,9 @@
         const lang = LANGS[langIdx];
         $("#trLabel").textContent = lang.label;
         $("#subtitle").textContent = lang.short;
+        const law = section === SWEAR && (swears[lang.code] || {}).note;
+        $("#swearLaw").hidden = !law; $("#swearLaw").textContent = law || "";
+        $("#copyBtn").hidden = section === SWEAR; $("#flashActions").classList.toggle("one", section === SWEAR);   // nobody shows these to staff
         $("#viewAllBtn").textContent = viewAll ? "🃏 Cards" : "☰ List";
         $("#singleMode").classList.toggle("hidden", viewAll);
         $("#allMode").classList.toggle("hidden", !viewAll);
@@ -210,11 +241,12 @@
       }
       async function renderCard(dir) {
         const my = ++token;
-        if (!list.length) { $("#counter").textContent = "0 / 0"; $("#enText").textContent = "No phrases here yet."; $("#trText").textContent = ""; return; }
+        if (!list.length) { $("#counter").textContent = "0 / 0"; $("#enText").textContent = "No phrases here yet."; $("#trText").textContent = ""; $("#trNote").hidden = true; return; }
         idx = Math.max(0, Math.min(idx, list.length - 1));
         const card = list[idx];
         $("#counter").textContent = `${idx + 1} / ${list.length}`;
         $("#enText").textContent = fill(card.en);
+        $("#trNote").hidden = !card.note; $("#trNote").textContent = card.note || "";
         const fl = $("#flash");
         fl.classList.remove("swipe-l", "swipe-r");
         if (dir) { void fl.offsetWidth; fl.classList.add(dir > 0 ? "swipe-l" : "swipe-r"); }
@@ -232,7 +264,7 @@
         box.replaceChildren(...list.map((c) => {
           const d = document.createElement("div");
           d.className = "all-item";
-          d.innerHTML = `<div class="all-en">🇬🇧 ${esc(fill(c.en))}</div><div class="all-tr">${esc(c.tr[lang.code])}</div>`;
+          d.innerHTML = `<div class="all-en">🇬🇧 ${esc(fill(c.en))}</div><div class="all-tr">${esc(c.tr[lang.code])}</div>${c.note ? `<div class="all-en">${esc(c.note)}</div>` : ""}`;
           const b = document.createElement("button");
           b.type = "button"; b.className = "btn btn-good btn-sm"; b.textContent = "🔊 Listen";
           b.addEventListener("click", () => speak(c.tr[lang.code]));
@@ -253,7 +285,7 @@
       const current = () => list[idx] && list[idx].tr[LANGS[langIdx].code];
 
       // ---------- Events ----------
-      $("#backBtn").addEventListener("click", () => { Stan.buzz(8); drawHome(); });
+      $("#topicsBtn").addEventListener("click", () => { Stan.buzz(8); drawHome(); });
       $("#reloadBtn").addEventListener("click", () => { Stan.buzz(10); load(true); });
       $("#prevBtn").addEventListener("click", () => step(-1));
       $("#nextBtn").addEventListener("click", () => step(1));
@@ -278,7 +310,7 @@
         if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
       }, { passive: true });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") $("#voiceModal").classList.remove("open");
+        if (e.key === "Escape") { $("#voiceModal").classList.remove("open"); if ($("#swearAsk").classList.contains("open")) shutSwear(); }
         if (section && !viewAll) { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }
       });
       const guide = (a) => {
