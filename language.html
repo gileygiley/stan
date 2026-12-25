@@ -163,6 +163,9 @@
       // From two to nine only the number word changes, in all four languages. "One" changes the rest of the
       // phrase too ("una birra piccola"), so those are written out under "one" in translations.json, the number
       // in { }. A phrase without an entry there offers 2 to 9. Phrases that count (several numbers) stay as they are.
+      // "A" and "an" work the other way round: they are the 1, and the phrase for 2 to 9 is under "many", with {}
+      // where the number goes. Only phrases listed there can be changed, because "a medic" isn't a number of medics.
+      const ARTICLE = { en: "an?", it: "un[oa]?", fr: "une?", de: "ein(?:e[nmrs]?)?", es: "una?" };
       const WORDS = {
         en: ["two", "three", "four", "five", "six", "seven", "eight", "nine"],
         it: ["due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"],
@@ -177,17 +180,24 @@
         return hits.length === 1 && WORDS.en.includes(hits[0]) ? WORDS.en.indexOf(hits[0]) + 2 : 0;
       }
       const oneOf = (card) => (bundled.one || {})[norm(card.en)];
+      const manyOf = (en) => (bundled.many || {})[norm(en)];
+      const upper = (w) => w[0].toUpperCase() + w.slice(1);
       // The phrase as [before, number, after], or [text] when its number can't be changed
       function parts(card, code) {
         const text = code === "en" ? fill(card.en) : card.tr[code];
         if (!card.num || !text) return [text];
-        const cut = (l, t) => { const m = t && new RegExp(`(^|[^\\p{L}])(${word(l, card.num)})(?!\\p{L})`, "iu").exec(t); return m && [t.slice(0, m.index + m[1].length), m[2], t.slice(m.index + m[0].length)]; };
+        const cut = (l, t) => { const m = t && new RegExp(`(^|[^\\p{L}])(${card.num === 1 ? ARTICLE[l] : word(l, card.num)})(?!\\p{L})`, "iu").exec(t); return m && [t.slice(0, m.index + m[1].length), m[2], t.slice(m.index + m[0].length)]; };
+        if (card.num === 1) {
+          if (!card.n || card.n === 1) return cut(code, text) || [text];
+          const [a, b] = manyOf(card.en)[code].split("{}"), w = word(code, card.n);
+          return [a, a ? w : upper(w), b];
+        }
         const p = cut(code, text), here = LANGS[langIdx].code;
         if (!p || !cut(here, card.tr[here])) return [text];
         const n = card.n || card.num;
         if (n === 1) return oneOf(card)[code].split(/[{}]/);
         const w = word(code, n);
-        return [p[0], /^\p{Lu}/u.test(p[1]) ? w[0].toUpperCase() + w.slice(1) : w, p[2]];
+        return [p[0], /^\p{Lu}/u.test(p[1]) ? upper(w) : w, p[2]];
       }
       const said = (card) => card && parts(card, LANGS[langIdx].code).join("");
       function put(el, card, code) {
@@ -203,7 +213,7 @@
       function askNum(card, el) {
         Stan.buzz(8); numFrom = el;
         const now = card.n || card.num;
-        $("#numGrid").replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n > 1 || oneOf(card)).map((n) => {
+        $("#numGrid").replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n > 1 || card.num === 1 || oneOf(card)).map((n) => {
           const b = document.createElement("button");
           b.type = "button"; b.className = "btn"; b.textContent = n; b.setAttribute("aria-pressed", n === now);
           b.addEventListener("click", () => { Stan.buzz(10); card.n = n;
@@ -230,7 +240,7 @@
           if (p < 0) return;
           const sec = SECTIONS.find((s) => s.id.toLowerCase() === t.slice(0, p).trim().toLowerCase());
           const en = t.slice(p + 1).trim();
-          if (sec && en) out[sec.id].push({ id: sec.id + n, en, tr: {}, num: numberIn(en) });
+          if (sec && en) out[sec.id].push({ id: sec.id + n, en, tr: {}, num: numberIn(en) || (manyOf(en) ? 1 : 0) });
         });
         return SECTIONS.some((s) => out[s.id].length) ? out : parse(FALLBACK);
       }
