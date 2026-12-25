@@ -494,5 +494,112 @@
    "de": "Haben Sie einen Tisch für {eine} Person?",
    "es": "¿Tienen una mesa para {una} persona?"
   }
+ },
+ "many": {
+  "a white wine please": {
+   "en": "{} white wines please",
+   "it": "{} vini bianchi, per favore",
+   "fr": "{} vins blancs, s'il vous plaît",
+   "de": "{} Weißwein, bitte",
+   "es": "{} vinos blancos, por favor"
+  },
+  "a hot chocolate please": {
+   "en": "{} hot chocolates please",
+   "it": "{} cioccolate calde, per favore",
+   "fr": "{} chocolats chauds, s'il vous plaît",
+   "de": "{} heiße Schokoladen, bitte",
+   "es": "{} chocolates calientes, por favor"
+  },
+  "a jug of tap water please": {
+   "en": "{} jugs of tap water please",
+   "it": "{} caraffe d'acqua del rubinetto, per favore",
+   "fr": "{} carafes d'eau du robinet, s'il vous plaît",
+   "de": "{} Krüge Leitungswasser, bitte",
+   "es": "{} jarras de agua del grifo, por favor"
+  },
+  "an aperol spritz please": {
+   "en": "{} Aperol spritzes please",
+   "it": "{} spritz Aperol, per favore",
+   "fr": "{} Aperol Spritz, s'il vous plaît",
+   "de": "{} Aperol Spritz, bitte",
+   "es": "{} Aperol Spritz, por favor"
+  },
+  "a mulled wine please": {
+   "en": "{} mulled wines please",
+   "it": "{} vin brulé, per favore",
+   "fr": "{} vins chauds, s'il vous plaît",
+   "de": "{} Glühwein, bitte",
+   "es": "{} vinos calientes, por favor"
+  },
+  "a glass of red wine please": {
+   "en": "{} glasses of red wine please",
+   "it": "{} bicchieri di vino rosso, per favore",
+   "fr": "{} verres de vin rouge, s'il vous plaît",
+   "de": "{} Gläser Rotwein, bitte",
+   "es": "{} copas de vino tinto, por favor"
+  },
+  "a non-alcoholic beer please": {
+   "en": "{} non-alcoholic beers please",
+   "it": "{} birre analcoliche, per favore",
+   "fr": "{} bières sans alcool, s'il vous plaît",
+   "de": "{} alkoholfreie Bier, bitte",
+   "es": "{} cervezas sin alcohol, por favor"
+  },
+  "a coffee please": {
+   "en": "{} coffees please",
+   "it": "{} caffè, per favore",
+   "fr": "{} cafés, s'il vous plaît",
+   "de": "{} Kaffee, bitte",
+   "es": "{} cafés, por favor"
+  },
+  "a cappuccino please": {
+   "en": "{} cappuccinos please",
+   "it": "{} cappuccini, per favore",
+   "fr": "{} cappuccinos, s'il vous plaît",
+   "de": "{} Cappuccino, bitte",
+   "es": "{} capuchinos, por favor"
+  },
+  "a plate of fries please": {
+   "en": "{} plates of fries please",
+   "it": "{} piatti di patatine fritte, per favore",
+   "fr": "{} assiettes de frites, s'il vous plaît",
+   "de": "{} Portionen Pommes, bitte",
+   "es": "{} platos de patatas fritas, por favor"
+  },
+  "a bowl of plain pasta please": {
+   "en": "{} bowls of plain pasta please",
+   "it": "{} porzioni di pasta in bianco, per favore",
+   "fr": "{} bols de pâtes nature, s'il vous plaît",
+   "de": "{} Schüsseln Nudeln ohne Soße, bitte",
+   "es": "{} platos de pasta sola, por favor"
+  },
+  "do you have a menu in english?": {
+   "en": "Do you have {} menus in English?",
+   "it": "Avete {} menù in inglese?",
+   "fr": "Avez-vous {} menus en anglais ?",
+   "de": "Haben Sie {} Speisekarten auf Englisch?",
+   "es": "¿Tienen {} cartas en inglés?"
+  },
+  "could you call us a taxi please?": {
+   "en": "Could you call us {} taxis please?",
+   "it": "Può chiamarci {} taxi, per favore?",
+   "fr": "Pouvez-vous nous appeler {} taxis, s'il vous plaît ?",
+   "de": "Können Sie uns bitte {} Taxis rufen?",
+   "es": "¿Puede llamarnos {} taxis, por favor?"
+  },
+  "can i have a piste map please?": {
+   "en": "Can I have {} piste maps please?",
+   "it": "Posso avere {} mappe delle piste, per favore?",
+   "fr": "Puis-je avoir {} plans des pistes, s'il vous plaît ?",
+   "de": "Kann ich bitte {} Pistenpläne haben?",
+   "es": "¿Me da {} planos de pistas, por favor?"
+  },
+  "i would like a ski lesson please": {
+   "en": "I would like {} ski lessons please",
+   "it": "Vorrei {} lezioni di sci, per favore",
+   "fr": "Je voudrais {} cours de ski, s'il vous plaît",
+   "de": "Ich hätte gern {} Skistunden, bitte",
+   "es": "Quisiera {} clases de esquí, por favor"
+  }
  }
 }
