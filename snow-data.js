@@ -54,13 +54,19 @@
     const today = r.current.time.slice(0, 10);
     let d0 = r.daily.time.indexOf(today);
     if (d0 < 0) d0 = 2;
+    // Strongest gust of a day, from the hourly numbers (null when there are none).
+    const gustOn = (date) => {
+      const g = (r.hourly.wind_gusts_10m || []).filter((v, k) => v != null && r.hourly.time[k].startsWith(date));
+      return g.length ? Math.round(Math.max(...g)) : null;
+    };
     const daily = r.daily.time.slice(d0).map((date, j) => ({
       date,
       code: r.daily.weather_code[d0 + j],
       max: Math.round(r.daily.temperature_2m_max[d0 + j]),
       min: Math.round(r.daily.temperature_2m_min[d0 + j]),
       snow: Math.round((r.daily.snowfall_sum[d0 + j] || 0) * 10) / 10,
-      wind: Math.round(r.daily.wind_speed_10m_max[d0 + j])
+      wind: r.daily.wind_speed_10m_max[d0 + j] == null ? null : Math.round(r.daily.wind_speed_10m_max[d0 + j]),
+      gust: gustOn(date)
     }));
 
     const fl = r.hourly.freezing_level_height ? r.hourly.freezing_level_height[i] : null;

@@ -270,8 +270,11 @@ a { color: inherit; }
 .fday .i { font-size: 1.8rem; text-align: center; }
 .fday .t { font-weight: 800; font-size: .95rem; text-align: center; white-space: nowrap; }
 .fday .s { font-size: .9rem; font-weight: 900; text-align: right; white-space: nowrap; color: var(--accent-text); }
+.fday .d, .fday .i { grid-row: 1 / span 2; }
+.fday .w { grid-column: 3 / -1; grid-row: 2; font-size: .84rem; font-weight: 700; text-align: right; white-space: nowrap; }
+.fday .w .hi { color: var(--nick-err); font-weight: 900; }
 @media (max-width: 380px) { .fday { padding: 6px 10px; } .fday .d, .fday .t, .fday .s { font-size: .84rem; } }
-@media (max-width: 340px) { .fday { gap: 2px; } .fday .d, .fday .t, .fday .s { font-size: .76rem; } }
+@media (max-width: 340px) { .fday { gap: 2px; } .fday .d, .fday .t, .fday .s, .fday .w { font-size: .76rem; } }
 .linkgrid { display: grid; gap: 10px; }
 .linkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--card-2); text-decoration: none; min-height: 60px; }
 .linkrow b { display: block; font-size: .98rem; }

@@ -343,13 +343,14 @@
           forecast: `
           <section class="card">
             <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>
-            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to 5 cm, 3 up to 10 cm, 4 up to 20 cm, 5 more than 20 cm.</div>
+            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to 5 cm, 3 up to 10 cm, 4 up to 20 cm, 5 more than 20 cm. Wind is the strongest of the day, in red when gusts reach 60 km/h.</div>
             <div class="forecast">${d.daily.map((x, i) => `
               <div class="fday">
                 <div class="d">${dayName(x.date, i)}</div>
                 ${fdayIcon(x)}
                 <div class="t">${x.max}° / ${x.min}°</div>
                 <div class="s">${x.snow > 0 ? "❄ " + x.snow + " cm" : "dry"}</div>
+                ${x.wind == null ? "" : `<div class="w">💨 ${x.wind} km/h${x.gust == null ? "" : `, <span${x.gust >= 60 ? ' class="hi"' : ""}>gusts ${x.gust}</span>`}</div>`}
               </div>`).join("")}</div>
           </section>`
         });

@@ -542,3 +542,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - For that, eight cameras now come straight from feratel or Panomax, with snow-online's copy as the spare. Via Lattea's six Panomax cameras stay with snow-online: their pictures can't be asked for by time.
 - Panomax is now also asked for the last 15 full hours, because its cameras stop at dusk.
 - Cards for foto-webcam.eu have no height badge: it covered the time in the picture.
+
+## Wind on the 7-day outlook (Dec 2026, v277)
+- Marcus asked for wind speed on each day. The gusts stand beside it because the wind speed alone looks calm on days when lifts may close (27 km/h with gusts of 108, for example). Both are the strongest of the whole day at mid mountain. Gusts are red from 60 km/h, the same limit as the weather warnings.
+- Both come from numbers that were already downloaded, so older saved weather files work too.
