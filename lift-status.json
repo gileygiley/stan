@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T06:59:13.835Z",
+ "updated": "2026-12-26T07:58:11.425Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -9,6 +9,18 @@
      "n": "Albonabahn I",
      "s": "open",
      "o": "08:30",
+     "c": "16:00"
+    },
+    {
+     "n": "Albonabahn II",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:00"
+    },
+    {
+     "n": "Albonagratbahn",
+     "s": "open",
+     "o": "08:50",
      "c": "16:00"
     },
     {
@@ -120,6 +132,12 @@
      "c": "16:00"
     },
     {
+     "n": "Riffelbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Salzbödenlift",
      "s": "open",
      "o": "09:00",
@@ -130,12 +148,6 @@
      "s": "open",
      "o": "09:00",
      "c": "16:10"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
     },
     {
      "n": "Tanzbödenbahn",
@@ -162,6 +174,12 @@
      "c": "12:00"
     },
     {
+     "n": "Valfagehrbahn",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
@@ -171,18 +189,6 @@
      "n": "Zammermoosbahn",
      "s": "open",
      "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonabahn II",
-     "s": "closed",
-     "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonagratbahn",
-     "s": "closed",
-     "o": "08:50",
      "c": "16:00"
     },
     {
@@ -198,22 +204,16 @@
      "c": "12:00"
     },
     {
-     "n": "Riffelbahn II",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Schindlergratbahn",
      "s": "closed",
      "o": "09:15",
      "c": "16:00"
     },
     {
-     "n": "Valfagehrbahn",
+     "n": "St. Christophbahn",
      "s": "closed",
-     "o": "08:30",
-     "c": "16:20"
+     "o": "09:00",
+     "c": "16:15"
     },
     {
      "n": "Vallugabahn I",
@@ -342,6 +342,12 @@
      "c": "16:00"
     },
     {
+     "n": "Steinmähderbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "15:45"
+    },
+    {
      "n": "Superbabylift",
      "s": "open",
      "o": "09:00",
@@ -418,12 +424,6 @@
      "s": "closed",
      "o": "09:15",
      "c": "16:05"
-    },
-    {
-     "n": "Steinmähderbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "15:45"
     },
     {
      "n": "Dorfbahn Warth",
