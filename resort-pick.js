@@ -88,12 +88,12 @@
     const out = [], thinnest = rest.filter((x) => x.depth).sort((a, b) => a.depth.min - b.depth.min)[0];
     if (usual("cost") - worst("cost") >= 0.75 && good.every((x) => x.depth) && thinnest) {
       const cm = Math.min(...good.map((x) => x.depth.min));
-      out.push(cm - thinnest.depth.min >= 10 ? `deeper snow (at least ${cm} cm reported, against ${thinnest.depth.min} at ${thinnest.name})` : "better snow cover");
+      out.push(cm - thinnest.depth.min >= 10 ? `deeper snow (at least ${cm} cm reported, against ${thinnest.depth.min} cm at ${thinnest.name})` : "better snow cover");
     }
     if (!worst("storm") && usual("storm")) out.push("no thunderstorms forecast");
     if (usual("wind") - worst("wind") >= 5) {
       const windiest = rest.reduce((a, b) => (b.gust > a.gust ? b : a));
-      out.push("lighter wind" + (windiest.gust - worst("gust") >= 8 ? ` (gusts up to ${worst("gust")} km/h, against ${windiest.gust} at ${windiest.name})` : " for most of the day"));
+      out.push("lighter wind" + (windiest.gust - worst("gust") >= 8 ? ` (gusts up to ${worst("gust")} km/h, against ${windiest.gust} km/h at ${windiest.name})` : " for most of the day"));
     }
     if (usual("rain") - worst("rain") >= 1) out.push(worst("rain") ? "less rain" : "no rain");
     if (usual("fog") - worst("fog") >= 1) out.push(worst("fog") ? "less fog" : "no fog");

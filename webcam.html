@@ -199,10 +199,10 @@
             <button class="cam-media" type="button" aria-label="${c.direct ? "Open the live page of" : "Enlarge preview of"} ${esc(c.name)}">
               <img alt="" decoding="async">
               <div class="cam-ph"><div>📷<br><span class="cam-say">Preview loading…</span><small>tap to open live</small></div></div>
-              ${!c.elev || c.direct ? "" : `<span class="cam-badge">${esc(c.elev)}</span>`}
+              ${!c.elev || c.direct ? "" : `<span class="cam-badge">${esc(Stan.units.elev(c.elev))}</span>`}
             </button>
             <div class="cam-body">
-              <div><b>${esc(short)}</b><small>${[esc(c.by || ""), esc(c.elev)].filter(Boolean).join(" · ")}</small><small class="cam-time"></small></div>
+              <div><b>${esc(short)}</b><small>${[esc(c.by || ""), esc(Stan.units.elev(c.elev))].filter(Boolean).join(" · ")}</small><small class="cam-time"></small></div>
               <a class="btn btn-primary btn-sm" href="${c.live}" target="_blank" rel="noopener noreferrer">Live ↗</a>
             </div>`;
           const media = el.querySelector(".cam-media");

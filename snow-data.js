@@ -419,7 +419,7 @@
   // The box round them needs the class "alerts": call redate() once it is in the page, to show or hide it.
   const alertsHtml = (list) => (list || []).filter((a) => a.date).map((a) => {
     const w = alertState(a.date, a.until == null ? 23 : a.until);
-    return `<div class="alert ${safe(a.level)}${w ? "" : " hidden"}" data-date="${safe(a.date)}" data-until="${a.until == null ? 23 : +a.until}"><span aria-hidden="true">${a.icon}</span><span><b data-day>${w}</b>${a.at ? ` around ${safe(a.at)}` : ""}: ${safe(a.text)}</span></div>`;
+    return `<div class="alert ${safe(a.level)}${w ? "" : " hidden"}" data-date="${safe(a.date)}" data-until="${a.until == null ? 23 : +a.until}"><span aria-hidden="true">${a.icon}</span><span><b data-day>${w}</b>${a.at ? ` around ${safe(a.at)}` : ""}: ${safe(Stan.units.text(a.text))}</span></div>`;
   }).join("");
   function redate() {
     document.querySelectorAll(".alert[data-date]").forEach((el) => {
@@ -450,7 +450,10 @@
   const withTip = (d) => {
     if (!d) return d;
     const x = d.extra, past = x && x.label === "Today" && hourNow() >= 14;      // the lunch advice is for 12:00 to 14:00
-    return { ...d, tip: freshTip(d.tip), ...(past ? { extra: { ...x, plan: x.plan.filter((p) => p.head !== "Lunch") } } : {}) };
+    // The units chosen in settings go in here, last of all: everything saved is metric
+    const say = (o, ...lists) => { if (!o) return o; const out = { ...o }; lists.forEach((l) => { if (out[l]) out[l] = out[l].map((y) => ({ ...y, text: Stan.units.text(y.text) })); }); return out; };
+    const tip = freshTip(d.tip);
+    return { ...d, tip: tip && { ...tip, text: Stan.units.text(tip.text) }, kit: say(d.kit, "items"), extra: say(past ? { ...x, plan: x.plan.filter((p) => p.head !== "Lunch") } : x, "plan", "items") };
   };
 
   async function fetchResort(resort) {

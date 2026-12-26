@@ -361,8 +361,8 @@
                   ["hard", "Harder", "Steeper pistes, if they don't take much longer."], ["harder", "Hardest", "The steepest pistes, even if it takes longer."]];
     const wayName = (w) => WAYS.find((x) => x[0] === w)[1], steep = () => SET.way === "hard" || SET.way === "harder";
     // Route settings (the gear, and the slider): remembered on this phone. Defaults: Simplified and Easiest.
-    const SET = { simplify: true, way: "easiest", label: "num", home: {} };   // home: region id -> village id, for "Get me home". label: how pistes are shown: num = number only, name = name only, both = name (number)
-    try { const s = JSON.parse(localStorage.getItem("stans-route-opts") || "null"); if (s) { SET.simplify = s.simplify !== false; SET.way = WAYS.some((x) => x[0] === s.way) ? s.way : s.easiest === false ? "quickest" : "easiest"; if (["num", "name", "both"].includes(s.label)) SET.label = s.label; if (s.home && typeof s.home === "object") SET.home = s.home; } } catch (e) {}
+    const SET = { simplify: true, way: "easiest", label: "num", home: {} };   // units: written by app.js (Stan.units), only carried along here. home: region id -> village id, for "Get me home". label: how pistes are shown: num = number only, name = name only, both = name (number)
+    try { const s = JSON.parse(localStorage.getItem("stans-route-opts") || "null"); if (s) { SET.simplify = s.simplify !== false; SET.way = WAYS.some((x) => x[0] === s.way) ? s.way : s.easiest === false ? "quickest" : "easiest"; if (["num", "name", "both"].includes(s.label)) SET.label = s.label; if (s.home && typeof s.home === "object") SET.home = s.home; if (s.units && typeof s.units === "object") SET.units = s.units; } } catch (e) {}
     let TIERS = tiersFor();
     // How a piste is called, by the "Piste labels" setting. The number is the ref, or the number at the front of the name ("70 alta" -> 70); the name is the map's name.
     const pisteLabel = (l) => {
@@ -391,6 +391,8 @@
       graphs = {}; TIERS = tiersFor(); paintGo(); clearTimeout(wayTimer);
       if (quiet) wayTimer = setTimeout(() => { if ($("#result").hidden) return; quietNext = true; try { $("#form").requestSubmit(); } finally { quietNext = false; } }, 250); else redo();
     }
+    // Other units (⚙️ > Units): write the route again instead of loading the page again, which would lose it.
+    addEventListener("stans-units", (ev) => { SET.units = { ...Stan.units.now }; ev.preventDefault(); if ($("#result").hidden) return; quietNext = true; try { $("#form").requestSubmit(); } finally { quietNext = false; } });
     $("#way").addEventListener("input", (ev) => setWay(WAYS[+ev.target.value][0], true));
     $("#ways").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setWay(WAYS[+b.dataset.i][0], true); });
     // The line under the slider: what the last move changed.
@@ -399,7 +401,7 @@
       const sig = legs.filter((l) => l.kind !== "walk").map((l) => l.kind + l.name + (l.down ? "v" : "")).join("|");
       const d = was ? total - was.total : 0;
       if (stay) $("#wayNow").textContent = r.way && r.way !== SET.way ? "Time is short, so it stays on the quickest route." : was && was.sig === sig && !d ? `Same route as ${wayName(was.way)}.`
-        : `About ${total} min${d ? ` (${Math.abs(d)} ${d > 0 ? "longer" : "shorter"})` : ""}${tot.down ? ` · ⬇ ${tot.down.toLocaleString("en-GB")} m` : ""}`;
+        : `About ${total} min${d ? ` (${Math.abs(d)} ${d > 0 ? "longer" : "shorter"})` : ""}${tot.down ? ` · ⬇ ${hm(tot.down)}` : ""}`;
       shown = { key, sig, total, way: r.way || SET.way };
     }
     paintSet();
@@ -543,9 +545,9 @@
       } catch (e) {} finally { on = saved; TIERS = savedT; graphs = savedG; }
       return "";
     }
-    const km = (m) => (m >= 950 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + " km" : Math.round(m / 10) * 10 + " m");
+    const km = (m) => Stan.units.dist(m);
     const mins = (s) => Math.max(1, Math.round(s / 60));
-    const hm = (n) => (typeof n === "number" ? n.toLocaleString("en-GB") + " m" : "");
+    const hm = (n) => (typeof n === "number" ? Stan.units.height(n) : "");
     const DOT = { g: "🟢", b: "🔵", r: "🔴", k: "⚫", i: "🟠" };
 
     function whereAmI() {
@@ -575,7 +577,7 @@
           msg("Finding your position…");
           start = await whereAmI(); startName = "your location";
           const gv = villages.find((v) => v.gate && far(start, v) < 1000); if (gv) start.gate = gv.gate;      // in a village that is reached by a lift further away
-          if (far(start, C) > 30000) { msg(`You're about ${Math.round(far(start, C) / 1000)} km from ${area.name}, so there's no ski route from here. Pick a start village instead.`, true); return; }
+          if (far(start, C) > 30000) { msg(`You're about ${km(far(start, C))} from ${area.name}, so there's no ski route from here. Pick a start village instead.`, true); return; }
         } else { const v = villages[+$("#from").value]; start = { lat: v.lat, lon: v.lon, gate: v.gate }; startName = v.name; }
         if (far(start, dest) < 250) { msg(homeMode ? `You're already home in ${bare(dest.name)}.` : `You're already at ${dest.name}.`); return; }
         msg("Working out the best way…");
@@ -859,7 +861,7 @@
       const may = tl.lifts.filter((x) => x.maybe).map((x) => x.leg.name);
       if (may.length) warn.push(`${andList(may)} may not be running: the resort only opens ${new Set(may).size > 1 ? "them" : "it"} when it decides to. Check before you rely on ${new Set(may).size > 1 ? "them" : "it"}.`);
       const snow = RC.snowOnRoute(r, area.villages, depths, resortNow().day), thin = snow.filter((x) => x.thin);
-      const range = (x) => { const v = x.used.map((k) => x[k]).filter((n) => n != null), a = Math.min(...v), b = Math.max(...v); return a === b ? `${a} cm` : `${a} to ${b} cm`; };
+      const range = (x) => { const v = x.used.map((k) => x[k]).filter((n) => n != null), a = Math.min(...v), b = Math.max(...v); return a === b ? Stan.units.snow(a) : `${Stan.units.snowN(a)} to ${Stan.units.snow(b)}`; };
       if (thin.length) warn.push(`Thin snow reported near ${andList(thin.map((x) => `${x.name} (${range(x)}${x.date ? " on " + RC.dShort(x.date) : ""})`))}. Expect stones or bare patches, and check the pistes are open.`);
       return { bad, warn, snow, when: `Leave ${T(tl.depart)}${dep.word}, arrive about ${T(tl.arrive)}` };
     }
@@ -884,7 +886,7 @@
       const box = $("#snowCard"), today = resortNow().day; box.hidden = !snow.length; if (!snow.length) return;
       box.innerHTML = `<b>Snow on this route</b>` + snow.map((x) => {
         const n = x.date ? RC.daysBetween(x.date, today) : null;
-        const part = [["lower", "low"], ["mid", "middle"], ["upper", "top"]].filter(([k]) => x[k] != null).map(([k, w]) => `${x[k]} cm ${w}`).join(" · ");
+        const part = [["lower", "low"], ["mid", "middle"], ["upper", "top"]].filter(([k]) => x[k] != null).map(([k, w]) => `${Stan.units.snow(x[k])} ${w}`).join(" · ");
         return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : ""}<span>${x.none ? (x.old ? `No recent depth report (the last one is from ${RC.dShort(x.old)}).` : "No reported depth.") : esc(part) + "."}${x.none ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
       }).join("") + `<p class="fine" style="margin:8px 0 0">Depths reported for each village's slopes, not for each piste. A piste counts towards its nearest village, which is a rough match.</p>`;
     }
@@ -911,7 +913,7 @@
       sum.innerHTML = `<div class="rt-sumhead"><h2>${r.closed ? "Closed lift on the way" : `About ${total} min`} to ${esc(dest.name)}</h2><div class="rt-acts"><button type="button" class="rt-print" id="saveBtn" aria-label="Save this route as an A4 PDF" title="Save as A4 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button><button type="button" class="rt-print" id="gpxBtn" aria-label="Export this route as a GPX file" title="Export as GPX (for a maps or tracking app)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8 17c7 0 1-9 8-10.5"/></svg></button><button type="button" class="rt-print" id="shareBtn" aria-label="Share this route" title="Share this route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></button><button type="button" class="rt-print" id="printBtn" aria-label="Print this route" title="Print this route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div></div>
         <p><b>🕒 ${esc(C$.when)}</b></p>${meetLine(dest, tl)}${homeMode || tl.tight.length || tl.late.length || r.closed || !tl.worst ? "" : `<p>✅ In time for every lift.${dep.meet ? "" : ` Leave by about ${RC.hhmm(Math.floor((tl.depart + tl.worst.spare) / 5) * 5)} at the latest.`}</p>`}${C$.bad.map(warnBox).join("")}
         <p>${r.lifts} lift${r.lifts === 1 ? "" : "s"}${r.lifts ? ` (${r.hsLifts} high-speed or gondola)` : ""} · ${km(r.skiM)} of piste${r.pistes ? ` (${[...new Set(legs.filter((l) => l.kind === "piste").map((l) => l.colourName))].join(", ")})` : ""}</p>
-        ${tot.down || tot.up ? `<p>${tot.down ? `⬇ about ${tot.down.toLocaleString("en-GB")} m of descent` : ""}${tot.down && tot.up ? " · " : ""}${tot.up ? `⬆ about ${tot.up.toLocaleString("en-GB")} m by lift` : ""}</p>` : ""}
+        ${tot.down || tot.up ? `<p>${tot.down ? `⬇ about ${hm(tot.down)} of descent` : ""}${tot.down && tot.up ? " · " : ""}${tot.up ? `⬆ about ${hm(tot.up)} by lift` : ""}</p>` : ""}
         ${dep.auto ? `<p class="fine">${dep.auto}, so this assumes you leave at ${RC.hhmm(dep.min)}${dep.word}. You can change that under Leaving.</p>` : ""}
         <p class="fine">Rough times, without queues. From ${esc(startName)}.</p>
         ${r.instead ? `<p class="fine">🕒 This goes round ${esc(andList(r.instead))}, because you'd get there after the last ride.</p>` : ""}
@@ -988,7 +990,7 @@ td.n { width: 22pt; font-weight: 800; } td.t { width: 52pt; text-align: right; w
 <h1>Route from ${esc(from)} to ${esc(dest.name)}</h1>
 <p class="sub">${esc(areaLine)}</p><p class="sub">Mode: ${esc(lastRoute.mode)}</p></div></div>
 <div class="sum">${esc(lastRoute.when)}</div>
-<div class="sum">About ${mins(r.secs)} min &middot; ${r.lifts} lift${r.lifts === 1 ? "" : "s"} &middot; ${km(r.skiM)} of piste${lastRoute.tot && lastRoute.tot.down ? ` &middot; about ${lastRoute.tot.down.toLocaleString("en-GB")} m descent` : ""}${lastRoute.tot && lastRoute.tot.up ? ` &middot; about ${lastRoute.tot.up.toLocaleString("en-GB")} m by lift` : ""}</div>
+<div class="sum">About ${mins(r.secs)} min &middot; ${r.lifts} lift${r.lifts === 1 ? "" : "s"} &middot; ${km(r.skiM)} of piste${lastRoute.tot && lastRoute.tot.down ? ` &middot; about ${hm(lastRoute.tot.down)} descent` : ""}${lastRoute.tot && lastRoute.tot.up ? ` &middot; about ${hm(lastRoute.tot.up)} by lift` : ""}</div>
 ${warn}
 ${mapHtml}
 <h2>Step by step</h2>${legs.length > 10 ? `<div class="cols"><table class="steps">${rows.slice(0, Math.ceil(rows.length / 2)).join("")}</table><table class="steps">${rows.slice(Math.ceil(rows.length / 2)).join("")}</table></div>` : `<table class="steps">${rows.join("")}</table>`}

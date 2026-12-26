@@ -556,3 +556,11 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Don't rely on the picture box's `close` event: it can come after the next camera is opened, which left "Loading picture…" standing (fixed v283).
 - A box must open on the click after a tap on the map, not on `pointerup`: otherwise that same click closes it.
 - The Panorama gondola camera moved from Gaschurn to Schruns: its position and lift are on the Schruns side.
+
+## Units (Dec 2026, v284)
+- ⚙️ > Units (Marcus asked for it, with UK defaults): °C, mph, miles, metres of height, cm of snow; or °F, km/h, km, feet, inches. Distances under about 1 km are always in metres: Marcus chose that over yards.
+- `Stan.units` in app.js does all of it. Data, sums, limits and saved sentences stay metric, and only what is shown is converted: `dist`, `height`, `snow`, `wind`, `temp`, and `text` for a finished sentence. Never save a converted text, and never write a unit straight into a page: use these, or `data-units` on fixed text.
+- Sentences for `text` must give every number its own unit ("against 62 km/h at ..."). A temperature difference must be written "by about 8°C", because it converts differently from a temperature.
+- The SOS box, "I'm here" messages, GPS accuracy and the games are always metric.
+- Kept as `units` inside `stans-route-opts`, so it is in the private backup without a worker change. route.html rewrites that whole object: keep carrying `units` along there.
+- Closing the box loads the page again if something changed. The Route page stops that (`stans-units` event) and redoes its route instead.

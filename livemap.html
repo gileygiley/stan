@@ -170,7 +170,7 @@
     const CAM_MAP = document.body.classList.contains("cam-map");
     const toXY = (lat, lon) => [(lon - C.lon) * KX, -(lat - C.lat) * KY];
     const metres = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * KY, (lo1 - lo2) * KX);
-    const fmtDist = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : m < 100000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 1000).toLocaleString("en-GB") + " km";
+    const fmtDist = (m) => Stan.units.dist(m);
 
     // ---------- Plus Codes (Open Location Code), recovered against the resort centre ----------
     const ALPHA = "23456789CFGHJMPQRVWX";
@@ -368,8 +368,8 @@
         const tx0 = x + 14 + tw > W - 6 ? x - 14 - tw : x + 14;
         out.push(`<rect x="${tx0.toFixed(1)}" y="${(y - 34).toFixed(1)}" width="${tw.toFixed(0)}" height="22" rx="11" fill="${col}"/><text x="${(tx0 + 8).toFixed(1)}" y="${(y - 19).toFixed(1)}" font-size="12.5" font-weight="900" fill="#fff">${esc(tag)}</text>`);
       }
-      const bar = niceStep(110 / sc), bw = bar * sc;
-      out.push(`<g transform="translate(12 ${H - 34})"><line x1="0" y1="0" x2="${bw.toFixed(1)}" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="${bw.toFixed(1)}" y1="-5" x2="${bw.toFixed(1)}" y2="5" stroke="#fff" stroke-width="2"/><text x="${(bw + 8).toFixed(1)}" y="4" font-size="12" font-weight="800" fill="#fff" stroke="#0f2238" stroke-width="3" paint-order="stroke">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text></g>`);
+      const MI = 1609.344, inMi = Stan.units.now.dist === "mi" && 110 / sc >= MI / 2, bar = inMi ? Math.max(0.5, niceStep(110 / sc / MI)) * MI : niceStep(110 / sc), bw = bar * sc;
+      out.push(`<g transform="translate(12 ${H - 34})"><line x1="0" y1="0" x2="${bw.toFixed(1)}" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="${bw.toFixed(1)}" y1="-5" x2="${bw.toFixed(1)}" y2="5" stroke="#fff" stroke-width="2"/><text x="${(bw + 8).toFixed(1)}" y="4" font-size="12" font-weight="800" fill="#fff" stroke="#0f2238" stroke-width="3" paint-order="stroke">${inMi ? (bar / MI) + (bar === MI ? " mile" : " miles") : bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text></g>`);
       out.push(`<text x="14" y="24" font-size="13" font-weight="900" fill="#fff" stroke="#0f2238" stroke-width="3.5" paint-order="stroke">N ↑</text>`);
       ui.innerHTML = out.join("");
       drawTiles();
@@ -481,7 +481,7 @@
     let camAsk = 0, camUrl = "";                                    // camAsk: a slow picture must not land in the box of the next camera. Don't change it on the "close" event, which can come after the next one is opened
     function openCam(c) {
       const me = ++camAsk, pic = $("#cbPic"), urls = c.preview || c.wifi;
-      $("#cbTitle").textContent = c.name; $("#cbSub").textContent = [c.by, c.elev].filter(Boolean).join(" · "); $("#cbTime").textContent = ""; $("#cbNear").hidden = !c.near; $("#cbLive").href = c.live;
+      $("#cbTitle").textContent = c.name; $("#cbSub").textContent = [c.by, Stan.units.elev(c.elev)].filter(Boolean).join(" · "); $("#cbTime").textContent = ""; $("#cbNear").hidden = !c.near; $("#cbLive").href = c.live;
       const load = async () => {
         pic.textContent = "Loading picture…";
         setTimeout(() => { if (me === camAsk && pic.textContent === "Loading picture…") pic.textContent = "Still loading, slow camera…"; }, 8000);
@@ -570,16 +570,16 @@
       if (!l) { card.hidden = true; return; }
       if (l.isPiste) {
         const e = l.e, ok = typeof e[0] === "number" && typeof e[1] === "number", top = ok ? Math.max(e[0], e[1]) : 0, bot = ok ? Math.min(e[0], e[1]) : 0;
-        const hts = ok ? `<p>⬆ ${top.toLocaleString("en-GB")} m → ⬇ ${bot.toLocaleString("en-GB")} m · ${top - bot} m drop</p>` : "";
+        const hts = ok ? `<p>⬆ ${Stan.units.height(top)} → ⬇ ${Stan.units.height(bot)} · ${Stan.units.height(top - bot)} drop</p>` : "";
         let dist = ""; if (pos && !away) { const [px, py] = toXY(pos.lat, pos.lon); dist = `<p>${fmtDist(Math.min(...l.xy.slice(1).map((q, i) => segDist(px, py, l.xy[i], q))))} from you</p>`; }
         const nm = l.raw.f && l.raw.n && l.raw.n !== "Piste " + l.raw.f ? " · " + esc(l.raw.n) : "";
         card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800;color:${TC[l.k]}">${esc(PWORD[l.c] || PWORD[l.k])}${nm}</p>${hts}${dist}<p class="fine">Drawn from OpenStreetMap, so it can differ from the signs on the mountain.</p>`;
         card.hidden = false; return;
       }
-      const r = l.raw, fe = (r.from && r.from.e) ? ` (${r.from.e.toLocaleString("en-GB")} m)` : "", te = (r.to && r.to.e) ? ` (${r.to.e.toLocaleString("en-GB")} m)` : "";
+      const r = l.raw, fe = (r.from && r.from.e) ? ` (${Stan.units.height(r.from.e)})` : "", te = (r.to && r.to.e) ? ` (${Stan.units.height(r.to.e)})` : "";
       const same = r.from && r.to && r.from.n && r.from.n === r.to.n;   // OpenStreetMap sometimes gives both ends the lift's own name
       const route = (r.from && r.from.n) || (r.to && r.to.n) ? `<p>⬆ ${esc(same ? "Lower station" : (r.from && r.from.n) || "Lower station")}${fe} → ${esc(same ? "Upper station" : (r.to && r.to.n) || "Upper station")}${te}</p>` : "";
-      const climb = r.from && r.to && r.from.e && r.to.e && r.to.e > r.from.e ? ` · ${r.to.e - r.from.e} m climb` : "";
+      const climb = r.from && r.to && r.from.e && r.to.e && r.to.e > r.from.e ? ` · ${Stan.units.height(r.to.e - r.from.e)} climb` : "";
       const dist = pos && !away ? `<p>${fmtDist(distTo(l))} from you</p>` : "";
       card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;background:${l.col}"></i>${esc(l.label)}${(r.bits || []).length ? " · " + esc(r.bits.join(" · ")) : ""}${climb}</p>${route}${r.hours ? `<p>🕘 ${esc(r.hours)}</p>` : `<p class="fine">Opening times not listed.</p>`}${dist}<a class="btn btn-primary btn-sm" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=walking">🧭 Directions</a> <button type="button" class="btn btn-sm" data-meet="lift" style="margin-top:8px">🤝 Meet here</button>`;
       card.hidden = false;

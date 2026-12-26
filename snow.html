@@ -114,17 +114,18 @@
           say("pick", !r ? "⚠️ Couldn't refresh" : statusText({ t: r.t, source: r.stale ? "stale" : Date.now() - r.t < 60000 ? "live" : "cache" }));
         });
       }
+      const U = Stan.units;
       const LEVEL = { lower: "low", mid: "mid", upper: "top" };
-      const depthLine = (x) => x.depth ? `${x.thin ? "⚠️ " : ""}Depth ${x.depth.at.map(([k, cm], i, l) => `${cm}${i === l.length - 1 ? " cm" : ""} ${LEVEL[k]}`).join(", ")} · ${esc(new Date(x.depth.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}${x.depth.unsure ? " · unsure" : ""}` : "No recent depth report";
+      const depthLine = (x) => x.depth ? `${x.thin ? "⚠️ " : ""}Depth ${x.depth.at.map(([k, cm], i, l) => `${i === l.length - 1 ? U.snow(cm) : U.snowN(cm)} ${LEVEL[k]}`).join(", ")} · ${esc(new Date(x.depth.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}${x.depth.unsure ? " · unsure" : ""}` : "No recent depth report";
       function pickCard(r) {
         const head = PICK_HEAD, p = r && r.pick;
         if (!p) return `<section class="card">${head}<p class="muted" style="margin:0">Stan can't compare the resorts right now, because there is no recent forecast for them. Try again when you have a signal.</p></section>`;
         const day = new Date(r.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
         return `<section class="card">${head}
           <p class="fine" style="margin:0 0 10px">${r.day}, ${esc(day)}, ${String(r.from).padStart(2, "0")}:00 to 16:00</p>
-          <div class="bubble"><b class="pick-title">${esc(p.title)}</b>${esc(p.text)}</div>
-          <ol class="pick-list">${p.list.map((x) => `<li${x.top ? ' class="top"' : ""}><span class="i" aria-hidden="true">${x.icon}</span><span><b>${esc(x.name)}${x.bus ? " (by bus)" : ""}</b><small>${Math.round(x.temp) || 0}° · gusts ${x.gust} km/h · ${x.snow >= 1 ? `${Math.round(x.snow)} cm to fall` : x.rain >= 2 ? "rain" : `${x.sun} h sun`}</small><small>${depthLine(x)}</small></span>${x.top ? '<span class="star" role="img" aria-label="Stan\'s pick">⭐</span>' : ""}</li>`).join("")}</ol>
-          <p class="fine" style="margin:10px 0 0">Best first, by the forecast (wind, rain, fog, falling snow, sun and temperature) at mid mountain and the top, and by the last reported snow depth. Under 40 cm counts against a resort. Depths more than three days old aren't counted.${p.list.some((x) => x.depth && x.depth.unsure) ? " Unsure means the figure jumped, so the lower one counts." : ""} It doesn't look at open lifts or avalanche danger, so check those too${r.day === "Today" ? ", and that you can get back before the lifts close" : ""}.</p></section>`;
+          <div class="bubble"><b class="pick-title">${esc(p.title)}</b>${esc(U.text(p.text))}</div>
+          <ol class="pick-list">${p.list.map((x) => `<li${x.top ? ' class="top"' : ""}><span class="i" aria-hidden="true">${x.icon}</span><span><b>${esc(x.name)}${x.bus ? " (by bus)" : ""}</b><small>${U.tempN(x.temp)}° · gusts ${U.wind(x.gust)} · ${x.snow >= 1 ? `${U.snow(Math.round(x.snow))} to fall` : x.rain >= 2 ? "rain" : `${x.sun} h sun`}</small><small>${depthLine(x)}</small></span>${x.top ? '<span class="star" role="img" aria-label="Stan\'s pick">⭐</span>' : ""}</li>`).join("")}</ol>
+          <p class="fine" style="margin:10px 0 0">Best first, by the forecast (wind, rain, fog, falling snow, sun and temperature) at mid mountain and the top, and by the last reported snow depth. Under ${U.snow(40)} counts against a resort. Depths more than three days old aren't counted.${p.list.some((x) => x.depth && x.depth.unsure) ? " Unsure means the figure jumped, so the lower one counts." : ""} It doesn't look at open lifts or avalanche danger, so check those too${r.day === "Today" ? ", and that you can get back before the lifts close" : ""}.</p></section>`;
       }
       section(new URLSearchParams(location.search).get("s"));
 
@@ -168,7 +169,7 @@
         for (const n of Object.keys(KEY)) {
           const k = KEY[n], u = rep.unreliable && rep.unreliable[k], s = rep.stale && rep.stale[k];
           if (s) { stales[n] = true; notes[n] = `<div class="fine lv-note">⚠️ Stale: not given today, last read ${esc(dShort(rep.asOf && rep.asOf[k]))}</div>`; }
-          if (u) notes[n] = `<div class="fine lv-note bad">⚠️ Unreliable: jumped from ${u.old} cm${u.oldAsOf ? ` (${esc(dShort(u.oldAsOf))})` : ""}</div>`;
+          if (u) notes[n] = `<div class="fine lv-note bad">⚠️ Unreliable: jumped from ${U.snow(u.old)}${u.oldAsOf ? ` (${esc(dShort(u.oldAsOf))})` : ""}</div>`;
         }
         const anyUnreliable = Object.keys(notes).some((n) => rep.unreliable && rep.unreliable[KEY[n]]), anyStale = Object.keys(stales).length > 0;
         const cols = [["Lower", rep.lower, el[0]], ["Mid", rep.mid, el[1]], ["Upper", rep.upper, el[2]]].filter((c) => c[1] != null);
@@ -185,9 +186,9 @@
           <div class="card-title"><h2>Snow depth</h2><span class="badge${stale || warn ? "" : " good"}">${badge}</span></div>
           <div class="levels" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(([n, v, e]) => `
             <div class="level"${stales[n] ? ' style="opacity:.75"' : ""}>
-              <div class="lv-name">${n}${e ? `<small style="display:block;font-weight:600;opacity:.7">${e} m</small>` : ""}</div>
+              <div class="lv-name">${n}${e ? `<small style="display:block;font-weight:600;opacity:.7">${U.height(e)}</small>` : ""}</div>
               <div class="stake" aria-hidden="true"><i data-h="${Math.min(100, (v / 150) * 100)}"></i></div>
-              <div class="lv-depth">${v}<small style="font-size:.6em"> cm</small></div>
+              <div class="lv-depth">${U.snowN(v)}<small style="font-size:.6em"> ${U.now.snow}</small></div>
               ${notes[n] || ""}
             </div>`).join("")}</div>
           <p class="fine" style="margin:12px 0 0">Source report dated ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day.${anyStale ? " Stale means the source gave no figure for that level, so the last real reading is shown." : ""}${anyUnreliable ? " Unreliable means the figure moved 40% or more from the previous one, so treat both with caution until a later report confirms it." : ""}${checkedTxt} Lower/upper are the resort's own measuring points.</p>
@@ -198,7 +199,7 @@
       function fdayIcon(x) {
         const n = SnowData.flakes(x.snow);
         if (!n) { const w = SnowData.WMO(x.code); return `<div class="i" aria-hidden="true">${w.snow ? "☁️" : w.icon}</div>`; }
-        return `<div class="i cloudflakes" role="img" aria-label="Snow forecast, about ${x.snow} cm"><span class="cl">☁️</span><span class="fl">${"❄".repeat(n)}</span></div>`;
+        return `<div class="i cloudflakes" role="img" aria-label="Snow forecast, about ${U.snow(x.snow)}"><span class="cl">☁️</span><span class="fl">${"❄".repeat(n)}</span></div>`;
       }
 
       // ---- Which runs, lifts and mountains are in the sun (from pistes-<area>.json, saved weekly by a GitHub job) ----
@@ -316,16 +317,16 @@
             <div class="now-main">
               <div class="now-icon" aria-hidden="true">${d.now.icon}</div>
               <div style="flex:1">
-                <div class="now-temp">${d.now.temp}°</div>
-                <div class="now-desc">${esc(d.now.text)} · feels ${d.now.feels}°</div>
+                <div class="now-temp">${U.tempN(d.now.temp)}°</div>
+                <div class="now-desc">${esc(d.now.text)} · feels ${U.tempN(d.now.feels)}°</div>
               </div>
             </div>
             <div class="bubble" style="margin-top:14px">${esc(SnowData.personal(SnowData.vibe(d), Stan.nickShown()))}</div>
             ${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)} <span class="fine">(resort time)</span></span></div>` : ""}
             <div class="stat-row" style="margin-top:12px">
-              <div class="stat"><b>${d.now.wind}</b><span>km/h wind</span></div>
-              <div class="stat"><b>${d.now.gust}</b><span>km/h gusts</span></div>
-              <div class="stat"><b>${d.freezing == null ? "–" : d.freezing}</b><span>m freezing lvl</span></div>
+              <div class="stat"><b>${U.windN(d.now.wind)}</b><span>${U.windU()} wind</span></div>
+              <div class="stat"><b>${U.windN(d.now.gust)}</b><span>${U.windU()} gusts</span></div>
+              <div class="stat"><b>${U.heightN(d.freezing)}</b><span>${U.heightU()} freezing lvl</span></div>
             </div>
           </section>
           ${((html) => html ? `<section class="alerts hidden">${html}</section>` : "")(SnowData.alertsHtml(d.alerts))}`,
@@ -333,9 +334,9 @@
           <section class="card">
             <h2 style="margin-bottom:10px">Snowfall</h2>
             <div class="snowchips">
-              <div class="stat"><b>${d.snow.past24}</b><span>cm last 24h</span></div>
-              <div class="stat"><b>${d.snow.next24}</b><span>cm next 24h</span></div>
-              <div class="stat"><b>${d.snow.next72}</b><span>cm next 3 days</span></div>
+              <div class="stat"><b>${U.snowN(d.snow.past24)}</b><span>${U.snowU()} last 24h</span></div>
+              <div class="stat"><b>${U.snowN(d.snow.next24)}</b><span>${U.snowU()} next 24h</span></div>
+              <div class="stat"><b>${U.snowN(d.snow.next72)}</b><span>${U.snowU()} next 3 days</span></div>
             </div>
           </section>`,
           depth: depthCard(d, rep),
@@ -343,14 +344,14 @@
           forecast: `
           <section class="card">
             <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>
-            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to 5 cm, 3 up to 10 cm, 4 up to 20 cm, 5 more than 20 cm. Wind is the strongest of the day, in red when gusts reach 60 km/h.</div>
+            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to ${U.snow(5)}, 3 up to ${U.snow(10)}, 4 up to ${U.snow(20)}, 5 more than ${U.snow(20)}. Wind is the strongest of the day, in red when gusts reach ${U.wind(60)}.</div>
             <div class="forecast">${d.daily.map((x, i) => `
               <div class="fday">
                 <div class="d">${dayName(x.date, i)}</div>
                 ${fdayIcon(x)}
-                <div class="t">${x.max}° / ${x.min}°</div>
-                <div class="s">${x.snow > 0 ? "❄ " + x.snow + " cm" : "dry"}</div>
-                ${x.wind == null ? "" : `<div class="w">💨 ${x.wind} km/h${x.gust == null ? "" : `, <span${x.gust >= 60 ? ' class="hi"' : ""}>gusts ${x.gust}</span>`}</div>`}
+                <div class="t">${U.tempN(x.max)}° / ${U.tempN(x.min)}°</div>
+                <div class="s">${x.snow > 0 ? "❄ " + U.snow(x.snow) : "dry"}</div>
+                ${x.wind == null ? "" : `<div class="w">💨 ${U.wind(x.wind)}${x.gust == null ? "" : `, <span${x.gust >= 60 ? ' class="hi"' : ""}>gusts ${U.windN(x.gust)}</span>`}</div>`}
               </div>`).join("")}</div>
           </section>`
         });

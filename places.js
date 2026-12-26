@@ -18,6 +18,7 @@
   let keepNote = "";    // explanation that stays visible, e.g. why the resort centre is being used
   let me = null;        // where we're searching from
   let radius = MILE;
+  if (Stan.units.now.dist === "km") $("#within").textContent = "Within " + Stan.units.dist(MILE);
   let seq = 0;          // each search gets a number; a newer search cancels older ones
   let gpsToken = 0;     // same idea for pending GPS requests
 
@@ -35,9 +36,9 @@
   }
   const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   const compass = (deg) => COMPASS[Math.round(deg / 45) % 8];
-  const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+  const fmtDist = (m) => Stan.units.dist(m);
   const walkMin = (m) => Math.max(1, Math.round(m / 70)); // ~4.2 km/h, allowing for snow and slopes
-  const radiusLabel = () => (radius === MILE ? "1 mile" : "3 miles");
+  const radiusLabel = () => Stan.units.dist(radius);
 
   // ---------- data ----------
   function query(lat, lon, r) {
@@ -307,8 +308,8 @@ function extra(t, name) {
     } else {
       html += `<div class="card muted">No ${noun} found within ${radiusLabel()}.</div>`;
     }
-    if (all.length < WANT && radius === MILE) html += '<button id="widerBtn" class="btn btn-block" type="button" style="margin-top:4px">Search wider (3 miles)</button>';
-    if (radius === WIDE) html += '<button id="narrowBtn" class="btn btn-block" type="button" style="margin-top:4px">Back to 1 mile</button>';
+    if (all.length < WANT && radius === MILE) html += `<button id="widerBtn" class="btn btn-block" type="button" style="margin-top:4px">Search wider (${fmtDist(WIDE)})</button>`;
+    if (radius === WIDE) html += `<button id="narrowBtn" class="btn btn-block" type="button" style="margin-top:4px">Back to ${fmtDist(MILE)}</button>`;
     $("#results").innerHTML = html;
     $("#note").textContent = [keepNote, info].filter(Boolean).join(" ");
     $("#widerBtn")?.addEventListener("click", () => { Stan.buzz(10); radius = WIDE; search(); });

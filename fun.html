@@ -236,7 +236,7 @@
       // The passport always shows both: "Name (number)", or whichever one the map has.
       const pBoth = (p) => (p.name && p.num ? p.name + " (" + p.num + ")" : p.name || (p.num ? "Piste " + p.num : "Piste"));
       const vName = (id) => { const v = (AREA.villages || []).find((x) => x.id === id); return v ? v.name.replace(/ \(by bus\)/, "") : "Other"; };
-      const km = (m) => (m >= 950 ? (m / 1000).toFixed(1).replace(/\.0$/, "") + " km" : Math.round(m / 10) * 10 + " m");
+      const km = (m) => Stan.units.dist(m);
       const sortP = (a, b) => (a.num && b.num ? +a.num - +b.num : a.num ? -1 : b.num ? 1 : a.name.localeCompare(b.name, "en"));
 
       // ---------- points, levels, streak ----------
@@ -397,7 +397,7 @@
         $("#carvBtn").setAttribute("aria-pressed", carvOn() ? "true" : "false"); $("#carvBtn").textContent = carvOn() ? "✓ Carv challenges on" : "📈 I ski with Carv";
         $("#carvNote").textContent = carvOn() ? "Two extra a day, with their own Carv score. Tap again to turn them off." : "Adds two Carv challenges a day, such as raising your Ski:IQ. They have their own score.";
         $("#chalList").innerHTML = list.map((c) => `<section class="card kd-ch${done[c.id] ? " is-done" : ""}">
-          <div><span class="tier">${TIER[c.tier][1]} ${TIER[c.tier][0]} · ${c.pts} points</span><p>${esc(c.text)}</p>${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</div>
+          <div><span class="tier">${TIER[c.tier][1]} ${TIER[c.tier][0]} · ${c.pts} points</span><p>${esc(Stan.units.text(c.text))}</p>${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</div>
           <button type="button" class="kd-done" data-id="${esc(c.id)}" data-pts="${c.pts}" data-piste="${esc(c.piste || "")}" aria-pressed="${done[c.id] ? "true" : "false"}">${done[c.id] ? "✓ Done" : "Done?"}</button></section>`).join("");
       }
       $("#carvBtn").addEventListener("click", () => { try { if (carvOn()) localStorage.removeItem(CARV_KEY); else localStorage.setItem(CARV_KEY, "1"); } catch (e) {} Stan.buzz(8); paintChal(); paintLevel(); });

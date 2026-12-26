@@ -9,6 +9,53 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (sel, el = document) => el.querySelector(sel);
 
+  // ---------- Units (⚙️ > Units) ----------
+  // All data, sums and saved sentences stay metric: only what is shown is converted, at the last moment. The defaults are the UK's (Marcus):
+  // miles for distances, but metres below about 1 km, never yards. Kept inside stans-route-opts, so it is in the private backup without a server change.
+  // The SOS box, the location message on Home and the games are always metric, so don't use this there.
+  const UNIT_ROWS = [["temp", "Temperature", ["c", "°C"], ["f", "°F"]], ["wind", "Wind", ["mph", "mph"], ["kmh", "km/h"]], ["dist", "Distance", ["mi", "Miles"], ["km", "Kilometres"]],
+    ["height", "Height", ["m", "Metres"], ["ft", "Feet"]], ["snow", "Snow", ["cm", "cm"], ["in", "Inches"]]];
+  Stan.units = (() => {
+    const opts = () => { try { const o = JSON.parse(localStorage.getItem("stans-route-opts") || "null"); return o && typeof o === "object" ? o : {}; } catch (_) { return {}; } };
+    const now = {};
+    const read = () => { const u = opts().units || {}; UNIT_ROWS.forEach(([k, , a, b]) => { now[k] = u[k] === b[0] ? b[0] : a[0]; }); };
+    read();
+    const num = (n, d = 0) => (+n.toFixed(d) || 0).toLocaleString("en-GB", { maximumFractionDigits: d });      // || 0: never "-0"
+    const inch = (cm) => { const n = cm / 2.54; return num(n, n < 3 ? 1 : 0); };
+    const U = {
+      now,
+      set(k, v) { const o = opts(); o.units = { ...now, [k]: v }; try { localStorage.setItem("stans-route-opts", JSON.stringify(o)); } catch (_) {} now[k] = v; },
+      // The numbers alone, for places where the unit stands apart, and the units to go with them
+      tempN: (c) => (c == null ? "–" : num(now.temp === "f" ? c * 1.8 + 32 : c)),
+      windN: (k) => (k == null ? "–" : num(now.wind === "mph" ? k / 1.609344 : k)),
+      heightN: (m) => (m == null ? "–" : num(now.height === "ft" ? m / 0.3048 : m)),
+      snowN: (cm) => (cm == null ? "–" : now.snow === "in" ? inch(cm) : num(cm, 1)),
+      windU: () => (now.wind === "mph" ? "mph" : "km/h"), heightU: () => now.height, snowU: () => (now.snow === "in" ? "inches" : "cm"),
+      temp: (c) => U.tempN(c) + (now.temp === "f" ? "°F" : "°C"),
+      wind: (k) => U.windN(k) + " " + U.windU(),
+      height: (m) => U.heightN(m) + " " + now.height,
+      snow: (cm) => { const n = U.snowN(cm); return n + (now.snow === "in" ? (n === "1" ? " inch" : " inches") : " cm"); },
+      // metres in; short distances are in metres whatever is chosen
+      dist(m) {
+        if (m < 950) return Math.max(10, Math.round(m / 10) * 10) + " m";
+        const v = m / (now.dist === "mi" ? 1609.344 : 1000), n = num(v, v < 100 ? 1 : 0);
+        return n + (now.dist === "km" ? " km" : n === "1" ? " mile" : " miles");
+      },
+      // A finished metric sentence (Stan's tips, warnings, the resort comparison): saved ones too, so changing units needs no new forecast
+      text: (s) => String(s == null ? "" : s)
+        .replace(/(\d+(?:\.\d+)?) km\/h/g, (_, n) => U.wind(+n))
+        .replace(/by about (\d+)°C/g, (_, n) => "by about " + (now.temp === "f" ? num(n * 1.8) + "°F" : n + "°C"))      // a difference, not a temperature
+        .replace(/(-?\d+)°C/g, (_, n) => U.temp(+n))
+        .replace(/(\d+(?:\.\d+)?) cm\b/g, (_, n) => U.snow(+n))
+        .replace(/(\d+(?:\.\d+)?) km\b(?!\/)/g, (_, n) => U.dist(n * 1000)),
+      // Heights written as text, such as "2,702 m" for a webcam
+      elev: (s) => String(s || "").replace(/(\d[\d,]*) m\b/g, (all, n) => (now.height === "ft" ? U.height(+n.replace(/,/g, "")) : all)),
+      name: () => { const v = UNIT_ROWS.map(([k, , a]) => (now[k] === a[0] ? "a" : "b")).join(""); return v === "aaaaa" ? "UK" : v === "abbaa" ? "Metric" : "My own"; }
+    };
+    return U;
+  })();
+  document.querySelectorAll("[data-units]").forEach((e) => { e.textContent = Stan.units.text(e.textContent); });      // fixed text in a page, written in metric
+
   // Version after the copyright, e.g. " v1.2.03" for 203: the cache number in sw.js, so there is only one number to bump per release.
   // The last two digits come last, whatever is before them goes in the middle (1206 is v1.12.06).
   function showVersion(el = document) {
@@ -1214,7 +1261,7 @@
       return me;
     };
     const setRow = (id, icon, label, more) => `<button id="${id}" class="set-row" type="button"${more ? ' aria-haspopup="dialog"' : ""}><span class="ic" aria-hidden="true">${icon}</span><span class="tx">${label}</span><span class="val"></span>${more ? '<span class="go" aria-hidden="true">›</span>' : ""}</button>`;
-    const menu = box("cogOv", "Settings", `<div class="set-list">${setRow("regionBtn", "🏔️", "Ski region", true)}${setRow("themeBtn", "🌙", "Day / night")}${setRow("snowBtn", "❄️", "Falling snow")}${setRow("meBtn", "👤", "Profile", true)}${setRow("dataBtn", "⬇️", "Offline and saved data", true)}<a class="set-row" href="about.html"><span class="ic" aria-hidden="true">ℹ️</span><span class="tx">About Ski with Stan</span><span class="go" aria-hidden="true">›</span></a></div>`);
+    const menu = box("cogOv", "Settings", `<div class="set-list">${setRow("regionBtn", "🏔️", "Ski region", true)}${setRow("themeBtn", "🌙", "Day / night")}${setRow("snowBtn", "❄️", "Falling snow")}${setRow("unitsBtn", "📏", "Units", true)}${setRow("meBtn", "👤", "Profile", true)}${setRow("dataBtn", "⬇️", "Offline and saved data", true)}<a class="set-row" href="about.html"><span class="ic" aria-hidden="true">ℹ️</span><span class="tx">About Ski with Stan</span><span class="go" aria-hidden="true">›</span></a></div>`);
     const cog = $("[data-cog]");
     if (cog) {
       const [icon, ...label] = cog.dataset.cog.split(" ");
@@ -1248,8 +1295,25 @@
     const data = box("dataOv", "Offline and saved data", `<p id="offNote" class="fine" style="margin:6px 0 12px" role="status" aria-live="polite"></p>
       <button id="offBtn" class="btn btn-block" type="button">⬇️ Save all regions now</button>
       <button id="clearBtn" class="btn btn-block" type="button" style="margin-top:10px">🧹 Clear saved data</button>`);
+    // Every choice is saved at once. The page is written again when the box closes; the Route page redoes its route itself and stops the event.
+    const units = box("unitsOv", "Units", UNIT_ROWS.map(([k, label, ...two]) => `<h3 id="un-${k}" class="un-h">${label} <span class="fine" data-eg="${k}"></span></h3>
+      <div class="seg" role="group" aria-labelledby="un-${k}">${two.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`).join("") + '<p class="fine" style="margin:10px 0 0">The SOS box and the games always use metric units.</p>');
+    const EG = { temp: () => Stan.units.temp(-4), wind: () => "gusts " + Stan.units.wind(60), dist: () => Stan.units.dist(2000) + ", " + Stan.units.dist(300), height: () => Stan.units.height(2035), snow: () => Stan.units.snow(20) };
+    const paintUnits = () => {
+      units.el.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(Stan.units.now[b.dataset.k] === b.dataset.v)));
+      units.el.querySelectorAll("[data-eg]").forEach((e) => { e.textContent = EG[e.dataset.eg](); });
+      $("#unitsBtn .val").textContent = Stan.units.name();
+    };
+    let unitsWere = "";
+    paintUnits();
+    units.el.addEventListener("click", (e) => { const b = e.target.closest(".seg button"); if (!b) return; Stan.buzz(10); Stan.units.set(b.dataset.k, b.dataset.v); paintUnits(); });
+    new MutationObserver(() => {
+      if (units.el.classList.contains("open") || !unitsWere || unitsWere === JSON.stringify(Stan.units.now)) return;
+      unitsWere = "";
+      if (dispatchEvent(new CustomEvent("stans-units", { cancelable: true }))) location.reload();
+    }).observe(units.el, { attributes: true, attributeFilter: ["class"] });
     const go = (id, b, before) => $(id).addEventListener("click", () => { Stan.buzz(10); if (before) before(); menu.shut(); b.open(); });
-    go("#regionBtn", region); go("#meBtn", me, () => paintShare()); go("#dataBtn", data);
+    go("#unitsBtn", units, () => { unitsWere = JSON.stringify(Stan.units.now); }); go("#regionBtn", region); go("#meBtn", me, () => paintShare()); go("#dataBtn", data);
     $("#regionBtn .val").textContent = area.name;
     // The region's name under a page title: always shows where you are, and a tap changes it
     Stan.regionTag = () => `<button type="button" class="region-tap" aria-haspopup="dialog" title="Change ski region">${escH(area.name)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;

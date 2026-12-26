@@ -122,7 +122,7 @@
       const AV = area.avalanche || {};
       if (AV.bulletin) $("#avyCard").href = AV.bulletin; else $("#avyCard").hidden = true;
       const AVY = { 1: ["Low", "#7bd35a", "#10300a"], 2: ["Moderate", "#ffe14d", "#3a3000"], 3: ["Considerable", "#ff9a1f", "#3a1d00"], 4: ["High", "#ff4a3d", "#fff"], 5: ["Very high", "#c0132a", "#fff"] };
-      const fmtM = (v) => (typeof v === "number" ? v.toLocaleString("en-GB") + " m" : v === "treeline" ? "the treeline" : String(v));
+      const fmtM = (v) => (typeof v === "number" ? Stan.units.height(v) : v === "treeline" ? "the treeline" : String(v));
       const avyWhere = (r) => (r.lower != null && r.upper != null ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : r.lower != null ? `above ${fmtM(r.lower)}` : r.upper != null ? `below ${fmtM(r.upper)}` : "");
       const dd = (iso) => { const d = new Date(iso); return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
       const avyNote = (t) => { $("#avyBody").innerHTML = `<div class="muted" style="font-weight:700">${esc(t)}</div>`; };
@@ -204,7 +204,7 @@
         if (!k) { $("#kitBody").innerHTML = (tip ? `<div class="mini-list">${tip}</div>` : "") + '<div class="muted"' + (tip ? ' style="margin-top:8px"' : "") + '>No forecast right now. Dress in layers you can add or remove.</div>' + old; return; }
         $("#kitDay").textContent = k.label;
         $("#kitBody").innerHTML = `<div class="mini-list">${tip}${k.items.map((i) => `<div class="mini-row"><b class="ico" style="font-size:1.2rem">${i.icon}</b><span>${esc(SnowData.personal(i.text, Stan.nickShown()))}</span></div>`).join("")}</div>${tipsHtml(d)}
-          <div class="fine" style="margin-top:8px">Mid-mountain, 09:00–16:00: ${k.min}° to ${k.max}°, gusts up to ${k.gust} km/h.</div>${old}`;
+          <div class="fine" style="margin-top:8px">Mid-mountain, 09:00–16:00: ${Stan.units.tempN(k.min)}° to ${Stan.units.tempN(k.max)}°, gusts up to ${Stan.units.wind(k.gust)}.</div>${old}`;
       };
       const show = (d, note, live) => {
         lastD = d; lastLive = !!live; lastNote = note || ""; if (greeting) greet();

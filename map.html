@@ -101,7 +101,7 @@
     <button id="dbgBtn" class="btn btn-block btn-sm" type="button" aria-pressed="false">🔧 Show calibration points</button>
 
     <section class="card mp-info" style="margin-top:14px" aria-label="About this map">
-      The printed map is an illustration, not a survey, so the red dot can be about <b id="errKm">1 km</b> out. The dashed circle shows that uncertainty. It will get more accurate once lift stations from <code>lifts.json</code> are used as extra reference points.
+      The printed map is an illustration, not a survey, so the red dot can be about <b id="errKm" data-units>1 km</b> out. The dashed circle shows that uncertainty. It will get more accurate once lift stations from <code>lifts.json</code> are used as extra reference points.
       <div id="dbgBox" hidden></div>
     </section>
 
@@ -284,7 +284,7 @@
     const onMap = (x, y) => x >= 0 && y >= 0 && x <= M.image.w && y <= (M.image.mapBottom || M.image.h);   // below mapBottom is the venue list, not mountain
     const HOME = ["Sestriere centre", 44.9597573, 6.8831028];       // where we fall back to when you're not on the map
     const metres = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * 110574, (lo1 - lo2) * KX);
-    const fmtDist = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : m < 100000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 1000).toLocaleString("en-GB") + " km";
+    const fmtDist = (m) => Stan.units.dist(m);
     let mode = "manual", watchId = null, firstFix = false, lastInside = null;
     function drawPin(lat, lon, tag, alt, showRing) {
       if (pin) pin.remove(); if (acc) acc.remove(); pin = acc = null;
@@ -374,7 +374,7 @@
         T = fit(M.points);
         if (!T) throw new Error("Not enough calibration points");
         const errs = T.res.map((r) => Math.hypot(r.rx, r.ry) * mPerPx() / 1000);
-        $("#errKm").textContent = "about " + Math.max(1, Math.round(Math.max(...errs) * 10) / 10) + " km";
+        $("#errKm").textContent = "about " + Stan.units.dist(1000 * Math.max(1, Math.round(Math.max(...errs) * 10) / 10));
       } else {
         $("#posForm").closest("section").hidden = true; $("#dbgBtn").hidden = true; msg.hidden = true;
         $("#mapKind").textContent = /small|preview/i.test(M.note || "") ? " · preview picture" : "";

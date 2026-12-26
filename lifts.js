@@ -33,7 +33,7 @@
     const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(x));
   }
-  const fmtDist = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+  const fmtDist = (m) => Stan.units.dist(m);
 
   // ---------- data ----------
   function query(lat, lon, r) {
@@ -127,7 +127,7 @@
     if (st.state === "closed") return { kind: "closed", html: `<div class="hrs"><span class="pill closed">Closed</span> <span>${esc(st.text)}</span></div>` };
     return { kind: "none", html: `<div class="fine" style="margin-top:6px">🕒 ${esc(l.hours.length > 80 ? l.hours.slice(0, 77) + "…" : l.hours)}</div>` };
   }
-  const fmtEle = (e) => (e != null ? `${Number(e).toLocaleString("en-GB")} m` : "");
+  const fmtEle = (e) => (e != null ? Stan.units.height(Number(e)) : "");
   function endLabel(end, fallback) {
     if (!end) return esc(fallback);
     const name = end.n ? esc(end.n) : esc(fallback);
@@ -138,7 +138,7 @@
     const climb = l.from && l.to && l.from.e != null && l.to.e != null ? l.to.e - l.from.e : null;
     const guess = [l.from, l.to].some((x) => x && x.s === 2);
     return `<div style="margin-top:6px;font-weight:700;font-size:.92rem">⬆ ${endLabel(l.from, "Lower station")} → ${endLabel(l.to, "Upper station")}</div>` +
-      (climb && climb > 0 ? `<div class="fine">${climb} m climb${guess ? " · names are nearby places" : ""}</div>` : guess ? '<div class="fine">Names are nearby places, not official station names</div>' : "");
+      (climb && climb > 0 ? `<div class="fine">${Stan.units.height(climb)} climb${guess ? " · names are nearby places" : ""}</div>` : guess ? '<div class="fine">Names are nearby places, not official station names</div>' : "");
   }
   function card(l) {
     const T = TYPES[l.type], st = status(l);
@@ -179,8 +179,8 @@
     } else {
       html += `<div class="card muted">No ${filter === "all" ? "lifts" : "lifts of this type"} found within ${fmtDist(radius)}.</div>`;
     }
-    if (radius === R_DEFAULT) html += '<button id="widerBtn" class="btn btn-block" type="button" style="margin-top:4px">Search wider (12 km)</button>';
-    else html += '<button id="narrowBtn" class="btn btn-block" type="button" style="margin-top:4px">Back to 4 km</button>';
+    if (radius === R_DEFAULT) html += `<button id="widerBtn" class="btn btn-block" type="button" style="margin-top:4px">Search wider (${fmtDist(R_WIDE)})</button>`;
+    else html += `<button id="narrowBtn" class="btn btn-block" type="button" style="margin-top:4px">Back to ${fmtDist(R_DEFAULT)}</button>`;
     $("#results").innerHTML = html;
     $("#note").textContent = [keepNote, lastInfo].filter(Boolean).join(" ");
     $("#moreBtn")?.addEventListener("click", () => { shown += PAGE; render(); });
