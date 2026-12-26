@@ -113,21 +113,22 @@
     }
     gust = Math.round(gust);
     const hh = (k) => (h.time[k] || "").slice(11, 16);
-    // The 24 hours usually run into tomorrow, so each warning starts with its day, so nobody reads it as now. A weekday, never "today" or "tomorrow": a saved warning may be read after midnight.
-    const dayOf = (k) => new Date(h.time[k].slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
-    if (gust >= 80) out.push({ level: "danger", icon: "🌬️", text: `${dayOf(gustK)} around ${hh(gustK)}: very strong gusts up to ${gust} km/h. Exposed lifts may close.` });
-    else if (gust >= 60) out.push({ level: "warn", icon: "🌬️", text: `${dayOf(gustK)} around ${hh(gustK)}: strong gusts up to ${gust} km/h. Expect some lift closures up high.` });
+    // The 24 hours usually run into tomorrow, so each warning starts with its day, so nobody reads it as now.
+    // Only the date is kept here. alertsHtml writes "Today" or "Tomorrow" when the warning is shown, because a saved one may be read after midnight.
+    const on = (k) => ({ date: h.time[k].slice(0, 10) }), about = (k) => ({ ...on(k), at: hh(k) });
+    if (gust >= 80) out.push({ level: "danger", icon: "🌬️", ...about(gustK), text: `very strong gusts up to ${gust} km/h. Exposed lifts may close.` });
+    else if (gust >= 60) out.push({ level: "warn", icon: "🌬️", ...about(gustK), text: `strong gusts up to ${gust} km/h. Expect some lift closures up high.` });
     snow = Math.round(snow);
     if (snow >= 20) out.push({ level: snow >= 40 ? "danger" : "warn", icon: "❄️", text: `Heavy snow: about ${snow} cm in the next 24 hours. Poor visibility is likely.` });
-    if (tMin <= -15) out.push({ level: "warn", icon: "🥶", text: `${dayOf(coldK)}: very cold, down to ${Math.round(tMin)}°C. Cover exposed skin.` });
+    if (tMin <= -15) out.push({ level: "warn", icon: "🥶", ...on(coldK), text: `very cold, down to ${Math.round(tMin)}°C. Cover exposed skin.` });
     let drop = 0;
     for (let k = i; k <= Math.min(i + 12, h.time.length - 13); k++) {
       const a = at(h.temperature_2m, k), b = at(h.temperature_2m, k + 12);
       if (a != null && b != null && a - b > drop) drop = a - b;
     }
     if (drop >= 8) out.push({ level: "warn", icon: "📉", text: `Temperature set to drop by about ${Math.round(drop)}°C within 12 hours.` });
-    if (thunder >= 0) out.push({ level: "danger", icon: "⛈️", text: `${dayOf(thunder)}: thunderstorms possible. Stay off exposed ridges and lifts.` });
-    if (fz >= 0) out.push({ level: "warn", icon: "🧊", text: `${dayOf(fz)}: freezing rain or drizzle possible. Slopes and paths may turn icy.` });
+    if (thunder >= 0) out.push({ level: "danger", icon: "⛈️", ...on(thunder), text: `thunderstorms possible. Stay off exposed ridges and lifts.` });
+    if (fz >= 0) out.push({ level: "warn", icon: "🧊", ...on(fz), text: `freezing rain or drizzle possible. Slopes and paths may turn icy.` });
     return out;
   }
 
@@ -395,6 +396,25 @@
 
   // A forecast saved earlier says "Today" and "Tomorrow" as they were then. Move those words to the real day, and drop advice for days that have gone.
   const resortDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: (AREA && AREA.tz) || "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+  // The weather warnings as HTML. "Today" or "Tomorrow" goes by the resort's date now, and is put right by itself if the page stays open past midnight.
+  const dayWord = (date) => {
+    const now = Date.now(), today = resortDay(now);
+    return date < today ? "" : date === today ? "Today" : date === resortDay(now + 864e5) ? "Tomorrow" : new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  };
+  const safe = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const alertsHtml = (list) => (list || []).filter((a) => !a.date || dayWord(a.date)).map((a) =>
+    `<div class="alert ${safe(a.level)}"><span aria-hidden="true">${a.icon}</span><span>${a.date ? `<b data-alert-day="${safe(a.date)}">${dayWord(a.date)}</b>${a.at ? ` around ${safe(a.at)}` : ""}: ` : ""}${safe(a.text)}</span></div>`).join("");
+  function redate() {
+    document.querySelectorAll("[data-alert-day]").forEach((el) => {
+      const w = dayWord(el.dataset.alertDay), box = el.closest(".alerts");
+      if (w) { if (el.textContent !== w) el.textContent = w; return; }
+      el.closest(".alert").remove();
+      if (box && !box.children.length) box.classList.add("hidden");
+    });
+  }
+  setInterval(redate, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) redate(); });
+
   function aged(d, t) {
     if (!d) return d;
     const today = resortDay(Date.now()), then = resortDay(t);
@@ -558,5 +578,5 @@
 
   // How many snowflakes to draw on the cloud for a day's snowfall in cm: 0 = none, 1 = a dusting ... 5 = 20 cm or more.
   const flakes = (cm) => (!(cm > 0) ? 0 : cm < 2 ? 1 : cm < 5 ? 2 : cm < 10 ? 3 : cm < 20 ? 4 : 5);
-  window.SnowData = { flakes, RESORTS, WMO, get, peek, compare, vibe, personal, ago, report, age };
+  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, compare, vibe, personal, ago, report, age };
 })();

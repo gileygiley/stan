@@ -328,7 +328,7 @@
               <div class="stat"><b>${d.freezing == null ? "–" : d.freezing}</b><span>m freezing lvl</span></div>
             </div>
           </section>
-          ${(d.alerts || []).length ? `<section class="alerts">${d.alerts.map((a) => `<div class="alert ${a.level}"><span aria-hidden="true">${a.icon}</span><span>${esc(a.text)}</span></div>`).join("")}</section>` : ""}`,
+          ${((html) => html ? `<section class="alerts">${html}</section>` : "")(SnowData.alertsHtml(d.alerts))}`,
           snowfall: `
           <section class="card">
             <h2 style="margin-bottom:10px">Snowfall</h2>

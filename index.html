@@ -148,9 +148,9 @@
       const MAIN = area.villages[0].id;
       // ---- Weather alerts banner ----
       const renderAlerts = (d) => {
-        const box = $("#alertBox"), list = d && d.alerts || [];
-        box.classList.toggle("hidden", !list.length);
-        box.innerHTML = list.map((a) => `<div class="alert ${a.level}"><span aria-hidden="true">${a.icon}</span><span>${esc(a.text)}</span></div>`).join("");
+        const box = $("#alertBox"), html = SnowData.alertsHtml(d && d.alerts);
+        box.classList.toggle("hidden", !html);
+        box.innerHTML = html;
       };
 
       // ---- Share my location ----
