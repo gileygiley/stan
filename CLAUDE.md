@@ -553,5 +553,6 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - webcam-hd.com's pages give one wrong position (45.9, 6.13) for its cameras: don't use it.
 - Cameras closer than 32 px share a pin with a number; tapping it lists them.
 - `cam-pics.js` fetches the pictures and their times for both pages. On the map a big `wifi` picture asks first when the phone isn't on Wi-Fi, and a foto-webcam.eu picture is a link to that camera's page, as its rules want.
+- Don't rely on the picture box's `close` event: it can come after the next camera is opened, which left "Loading picture…" standing (fixed v283).
 - A box must open on the click after a tap on the map, not on `pointerup`: otherwise that same click closes it.
 - The Panorama gondola camera moved from Gaschurn to Schruns: its position and lift are on the Schruns side.

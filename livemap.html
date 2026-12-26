@@ -478,7 +478,7 @@
     }
     // ---------- webcams ----------
     const camBox = $("#camBox"), pickBox = $("#camPick");
-    let camAsk = 0, camUrl = "";                                    // camAsk: a slow picture must not land in the box of the next camera
+    let camAsk = 0, camUrl = "";                                    // camAsk: a slow picture must not land in the box of the next camera. Don't change it on the "close" event, which can come after the next one is opened
     function openCam(c) {
       const me = ++camAsk, pic = $("#cbPic"), urls = c.preview || c.wifi;
       $("#cbTitle").textContent = c.name; $("#cbSub").textContent = [c.by, c.elev].filter(Boolean).join(" · "); $("#cbTime").textContent = ""; $("#cbNear").hidden = !c.near; $("#cbLive").href = c.live;
@@ -507,7 +507,6 @@
     }
     $("#cbClose").addEventListener("click", () => camBox.close());
     camBox.addEventListener("click", (e) => { if (e.target === camBox) camBox.close(); });
-    camBox.addEventListener("close", () => { camAsk++; });
     let picked = [];
     const shutPick = () => pickBox.classList.remove("open");
     function pickCam(g) {
