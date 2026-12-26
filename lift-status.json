@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T07:58:11.425Z",
+ "updated": "2026-12-26T08:49:37.692Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -150,6 +150,12 @@
      "c": "16:10"
     },
     {
+     "n": "St. Christophbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
      "n": "Tanzbödenbahn",
      "s": "open",
      "o": "09:00",
@@ -208,12 +214,6 @@
      "s": "closed",
      "o": "09:15",
      "c": "16:00"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
     },
     {
      "n": "Vallugabahn I",
@@ -286,6 +286,18 @@
      "s": "open",
      "o": "09:00",
      "c": "16:30"
+    },
+    {
+     "n": "Madlochbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Muggengratbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
     },
     {
      "n": "Petersbodenbahn",
@@ -404,18 +416,6 @@
     {
      "n": "Zürserseebahn",
      "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Madlochbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Muggengratbahn",
-     "s": "closed",
      "o": "09:00",
      "c": "16:00"
     },
