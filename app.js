@@ -118,7 +118,7 @@
     map: "map.html", maps: "map.html",
     lifts: "lifts.html", liftstatus: "lifts.html",
     snow: "snow.html", snowreport: "snow.html", snownow: "snow.html", forecast: "snow.html?s=forecast", snowfall: "snow.html?s=forecast", snowdepth: "snow.html", wheretoski: "snow.html?s=ski",
-    webcams: "webcam.html", webcam: "webcam.html", cams: "webcam.html",
+    webcams: "webcam.html", webcam: "webcam.html", cams: "webcam.html", webcammap: "livemap.html?cams=1", cammap: "livemap.html?cams=1",
     eat: "eat.html", food: "eat.html", restaurants: "eat.html",
     drink: "drink.html", bars: "drink.html", apres: "drink.html",
     lingo: "language.html", language: "language.html", phrases: "language.html",
@@ -1161,7 +1161,7 @@
   };
   // The Cams tab lists the region's villages. With only one village there is nothing to choose, so it stays a plain link.
   const PIN = "M12 21c4-5 6.500-8 6.500-11.500a6.500 6.500 0 00-13 0C5.500 13 8 16 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z", CAM = "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z";
-  const camTowns = area && area.villages.length > 1 ? [{ href: "webcam.html?s=all", label: "All", icon: CAM }, ...area.villages.map((v) => ({ href: "webcam.html?s=" + v.id, label: v.name, icon: PIN }))] : null;
+  const camTowns = area && area.villages.length > 1 ? [{ href: "webcam.html?s=all", label: "All", icon: CAM }, { href: "livemap.html?cams=1", label: "Map", icon: IC.map }, ...area.villages.map((v) => ({ href: "webcam.html?s=" + v.id, label: v.name, icon: PIN }))] : null;
   // Tabs. "Plan", "Snow", "Nav", "Fuel", "Cams" and "Fun" open a small menu of their own pages, so the bar stays short enough to read.
   const TABS_ALL = [
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
@@ -1363,7 +1363,7 @@
 
     const NEEDS = "This needs a signal", CAMS = "Webcams need a signal", UNSAVED = "Not saved on this phone yet. Open the app once with a signal.";
     const NET = [
-      ['a[href^="webcam.html"], [data-menu="cams"], .cam-media:not([data-loaded])', CAMS],
+      ['a[href^="webcam.html"], a[href="livemap.html?cams=1"], #cbtn, [data-menu="cams"], .cam-media:not([data-loaded])', CAMS],
       ['a[href="fun.html?s=res"]', "Results need a signal. Your own best is on each game's page."],
       ["#clearBtn", "Not while you're offline: the app needs a signal to load again."],
       ['a[href="admin.html"], #offBtn, #bakBtn, #pinBtn, #delBtn, #backBtn, #getBackup, #srvRemove, #resRefresh, #planPw, #pin, #reload, #mail, #tbtn, body[data-page="cams"] #refreshBtn, body[data-page="snow"] #refreshBtn', NEEDS],

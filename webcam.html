@@ -33,6 +33,11 @@
       <div id="areaLine" class="muted" style="font-weight:700">Webcams · <span data-region></span></div>
     </div>
 
+    <nav class="seg" style="margin-bottom:10px" aria-label="Webcam views">
+      <a href="webcam.html" aria-current="page">Pictures</a>
+      <a href="livemap.html?cams=1">Map</a>
+    </nav>
+
     <div class="card-title" style="margin-bottom:12px">
       <span class="fine">Tap a preview to enlarge it<br><span id="fresh"></span></span>
       <button id="refreshBtn" class="tool-btn" type="button" style="margin-left:auto" aria-label="Refresh previews" title="Refresh previews">↻</button>
@@ -58,9 +63,11 @@
   <script src="resorts.js"></script>
   <script src="app.js"></script>
   <script src="sos.js"></script>
+  <script src="cam-pics.js"></script>
   <script>
     (() => {
       const { $, esc } = Stan;
+      const { dated, fetchPic, takenText, onWifi } = StanCams;   // cam-pics.js
       const AREA = Stan.area;
       const CAMS = AREA.cams;
       const TOWNS = AREA.villages.map((v) => ({ id: v.id, name: v.name.replace(/ \(by bus\)$/, "") }));
@@ -68,9 +75,8 @@
 
       let bust = "";
 
-      // Cameras with `wifi` instead of `preview` have very big pictures: they load only when the phone says it is on Wi-Fi (Chrome on Android can, iPhones and most computers can't) and data saver is off.
-      // Everywhere else they are links. Once loaded they stay on the page, and are fetched again by themselves after half an hour at the earliest.
-      const net = navigator.connection, onWifi = () => !!net && net.type === "wifi" && !net.saveData;
+      // Cameras with very big pictures (`wifi`, see cam-pics.js) are links when the phone isn't on Wi-Fi. Once loaded they stay on the page, and are fetched again by themselves after half an hour at the earliest.
+      const net = navigator.connection;
       const BIG_AGE = 1800000, bigAt = new Map();   // camera page -> when its big picture was last asked for
       let byHand = false;
 
@@ -107,56 +113,10 @@
 
       // Try each address in turn; if none loads the card keeps its "tap for live" placeholder and moves to the end of its section.
       // Some cameras (webcam-hd.com) send big, slow pictures: the card says so while it waits, and a refresh keeps the old picture until the new one is here.
-      // Panomax: "recent" is sometimes a day or more old, because one of its servers lags behind (seen 25 Dec 2026). So ask by date and time first, newest first: the last 80 minutes, then the last 15 full hours (most of these cameras stop at dusk). A time without a picture gives an error and the next is tried.
-      const dated = (u) => {
-        const m = /^(https:\/\/panodata\.panomax\.com\/cams\/\d+)\/recent_default\.jpg$/.exec(u); if (!m) return [u];
-        const out = [];
-        const add = (ms, full) => {
-          const [d, t] = local(ms).split(" ");
-          out.push(`${m[1]}/${d.replace(/-/g, "/")}/${full ? t.slice(0, 2) + "-00" : t.slice(0, 2) + "-" + t[3] + "0"}-00_default.jpg`);
-        };
-        for (let i = 0; i < 9; i++) add(Date.now() - 60000 - i * 600000);
-        for (let h = 0; h < 15; h++) add(Date.now() - 3600000 - h * 3600000, true);
-        return [...new Set(out), u];
-      };
-
-      // When was the picture taken? Only times that belong to the picture itself count, as "2026-12-25 17:35" in resort time; "" = not known, and then the card says so. Never the time this phone fetched it.
-      // Panomax: the time is in the address. feratel and Bandablu: the file's own date (checked against the time printed in the pictures). webcam-hd.com: written inside the picture file.
-      // Not usable: ischgl.com and snow-online.de, whose dates are those of their last copy, also when the picture hasn't changed.
-      const local = (ms) => {
-        const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: AREA.tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-          .formatToParts(ms).forEach((x) => { p[x.type] = x.value; });
-        return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
-      };
-      const FILE_DATE = /^https:\/\/(\w+\.feratel\.com|webcam\.bandablu\.it)\//, INSIDE = /^https:\/\/app\.webcam-hd\.com\//;
-      const sane = (t) => (t && t <= local(Date.now() + 180000) ? t : "");   // a camera whose clock is ahead isn't believed
-      async function fetchPic(u) {   // -> { src, time }; throws when there is no picture
-        const m = /\/(\d{4})\/(\d\d)\/(\d\d)\/(\d\d)-(\d\d)-\d\d_default\.jpg$/.exec(u);
-        const plain = (time) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok({ src: u, time }); i.onerror = bad; i.src = u; });
-        if (m) return plain(`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`);
-        if (!FILE_DATE.test(u) && !INSIDE.test(u)) return plain("");
-        let res; try { res = await fetch(u); } catch (_) { return plain(""); }   // the site no longer lets us read it: the picture alone still works
-        if (!res.ok) throw new Error(res.status);
-        const blob = await res.blob();
-        let time = "";
-        if (INSIDE.test(u)) {
-          const x = /(20\d\d):(\d\d):(\d\d) (\d\d:\d\d):\d\d/.exec(new TextDecoder("latin1").decode(await blob.slice(0, 8192).arrayBuffer()));
-          if (x) time = `${x[1]}-${x[2]}-${x[3]} ${x[4]}`;
-        } else { const d = Date.parse(res.headers.get("last-modified") || ""); if (d) time = local(d); }
-        const src = URL.createObjectURL(blob);
-        try { await new Promise((ok, bad) => { const i = new Image(); i.onload = ok; i.onerror = bad; i.src = src; }); } catch (e) { URL.revokeObjectURL(src); throw e; }
-        return { src, time: sane(time) };
-      }
-      const takenText = (time, cam) => {
-        if (!time) return cam.stamp ? "Time is in the picture" : "Time not given";
-        const [d, t] = time.split(" ");
-        if (d === local(Date.now()).slice(0, 10)) return "Taken " + t;
-        return "Taken " + new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + ", " + t;
-      };
       const SLOW = 8000, got = new Map();   // got: camera page -> the last picture that loaded
       function loadPreview(img, cam) {
         const media = img.closest(".cam-media"), urls = (cam.preview || cam.wifi).flatMap(dated), old = got.get(cam.live);
-        const at = (u) => (/\d_default\.jpg$/.test(u) ? u : bust && u.includes("?") ? u + "&" + bust.slice(1) : u + bust);
+        const at = (u) => StanCams.at(u, bust);
         const show = (pic) => {
           img.src = pic.src; img.classList.add("ok"); media.dataset.loaded = "1"; media.dataset.src = pic.src;
           media.parentNode.querySelector(".cam-time").textContent = media.dataset.time = takenText(pic.time, cam);

@@ -546,3 +546,12 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 ## Wind on the 7-day outlook (Dec 2026, v277)
 - Marcus asked for wind speed on each day. The gusts stand beside it because the wind speed alone looks calm on days when lifts may close (27 km/h with gusts of 108, for example). Both are the strongest of the whole day at mid mountain. Gusts are red from 60 km/h, the same limit as the weather warnings.
 - Both come from numbers that were already downloaded, so older saved weather files work too.
+
+## Webcam map (Dec 2026, v282)
+- Marcus asked for the webcams on a clickable map. It is `livemap.html?cams=1` with only the cameras to tap (`CAM_MAP`, `.only-cams` / `.not-cams`), under Cams > Map, the Pictures / Map buttons on both pages and `#WebcamMap`. The normal live map has a 📷 button that shows the same cameras, off each time it opens. The webcam map doesn't ask for the position until 📍 is tapped.
+- Positions are in `resorts.js`: `pos` = the camera's own (its owner, OpenStreetMap, or snow-online.de where the height fits), `near` = the lift, summit, building or village it is named after, drawn with a dashed ring and "About here". Never put a guess in `pos`. A new camera needs one of the two, or it is listed under the map (Stuben Albona and the Orelle zip line, 26 Dec 2026).
+- webcam-hd.com's pages give one wrong position (45.9, 6.13) for its cameras: don't use it.
+- Cameras closer than 32 px share a pin with a number; tapping it lists them.
+- `cam-pics.js` fetches the pictures and their times for both pages. On the map a big `wifi` picture asks first when the phone isn't on Wi-Fi, and a foto-webcam.eu picture is a link to that camera's page, as its rules want.
+- A box must open on the click after a tap on the map, not on `pointerup`: otherwise that same click closes it.
+- The Panorama gondola camera moved from Gaschurn to Schruns: its position and lift are on the Schruns side.

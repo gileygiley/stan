@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-ski-v281";
+const CACHE = "stans-ski-v282";
 // Saved lift, piste, snow and weather data lives in its own cache, which is NOT cleared when the app updates,
 // so the last good copy is still there with no signal on the mountain.
 const DATA = "stans-ski-data";
@@ -7,7 +7,7 @@ const DATA_RE = /\/(lifts|lift-status|places|avalanche|snow-depths|apres-geo|pis
 const HEADER = "x-stan-save";   // set by app.js when it saves data itself: those requests go straight to the network
 const store = (url) => (DATA_RE.test(new URL(url).pathname) ? DATA : CACHE);
 const SHELL = [
-  "./", "index.html", "about.html", "itinerary.html", "lifts.html", "language.html", "snow.html", "webcam.html", "eat.html", "drink.html", "resorts.js", "meet.js", "sos.js", "places.js", "lifts.js", "apres.json", "hours.js",
+  "./", "index.html", "about.html", "itinerary.html", "lifts.html", "language.html", "snow.html", "webcam.html", "cam-pics.js", "eat.html", "drink.html", "resorts.js", "meet.js", "sos.js", "places.js", "lifts.js", "apres.json", "hours.js",
   "styles.css", "app.js", "theme.js", "snow-data.js", "resort-pick.js", "sun.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
   "itinerary.enc.json", "plan-lock.js", "eat-notes.json", "phrases.txt", "stan_text.txt", "translations.json"

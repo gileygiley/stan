@@ -53,17 +53,29 @@
     .lm-link { font: inherit; font-weight: 800; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; padding: 6px 0; }
     .lm-sel h2 { margin: 0 0 4px; }
     .lm-sel p { margin: 2px 0; line-height: 1.4; }
+    .lm-cams { margin: 0 0 12px; }
+    .lm-cams a { display: inline-block; padding: 6px 12px 6px 0; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .lb-pic { display: grid; place-items: center; min-height: 160px; background: #04101f; color: #fff; font-weight: 800; text-align: center; }
+    .lb-pic .btn { margin: 10px; }
+    .cam-pick { display: grid; gap: 8px; margin: 12px 0 0; }
+    body.cam-map .not-cams { display: none !important; }
+    body:not(.cam-map) .only-cams { display: none !important; }
   </style>
 </head>
 <body data-page="map">
+  <script>/* The webcam map (?cams=1) is this page with only the cameras to tap; it belongs to the Cams tab */ if (/[?&]cams=1\b/.test(location.search)) { document.body.dataset.page = "cams"; document.body.classList.add("cam-map"); document.title = "Webcam map · Ski with Stan"; }</script>
   <main class="app">
     <div class="map-top" style="margin:4px 0 10px">
       <a id="sosLink" data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
-      <h1>Live map</h1>
+      <h1 class="not-cams">Live map</h1><h1 class="only-cams">Webcam map</h1>
       <div id="mapSub" class="muted" style="font-weight:700"><span data-region></span></div>
     </div>
 
-    <nav class="seg" style="margin-bottom:10px" aria-label="Map views">
+    <nav class="seg only-cams" style="margin-bottom:10px" aria-label="Webcam views">
+      <a href="webcam.html">Pictures</a>
+      <a href="livemap.html?cams=1" aria-current="page">Map</a>
+    </nav>
+    <nav class="seg not-cams" style="margin-bottom:10px" aria-label="Map views">
       <a href="livemap.html" aria-current="page"><span>📍 Live map</span></a>
       <a id="picLink" href="map.html"><span>🖼️ Picture</span></a>
     </nav>
@@ -76,15 +88,17 @@
         <button id="zout" type="button" aria-label="Zoom out">−</button>
         <button id="gpsBtn" type="button" aria-label="My location" title="My location" aria-pressed="false">📍</button>
         <button id="tbtn" type="button" aria-label="Terrain map" aria-pressed="true" title="Terrain map">🏔️</button>
+        <button id="cbtn" class="not-cams" type="button" aria-label="Webcams" aria-pressed="false" title="Webcams">📷</button>
       </div>
       <div id="attr" class="lm-attr" hidden>© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors, SRTM</div>
     </div>
     <div id="posMsg" class="mp-msg" role="status" aria-live="polite" style="margin:8px 0"></div>
+    <div id="camNote" class="lm-cams fine" hidden></div>
     <section id="selCard" class="card lm-sel" style="margin:0 0 12px" hidden aria-live="polite"></section>
-    <p class="fine" style="margin:0 0">🤝 To set a meeting place, tap a lift or any spot on the map, or <button type="button" id="meetMe" class="lm-link">meet where I am now</button>.</p>
-    <div id="pf" class="lm-pf" role="group" aria-label="Pistes to show" hidden></div>
-    <p id="pfHint" class="fine" hidden></p>
-    <div class="lm-legend" aria-label="Key">
+    <p class="fine not-cams" style="margin:0 0">🤝 To set a meeting place, tap a lift or any spot on the map, or <button type="button" id="meetMe" class="lm-link">meet where I am now</button>.</p>
+    <div id="pf" class="lm-pf not-cams" role="group" aria-label="Pistes to show" hidden></div>
+    <p id="pfHint" class="fine not-cams" hidden></p>
+    <div class="lm-legend not-cams" aria-label="Key">
       <span><i style="border-color:#35d0ff"></i>Gondola / cable car</span>
       <span><i style="border-color:#ffd166"></i>Chairlift</span>
       <span><i style="border-color:#c9a0ff"></i>Drag lift</span>
@@ -92,7 +106,7 @@
       <span id="ringKey" hidden><i class="ring"></i>Lift position only</span>
     </div>
 
-    <section class="card" aria-label="Your position" style="margin-top:12px">
+    <section class="card not-cams" aria-label="Your position" style="margin-top:12px">
       <form id="posForm" autocomplete="off" novalidate>
         <label for="coord" class="fine" style="font-weight:800;display:block;margin:0 0 6px">Your position: coordinates or a Plus Code. Type over it to try another spot.</label>
         <div class="mp-row">
@@ -106,7 +120,7 @@
     </section>
 
 
-    <section class="card" style="margin-top:12px">
+    <section class="card not-cams" style="margin-top:12px">
       <b>Lifts nearest you</b>
       <div id="near" class="lm-near"><span class="fine">Waiting for your position…</span></div>
     </section>
@@ -115,10 +129,25 @@
     <p class="fine copyright"><a href="about.html">© 2026 Marcus Giles</a></p>
   </main>
 
+  <dialog id="camBox" class="lightbox" aria-labelledby="cbTitle">
+    <div id="cbPic" class="lb-pic" aria-live="polite"></div>
+    <div class="lb-bar">
+      <div><b id="cbTitle"></b><small id="cbSub" class="cam-time"></small><small id="cbTime" class="cam-time"></small><small id="cbNear" class="cam-time" hidden>About here: the exact spot isn't published</small></div>
+      <div class="row">
+        <a id="cbLive" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Live ↗</a>
+        <button id="cbClose" class="btn btn-sm" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="camPick" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <div class="modal" style="max-height:90vh;overflow:auto"><h2 id="cpTitle" style="margin:0"></h2><div id="cpList" class="cam-pick"></div><button id="cpZoom" class="btn btn-block" type="button" style="margin-top:14px">Zoom in here</button><button id="cpClose" class="btn btn-block" type="button" style="margin-top:8px">Close</button></div>
+  </div>
+
   <script src="resorts.js"></script>
   <script src="meet.js"></script>
   <script src="app.js"></script>
   <script src="sos.js"></script>
+  <script src="cam-pics.js"></script>
   <script>
   (() => {
     const $ = (s) => document.querySelector(s);
@@ -138,6 +167,7 @@
 
     // ---------- projection: metres east/north of the resort centre, north is up ----------
     const C = area.centre, KY = 110574, KX = 111320 * Math.cos(C.lat * Math.PI / 180);
+    const CAM_MAP = document.body.classList.contains("cam-map");
     const toXY = (lat, lon) => [(lon - C.lon) * KX, -(lat - C.lat) * KY];
     const metres = (la1, lo1, la2, lo2) => Math.hypot((la1 - la2) * KY, (lo1 - lo2) * KX);
     const fmtDist = (m) => m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : m < 100000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 1000).toLocaleString("en-GB") + " km";
@@ -198,6 +228,10 @@
       return { id: l.id, name: l.name || "Unnamed lift", type: l.type, label: k[0], col: k[1], w: k[2], xy, line: !!pts, mid: toXY(l.lat, l.lon), raw: l };
     }
 
+    // Webcams: always shown on the webcam map, on the live map only while the 📷 button is on. Where they are: `pos` and `near` in resorts.js.
+    const cams = area.cams.filter((c) => !c.official && (c.pos || c.near)).map((c) => ({ c, xy: toXY(...(c.pos || c.near)) }));
+    let camsOn = CAM_MAP, camGroups = [];                           // camGroups: what is on the screen now, cameras that would overlap share one pin
+
     // ---------- view ----------
     const view = $("#view"), svg = $("#svg");
     svg.innerHTML = '<g id="tiles"></g><g id="ui"></g>';
@@ -215,6 +249,7 @@
     const home = area.zones && area.zones.length > 1 ? area.zones[0] : null, homeXY = home && toXY(home.lat, home.lon);
     const atHome = (p) => Math.hypot(p[0] - homeXY[0], p[1] - homeXY[1]) <= home.km * 1000;
     function bounds(whole) {
+      if (CAM_MAP && cams.length) { const xs = cams.map((c) => c.xy[0]), ys = cams.map((c) => c.xy[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
       const keep = whole || !home ? () => true : atHome, pts = [toXY(C.lat, C.lon)];
       villages.forEach((v) => { if (keep(v.xy)) pts.push(v.xy); });
       lifts.forEach((l) => { if (keep(l.mid)) l.xy.forEach((p) => pts.push(p)); });
@@ -308,10 +343,22 @@
       out.push(...labels);
       villages.forEach((v) => {
         const x = sx(v.xy[0]), y = sy(v.xy[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) return;
-        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff" stroke="#0f2238" stroke-width="2"/><text x="${(x + 9).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="13" font-weight="900" fill="#fff" stroke="#0f2238" stroke-width="3.5" paint-order="stroke">${esc(v.name)}</text>`);
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff" stroke="#0f2238" stroke-width="2"/><text x="${(x + (camsOn ? 20 : 9)).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="13" font-weight="900" fill="#fff" stroke="#0f2238" stroke-width="3.5" paint-order="stroke">${esc(v.name)}</text>`);
       });
       const flag = (xy, icon, col) => { const x = sx(xy[0]), y = sy(xy[1]); out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-9 -16a14 14 0 1 1 18 0z" fill="${col}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><text x="${x.toFixed(1)}" y="${(y - 21).toFixed(1)}" text-anchor="middle" font-size="14">${icon}</text>`); };
-      if (meetAt) flag(toXY(meetAt.lat, meetAt.lon), "🤝", "#0f7a4d");
+      camGroups = [];
+      if (camsOn) {
+        cams.forEach((m) => {
+          const x = sx(m.xy[0]), y = sy(m.xy[1]); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+          const g = camGroups.find((q) => Math.hypot(q.x - x, q.y - y) < 32); if (g) g.list.push(m); else camGroups.push({ x, y, list: [m] });
+        });
+        camGroups.forEach((g) => {
+          const X = g.x.toFixed(1), Y = g.y.toFixed(1), n = g.list.length;
+          out.push(`<circle cx="${X}" cy="${Y}" r="16" fill="#fff" stroke="#0b5fa8" stroke-width="3"${g.list.every((m) => m.c.near) ? ' stroke-dasharray="5 3.4"' : ""}/><path transform="translate(${(g.x - 9).toFixed(1)} ${(g.y - 9).toFixed(1)}) scale(.75)" d="M3 8h4l2-3h6l2 3h4v11H3zM12 17.500a3.500 3.500 0 100-7 3.500 3.500 0 000 7z" fill="none" stroke="#0b3a66" stroke-width="2.4" stroke-linejoin="round"/>`);
+          if (n > 1) out.push(`<circle cx="${(g.x + 13).toFixed(1)}" cy="${(g.y - 12).toFixed(1)}" r="9.5" fill="#0b5fa8" stroke="#fff" stroke-width="1.5"/><text x="${(g.x + 13).toFixed(1)}" y="${(g.y - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">${n}</text>`);
+        });
+      }
+      if (meetAt && !CAM_MAP) flag(toXY(meetAt.lat, meetAt.lon), "🤝", "#0f7a4d");
       if (pin) flag(pin.xy, "📌", "#7a3ff2");
       if (pos) {
         const [px, py] = toXY(pos.lat, pos.lon), x = sx(px), y = sy(py), col = away ? "#2f7bff" : "#ff3b30";
@@ -395,6 +442,9 @@
         drag = null;
       }
     };
+    // A camera's box opens on the click that follows the tap: opened any earlier, that same click lands on the box's backdrop and closes it again
+    let hitCam = null;
+    view.addEventListener("click", () => { const g = hitCam; hitCam = null; if (g && Stan.isOffline()) Stan.toast("Webcams need a signal"); else if (g) { if (g.list.length === 1) openCam(g.list[0].c); else pickCam(g); } });
     view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
     view.addEventListener("wheel", (e) => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 1 / 1.25, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     $("#zin").addEventListener("click", () => zoomAt(1.6, W / 2, H / 2));
@@ -404,6 +454,9 @@
     addEventListener("resize", redraw);
 
     function tap(x, y) {
+      const g = camGroups.map((q) => [Math.hypot(q.x - x, q.y - y), q]).sort((a, b) => a[0] - b[0])[0];
+      if (g && g[0] < 24) { hitCam = g[1]; return; }
+      if (CAM_MAP) return;
       let best = null, bd = 24;
       lifts.forEach((l) => {
         const pts = l.xy.map((p) => [sx(p[0]), sy(p[1])]);
@@ -423,6 +476,67 @@
       const onPin = pin && Math.hypot(sx(pin.xy[0]) - x, sy(pin.xy[1]) - 14 - y) < 24;
       if (!best && !sel && !onPin) dropPin(x, y); else select(onPin ? null : best);
     }
+    // ---------- webcams ----------
+    const camBox = $("#camBox"), pickBox = $("#camPick");
+    let camAsk = 0, camUrl = "";                                    // camAsk: a slow picture must not land in the box of the next camera
+    function openCam(c) {
+      const me = ++camAsk, pic = $("#cbPic"), urls = c.preview || c.wifi;
+      $("#cbTitle").textContent = c.name; $("#cbSub").textContent = [c.by, c.elev].filter(Boolean).join(" · "); $("#cbTime").textContent = ""; $("#cbNear").hidden = !c.near; $("#cbLive").href = c.live;
+      const load = async () => {
+        pic.textContent = "Loading picture…";
+        setTimeout(() => { if (me === camAsk && pic.textContent === "Loading picture…") pic.textContent = "Still loading, slow camera…"; }, 8000);
+        for (const u of urls.flatMap(StanCams.dated)) {
+          try {
+            const p = await StanCams.fetchPic(StanCams.at(u, "?t=" + Math.floor(Date.now() / 60000)));
+            if (me !== camAsk) { if (p.src.startsWith("blob:")) URL.revokeObjectURL(p.src); return; }
+            if (camUrl) URL.revokeObjectURL(camUrl); camUrl = p.src.startsWith("blob:") ? p.src : "";
+            const img = new Image(); img.className = "lb-img"; img.alt = c.name + " webcam preview"; img.src = p.src;
+            // `direct` (foto-webcam.eu, see foto() in resorts.js): its pictures may be shown only if a tap on them opens the camera's own page
+            if (c.direct) { const a = document.createElement("a"); a.href = c.live; a.target = "_blank"; a.rel = "noopener noreferrer"; a.append(img); pic.replaceChildren(a); } else pic.replaceChildren(img);
+            $("#cbTime").textContent = StanCams.takenText(p.time, c); return;
+          } catch (_) { if (me !== camAsk) return; }
+        }
+        pic.textContent = "No picture right now. Tap Live to see the camera's own page.";
+      };
+      if (!urls) pic.textContent = "This camera has no preview. Tap Live to see it on its own page.";
+      else if (c.wifi && !StanCams.onWifi()) {
+        pic.innerHTML = '<div><p style="margin:12px 12px 0">This picture is big, about 2 MB.</p><button type="button" class="btn btn-sm">Load it</button></div>';
+        pic.querySelector("button").addEventListener("click", load);
+      } else load();
+      if (!camBox.open) camBox.showModal();
+    }
+    $("#cbClose").addEventListener("click", () => camBox.close());
+    camBox.addEventListener("click", (e) => { if (e.target === camBox) camBox.close(); });
+    camBox.addEventListener("close", () => { camAsk++; });
+    let picked = [];
+    const shutPick = () => pickBox.classList.remove("open");
+    function pickCam(g) {
+      picked = g.list;
+      $("#cpTitle").textContent = picked.length + " webcams here";
+      $("#cpList").innerHTML = picked.map((m, i) => `<button type="button" class="btn btn-block" data-i="${i}">${esc(m.c.name)}</button>`).join("");
+      const [x0, y0] = picked[0].xy;
+      $("#cpZoom").hidden = sc >= maxSc || picked.every((m) => Math.hypot(m.xy[0] - x0, m.xy[1] - y0) * maxSc < 32);   // no zoom takes these apart
+      pickBox.classList.add("open"); $("#cpList button").focus({ preventScroll: true });
+    }
+    pickBox.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-i]");
+      if (b) { shutPick(); openCam(picked[+b.dataset.i].c); }
+      else if (e.target.id === "cpZoom") {
+        shutPick(); const xs = picked.map((m) => m.xy[0]), ys = picked.map((m) => m.xy[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        centreOn((x0 + x1) / 2, (y0 + y1) / 2, Math.max(sc * 2, Math.min((W - 140) / Math.max(x1 - x0, 1), (H - 100) / Math.max(y1 - y0, 1))));
+      } else if (e.target === pickBox || e.target.id === "cpClose") shutPick();
+    });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") shutPick(); });
+    function camNote() {
+      const lost = area.cams.filter((c) => !c.official && !c.pos && !c.near), box = $("#camNote");
+      box.hidden = !camsOn;
+      box.innerHTML = "Tap a camera for its picture. A dashed ring means about here: the camera is placed at the lift, summit or village it is named after."
+        + (lost.length ? `<br>Not on the map, because their place isn't certain:<br>${lost.map((c) => `<a href="${esc(c.live)}" target="_blank" rel="noopener noreferrer">${esc(c.name)} ↗</a>`).join("")}` : "");
+    }
+    camNote();
+    $("#cbtn").addEventListener("click", () => { camsOn = !camsOn; $("#cbtn").setAttribute("aria-pressed", String(camsOn)); camNote(); redraw(); });
+    if (CAM_MAP) Stan.markMenu("livemap.html?cams=1");
+
     function dropPin(x, y) {
       const wx = (x - tx) / sc, wy = (y - ty) / sc, lat = C.lat - wy / KY, lon = C.lon + wx / KX;
       if (meetAt && Math.hypot(sx(toXY(meetAt.lat, meetAt.lon)[0]) - x, sy(toXY(meetAt.lat, meetAt.lon)[1]) - 14 - y) < 24) { pin = Object.assign({}, meetAt, { xy: toXY(meetAt.lat, meetAt.lon), set: true }); }
@@ -492,7 +606,7 @@
     const msg = $("#posMsg"), coord = $("#coord"), preset = $("#preset");
     const PRESETS = [[area.centre.label, C.lat, C.lon]].concat(villages.filter((v) => v.name !== area.centre.label).map((v) => [v.name, v.lat, v.lon]));
     PRESETS.forEach((p, i) => preset.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(p[0])}</option>`));
-    const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
+    const say = (t, bad) => { msg.textContent = CAM_MAP ? t.replace(/ Type one above\.$|, or type a position/, "") : t; msg.classList.toggle("bad", !!bad); };
     let mode = "manual", watchId = null, firstFix = false;
     function show(lat, lon, o = {}) {
       const d = metres(lat, lon, C.lat, C.lon);
@@ -513,7 +627,7 @@
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     }
     function stopLive() { mode = "manual"; if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null; $("#gpsBtn").setAttribute("aria-pressed", "false"); }
-    function fallback() { if (!pos) { pos = { lat: C.lat, lon: C.lon }; away = true; fitAll(); renderNear(); } }
+    function fallback() { if (!pos && !CAM_MAP) { pos = { lat: C.lat, lon: C.lon }; away = true; fitAll(); renderNear(); } }
     $("#gpsBtn").addEventListener("click", () => { if (mode === "live") { stopLive(); say("Stopped following GPS."); } else startLive(); });
     $("#posForm").addEventListener("submit", (e) => {
       e.preventDefault(); const c = parseCoords(coord.value);
@@ -562,7 +676,7 @@
       if (!pistes.length) throw new Error("none");
       buildChips(); redraw();
     }).catch(() => { const h2 = $("#pfHint"); h2.textContent = "Piste lines arrive after the next “Update pistes” run in GitHub."; h2.hidden = false; });
-    startLive();
+    if (!CAM_MAP) startLive();   // the webcam map opens on all the cameras; 📍 still shows where you are
   })();
   </script>
 </body>
