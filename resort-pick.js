@@ -9,7 +9,7 @@
   const ALIKE = 0.4;               // resorts whose scores are this close count as equally good
   const POOR = 2.5;                // from here on the weather is poor, however it compares
   const THIN = 20, ENOUGH = 40;    // cm. Under THIN counts as thin, like the route page (THIN_CM in route-checks.js). Above ENOUGH more snow changes nothing.
-  const RECENT = 7;                // days. An older depth isn't used: that resort is neither marked down nor up, and the card says so.
+  const RECENT = 3;                // days, the same as DEPTH_DAYS in route-checks.js. An older depth isn't used: that resort is neither marked down nor up, and the card says so.
   const isRain = (c) => (c >= 51 && c <= 67) || (c >= 80 && c <= 82), isSnow = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
   const isFog = (c) => c === 45 || c === 48, isStorm = (c) => c >= 95;
   const mean = (l) => l.reduce((x, y) => x + y, 0) / l.length;

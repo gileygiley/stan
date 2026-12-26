@@ -140,6 +140,7 @@
   const REPORT_TIMES_DAYS = 21;     // times change far less often than open or closed
   const TIGHT_MIN = 15;             // spare minutes below which a lift is called tight, plus a tenth of the time already spent (route times have no queues)
   const THIN_CM = 20;
+  const DEPTH_DAYS = 3;   // an older depth isn't used: SkiWeather stopped giving some villages' figures, and a week-old 3 cm warned of thin snow after a big fall
 
   const past = (min, open) => (min != null && open != null && min <= open ? min + 1440 : min);   // "07:00-01:00" runs past midnight
   function published(areaId, name, day) {
@@ -210,8 +211,8 @@
   }
 
   // Reported snow for the villages whose slopes the route skis. Each piece of piste counts towards the nearest village (pistes carry no resort tag, so this is rough).
-  // depths: the `resorts` part of snow-depths.json. -> [{ id, name, m, lower, mid, upper, elev, date, thin, used: ["lower", ...] }], in route order
-  function snowOnRoute(route, villages, depths) {
+  // depths: the `resorts` part of snow-depths.json. -> [{ id, name, m, lower, mid, upper, elev, date, thin, used: ["lower", ...], old }], in route order. today = "YYYY-MM-DD" in the resort. old = the date of the newest figure left out for its age, when none is left
+  function snowOnRoute(route, villages, depths, today) {
     const out = new Map(), LV = ["lower", "mid", "upper"];
     const dist = (p, v) => Math.hypot((p[1] - v.lon) * 111320 * Math.cos((v.lat * Math.PI) / 180), (p[0] - v.lat) * 110574);
     for (const l of route.legs) {
@@ -228,13 +229,14 @@
       });
     }
     return [...out.values()].filter((o) => o.m >= 200).map((o) => {
-      const D = (depths || {})[o.id], n = (k) => (D && typeof D[k] === "number" ? D[k] : null);
+      const D = (depths || {})[o.id], at = (k) => (D.asOf && D.asOf[k]) || D.reported, has = (k) => !!D && typeof D[k] === "number";
+      const aged = (k) => !!today && has(k) && !!at(k) && daysBetween(at(k), today) > DEPTH_DAYS, n = (k) => (has(k) && !aged(k) ? D[k] : null);
       const used = LV.filter((k) => (o.bands[k] || 0) >= 100), vals = LV.map(n);
-      const dates = D ? LV.filter((k) => n(k) != null).map((k) => (D.asOf && D.asOf[k]) || D.reported).filter(Boolean).sort() : [];
-      return { id: o.id, name: o.name, m: Math.round(o.m), lower: vals[0], mid: vals[1], upper: vals[2], elev: (D && D.elev) || null, date: dates[0] || null, source: (D && D.source) || "", used, thin: used.some((k) => n(k) != null && n(k) < THIN_CM), none: vals.every((x) => x == null) };
+      const dates = LV.filter((k) => n(k) != null).map(at).filter(Boolean).sort(), none = vals.every((x) => x == null);
+      return { id: o.id, name: o.name, m: Math.round(o.m), lower: vals[0], mid: vals[1], upper: vals[2], elev: (D && D.elev) || null, date: dates[0] || null, source: (D && D.source) || "", used, thin: used.some((k) => n(k) != null && n(k) < THIN_CM), none, old: (none && LV.filter(aged).map(at).sort().pop()) || null };
     });
   }
 
-  const api = { TIMES, ALIAS, THIN_CM, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
+  const api = { TIMES, ALIAS, THIN_CM, DEPTH_DAYS, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RouteChecks = api;
 })(typeof self !== "undefined" ? self : this);

@@ -858,7 +858,7 @@
       else if (tl.tight.length) { const w = tl.tight.reduce((a, b) => (b.spare < a.spare ? b : a)); warn.push(one(w, false)); }
       const may = tl.lifts.filter((x) => x.maybe).map((x) => x.leg.name);
       if (may.length) warn.push(`${andList(may)} may not be running: the resort only opens ${new Set(may).size > 1 ? "them" : "it"} when it decides to. Check before you rely on ${new Set(may).size > 1 ? "them" : "it"}.`);
-      const snow = RC.snowOnRoute(r, area.villages, depths), thin = snow.filter((x) => x.thin);
+      const snow = RC.snowOnRoute(r, area.villages, depths, resortNow().day), thin = snow.filter((x) => x.thin);
       const range = (x) => { const v = x.used.map((k) => x[k]).filter((n) => n != null), a = Math.min(...v), b = Math.max(...v); return a === b ? `${a} cm` : `${a} to ${b} cm`; };
       if (thin.length) warn.push(`Thin snow reported near ${andList(thin.map((x) => `${x.name} (${range(x)}${x.date ? " on " + RC.dShort(x.date) : ""})`))}. Expect stones or bare patches, and check the pistes are open.`);
       return { bad, warn, snow, when: `Leave ${T(tl.depart)}${dep.word}, arrive about ${T(tl.arrive)}` };
@@ -885,7 +885,7 @@
       box.innerHTML = `<b>Snow on this route</b>` + snow.map((x) => {
         const n = x.date ? RC.daysBetween(x.date, today) : null;
         const part = [["lower", "low"], ["mid", "middle"], ["upper", "top"]].filter(([k]) => x[k] != null).map(([k, w]) => `${x[k]} cm ${w}`).join(" · ");
-        return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : ""}<span>${x.none ? "No reported depth." : esc(part) + "."}${x.none ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
+        return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : ""}<span>${x.none ? (x.old ? `No recent depth report (the last one is from ${RC.dShort(x.old)}).` : "No reported depth.") : esc(part) + "."}${x.none ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
       }).join("") + `<p class="fine" style="margin:8px 0 0">Depths reported for each village's slopes, not for each piste. A piste counts towards its nearest village, which is a rough match.</p>`;
     }
     function render(r, startName, dest, start) {

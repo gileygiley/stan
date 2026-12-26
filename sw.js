@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-ski-v275";
+const CACHE = "stans-ski-v276";
 // Saved lift, piste, snow and weather data lives in its own cache, which is NOT cleared when the app updates,
 // so the last good copy is still there with no signal on the mountain.
 const DATA = "stans-ski-data";
