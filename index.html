@@ -207,15 +207,20 @@
           <div class="fine" style="margin-top:8px">Mid-mountain, 09:00–16:00: ${Stan.units.tempN(k.min)}° to ${Stan.units.tempN(k.max)}°, gusts up to ${Stan.units.wind(k.gust)}.</div>${old}`;
       };
       const show = (d, note, live) => {
-        lastD = d; lastLive = !!live; lastNote = note || ""; if (greeting) greet();
+        lastD = d; shownAt = SnowData.hourNow(); lastLive = !!live; lastNote = note || ""; if (greeting) greet();
         renderKit(d);
         renderAlerts(d);
         Stan.setSnow(d.now.snowing ? 90 : d.snow.next24 >= 5 ? 55 : 34);
       };
+      // A page left open follows the clock too: the best hours left, and tomorrow's advice once today's ski day has ended
+      let shownAt = SnowData.hourNow();
+      const follow = () => { const h = SnowData.hourNow(); if (h === shownAt || !lastD || document.hidden) return; shownAt = h; show(SnowData.current(lastD), lastNote, lastLive); load().catch(() => {}); };
+      setInterval(follow, 60000);
+      document.addEventListener("visibilitychange", follow);
       const cached = SnowData.peek(MAIN);
       if (cached) show(cached.data);
-      SnowData.get(MAIN).then((r) => show(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : "", r.source !== "stale"))
-        .catch(() => { if (!cached) $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; });
+      const load = () => SnowData.get(MAIN).then((r) => show(r.data, r.source === "stale" ? `Offline — showing data from ${SnowData.ago(r.t)}` : "", r.source !== "stale"));
+      load().catch(() => { if (!cached) $("#kitBody").innerHTML = '<div class="muted">No forecast right now. Dress in layers you can add or remove.</div>'; });
     })();
   </script>
 </body>

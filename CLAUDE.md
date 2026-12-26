@@ -175,7 +175,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `pruneDays` keeps every day that has a tick (it used to drop the oldest after 120 days, which lost points).
 
 ## Stan's day plan and tips (Dec 2026, v148)
-- `extraFor` in `snow-data.js` adds three rows to Stan's recommendations on Home, from the same hourly forecast as `kitFor` (after 15:00 it looks at tomorrow): In your bag, Lunch (inside or outside, from 12:00 to 14:00) and Where to ski (one line, the most important reason wins). Further tips follow below them, only when the forecast calls for them. All are shown at once: Marcus asked not to hide recommendations on Home (v191), so no "Show more" button. Marcus asked for exactly these subjects.
+- `extraFor` in `snow-data.js` adds three rows to Stan's recommendations on Home, from the same hourly forecast as `kitFor` (tomorrow's from 17:00, see `forNow`: advice for both days is saved in `days` and the clock chooses when it is shown; Marcus agreed, v284, it was 15:00): In your bag, Lunch (inside or outside, from 12:00 to 14:00) and Where to ski (one line, the most important reason wins). Further tips follow below them, only when the forecast calls for them. All are shown at once: Marcus asked not to hide recommendations on Home (v191), so no "Show more" button. Marcus asked for exactly these subjects.
 - Wording rules are in the comment above it: no "today" or "tomorrow" (saved forecasts are moved a day by `aged()`), no nickname, nothing that rewards speed.
 - `TREE_RUNS` names real tree-lined pistes per region, for poor visibility and wind. They come from `scripts/find-tree-runs.py` (ESA WorldCover 2021 satellite map against our piste lines, run by hand). Never add a run from memory. Sierra Nevada has none, and its wording says so. A new region needs an entry, or it gets the general wording.
 
@@ -355,7 +355,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - "Poor weather everywhere" goes by the weather alone (`weather`), the order by weather plus depth (`score`).
 - Never let it say lifts are open or the snow is safe. Resorts within `ALIKE` are recommended together, or "Little between them". From `POOR` on it says the weather is poor everywhere.
 - Every reason must be true for all the resorts recommended (`reasons` uses the weakest of them).
-- The day flips to tomorrow at 15:00 like Stan's tips; before that only the hours left count.
+- The day flips to tomorrow at 15:00 (so does Sun and slopes; Stan's tips on Home wait until 17:00 since v284); before that only the hours left count.
 - `SnowData.compare` asks Open-Meteo once for all villages, only while this section is open, so all numbers come from one forecast. The last answer is in `stans-pick:<region>`; otherwise the saved weather file is used, up to 48 hours old. Never mix villages from different forecasts.
 - Regions with one village (Sierra Nevada) don't show the card.
 - Where to ski always opens on the first button, "⭐ Best" (v196, Marcus asked): only the comparison shows and no resort is highlighted. Tapping a resort swaps it for that resort's Sun and slopes. A link to `#Sun` opens the last chosen resort. Without a "Best" (one village) Sun and slopes shows at once.

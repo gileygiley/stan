@@ -85,18 +85,18 @@
         next72: sum(r.hourly.snowfall, i + 1, i + 72)
       },
       freezing: fl == null ? null : Math.round(fl / 10) * 10,
-      tip: tipFor(r),
       alerts: alertsFor(r, i),
       sky: skyFor(r),
-      kit: kitFor(r),
-      extra: extraFor(levels.map((l) => l.r)),
+      // Stan's advice for today and for tomorrow. withTip puts the one to show in tip, kit and extra.
+      day: r.current.time.slice(0, 10),
+      days: [0, 1].map((next) => ({ tip: tipFor(r, next), kit: kitFor(r, next), extra: extraFor(levels.map((l) => l.r), next) })),
       daily
     };
   }
 
 
-  // Best-time-to-ski tip from the mid-mountain hourly forecast for lift hours (09:00–16:00 resort time).
-  // After 15:00 it looks at tomorrow instead.
+  // Best-time-to-ski tip from the mid-mountain hourly forecast for lift hours (09:00–16:00 resort time). next: 0 = today, 1 = tomorrow.
+  const plusDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const pad = (n) => String(n).padStart(2, "0");
   // Weather alerts at mid mountain, for today and for tomorrow. Thresholds are deliberately high so the banner means something.
   // Marcus: nobody needs to know about tomorrow until today's ski day has ended. So each day is judged by itself (tomorrow's gale must not hide
@@ -144,7 +144,7 @@
     return out;
   }
 
-  // Sky and temperature for the ski day, used by the sun guide. Same day logic as tipFor (after 15:00 it looks at tomorrow).
+  // Sky and temperature for the ski day, used by the sun guide. After 15:00 it looks at tomorrow.
   function skyFor(r) {
     const nowH = +r.current.time.slice(11, 13);
     let date = r.current.time.slice(0, 10), label = "Today";
@@ -156,13 +156,8 @@
   }
 
   // The hourly scores are kept in the tip, so freshTip can choose again later from the hours that are left.
-  function tipFor(r) {
-    const nowH = +r.current.time.slice(11, 13);
-    let date = r.current.time.slice(0, 10), label = "Today";
-    if (nowH >= 15) {
-      const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
-      date = d.toISOString().slice(0, 10); label = "Tomorrow";
-    }
+  function tipFor(r, next) {
+    const date = plusDays(r.current.time.slice(0, 10), next), label = next ? "Tomorrow" : "Today";
     const h = r.hourly, base = h.time.findIndex((t) => t === date + "T00:00");
     if (base < 0 || !h.wind_gusts_10m || !h.weather_code) return null;
     const hours = [];
@@ -180,7 +175,7 @@
       if (temp <= -15) { score += 1; why = why || "very cold"; }
       hours.push({ hr, score, why, code, snow, temp, gust });
     }
-    return freshTip({ label, hours });
+    return { label, hours };
   }
   const hourNow = () => +new Intl.DateTimeFormat("en-GB", { timeZone: (AREA && AREA.tz) || "Europe/Rome", hour: "2-digit", hourCycle: "h23" }).format(new Date());
   // Writes the tip from the hours still to come: at 13:00 it never recommends the morning. Null when today's skiing is over.
@@ -221,11 +216,9 @@
     return { label, text, start, end, hours: all };
   }
 
-  // What to wear: from the mid-mountain forecast for lift hours (09:00–16:00; tomorrow's after 15:00)
-  function kitFor(r) {
-    const nowH = +r.current.time.slice(11, 13);
-    let date = r.current.time.slice(0, 10), label = "Today";
-    if (nowH >= 15) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); date = d.toISOString().slice(0, 10); label = "Tomorrow"; }
+  // What to wear: from the mid-mountain forecast for lift hours (09:00–16:00). next: 0 = today, 1 = tomorrow
+  function kitFor(r, next) {
+    const date = plusDays(r.current.time.slice(0, 10), next), label = next ? "Tomorrow" : "Today";
     const h = r.hourly, base = h.time.findIndex((t) => t === date + "T00:00");
     if (base < 0 || !h.temperature_2m || !h.weather_code) return null;
     let n = 0, tSum = 0, tMin = 99, tMax = -99, gust = 0, snowHrs = 0, sunHrs = 0;
@@ -266,11 +259,10 @@
   // Each extra tip appears only when the forecast calls for it. Several wordings take turns day by day.
   // Rules: never say "today" or "tomorrow" (a saved forecast is moved to the next day, see aged()), no nickname, nothing that rewards speed,
   // and don't repeat what kitFor or alertsFor already say. `night` marks tips for the evening before.
-  function extraFor(raws) {
+  function extraFor(raws, next) {
     const mid = raws[1] || raws[0], vil = raws[0], top = raws[raws.length - 1];
-    const h = mid.hourly, nowH = +mid.current.time.slice(11, 13), eve = nowH >= 15;
-    const plus = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-    const date = plus(mid.current.time.slice(0, 10), eve ? 1 : 0), label = eve ? "Tomorrow" : "Today";
+    const h = mid.hourly, eve = !!next;
+    const date = plusDays(mid.current.time.slice(0, 10), next), label = eve ? "Tomorrow" : "Today";
     const base = h.time.indexOf(date + "T00:00");
     if (base < 0 || !h.temperature_2m || !h.weather_code) return null;
     // Values of one hourly series from hour a to hour b of the ski day (negative = the day before), gaps left out
@@ -447,8 +439,19 @@
   }
 
   // What is said about the hours of the day, for the time it is now rather than when the forecast was fetched
-  const withTip = (d) => {
-    if (!d) return d;
+  // Marcus: nothing about tomorrow until today's ski day has ended (DAY_ENDS, as for the weather warnings).
+  // Goes by the resort's clock now, so a forecast from this morning, or from yesterday, still gives the right day's advice.
+  function forNow(d) {
+    if (!d.days) return d;      // saved by an older version of the app
+    const now = Date.now(), late = hourNow() >= DAY_ENDS, none = { tip: null, kit: null, extra: null };
+    if (d.day === resortDay(now)) return { ...d, ...d.days[late ? 1 : 0] };
+    if (late || plusDays(d.day, 1) !== resortDay(now)) return { ...d, ...none };
+    const { tip, kit, extra } = d.days[1], today = (x) => x && { ...x, label: "Today" };
+    return { ...d, tip: today(tip), kit: today(kit), extra: extra && { ...today(extra), items: extra.items.filter((x) => !x.night) } };
+  }
+  const withTip = (saved) => {
+    if (!saved) return saved;
+    const d = forNow(saved);
     const x = d.extra, past = x && x.label === "Today" && hourNow() >= 14;      // the lunch advice is for 12:00 to 14:00
     // The units chosen in settings go in here, last of all: everything saved is metric
     const say = (o, ...lists) => { if (!o) return o; const out = { ...o }; lists.forEach((l) => { if (out[l]) out[l] = out[l].map((y) => ({ ...y, text: Stan.units.text(y.text) })); }); return out; };
@@ -569,7 +572,7 @@
     return best && Date.now() - best.t < BUNDLE_OFFLINE_MS ? best : null;
   }
   // `show(result)` is called with the saved comparison first, if there is one, and again with a fresh one. result = {t, day, from, date, pick, stale}
-  // The day is today until 15:00 (only the hours that are left), then tomorrow, like Stan's tips.
+  // The day is today until 15:00 (only the hours that are left), then tomorrow, with too few lift hours left to compare after that.
   async function compare(fresh, show) {
     if (RESORTS.length < 2) return;
     const shape = (s, stale) => {
@@ -598,5 +601,5 @@
 
   // How many snowflakes to draw on the cloud for a day's snowfall in cm: 0 = none, 1 = a dusting ... 5 = 20 cm or more.
   const flakes = (cm) => (!(cm > 0) ? 0 : cm < 2 ? 1 : cm < 5 ? 2 : cm < 10 ? 3 : cm < 20 ? 4 : 5);
-  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, redate, compare, vibe, personal, ago, report, age };
+  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, redate, current: withTip, hourNow, compare, vibe, personal, ago, report, age };
 })();
