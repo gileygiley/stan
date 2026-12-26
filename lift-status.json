@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T08:49:37.692Z",
+ "updated": "2026-12-26T11:39:04.796Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -28,6 +28,12 @@
      "s": "open",
      "o": "09:00",
      "c": "12:45"
+    },
+    {
+     "n": "Arlenmähderbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
     },
     {
      "n": "Fangbahn",
@@ -180,10 +186,22 @@
      "c": "12:00"
     },
     {
-     "n": "Valfagehrbahn",
+     "n": "Vallugabahn I",
      "s": "open",
-     "o": "08:30",
-     "c": "16:20"
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
     },
     {
      "n": "Walchlift",
@@ -198,12 +216,6 @@
      "c": "16:00"
     },
     {
-     "n": "Arlenmähderbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
      "n": "Nasserein-Kinderpark (Übungslift)",
      "s": "closed",
      "o": "09:00",
@@ -216,22 +228,10 @@
      "c": "16:00"
     },
     {
-     "n": "Vallugabahn I",
+     "n": "Valfagehrbahn",
      "s": "closed",
-     "o": "08:55",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugabahn II",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugalift",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
+     "o": "08:30",
+     "c": "16:20"
     },
     {
      "n": "Auenfeldjet",
@@ -322,6 +322,12 @@
      "s": "open",
      "o": "09:00",
      "c": "15:50"
+    },
+    {
+     "n": "Schafalplift",
+     "s": "open",
+     "o": "09:15",
+     "c": "16:05"
     },
     {
      "n": "Schlegelkopfbahn I",
@@ -418,12 +424,6 @@
      "s": "open",
      "o": "09:00",
      "c": "16:00"
-    },
-    {
-     "n": "Schafalplift",
-     "s": "closed",
-     "o": "09:15",
-     "c": "16:05"
     },
     {
      "n": "Dorfbahn Warth",
