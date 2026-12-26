@@ -115,6 +115,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 - Plan > Itinerary always opens on today (v253, Marcus asked): on loading, when picked in the menu, and when an app left open comes back on a new day. Before the trip it opens on the first day, after it on the last. Days gone by are faded in the day row, the day itself and Lunch bookings, but stay readable and tappable.
 - Swiping left or right anywhere on the Itinerary, except on the row of dates, goes to the next or previous day (Marcus asked). It stops at the first and last day.
+- Flight status (v286, Marcus asked): links on the flight entries to a tracker page and the airport's own board. They are in the locked plan only: never put flight numbers or airports in code, jobs or data files. Showing the status inside the app would need a flight data key on the results server.
 - The New Year banner, confetti and 🎆 in the day row are on 1 January, not New Year's Eve (Marcus asked).
 
 ## Route facts the map data lacks (Dec 2026)
