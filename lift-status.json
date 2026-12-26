@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T11:39:04.796Z",
+ "updated": "2026-12-26T15:39:51.005Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -150,6 +150,12 @@
      "c": "16:10"
     },
     {
+     "n": "Schindlergratbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
      "n": "Schöngrabenlift",
      "s": "open",
      "o": "09:00",
@@ -186,6 +192,12 @@
      "c": "12:00"
     },
     {
+     "n": "Valfagehrbahn",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
      "n": "Vallugabahn I",
      "s": "open",
      "o": "08:55",
@@ -220,18 +232,6 @@
      "s": "closed",
      "o": "09:00",
      "c": "12:00"
-    },
-    {
-     "n": "Schindlergratbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
-     "n": "Valfagehrbahn",
-     "s": "closed",
-     "o": "08:30",
-     "c": "16:20"
     },
     {
      "n": "Auenfeldjet",
