@@ -328,7 +328,7 @@
               <div class="stat"><b>${d.freezing == null ? "–" : d.freezing}</b><span>m freezing lvl</span></div>
             </div>
           </section>
-          ${((html) => html ? `<section class="alerts">${html}</section>` : "")(SnowData.alertsHtml(d.alerts))}`,
+          ${((html) => html ? `<section class="alerts hidden">${html}</section>` : "")(SnowData.alertsHtml(d.alerts))}`,
           snowfall: `
           <section class="card">
             <h2 style="margin-bottom:10px">Snowfall</h2>
@@ -354,6 +354,7 @@
               </div>`).join("")}</div>
           </section>`
         });
+        SnowData.redate();
         requestAnimationFrame(() => requestAnimationFrame(() => content.querySelectorAll(".stake i").forEach((el) => { el.style.height = el.dataset.h + "%"; })));
         Stan.setSnow(d.now.snowing ? 110 : d.snow.next24 >= 5 ? 60 : 34, d.now.gust >= 40 ? 40 : 0);
       }

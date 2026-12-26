@@ -148,9 +148,8 @@
       const MAIN = area.villages[0].id;
       // ---- Weather alerts banner ----
       const renderAlerts = (d) => {
-        const box = $("#alertBox"), html = SnowData.alertsHtml(d && d.alerts);
-        box.classList.toggle("hidden", !html);
-        box.innerHTML = html;
+        $("#alertBox").innerHTML = SnowData.alertsHtml(d && d.alerts);
+        SnowData.redate();
       };
 
       // ---- Share my location ----

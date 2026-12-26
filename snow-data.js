@@ -98,37 +98,49 @@
   // Best-time-to-ski tip from the mid-mountain hourly forecast for lift hours (09:00–16:00 resort time).
   // After 15:00 it looks at tomorrow instead.
   const pad = (n) => String(n).padStart(2, "0");
-  // Weather alerts for the next 24 h at mid mountain. Thresholds are deliberately high so the banner means something.
+  // Weather alerts at mid mountain, for today and for tomorrow. Thresholds are deliberately high so the banner means something.
+  // Marcus: nobody needs to know about tomorrow until today's ski day has ended. So each day is judged by itself (tomorrow's gale must not hide
+  // today's wind), both are saved, and alertState decides which show. `until` = the last hour a warning is about.
+  const DAY_STARTS = 7, DAY_ENDS = 17;      // the ski day, resort time. The latest lifts close before 17:00 in most regions.
   function alertsFor(r, i) {
-    const h = r.hourly, out = [];
-    if (!h || !h.time || i < 0) return out;
-    const end = Math.min(h.time.length - 1, i + 24);
-    const at = (arr, k) => (arr && arr[k] != null ? arr[k] : null);
-    let gust = 0, gustK = i, tMin = 99, snow = 0, thunder = -1, fz = -1, coldK = i;
-    for (let k = i; k <= end; k++) {
+    const h = r.hourly;
+    if (!h || !h.time || i < 0) return [];
+    const first = h.time.indexOf(h.time[i].slice(0, 10) + "T00:00");
+    if (first < 0) return [];
+    // Storms and ice count for the whole day, the rest for the ski day. "from" is where snow and cooling are counted from: now, or for tomorrow the end of today's ski day.
+    return [
+      ...dayAlerts(h, { from: i, start: Math.max(i, first + DAY_STARTS), end: first + DAY_ENDS, all: i, last: first + 23 }),
+      ...dayAlerts(h, { from: Math.max(i, first + DAY_ENDS), start: first + 24 + DAY_STARTS, end: first + 24 + DAY_ENDS, all: first + 24, last: first + 47 })
+    ];
+  }
+  function dayAlerts(h, w) {
+    const out = [], at = (arr, k) => (arr && arr[k] != null ? arr[k] : null);
+    if (!h.time[w.last]) return out;
+    const date = h.time[w.last].slice(0, 10), add = (level, icon, text, more) => out.push({ level, icon, date, until: DAY_ENDS, ...more, text });
+    let gust = 0, gustK = w.start, tMin = 99, snow = 0, drop = 0, thunder = false, ice = false;
+    for (let k = w.start; k <= w.end; k++) {
       const g = at(h.wind_gusts_10m, k); if (g != null && g > gust) { gust = g; gustK = k; }
-      const t = at(h.temperature_2m, k); if (t != null && t < tMin) { tMin = t; coldK = k; }
-      snow += at(h.snowfall, k) || 0;
-      const c = at(h.weather_code, k); if (thunder < 0 && (c === 95 || c === 96 || c === 99)) thunder = k; if (fz < 0 && (c === 56 || c === 57 || c === 66 || c === 67)) fz = k;
+      const t = at(h.temperature_2m, k); if (t != null && t < tMin) tMin = t;
     }
-    gust = Math.round(gust);
-    const hh = (k) => (h.time[k] || "").slice(11, 16);
-    // The 24 hours usually run into tomorrow, so each warning starts with its day, so nobody reads it as now.
-    // Only the date is kept here. alertsHtml writes "Today" or "Tomorrow" when the warning is shown, because a saved one may be read after midnight.
-    const on = (k) => ({ date: h.time[k].slice(0, 10) }), about = (k) => ({ ...on(k), at: hh(k) });
-    if (gust >= 80) out.push({ level: "danger", icon: "🌬️", ...about(gustK), text: `very strong gusts up to ${gust} km/h. Exposed lifts may close.` });
-    else if (gust >= 60) out.push({ level: "warn", icon: "🌬️", ...about(gustK), text: `strong gusts up to ${gust} km/h. Expect some lift closures up high.` });
-    snow = Math.round(snow);
-    if (snow >= 20) out.push({ level: snow >= 40 ? "danger" : "warn", icon: "❄️", text: `Heavy snow: about ${snow} cm in the next 24 hours. Poor visibility is likely.` });
-    if (tMin <= -15) out.push({ level: "warn", icon: "🥶", ...on(coldK), text: `very cold, down to ${Math.round(tMin)}°C. Cover exposed skin.` });
-    let drop = 0;
-    for (let k = i; k <= Math.min(i + 12, h.time.length - 13); k++) {
-      const a = at(h.temperature_2m, k), b = at(h.temperature_2m, k + 12);
-      if (a != null && b != null && a - b > drop) drop = a - b;
+    for (let k = w.from; k <= w.end; k++) {
+      if (k > w.from) snow += at(h.snowfall, k) || 0;      // each figure is the snow of the hour before
+      const a = at(h.temperature_2m, k);
+      for (let n = k + 1; a != null && n <= Math.min(k + 12, w.end); n++) { const b = at(h.temperature_2m, n); if (b != null && a - b > drop) drop = a - b; }
     }
-    if (drop >= 8) out.push({ level: "warn", icon: "📉", text: `Temperature set to drop by about ${Math.round(drop)}°C within 12 hours.` });
-    if (thunder >= 0) out.push({ level: "danger", icon: "⛈️", ...on(thunder), text: `thunderstorms possible. Stay off exposed ridges and lifts.` });
-    if (fz >= 0) out.push({ level: "warn", icon: "🧊", ...on(fz), text: `freezing rain or drizzle possible. Slopes and paths may turn icy.` });
+    for (let k = w.all; k <= w.last; k++) {
+      const c = at(h.weather_code, k);
+      if (c === 95 || c === 96 || c === 99) thunder = k;
+      if (c === 56 || c === 57 || c === 66 || c === 67) ice = k;
+    }
+    const hour = (k) => +h.time[k].slice(11, 13);
+    gust = Math.round(gust); snow = Math.round(snow);
+    if (gust >= 80) add("danger", "🌬️", `very strong gusts up to ${gust} km/h. Exposed lifts may close.`, { at: h.time[gustK].slice(11, 16) });
+    else if (gust >= 60) add("warn", "🌬️", `strong gusts up to ${gust} km/h. Expect some lift closures up high.`, { at: h.time[gustK].slice(11, 16) });
+    if (snow >= 20) add(snow >= 40 ? "danger" : "warn", "❄️", `heavy snow, about ${snow} cm by ${DAY_ENDS}:00. Poor visibility is likely.`);
+    if (tMin <= -15) add("warn", "🥶", `very cold, down to ${Math.round(tMin)}°C. Cover exposed skin.`);
+    if (drop >= 8) add("warn", "📉", `temperature set to drop by about ${Math.round(drop)}°C within 12 hours.`);
+    if (thunder !== false) add("danger", "⛈️", "thunderstorms possible. Stay off exposed ridges and lifts.", { until: hour(thunder) });
+    if (ice !== false) add("warn", "🧊", "freezing rain or drizzle possible. Slopes and paths may turn icy.", { until: hour(ice) });
     return out;
   }
 
@@ -396,21 +408,26 @@
 
   // A forecast saved earlier says "Today" and "Tomorrow" as they were then. Move those words to the real day, and drop advice for days that have gone.
   const resortDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: (AREA && AREA.tz) || "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
-  // The weather warnings as HTML. "Today" or "Tomorrow" goes by the resort's date now, and is put right by itself if the page stays open past midnight.
-  const dayWord = (date) => {
-    const now = Date.now(), today = resortDay(now);
-    return date < today ? "" : date === today ? "Today" : date === resortDay(now + 864e5) ? "Tomorrow" : new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  // The weather warnings as HTML. Which ones show, and "Today" or "Tomorrow", go by the resort's clock now: today's until they are over,
+  // tomorrow's only from the end of today's ski day. The hidden ones are in the page too, so redate can bring them out on a page that stays open.
+  const alertState = (date, until) => {
+    const now = Date.now(), hour = hourNow();
+    if (date === resortDay(now)) return hour <= until && !(until === DAY_ENDS && hour >= DAY_ENDS) ? "Today" : "";
+    return date === resortDay(now + 864e5) && hour >= DAY_ENDS ? "Tomorrow" : "";
   };
   const safe = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  const alertsHtml = (list) => (list || []).filter((a) => !a.date || dayWord(a.date)).map((a) =>
-    `<div class="alert ${safe(a.level)}"><span aria-hidden="true">${a.icon}</span><span>${a.date ? `<b data-alert-day="${safe(a.date)}">${dayWord(a.date)}</b>${a.at ? ` around ${safe(a.at)}` : ""}: ` : ""}${safe(a.text)}</span></div>`).join("");
+  // The box round them needs the class "alerts": call redate() once it is in the page, to show or hide it.
+  const alertsHtml = (list) => (list || []).filter((a) => a.date).map((a) => {
+    const w = alertState(a.date, a.until == null ? 23 : a.until);
+    return `<div class="alert ${safe(a.level)}${w ? "" : " hidden"}" data-date="${safe(a.date)}" data-until="${a.until == null ? 23 : +a.until}"><span aria-hidden="true">${a.icon}</span><span><b data-day>${w}</b>${a.at ? ` around ${safe(a.at)}` : ""}: ${safe(a.text)}</span></div>`;
+  }).join("");
   function redate() {
-    document.querySelectorAll("[data-alert-day]").forEach((el) => {
-      const w = dayWord(el.dataset.alertDay), box = el.closest(".alerts");
-      if (w) { if (el.textContent !== w) el.textContent = w; return; }
-      el.closest(".alert").remove();
-      if (box && !box.children.length) box.classList.add("hidden");
+    document.querySelectorAll(".alert[data-date]").forEach((el) => {
+      const w = alertState(el.dataset.date, +el.dataset.until), b = el.querySelector("[data-day]");
+      if (w && b.textContent !== w) b.textContent = w;
+      el.classList.toggle("hidden", !w);
     });
+    document.querySelectorAll(".alerts").forEach((box) => box.classList.toggle("hidden", !box.querySelector(".alert:not(.hidden)")));
   }
   setInterval(redate, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) redate(); });
@@ -578,5 +595,5 @@
 
   // How many snowflakes to draw on the cloud for a day's snowfall in cm: 0 = none, 1 = a dusting ... 5 = 20 cm or more.
   const flakes = (cm) => (!(cm > 0) ? 0 : cm < 2 ? 1 : cm < 5 ? 2 : cm < 10 ? 3 : cm < 20 ? 4 : 5);
-  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, compare, vibe, personal, ago, report, age };
+  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, redate, compare, vibe, personal, ago, report, age };
 })();
