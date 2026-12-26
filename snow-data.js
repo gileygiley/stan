@@ -113,21 +113,21 @@
     }
     gust = Math.round(gust);
     const hh = (k) => (h.time[k] || "").slice(11, 16);
-    // The 24 hours usually run into tomorrow, so each warning names its day. A weekday, never "today" or "tomorrow": a saved warning may be read after midnight.
-    const onDay = (k) => "on " + new Date(h.time[k].slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
-    if (gust >= 80) out.push({ level: "danger", icon: "🌬️", text: `Very strong gusts up to ${gust} km/h around ${hh(gustK)} ${onDay(gustK)}. Exposed lifts may close.` });
-    else if (gust >= 60) out.push({ level: "warn", icon: "🌬️", text: `Strong gusts up to ${gust} km/h around ${hh(gustK)} ${onDay(gustK)}. Expect some lift closures up high.` });
+    // The 24 hours usually run into tomorrow, so each warning starts with its day, so nobody reads it as now. A weekday, never "today" or "tomorrow": a saved warning may be read after midnight.
+    const dayOf = (k) => new Date(h.time[k].slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+    if (gust >= 80) out.push({ level: "danger", icon: "🌬️", text: `${dayOf(gustK)} around ${hh(gustK)}: very strong gusts up to ${gust} km/h. Exposed lifts may close.` });
+    else if (gust >= 60) out.push({ level: "warn", icon: "🌬️", text: `${dayOf(gustK)} around ${hh(gustK)}: strong gusts up to ${gust} km/h. Expect some lift closures up high.` });
     snow = Math.round(snow);
     if (snow >= 20) out.push({ level: snow >= 40 ? "danger" : "warn", icon: "❄️", text: `Heavy snow: about ${snow} cm in the next 24 hours. Poor visibility is likely.` });
-    if (tMin <= -15) out.push({ level: "warn", icon: "🥶", text: `Very cold: down to ${Math.round(tMin)}°C ${onDay(coldK)}. Cover exposed skin.` });
+    if (tMin <= -15) out.push({ level: "warn", icon: "🥶", text: `${dayOf(coldK)}: very cold, down to ${Math.round(tMin)}°C. Cover exposed skin.` });
     let drop = 0;
     for (let k = i; k <= Math.min(i + 12, h.time.length - 13); k++) {
       const a = at(h.temperature_2m, k), b = at(h.temperature_2m, k + 12);
       if (a != null && b != null && a - b > drop) drop = a - b;
     }
     if (drop >= 8) out.push({ level: "warn", icon: "📉", text: `Temperature set to drop by about ${Math.round(drop)}°C within 12 hours.` });
-    if (thunder >= 0) out.push({ level: "danger", icon: "⛈️", text: `Thunderstorms possible ${onDay(thunder)}. Stay off exposed ridges and lifts.` });
-    if (fz >= 0) out.push({ level: "warn", icon: "🧊", text: `Freezing rain or drizzle possible ${onDay(fz)}. Slopes and paths may turn icy.` });
+    if (thunder >= 0) out.push({ level: "danger", icon: "⛈️", text: `${dayOf(thunder)}: thunderstorms possible. Stay off exposed ridges and lifts.` });
+    if (fz >= 0) out.push({ level: "warn", icon: "🧊", text: `${dayOf(fz)}: freezing rain or drizzle possible. Slopes and paths may turn icy.` });
     return out;
   }
 

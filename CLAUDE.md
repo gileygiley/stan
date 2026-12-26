@@ -147,7 +147,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Assumed closing time = the earliest main-lift closing seen for that region. Always labelled as assumed; the skier can change it in the route settings (`stans-last-lift:<area>`).
 - `lift-status.json` (written by "Update lift status", never by hand) is the daily open/closed report. Only Ski Arlberg: vialattea.it answers automated requests with 403, so don't try to get round that; the app says it doesn't know which lifts are open and links to the official report. "Closed" is used for two days, times for 21.
 - Route page: "Leaving" (Now or a half hour today or tomorrow). After 17:30 or before 07:30, Now means 09:00 the next morning lifts run, and the card says so. `plan()` leaves out closed lifts, then retries up to 4 times without lifts reached after their last ride; if nothing works it shows the original route with a red warning and offers Quickest when that makes it. `planWithClosed` shows the route a closed lift is blocking.
-- Weather warnings (`alertsFor` in snow-data.js) look 24 hours ahead, so each names its weekday (v276).
+- Weather warnings (`alertsFor` in snow-data.js) look 24 hours ahead, so each starts with its weekday, "Sunday around 09:00: ..." (v278, Marcus agreed: with the day at the end he read tomorrow's gusts as today's).
 - "Tight" = under 15 min to spare plus a tenth of the time already spent. "Thin" = under 20 cm at a height the route skis. Each piece of piste counts towards its nearest village.
 - The leaflet gives Rafuyel a last ride down of 16:45, which supports the `downOk` rule above.
 
