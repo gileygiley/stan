@@ -766,4 +766,7 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-ico { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .cost-ico button { min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--card-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .cost-ico button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, var(--card-2)); }
+.cost-ico .more { background: none; border-color: var(--card-2); color: inherit; }
+.cost-ico .more svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.cost-ico .more[aria-expanded="true"] svg { transform: rotate(180deg); }
 .cost-ico .two { font-size: 1rem; letter-spacing: -1px; }

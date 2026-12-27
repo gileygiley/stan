@@ -237,7 +237,7 @@
         if (old) { const w = C.sharesOf(groups, [...f.m]); for (const g of groups) if ((w[g.i] || 0) !== (old.w[g.i] || 0)) f.own[g.i] = old.w[g.i] || 0; }
         const b = sheet("costForm", old ? "Edit expense" : "Add an expense", `
           <label for="cfN">What was it for?</label><input id="cfN" class="nick-field" maxlength="60" autocomplete="off" autocapitalize="sentences" placeholder="Dinner, taxi, ski hire…" value="${esc(old ? old.n : "")}">
-          <h3 id="cfIt">Emoticon (optional)</h3><div class="cost-ico" role="group" aria-labelledby="cfIt">${Object.entries(C.ICONS).map(([k, [e, t]]) => `<button type="button" data-ico="${k}"${k === "pub" ? ' class="two"' : ""} aria-label="${t}" title="${t}" aria-pressed="${!!old && old.s === k}">${e}</button>`).join("")}</div>
+          <h3 id="cfIt">Emoticon (optional)</h3><div class="cost-ico" id="cfI" role="group" aria-labelledby="cfIt"></div>
           <label for="cfA">Amount</label><div class="cost-amt"><input id="cfA" class="nick-field" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${old ? (old.a / 100).toFixed(2) : ""}">
           <div class="seg" role="group" aria-label="Currency">${curs().map((c) => `<button type="button" data-c="${c}" aria-label="${{ GBP: "Pounds", EUR: "Euros", CHF: "Swiss francs" }[c]}">${C.CUR[c].trim()}</button>`).join("")}</div></div>
           <div id="cfP"><label for="cfG">In pounds</label><input id="cfG" class="nick-field" inputmode="decimal" autocomplete="off" aria-describedby="cfR"><p class="fine" id="cfR"></p></div>
@@ -264,6 +264,15 @@
             <div class="ppl">${g.p.map(([i, n]) => `<button type="button" class="chip" data-p="${i}" aria-pressed="${f.m.has(i)}">${f.m.has(i) ? "✓ " : ""}${esc(n)}</button>`).join("")}</div>
             <div class="stp"><button type="button" class="btn btn-sm" data-less="${g.i}" aria-label="Half a share less for ${esc(gName(g.i))}">−</button><span>${plural(sh[g.i] || 0, "share", "shares")}</span><button type="button" class="btn btn-sm" data-more="${g.i}" aria-label="Half a share more for ${esc(gName(g.i))}">+</button></div></div>`).join("");
         };
+        // Emoticons: one row with the most used ones and an arrow at its end that opens the others. The one chosen last is always in that row.
+        const fav = C.favourites(Object.keys(S.trips).flatMap((t) => C.listOf(S, t))); let pin = f.s, icoOpen = false;
+        const icons = (open) => {
+          icoOpen = open; const el = q("#cfI"), n = Math.max(1, getComputedStyle(el).gridTemplateColumns.split(" ").length - 1), top = fav.slice(0, n);
+          if (C.icon(pin) && !top.includes(pin)) top[n - 1] = pin;
+          const btn = (k) => `<button type="button" data-ico="${k}"${k === "pub" ? ' class="two"' : ""} aria-label="${C.ICONS[k][1]}" title="${C.ICONS[k][1]}" aria-pressed="${f.s === k}">${C.icon(k)}</button>`, t = open ? "Fewer emoticons" : "More emoticons";
+          el.innerHTML = `${top.map(btn).join("")}<button type="button" class="more" data-ico-more aria-expanded="${open}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${open ? Object.keys(C.ICONS).filter((k) => !top.includes(k)).map(btn).join("") : ""}`;
+        };
+        icons(false);
         const upd = (redo) => { pounds(redo); paint(); };
         q("#cfA").addEventListener("input", () => { f.x = false; upd(true); });
         q("#cfG").addEventListener("input", () => { const v = q("#cfG").value.trim(); f.x = !!v; if (v) { f.g = C.parse(v); upd(false); } else { f.g = null; upd(false); } });
@@ -271,7 +280,8 @@
         q("#cfD").addEventListener("change", () => { f.d = q("#cfD").value; upd(true); });
         b.el.addEventListener("click", (ev) => {
           const t = ev.target.closest("button"); if (!t) return; const D = t.dataset; let foc = "";
-          if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; b.el.querySelectorAll("[data-ico]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.ico === f.s))); }      // a second tap takes it off
+          if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; pin = D.ico; icons(false); foc = `[data-ico="${D.ico}"]`; }      // a second tap takes it off
+          else if ("icoMore" in D) { icons(!icoOpen); foc = "[data-ico-more]"; }
           else if (D.c) { if (D.c !== f.c) { f.c = D.c; f.x = false; upd(true); } }
           else if (D.p) { const g = groups.find((x) => x.p.some(([i]) => i === D.p)); if (!f.m.delete(D.p)) f.m.add(D.p); delete f.own[g.i]; foc = `[data-p="${D.p}"]`; paint(); }
           else if (D.all) { f.m = new Set(D.all === "1" ? groups.filter((g) => !g.x).flatMap((g) => g.p.map(([i]) => i)) : []); f.own = {}; paint(); }

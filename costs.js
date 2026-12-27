@@ -14,6 +14,13 @@
     skis: ["🎿", "Skis"], mountain: ["🏔️", "Mountain"], pass: ["🎟️", "Lift pass"], clothes: ["🧥", "Clothing"], taxi: ["🚕", "Taxi"], fuel: ["⛽", "Fuel"], hotel: ["🏨", "Hotel"] };
   const icon = (s) => (Object.hasOwn(ICONS, s || "") ? ICONS[s][0] : "");
 
+  // All emoticons, those used on most expenses first. Between equal ones a mixed handful comes first, so the row isn't all drinks before anything has been used.
+  const START = ["meal", "beer", "coffee", "taxi", "shop", "pass", "pizza"];
+  const favourites = (list) => {
+    const n = {}; for (const e of list) if (!e.del && icon(e.s)) n[e.s] = (n[e.s] || 0) + 1;
+    return [...new Set([...START, ...Object.keys(ICONS)])].sort((a, b) => (n[b] || 0) - (n[a] || 0));
+  };
+
   // ---------- Money ----------
   const money = (n, c = "GBP") => (n < 0 ? "−" : "") + CUR[c] + (Math.abs(n) / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ",");
   // "12", "12.5", "12,50" and "1,234.50" -> whole pence. null when it isn't an amount, so nothing is ever guessed.
@@ -95,7 +102,7 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, ICONS, icon, money, parse, rateOn, toPence, split, balances, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, favourites, money, parse, rateOn, toPence, split, balances, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------
