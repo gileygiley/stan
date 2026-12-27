@@ -93,7 +93,13 @@
 
       // ---------- Expenses ----------
       // Whoever owes the most pays next, which brings everybody closer to even. Nothing when nobody owes anything.
-      const nextLine = (b) => { const who = C.nextToPay(live(), b).map((i) => esc(them(i))); return who.length ? `<p class="cost-next"><b>${who.length > 1 ? `${who.slice(0, -1).join(", ")} or ${who[who.length - 1]}` : who[0]}</b> should pay the next expense.</p>` : ""; };
+      // One line, always (Marcus): the text gets smaller when the names are long (--n = its length, see .cost-next)
+      const nextLine = (b) => {
+        const who = C.nextToPay(live(), b).map((i) => (i === myGroup() ? "You" : gName(i))); if (!who.length) return "";
+        const all = who.length > 1 ? `${who.slice(0, -1).join(", ")} or ${who[who.length - 1]}` : who[0], more = who.length - 1;
+        const t = `Next to pay: ${more && all.length > 24 ? `${who[0]} or ${more} other${more > 1 ? "s" : ""}` : all}`;
+        return `<div class="cost-next"><p style="--n:${t.length}">${esc(t)}</p></div>`;
+      };
       function drawList() {
         const nets = C.balances(T.g, L), mine = (nets[myGroup()] || { net: 0 }).net, on = L.filter((e) => !e.del), gone = L.filter((e) => e.del);
         const spent = on.filter((e) => e.k === "e"), all = spent.reduce((s, e) => s + e.g, 0);
