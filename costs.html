@@ -42,6 +42,7 @@
   <script src="app.js"></script>
   <script src="sos.js"></script>
   <script src="costs.js"></script>
+  <script src="costs-sheet.js"></script>
   <script>
     (() => {
       if (!Stan.nick || !window.Costs) return;      // no region chosen yet: app.js is showing the welcome
@@ -99,7 +100,7 @@
         const byDay = {}; for (const e of on) (byDay[e.d] = byDay[e.d] || []).push(e);
         const days = Object.keys(byDay).sort().reverse();
         return `<section class="card cost-top"><h2 class="${mine < 0 ? "neg" : mine > 0 ? "pos" : ""}">${top}</h2><p class="muted">${on.length ? `The trip has cost ${money(all)} so far, for everybody together.` : "Add the first one, and Costs works out who owes what."}</p>
-          <button class="btn btn-primary btn-block" type="button" data-do="add">+ Add an expense</button></section>
+          <button class="btn btn-primary btn-block" type="button" data-do="add">+ Add an expense</button>${on.length ? '<button class="btn btn-block" type="button" data-do="sheet" style="margin-top:8px">Export to a spreadsheet</button>' : ""}</section>
           ${days.map((d) => `<h3 class="cost-day">${dayText(d)}</h3>${byDay[d].sort((a, b) => (b.t || Infinity) - (a.t || Infinity)).map(row).join("")}`).join("")}
           ${gone.length ? `<details class="about-more"><summary>Deleted (${gone.length})</summary>${gone.sort((a, b) => (a.d < b.d ? 1 : -1)).map(row).join("")}</details>` : ""}`;
       }
@@ -369,8 +370,17 @@
         b.el.addEventListener("click", (ev) => { const t = ev.target.closest("[data-t]"); if (!t) return; b.close(); if (!t.dataset.t) return formTrip(); C.change((s) => { s.cur = t.dataset.t; }); update(true); });
       }
       const sure = (title, note, yes, no, act, more) => Stan.askBox({ id: "costSure", danger: true, title, note, yes, no, submit: async () => { const r = await now(act, { trip: T.i, ...more }); return r.w ? { err: say(r.w) } : { value: r.j }; } });
+      // All costs of the trip as an Excel file, made on the phone from its own copy, so it works without a signal
+      function saveSheet() {
+        try {
+          const n = new Date(), day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`, name = CostsSheet.fileName(T.n, day);
+          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([CostsSheet.make(C, T, L)], { type: CostsSheet.TYPE })); a.download = name; a.style.display = "none";
+          document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          Stan.toast("The spreadsheet is in your downloads");
+        } catch (_) { Stan.toast("Couldn't make the spreadsheet. Try again."); }
+      }
       const DO = {
-        add: () => formCost(), pay: () => formPay(), share: shareLink, edit: () => formTrip(true), new: () => formTrip(),
+        add: () => formCost(), sheet: saveSheet, pay: () => formPay(), share: shareLink, edit: () => formTrip(true), new: () => formTrip(),
         relink: async () => { if (await sure("Make a new join link?", "The old link stops working. People who have already joined stay in the trip.", "Yes, make a new link", "Keep the old one", "link")) Stan.toast("New link ready. Share it with whoever still has to join."); },
         drop: async () => { const id = T.i; if (await sure("Delete this trip?", `This erases “${T.n}” with all its costs and receipts, for everybody in it. It can't be undone.`, "Yes, delete it for everyone", "Keep it", "drop")) { away(id); Stan.toast("The trip has been deleted"); } },
         leave: async () => { const id = T.i; if (await sure("Leave this trip?", "You won't see its costs any more. What you added stays there for the others. To come back you need the join link.", "Yes, leave it", "Stay", "leave")) { away(id); Stan.toast("You've left the trip"); } }

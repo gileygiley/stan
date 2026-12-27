@@ -1,5 +1,5 @@
 // Bump CACHE when you change the file list below.
-const CACHE = "stans-ski-v296";
+const CACHE = "stans-ski-v297";
 // Saved lift, piste, snow and weather data lives in its own cache, which is NOT cleared when the app updates,
 // so the last good copy is still there with no signal on the mountain.
 const DATA = "stans-ski-data";
@@ -10,7 +10,7 @@ const SHELL = [
   "./", "index.html", "about.html", "itinerary.html", "lifts.html", "language.html", "snow.html", "webcam.html", "cam-pics.js", "eat.html", "drink.html", "resorts.js", "meet.js", "sos.js", "places.js", "lifts.js", "apres.json", "hours.js",
   "styles.css", "app.js", "theme.js", "snow-data.js", "resort-pick.js", "sun.js", "ridge.svg", "fonts/nunito.woff2", "stan.svg", "manifest.webmanifest",
   "icon-192.png", "icon-512.png",
-  "costs.html", "costs.js", "itinerary.enc.json", "plan-lock.js", "eat-notes.json", "phrases.txt", "stan_text.txt", "translations.json"
+  "costs.html", "costs.js", "costs-sheet.js", "itinerary.enc.json", "plan-lock.js", "eat-notes.json", "phrases.txt", "stan_text.txt", "translations.json"
 ];
 
 // Nice to have offline, but the app still installs if one of these is missing.

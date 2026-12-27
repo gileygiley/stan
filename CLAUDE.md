@@ -585,6 +585,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
   - The phone re-encodes photos (`readFile` in costs.html), which shrinks them and drops the GPS position. The server accepts only real JPEG and PDF beginnings. PDFs are downloaded, never opened inside the page.
   - On the phone the files are in IndexedDB `stans-receipts`, the list of unsent ones in `stans-costs` (`f`). Clear saved data and Delete my account remove both. Never in `PREFS` or the backup.
   - Limits in `FILES` protect KV's free 1 GB and 1,000 writes a day, which all of the app shares.
+- Export to a spreadsheet (v297, Marcus asked; "Xlsx is fine"): button on Expenses, `costs-sheet.js` (no libraries, also runs in node) writes the .xlsx by hand: sheets Expenses (with each family's share), Payments and Balances. Made on the phone from its own copy, so it works offline; deleted costs are left out, unsent ones are marked. Text must stay `inlineStr`, never a formula, because people type it.
 
 ## Back in games (Dec 2026, v289)
 - Marcus: "Remove swipe to pause from games". Android's swipe in from the screen edge is its Back button, and a web page can't tell the two apart or switch the swipe off. So Back does nothing while a game is being played (`onPop` puts the history entry back when `veil.hidden`), and only closes the game when a card is showing (start, paused, finished). The pause button, SOS, and leaving the app still pause.
