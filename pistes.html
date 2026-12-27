@@ -65,7 +65,8 @@
       const cap = (s) => s[0].toUpperCase() + s.slice(1);
       const shades = (p) => cap(NAME[p.cols[0]]) + (p.cols.length > 1 ? `, with ${p.cols.slice(1).map((c) => NAME[c]).join(" and ")} parts` : "");
       const row = (p) => `<li><div class="pg-top"><span class="pg-dots" aria-hidden="true">${p.cols.map((c) => `<i style="background:${HEX[c]}"></i>`).join("")}</span><b>${esc(p.title)}</b></div>
-        <p class="fine">${shades(p)}${p.hi ? ` · ${U.heightN(p.hi)} down to ${U.height(p.lo)}` : ""}${p.note || !p.feel ? "" : ` · ${p.feel}`}</p>
+        <p class="fine">${p.part ? esc(p.part) + " · " : ""}${shades(p)}${p.hi ? ` · ${U.heightN(p.hi)} down to ${U.height(p.lo)}` : ""}${p.note || !p.feel ? "" : ` · ${p.feel}`}</p>${p.also.length ? `
+        <p class="fine">Includes: ${esc(p.also.join(", "))}</p>` : ""}
         ${p.note ? `<p>${esc(U.text(p.note.text))}</p>` : ""}
         <p><b>Best for:</b> ${esc(cap(p.who))}</p>
         ${p.note ? `<p class="fine">From ${links(p.note.src)}</p>` : ""}</li>`;
@@ -79,7 +80,7 @@
         const told = list.filter((p) => p.note), rest = list.filter((p) => !p.note), about = guide.villages[town];
         const count = (n) => `${n} piste${n === 1 ? "" : "s"}`, suits = who ? ` for ${{ b: "beginners", i: "intermediates", a: "advanced skiers" }[who]}` : "";
         $("#out").innerHTML = `<section class="card"><h2>${esc(v.name)}</h2>
-            ${about ? `<p style="margin:8px 0 0;line-height:1.45">${esc(about[0])}</p><p class="fine" style="margin:6px 0 0">From ${links(about[1])}</p>` : ""}
+            ${about ? `<p style="margin:8px 0 0;line-height:1.45">${esc(about[0])}</p>${about[1].length ? `<p class="fine" style="margin:6px 0 0">From ${links(about[1])}</p>` : ""}` : ""}
             <p class="fine" style="margin:8px 0 0">${all.length ? `${list.length ? count(list.length) : "No pistes"}${suits}${who ? ` out of ${all.length}` : ""}.` : "No pistes are mapped nearest to this village."}${towns.length > 1 ? " Pistes are listed under the village they belong to or are nearest to." : ""}</p></section>`
           + (told.length ? `<section class="card"><h2 style="margin-bottom:8px">What guides and skiers say</h2><ul class="pg-list">${told.map(row).join("")}</ul></section>` : "")
           + (rest.length ? `<section class="card"><h2>${told.length ? "Other pistes" : "From the map"}</h2><p class="fine" style="margin:6px 0 10px">I found no reviews of these, so this goes by their colour and how steep the map says they are.</p><ul class="pg-list">${rest.map(row).join("")}</ul></section>` : "");
