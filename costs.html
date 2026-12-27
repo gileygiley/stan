@@ -240,24 +240,30 @@
       function formTrip(edit) {
         const id = edit ? T.i : C.newId(), nums = (c) => (edit ? [...T.g.map((g) => g.i), ...T.g.flatMap((g) => g.p), ...(T.gone || [])].map((x) => (Array.isArray(x) ? x[0] : x)).filter((x) => x[0] === c).map((x) => +x.slice(1)) : []);
         let gn = Math.max(0, ...nums("g")), pn = Math.max(0, ...nums("p"));
-        const newG = () => ({ i: "g" + ++gn, n: "", p: [["p" + ++pn, ""]] });
-        let gs = edit ? live().map((g) => ({ i: g.i, n: g.p.length > 1 ? g.n : "", p: g.p.map((p) => [...p]) })) : [newG(), newG()]; const me = edit ? T.me : "p1";
-        const b = sheet("costTrip", edit ? "Names and families" : "New trip", `<p class="muted">${edit ? "Changes here don't touch costs that were already split." : "First names or nicknames are enough. You can change all this later."}</p>
+        const newG = (fam) => ({ i: "g" + ++gn, n: "", fam, p: Array.from({ length: fam ? 2 : 1 }, () => ["p" + ++pn, ""]) });
+        let gs = edit ? live().map((g) => ({ i: g.i, n: g.p.length > 1 ? g.n : "", fam: g.p.length > 1, p: g.p.map((p) => [...p]) })) : [newG(true)]; const me = edit ? T.me : "p1";
+        const b = sheet("costTrip", edit ? "Names and families" : "New trip", `<p class="muted">${edit ? "Changes here don't touch costs that were already split." : "You can change all this later."}</p>
           <label for="ctN">Name of the trip</label><input id="ctN" class="nick-field" maxlength="40" autocomplete="off" placeholder="Ski trip" value="${esc(edit ? T.n : "")}">
-          <h3>Who's coming?</h3><div id="ctG"></div><button class="btn btn-block" type="button" data-addg>+ Add a family or person</button>
+          <h3>Who's coming?</h3><p class="muted">Type everybody's ordinary first name, children too. These don't have to be their nicknames in the app: whoever opens your join link taps their own name.</p>
+          <div id="ctG"></div><div class="cost-adds"><button class="btn" type="button" data-addg="f">+ Family</button><button class="btn" type="button" data-addg="">+ One person</button></div>
           <p class="neg" id="ctE" role="alert"></p><button class="btn btn-primary btn-block" type="button" id="ctS" data-online>${edit ? "Save" : "Make the trip"}</button>`, { shut: "Cancel", outside: false });
         const q = b.q, paint = (foc) => {
-          q("#ctG").innerHTML = gs.map((g, x) => `<div class="cost-grp">${g.p.length > 1 ? `<label for="gn${g.i}">Family name</label><input id="gn${g.i}" class="nick-field" data-g="${x}" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Smiths" value="${esc(g.n)}">` : ""}
-            ${g.p.map(([i, n], y) => `<div class="cost-name"><input class="nick-field" data-g="${x}" data-y="${y}" id="pn${i}" maxlength="24" autocomplete="off" autocapitalize="words" aria-label="${i === me ? "Your name" : "Name"}" placeholder="${i === me ? "Your name" : "Name"}" value="${esc(n)}">${i === me ? "" : `<button class="btn btn-sm" type="button" data-del="${x}|${y}" aria-label="Remove ${esc(n) || "this person"}">✕</button>`}</div>`).join("")}
-            <button class="btn btn-sm" type="button" data-addp="${x}">+ Add family member</button></div>`).join("");
+          q("#ctG").innerHTML = gs.map((g, x) => {
+            const mine = g.p.some(([i]) => i === me);
+            const names = g.p.map(([i, n], y) => { const you = i === me ? "Your first name" : "First name"; return `<div class="cost-name"><input class="nick-field" data-g="${x}" data-y="${y}" id="pn${i}" maxlength="24" autocomplete="off" autocapitalize="words" aria-label="${you}" placeholder="${you}" value="${esc(n)}">${i === me || !g.fam ? "" : `<button class="btn btn-sm" type="button" data-del="${x}|${y}" aria-label="Remove ${esc(n) || "this person"}">✕</button>`}</div>`; }).join("");
+            return `<div class="cost-grp"><div class="h"><b>${mine ? (g.fam ? "Your family" : "You") : g.fam ? "Another family" : "One person"}</b>${mine ? "" : `<button class="btn btn-sm" type="button" data-delg="${x}">Remove</button>`}</div>
+            ${g.fam ? `<label for="gn${g.i}">Family name</label><input id="gn${g.i}" class="nick-field" data-g="${x}" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Smiths" value="${esc(g.n)}"><label for="pn${g.p[0][0]}">Family members</label>` : ""}${names}
+            <button class="btn btn-sm" type="button" data-addp="${x}">${g.fam ? "+ Family member" : "Make this a family"}</button>${mine && g.fam && !edit ? '<p class="fine">On your own? Just fill in your first name.</p>' : ""}</div>`;
+          }).join("");
           if (foc && q(foc)) q(foc).focus();
         };
         paint();
         b.el.addEventListener("input", (ev) => { const D = ev.target.dataset; if (D.y) gs[D.g].p[D.y][1] = ev.target.value; else if (D.g) gs[D.g].n = ev.target.value; });
         b.el.addEventListener("click", (ev) => {
           const t = ev.target.closest("button"); if (!t) return; const D = t.dataset;
-          if ("addg" in D) { gs.push(newG()); paint("#pn" + gs[gs.length - 1].p[0][0]); }
-          else if (D.addp) { const g = gs[D.addp]; g.p.push(["p" + ++pn, ""]); paint(g.p.length === 2 && !g.n ? "#gn" + g.i : "#pnp" + pn); }
+          if ("addg" in D) { const g = newG(!!D.addg); gs.push(g); paint(g.fam ? "#gn" + g.i : "#pn" + g.p[0][0]); }
+          else if (D.addp) { const g = gs[D.addp]; g.p.push(["p" + ++pn, ""]); const was = g.fam; g.fam = true; paint(was ? "#pnp" + pn : "#gn" + g.i); }
+          else if (D.delg) { gs.splice(D.delg, 1); paint(); }
           else if (D.del) { const [x, y] = D.del.split("|"); gs[x].p.splice(y, 1); if (!gs[x].p.length) gs.splice(x, 1); paint(); }
         });
         q("#ctS").addEventListener("click", async () => {
@@ -265,6 +271,7 @@
           if (!n) return bad("Give the trip a name.", "#ctN");
           const g = gs.map((x) => ({ i: x.i, n: x.n.trim(), p: x.p.map(([i, m]) => [i, m.trim()]).filter(([i, m]) => m || i === me) })).filter((x) => x.p.length);
           if (g.some((x) => x.p.some(([, m]) => !m))) return bad("Fill in your own name.", "#pn" + me);
+          const short = gs.find((x) => x.fam && x.n.trim() && x.p.filter(([, m]) => m.trim()).length < 2); if (short) return bad(`Add everybody in “${short.n.trim()}”, children too. Each name counts as one share.`, "#pn" + (short.p.find(([, m]) => !m.trim()) || short.p[0])[0]);
           const nameless = g.find((x) => x.p.length > 1 && !x.n); if (nameless) return bad("Give the family a name.", "#gn" + nameless.i);
           for (const x of g) if (x.p.length === 1) x.n = x.p[0][1];
           if (g.length > 20 || g.reduce((s, x) => s + x.p.length, 0) > 40) return bad("There's room for 20 families or people on their own, and 40 people in all.");

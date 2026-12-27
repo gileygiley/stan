@@ -743,5 +743,8 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-grp .chip:disabled { opacity: .55; }
 .cost-grp .stp { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 800; }
 .cost-grp .stp span { min-width: 5.4em; text-align: center; }
+.cost-grp > .h { align-items: center; }
+.cost-adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.cost-adds .btn { padding-inline: 8px; }
 .cost-name { display: flex; gap: 8px; margin: 8px 0; }
 .cost-name .nick-field { min-width: 0; }
