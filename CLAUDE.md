@@ -239,7 +239,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `stans-slalom` = `{share, mute, as, days}`. Nothing is sent before "Save my time" or "Save to server" (`share`); after that best times go by themselves, also later when there was no signal or an older server (404). Times over 14 days late are refused by the server.
 - Server: `GET`/`POST /slalom`, key `s:<nickname>`. Changing nickname moves the times, Delete my account removes them. Places and medals are worked out in the app without the nickname Stan, except on Stan's own phone. Public `GET /slalom` still includes it.
 - Finish card (v165, Marcus's wording): "2nd of 5 today", then "You beat <the person just below>" with their time, or "You came last" (`placing` in slalom-fun.js). It goes by the day's best time, ties share a place, and it claims no place without fresh times from the server. Never name Stan there, except on Stan's own phone.
-- While the game is open, `html.sl-on` is set, a history entry makes the phone's Back button pause or close it, and its SOS button opens the usual box on top of the paused game.
+- While the game is open, `html.sl-on` is set, a history entry catches the phone's Back button (see "Back in games"), and its SOS button opens the usual box on top of the paused game.
 
 ## Fun menu (Dec 2026, v164)
 - Fun is a pop-up menu in the tab bar like Nav and Fuel (Marcus asked for it): Challenges, Passport, Slalom, Results. The row of section buttons on the Fun page is gone; the page title names the open section, and the menu highlights it (`Stan.markMenu`).
@@ -251,7 +251,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - How to add a game:
   1. The game in its own file, with an engine like `slalom.js`: `play({ day, best, others, sound, onSound, onFinish, onSos, onResults, onClose })` and `poster(canvas, day)`. `best` is `{ t, x, path }` or null, `others()` is today's other scores, best first (`{ nick, t, x }`, nicknames ready to show but not escaped, only as fresh as the last answer). It must also use `may` and `again`, see "One go at each game without logging in". `onFinish(result)` answers `{ title, beat, note, later, button, press }`, or `{}` when there is nothing to show; `later` is a promise of the same without `button`.
   2. `StanGames.add({ id, name, emoji, engine: () => window.X, scale, unit, thing, ... })` at the end of that file. Highest wins unless `low: true`. `scale` = steps in one unit (10 = one decimal). `result: (r) => ({ v, x, path })` with v and x whole numbers, or null for a go without a score. `sub: (x, plural) => text` for the extra number, `target: (day) => number` for Stan's target. All defaults are at the top of `game()` in scores.js.
-  3. The overlay has the class `game-full` and `<html>` gets `game-on` while it is open (the slalom's own `sl` and `sl-on` work too). It needs an SOS button (`onSos`), and Back must close it.
+  3. The overlay has the class `game-full` and `<html>` gets `game-on` while it is open (the slalom's own `sl` and `sl-on` work too). It needs an SOS button (`onSos`). Back does nothing during play and closes it when a card is showing (see "Back in games").
   4. A script line in fun.html after `scores.js`, the file name in `OPTIONAL` in sw.js, a new version number.
   5. When it goes live: a line in `Stan.GAMES` (the app sorts them A to Z by `label` everywhere). Before that it opens only at `fun.html?s=<id>`.
   6. Ids are 3 to 16 lower-case letters or digits, not `pass`, `team` (old links), `res`, `chal` or `games`, and never change afterwards. About already covers games in general: change it if a game sends or keeps anything else.
@@ -578,3 +578,6 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `data-online` on a button = greyed out without a signal.
 - Everything of a trip is erased a year after it was made (`COSTS.days`). About, the PIN box and the delete box say what is kept: keep them in step.
 - New trip form (v288): Marcus couldn't see where to type the family name or whether names had to be existing nicknames. So it opens with "Your family" (family name and members) and has separate "+ Family" and "+ One person" buttons. Names are ordinary first names; a nickname is linked only when someone opens the join link. A family with a name but fewer than two members is refused, because every name is a share.
+
+## Back in games (Dec 2026, v289)
+- Marcus: "Remove swipe to pause from games". Android's swipe in from the screen edge is its Back button, and a web page can't tell the two apart or switch the swipe off. So Back does nothing while a game is being played (`onPop` puts the history entry back when `veil.hidden`), and only closes the game when a card is showing (start, paused, finished). The pause button, SOS, and leaving the app still pause.

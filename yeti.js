@@ -332,8 +332,8 @@
       else if (k === "tab") { const f = [...el.querySelectorAll("button")].filter((b) => b.offsetParent), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } };
     const onVis = () => { if (document.hidden) { pause(); if (ac) ac.suspend().catch(() => {}); } else wake(); }, onBlur = () => pause(), onSize = () => { V.size(el.clientWidth, el.clientHeight, dpr); if (!raf) paint(); };
     const shut = () => { live = null; halt(); removeEventListener("popstate", onPop); removeEventListener("keydown", onKey); removeEventListener("resize", onSize); removeEventListener("blur", onBlur); document.removeEventListener("visibilitychange", onVis); if (ac) ac.close().catch(() => {}); ac = null; html.style.overflow = oldOver; html.classList.remove("game-on"); el.remove(); };
-    // The phone's Back button (or a swipe from the edge) pauses the chase, and closes the game when it isn't running
-    let gone = false; const onPop = () => { if (mode === "run" || mode === "count") { history.pushState({ yeti: 1 }, ""); pause(); } else { gone = true; done(); } };
+    // The phone's Back button and Android's swipe from the edge do nothing during play (only the pause button pauses), and close the game when a card is showing
+    let gone = false; const onPop = () => { if (veil.hidden) { history.pushState({ yeti: 1 }, ""); } else { gone = true; done(); } };
     const leave = (then) => { shut(); if (gone) { if (then) then(); return; } addEventListener("popstate", () => { if (then) then(); }, { once: true }); history.back(); }, done = () => leave(() => { if (was && was.focus) was.focus({ preventScroll: true }); if (o.onClose) o.onClose(); });
     history.pushState({ yeti: 1 }, ""); addEventListener("popstate", onPop); addEventListener("keydown", onKey); addEventListener("resize", onSize); addEventListener("blur", onBlur); document.addEventListener("visibilitychange", onVis);
     $(".pau").addEventListener("click", pause); $(".sos").addEventListener("click", () => { pause(); if (o.onSos) o.onSos(); });

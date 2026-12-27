@@ -393,8 +393,8 @@
     const onUp = (e) => { const k = KEYS[e.key.toLowerCase()]; if (k) held[k] = 0; };
     const onVis = () => { if (document.hidden) { pause(); if (ac) ac.suspend().catch(() => {}); } else wake(); }, onBlur = () => pause(), onSize = () => { size(); if (!raf) paint(); };
     const shut = () => { live = null; halt(); removeEventListener("popstate", onPop); removeEventListener("keydown", onKey); removeEventListener("keyup", onUp); removeEventListener("resize", onSize); removeEventListener("blur", onBlur); document.removeEventListener("visibilitychange", onVis); if (ac) ac.close().catch(() => {}); ac = null; html.style.overflow = oldOver; html.classList.remove("game-on"); el.remove(); };
-    // The phone's Back button pauses the game, and closes it when it isn't running
-    let gone = false; const onPop = () => { if (mode === "run" || mode === "count") { history.pushState({ cheese: 1 }, ""); pause(); } else { gone = true; done(); } };
+    // The phone's Back button and Android's swipe from the edge do nothing during play (only the pause button pauses), and close the game when a card is showing
+    let gone = false; const onPop = () => { if (veil.hidden) { history.pushState({ cheese: 1 }, ""); } else { gone = true; done(); } };
     const leave = (then) => { shut(); if (gone) { if (then) then(); return; } addEventListener("popstate", () => { if (then) then(); }, { once: true }); history.back(); }, done = () => leave(() => { if (was && was.focus) was.focus({ preventScroll: true }); if (o.onClose) o.onClose(); });
     history.pushState({ cheese: 1 }, ""); addEventListener("popstate", onPop); addEventListener("keydown", onKey); addEventListener("keyup", onUp); addEventListener("resize", onSize); addEventListener("blur", onBlur); document.addEventListener("visibilitychange", onVis);
     $(".pau").addEventListener("click", pause); $(".sos").addEventListener("click", () => { pause(); if (o.onSos) o.onSos(); });
