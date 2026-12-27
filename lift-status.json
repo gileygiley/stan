@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T11:45:12.249Z",
+ "updated": "2026-12-27T15:40:07.339Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -9,18 +9,6 @@
      "n": "Albonabahn I",
      "s": "open",
      "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonabahn II",
-     "s": "open",
-     "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonagratbahn",
-     "s": "open",
-     "o": "08:50",
      "c": "16:00"
     },
     {
@@ -150,12 +138,6 @@
      "c": "16:10"
     },
     {
-     "n": "Schindlergratbahn",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
      "n": "Schöngrabenlift",
      "s": "open",
      "o": "09:00",
@@ -198,24 +180,6 @@
      "c": "16:20"
     },
     {
-     "n": "Vallugabahn I",
-     "s": "open",
-     "o": "08:55",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugabahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugalift",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
@@ -228,10 +192,46 @@
      "c": "16:00"
     },
     {
+     "n": "Albonabahn II",
+     "s": "closed",
+     "o": "08:30",
+     "c": "16:00"
+    },
+    {
+     "n": "Albonagratbahn",
+     "s": "closed",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
      "n": "Angerlift",
      "s": "closed",
      "o": "09:00",
      "c": "12:45"
+    },
+    {
+     "n": "Schindlergratbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn I",
+     "s": "closed",
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
     },
     {
      "n": "Auenfeldjet",
