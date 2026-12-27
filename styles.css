@@ -746,5 +746,6 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-grp > .h { align-items: center; }
 .cost-adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cost-adds .btn { padding-inline: 8px; }
+.cost-box .nick-field::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
 .cost-name { display: flex; gap: 8px; margin: 8px 0; }
 .cost-name .nick-field { min-width: 0; }
