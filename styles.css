@@ -697,3 +697,51 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .pic-end { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 10px; }
 @media (max-width: 345px) { .pic-big .pic { width: 88px; height: 88px; } .pic-top { gap: 10px; } .pic-tabs button { font-size: .76rem; } .pic-top .btn { font-size: .86rem; padding-left: 6px; padding-right: 6px; } .pic-opts { height: 200px; } }
 @media (max-height: 600px) { .pic-row { gap: 4px 6px; padding: 2px 4px; } .pic-row + .pic-row { margin-top: 4px; } .pic-row button, .pic-row button .pic { width: 38px; height: 38px; } }      /* so the colours under three rows of hats can be seen */
+
+/* ---------- Costs (costs.html) ---------- */
+.neg { color: var(--nick-err); }
+.pos { color: var(--good); }
+.cost-top h2, #view .card h2, #gate h2 { margin: 0 0 4px; }
+#view .card p, #gate .card p { margin: 4px 0 12px; }
+#view .card .btn-block + .btn-block { margin-top: 10px; }
+#view .card .fine { margin: 10px 0; }
+.cost-day { margin: 18px 0 8px; font-size: 1rem; font-weight: 900; }
+.cost-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; margin-bottom: 8px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cost-row .l { min-width: 0; overflow-wrap: anywhere; }
+.cost-row .r { flex: none; text-align: right; }
+.cost-row b, .cost-row small { display: block; }
+.cost-row small, .cost-bal small, .cost-who small { color: var(--muted); font-size: .84rem; font-weight: 700; }
+.cost-row small.neg { color: var(--nick-err); }
+.cost-row.gone b { text-decoration: line-through; opacity: .7; }
+#view .about-more .cost-row:first-of-type { margin-top: 10px; }
+.cost-pay { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.cost-pay .amt { font-size: 1.15rem; }
+.cost-pay .btn { grid-column: 1 / -1; }
+.cost-bal, .cost-who { padding: 10px 0; border-top: 1px solid var(--line); }
+.cost-bal > div { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.cost-bal > div b:last-child { flex: none; }
+.cost-who { display: flex; justify-content: space-between; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.cost-who:first-child { border-top: 0; padding-top: 0; }
+.cost-who small { display: block; }
+.cost-state { text-align: center; }
+.link-btn { border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 800; text-decoration: underline; padding: 14px 8px; cursor: pointer; }
+.cost-box .modal { max-height: 92vh; overflow: auto; }
+.cost-box h2 { margin: 0 0 6px; outline: none; }
+.cost-box h3 { margin: 16px 0 8px; font-size: 1.05rem; font-weight: 900; }
+.cost-box label { display: block; margin: 12px 0 4px; font-size: .86rem; font-weight: 800; color: var(--muted); }
+.cost-box p { margin: 4px 0 8px; }
+.cost-box .btn-block { margin-top: 10px; }
+.cost-box .seg { margin: 0; }
+.cost-big { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
+.cost-amt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: center; }
+.cost-amt .seg button { padding: 4px 2px; }
+.cost-grp { margin-top: 10px; padding: 12px; border-radius: 18px; background: var(--card-2); }
+.cost-grp > label:first-child { margin-top: 0; }
+.cost-grp .h { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.cost-grp .ppl { display: flex; flex-wrap: wrap; gap: 8px; }
+.cost-grp .chip { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.cost-grp .chip:disabled { opacity: .55; }
+.cost-grp .stp { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 800; }
+.cost-grp .stp span { min-width: 5.4em; text-align: center; }
+.cost-name { display: flex; gap: 8px; margin: 8px 0; }
+.cost-name .nick-field { min-width: 0; }

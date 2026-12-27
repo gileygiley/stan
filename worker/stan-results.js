@@ -10,7 +10,7 @@ const num = (v, max) => { v = Math.floor(Number(v)); return Number.isFinite(v) ?
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
 const PIN_RE = /^\d{4}$/, EASY_RE = /^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)$/;
-const PATHS = ["/save", "/reserve", "/pin", "/claim", "/backup", "/restore", "/slalom", "/scores", "/pic"];
+const PATHS = ["/save", "/reserve", "/pin", "/claim", "/backup", "/restore", "/slalom", "/scores", "/pic"];      // /costs, /plan and /admin have their own place
 // Stan's nickname opens the Admin tab, so it moves to another phone with a password instead of a 4-digit PIN (`lp` in its record: it has one).
 const passOk = (s) => s.length >= 10 && s.length <= 64;
 const MAX_BODY = 200000;      // characters; a full passport for every region is well under half of this
@@ -105,7 +105,7 @@ const cleanPrefs = (o) => Object.fromEntries(PREFS.filter((k) => isObj(o) && typ
 const tagOf = async (rec) => (rec && rec.ph ? (await sha("tag:" + (rec.tag || rec.ps))).slice(0, 16) : "");
 async function loadBackup(env, name, tag) { const x = await load(env, "b:" + name); return x && tag && x.tag === tag ? x : null; }
 // Someone got this nickname without its owner's PIN: cut it off from any earlier backup.
-async function cutBackup(env, name, rec) { rec.tag = crypto.randomUUID(); delete rec.bak; await drop(env, "b:" + name); }
+async function cutBackup(env, name, rec) { rec.tag = crypto.randomUUID(); delete rec.bak; await drop(env, "b:" + name); await dropPlaces(env, name); }
 // Notes on the nickname that a first backup exists (`bak`), so a KV copy from before it isn't mistaken for "no backup". Waits because KV takes one write a second for each key.
 async function noteBackup(env, key, th) {
   await new Promise((r) => setTimeout(r, 1200));
@@ -255,6 +255,168 @@ async function vetNew(env, ctx, { name, nick, th, area, asking, known, src }) {
 const planKey = (o) => (isObj(o) && /^[A-Za-z0-9+/]{16,64}={0,2}$/.test(o.salt) && Number.isInteger(o.iter) && o.iter >= 1e5 && o.iter <= 1e7 && /^[A-Za-z0-9+/]{43}=$/.test(o.key) ? { salt: o.salt, iter: o.iter, key: o.key } : null);
 const planOpen = async (env) => { const x = await load(env, "plan"); return x && x.k && awake(await load(env, "u:" + ADMIN)) ? x.k : null; };
 
+// ---------- Shared trip costs (the Costs tab, v287) ----------
+// Private to the people in a trip: every request needs the nickname's own phone, a PIN of its own and a place in that trip. Never part of /results or /admin.
+// "c:<trip>" = the trip { i, n: name, k: secret part of the join link, own: person who made it, g: [{ i, n, p: [[person id, name], ...], x: taken off }], gone: [[person id, name]] taken off, t, until, u }.
+// "c:<trip>:m:<nickname>" = { n: nickname, p: the person they are, h: ties it to the nickname's PIN (see tagOf), u }. "y:<nickname>:<trip>" = { n: name of the trip }, to find someone's trips again.
+// "c:<trip>:e:<cost>" = one cost, with who added and changed it (fields: costs.js in the app). One key each, so people adding costs at the same time never overwrite each other.
+// Costs and people are also in their key's metadata, so one list call reads a whole trip. Metadata holds at most 1024 bytes.
+// Everything of a trip is erased `COSTS.days` after it was made.
+const COSTS = { days: 365, trips: 20, items: 700, groups: 20, people: 40, max: 10000000 };
+const TRIP_ID = /^[a-f0-9]{16}$/, PART_ID = /^[a-z]\d{1,3}$/;
+const words = (s, n) => (typeof s === "string" ? s.replace(/[\p{Cc}\s\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, " ").trim().slice(0, n).trim() : "").toWellFormed();
+const wholeIn = (v, max) => Number.isInteger(v) && v > 0 && v <= max;
+async function putKept(env, key, x, until, meta = true) {
+  x.u = Math.max(Date.now(), (x.u || 0) + 1);
+  await env.RESULTS.put(key, JSON.stringify(x), { ...lasts(until), ...(meta ? { metadata: x } : {}) }); remember(key, x, x.u); return x;
+}
+// Families and people as sent by the phone that manages the trip. Somebody left out is only marked `x`, because costs may still name them. Null = not valid.
+function cleanGroups(list, old = []) {
+  if (!Array.isArray(list) || !list.length || list.length > COSTS.groups) return null;
+  const seen = new Set(), out = [];
+  for (const g of list) {
+    if (!isObj(g) || !PART_ID.test(g.i) || seen.has(g.i) || !Array.isArray(g.p) || !g.p.length) return null;
+    seen.add(g.i); const p = [];
+    for (const a of g.p) { const n = Array.isArray(a) ? words(a[1], 24) : ""; if (!n || !PART_ID.test(a[0]) || seen.has(a[0])) return null; seen.add(a[0]); p.push([a[0], n]); }
+    out.push({ i: g.i, n: words(g.n, 24) || p[0][1], p });
+  }
+  if (out.reduce((s, g) => s + g.p.length, 0) > COSTS.people) return null;
+  for (const g of old) if (!seen.has(g.i)) out.push({ ...g, p: g.p.filter(([i]) => !seen.has(i)), x: true });
+  return out.length <= 60 ? out : null;
+}
+// A cost or payment as sent by a phone, or null when something about it can't be right
+function cleanCost(t, e) {
+  if (!isObj(e) || !TRIP_ID.test(e.i) || !["e", "p"].includes(e.k) || !(dayT(e.d) > Date.now() - 800 * DAY && dayT(e.d) < Date.now() + 400 * DAY)) return null;
+  if (!wholeIn(e.a, COSTS.max) || !wholeIn(e.g, COSTS.max) || !["GBP", "EUR", "CHF"].includes(e.c) || (e.c === "GBP" && e.a !== e.g)) return null;
+  const has = (i) => t.g.some((g) => g.i === i), w = isObj(e.w) ? Object.entries(e.w) : [], n = words(e.n, 60);
+  if (!has(e.f) || !w.length || w.some(([i, v]) => !has(i) || typeof v !== "number" || !wholeIn(v * 2, 198)) || (e.k === "e" ? !n : w.length > 1 || w[0][0] === e.f)) return null;
+  const all = new Set([...t.g.flatMap((g) => g.p), ...(t.gone || [])].map(([i]) => i));
+  return { i: e.i, k: e.k, d: e.d, n, a: e.a, c: e.c, g: e.g, ...(e.x === true && e.c !== "GBP" ? { x: true } : {}), f: e.f, w: Object.fromEntries(w), m: [...new Set(Array.isArray(e.m) ? e.m : [])].filter((i) => all.has(i)), ...(e.del === true ? { del: true } : {}) };
+}
+const bytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
+// The nickname's places in trips: [[trip id, its place]]. Places that belong to an earlier owner of the nickname don't count.
+async function placesOf(env, name, rec) {
+  const out = [], tag = await tagOf(rec);
+  for (const k of (await everyOne(env, "y:" + name + ":")).keys()) { const id = k.slice(k.lastIndexOf(":") + 1), m = await load(env, `c:${id}:m:${name}`); if (m && (m.h ? m.h === tag : m.th === rec.th)) out.push([id, m]); }
+  return out;
+}
+// A change of nickname. Without a PIN yet, the place is tied to the phone until one is chosen (`tiePlaces`).
+async function moveCosts(env, from, old, to, rec) {
+  const tag = await tagOf(rec);
+  for (const [id, m] of await placesOf(env, from, old)) {
+    const t = await load(env, "c:" + id); if (!t) continue;
+    const mine = await load(env, `c:${id}:m:${to}`);
+    if (!mine || (mine.h ? mine.h !== tag : mine.th !== rec.th) || m.p === t.own) {
+      await putKept(env, `c:${id}:m:${to}`, { n: rec.nick, p: m.p, ...(tag ? { h: tag } : { h: "", th: rec.th }) }, t.until);
+      await putKept(env, `y:${to}:${id}`, { n: t.n }, t.until);
+    }
+  }
+}
+async function tiePlaces(env, name, rec) {
+  for (const [id, m] of await placesOf(env, name, rec)) { const t = await load(env, "c:" + id); if (t && !m.h) await putKept(env, `c:${id}:m:${name}`, { n: rec.nick, p: m.p, h: await tagOf(rec) }, t.until); }
+}
+async function dropPlaces(env, name) {
+  for (const k of (await everyOne(env, "y:" + name + ":")).keys()) { await drop(env, `c:${k.slice(k.lastIndexOf(":") + 1)}:m:${name}`); await drop(env, k); }
+}
+// A deleted account keeps its places until it is erased (`until`), or gets them back for as long as the trip lasts. The costs stay: they belong to everybody in the trip.
+async function restPlaces(env, name, rec, until) {
+  for (const [id, m] of await placesOf(env, name, rec)) {
+    const t = await load(env, "c:" + id); if (!t) continue;
+    const end = until ? Math.min(until, t.until) : t.until, { off, ...x } = m;
+    await putKept(env, `c:${id}:m:${name}`, until ? { ...x, off: true } : x, end); await putKept(env, `y:${name}:${id}`, { n: t.n }, end);
+  }
+}
+// b = { act, ... } from the phone that owns `rec`. Answers [answer, status].
+async function costs(env, b, name, rec, src) {
+  const no = (error, status = 403, more = {}) => [{ error, ...more }, status], tag = await tagOf(rec), yKey = (id) => `y:${name}:${id}`;
+  if (!tag) return no("pin needed");
+  if (b.act === "mine") return [{ ok: true, trips: await Promise.all((await placesOf(env, name, rec)).map(async ([i]) => ({ i, n: ((await load(env, "c:" + i)) || {}).n || "" }))) }];
+  const id = String(b.trip || ""), key = "c:" + id; if (!TRIP_ID.test(id)) return no("trip", 404);
+  let t = await load(env, key), all = new Map(), people = [], me = null;
+  if (b.act === "new") {
+    people = [{ at: name, n: rec.nick, p: b.me }];
+    if (t) return t.own === b.me && (await load(env, `${key}:m:${name}`)) ? whole(true) : no("taken", 409);      // the answer had got lost
+    const g = cleanGroups(b.g), n = words(b.n, 40);
+    if (!g || !n || !g.some((x) => x.p.some(([i]) => i === b.me))) return no("groups", 400);
+    if ((await everyOne(env, "y:" + name + ":")).size >= COSTS.trips) return no("full", 507);
+    if (tooMany(src, "trip", 10, DAY)) return no("busy", 429);
+    const now = Date.now(), until = now + COSTS.days * DAY;
+    await putKept(env, `${key}:m:${name}`, { n: rec.nick, p: b.me, h: tag }, until); await putKept(env, yKey(id), { n }, until);
+    t = await putKept(env, key, { i: id, n, k: linkKey(), own: b.me, g, t: now, until }, until, false);
+    return whole(true);
+  }
+  if (!t) return no("trip", 404);
+  // Saving a cost only needs the list to see who runs the trip and how many there are, so an older one will do. The rest shows what is in it.
+  all = await everyOne(env, key + ":", b.act === "put" ? 600000 : 4000); people = [...all].filter(([k]) => k.startsWith(key + ":m:")).map(([k, m]) => ({ at: k.slice(key.length + 3), ...m }));
+  const place = await load(env, `${key}:m:${name}`), live = t.g.filter((g) => !g.x);
+  // The person who made the trip runs it. If their account is gone, everybody in the trip can, or nobody could add people any more. Not in the first minutes, when a list can be behind.
+  me = place && place.h === tag ? place : null;
+  const owner = people.find((m) => m.p === t.own), old = Date.now() - t.t > 600000, boss = !!me && (me.p === t.own || (old && (!owner || !!owner.off)));
+  const ownFree = (!!place && place.p === t.own) || (old && !owner);            // after their nickname was freed by hand, whoever made the trip joins as themselves again
+  const taken = () => people.filter((m) => m.at !== name).map((m) => m.p);
+  function whole(run) {
+    const { k, u, ...pub } = t, mem = people.map((m) => ({ n: m.n, p: m.p, ...(m.off ? { off: true } : {}) }));
+    return [{ ok: true, trip: { ...pub, ...(run ? { k } : {}) }, me: me ? me.p : b.me, boss: run, m: mem, e: [...all].filter(([x]) => x.startsWith(key + ":e:")).map(([, x]) => x) }];
+  }
+  if (b.act === "peek" || b.act === "join") {
+    if (typeof b.key !== "string" || b.key !== t.k) return me ? whole(boss) : no("link");
+    if (b.act === "peek") return me ? [{ ok: true, in: true }] : [{ ok: true, n: t.n, g: live, taken: [...new Set([...taken(), ...(ownFree ? [] : [t.own])])] }];
+    if (me) return whole(boss);
+    if (!live.some((g) => g.p.some(([i]) => i === b.me))) return no("person", 400);
+    const own = b.me === t.own && ownFree;
+    if (!own && (b.me === t.own || taken().includes(b.me))) return no("person taken", 409);
+    if ((await everyOne(env, "y:" + name + ":")).size >= COSTS.trips) return no("full", 507);
+    const m = await putKept(env, `${key}:m:${name}`, { n: rec.nick, p: b.me, h: tag }, t.until); await putKept(env, yKey(id), { n: t.n }, t.until);
+    const i = people.findIndex((x) => x.at === name); if (i >= 0) people.splice(i, 1); people.push({ at: name, ...m });
+    return whole(own);
+  }
+  if (!me) return no("member");
+  if (b.act === "get") return whole(boss);
+  if (b.act === "put") {
+    const e = cleanCost(t, b.e); if (!e) return no("cost", 400);
+    const eKey = `${key}:e:${e.i}`, cur = await load(env, eKey), base = Number(b.base) || 0;
+    if (!cur && base) return no("settling", 503);
+    if (cur && !base) return cur.b === me.p ? [{ ok: true, had: true, e: cur }] : no("changed", 409, { e: cur });      // sent before, and the answer got lost
+    if (cur && cur.b !== me.p && !boss) return no("not yours", 403, { e: cur });
+    if (cur && cur.u > base) return no("changed", 409, { e: cur });
+    if (cur && cur.u < base) return no("settling", 503);
+    if (!cur && [...all.keys()].filter((k) => k.startsWith(key + ":e:")).length >= COSTS.items) return no("full", 507);
+    const x = { ...e, b: cur ? cur.b : me.p, t: cur ? cur.t : Date.now(), u: cur ? cur.u : 0 };
+    if (cur) x.h = [...(cur.h || []), [me.p, Math.floor(Date.now() / 1000), !!cur.del === !!e.del ? "e" : e.del ? "d" : "r", cur.g]].slice(-6);
+    while (x.h && x.h.length > 1 && bytes(x) > 1000) x.h.shift();
+    if (bytes(x) > 1000) return no("cost", 400);
+    return [{ ok: true, e: await putKept(env, eKey, x, t.until) }];
+  }
+  if (b.act === "leave") {
+    if (me.p === t.own) return no("owner");
+    await drop(env, `${key}:m:${name}`); await drop(env, yKey(id)); return [{ ok: true }];
+  }
+  if (!boss) return no("owner");
+  if (b.act === "edit") {
+    const g = cleanGroups(b.g, t.g), n = words(b.n, 40);
+    if (!g || !n || !g.some((x) => !x.x && x.p.some(([i]) => i === me.p))) return no("groups", 400);
+    const here = new Set(g.flatMap((x) => (x.x ? [] : x.p.map(([i]) => i)))), kept = new Set(g.flatMap((x) => x.p.map(([i]) => i)));
+    const gone = [...new Map([...(t.gone || []), ...t.g.flatMap((x) => x.p)].filter(([i]) => !kept.has(i)))].slice(-100);      // costs may still name them
+    const out = people.filter((m) => !here.has(m.p) && m.p !== t.own && m.at !== name);      // whoever is taken off can't look any more, nor come back with the old link
+    t = await putKept(env, key, { ...t, n, g, gone, ...(out.length ? { k: linkKey() } : {}) }, t.until, false);
+    for (const m of out) { await drop(env, `${key}:m:${m.at}`); await drop(env, `y:${m.at}:${id}`); people.splice(people.indexOf(m), 1); }
+    return whole(true);
+  }
+  if (b.act === "link") { t = await putKept(env, key, { ...t, k: linkKey() }, t.until, false); return whole(true); }      // the old link stops working
+  if (b.act === "kick") {
+    const out = people.filter((x) => x.p === b.who && x.p !== t.own && x.at !== name);
+    if (out.length) t = await putKept(env, key, { ...t, k: linkKey() }, t.until, false);      // or they could walk back in with the old link
+    for (const m of out) { await drop(env, `${key}:m:${m.at}`); await drop(env, `y:${m.at}:${id}`); people.splice(people.indexOf(m), 1); }
+    return whole(true);
+  }
+  if (b.act === "drop" && me.p === t.own) {
+    for (const k of [...all.keys(), ...people.map((m) => `y:${m.at}:${id}`), key]) await drop(env, k);
+    return [{ ok: true }];
+  }
+  return no("act", 400);
+}
+const linkKey = () => (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "").slice(0, 32);
+
 // ---------- Changing nickname ----------
 // Everything goes along: results, game scores, PIN, private backup. The old nickname is then free. `was` in the request names the phone's earlier nicknames
 // (`release` does the same for app copies from before v193); only ones the same phone owns count, so nobody can move somebody else's.
@@ -279,6 +441,7 @@ async function takeAlong(env, name, rec, olds, join) {
       rec.bak = u;
     }
     if (!rec.pic && o.pic) rec.pic = o.pic;
+    await moveCosts(env, from, o, name, rec);
     for (const id of new Set([...Object.keys(rec.areas), ...Object.keys(o.areas || {})])) rec.areas[id] = betterArea(rec.areas[id], (o.areas || {})[id]);
     await Promise.all((await gamesOf(env, [from])).map(async (g) => { if (await moveScores(env, g, from, name, rec.nick)) moved.add(g.id); }));
   }
@@ -286,7 +449,7 @@ async function takeAlong(env, name, rec, olds, join) {
 }
 async function letGo(env, olds) {
   for (const [from, o] of olds) {
-    await drop(env, "b:" + from);
+    await drop(env, "b:" + from); await dropPlaces(env, from);
     // The Admin nickname is never let go: anyone could take it, and vetting and the plan switch only count while somebody has it. It stays with this phone, empty, with its PIN.
     if (from === ADMIN) { const k = { ...o, areas: {} }; delete k.bak; delete k.mv; delete k.pic; await store(env, "u:" + from, k); }
     else { await drop(env, "u:" + from); await clearTries(env, from); }
@@ -302,11 +465,13 @@ async function putAway(env, name, until) {
   const b = await load(env, "b:" + name);
   if (b) { const y = { ...b, until, u: Date.now() }; await env.RESULTS.put("b:" + name, JSON.stringify(y), lasts(until)); remember("b:" + name, y, y.u); }
   for (const g of await gamesOf(env, [name])) { const x = await load(env, g.key + name); if (x) await putScores(env, g.key + name, x.n, x.d, until); }
+  await restPlaces(env, name, (await load(env, "u:" + name)) || {}, until);
 }
 async function bringBack(env, name, rec, th) {
   const b = await load(env, "b:" + name);
   if (b) { const { until, ...y } = b; y.u = Date.now(); await env.RESULTS.put("b:" + name, JSON.stringify(y)); remember("b:" + name, y, y.u); }
   for (const g of await gamesOf(env, [name])) { const x = await load(env, g.key + name); if (x) await putScores(env, g.key + name, x.n, x.d); }
+  await restPlaces(env, name, rec);
   delete rec.off; delete rec.until; rec.th = th;
   await store(env, "u:" + name, rec); await clearTries(env, name);           // last: until then it can simply be asked again
 }
@@ -404,7 +569,8 @@ const SOURCES = [
   { id: "status", name: "Arlberg open and closed lifts", job: "lift-status.yml", all: 36, one: 36, winter: true, files: [{ file: "lift-status.json", read: (s) => ({ lech: firstDate(s, "updated") }) }] },
   { id: "lifts", name: "Lift list", job: "lifts.yml", all: 9 * 24, one: 16 * 24, files: [{ file: "lifts.json", read: seenIn }] },
   { id: "pistes", name: "Pistes", job: "pistes.yml", all: 9 * 24, one: 16 * 24, files: perRegion((a) => `pistes-${a}.json`, "checked") },
-  { id: "places", name: "Restaurants and bars", job: "places.yml", all: 9 * 24, one: 16 * 24, files: [{ file: "places.json", read: seenIn }] }
+  { id: "places", name: "Restaurants and bars", job: "places.yml", all: 9 * 24, one: 16 * 24, files: [{ file: "places.json", read: seenIn }] },
+  { id: "rates", name: "Exchange rates for Costs", job: "rates.yml", all: 72, one: 72, files: [{ file: "rates.json", read: (s) => ({ all: firstDate(s, "updated") }) }] }
 ];
 const UNREAD = 3 * HOUR;        // a file that can't be read is only reported after this long, so a short hiccup sends nothing
 const isWinter = (now) => { const d = new Date(now).toISOString().slice(5, 10); return d >= "12-05" || d <= "04-15"; };
@@ -524,6 +690,17 @@ const H = {
       const nick = String((b && b.nick) || "").trim().replace(/\s+/g, " "), token = String((b && b.token) || "");
       const rec = NICK_RE.test(nick) && token.length >= 16 && token.length <= 80 ? await load(env, "u:" + nick.toLowerCase()) : null;
       return awake(rec, await sha(token)) ? out({ ok: true, key }) : out({ error: "nick" }, 403);
+    }
+
+    // Shared trip costs, only for a phone that owns its nickname and has a PIN. `at`: see notYet below.
+    if (req.method === "POST" && path === "/costs") {
+      let b; try { b = await body(); if (!isObj(b)) throw 0; } catch (e) { return out({ error: "bad json" }, 400); }
+      const nick = String(b.nick || "").trim().replace(/\s+/g, " "), token = String(b.token || ""), name = nick.toLowerCase();
+      const rec = NICK_RE.test(nick) && token.length >= 16 && token.length <= 80 ? await load(env, "u:" + name) : null, at = Number(b.at) || 0;
+      if (at && settling(at) && (!rec || (rec.u || 0) < at)) return out({ error: "settling" }, 503);
+      const th = await sha(token); if (rec && rec.off && rec.th === th) return out({ error: "inactive", until: rec.until, pin: !!rec.ph }, 409);
+      if (!awake(rec, th)) return out({ error: "nick" }, 403);
+      return out(...(await costs(env, b, name, rec, src)));
     }
 
     // Everybody's scores in one game: /scores?game=jump. The slalom also answers at /slalom, where it was before there were more games.
@@ -689,8 +866,10 @@ const H = {
       if (path === "/pic") { if (b.pic) rec.pic = b.pic; else delete rec.pic; }      // "" = no picture, just the first letter
       if (path === "/pin") {                                                  // the owning phone may set a new PIN without the old one (forgotten PIN)
         const salt = crypto.randomUUID();
+        const first = !rec.ph;
         rec.tag = rec.tag || (rec.ph ? rec.ps : salt);                        // stays the same when the owner changes their PIN, so the backup stays theirs
         rec.ps = salt; rec.ph = await pinHash(rec.ps, pin); if (stan) rec.lp = true;
+        if (first) await tiePlaces(env, name, rec);
         await clearTries(env, name);
       }
       if (path === "/save") rec.areas[b.area] = {

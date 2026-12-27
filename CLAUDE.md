@@ -10,7 +10,7 @@ Phone-first static web app (vanilla HTML/CSS/JS, no build step), hosted on GitHu
 - Every page has `noindex, nofollow` and a "© 2026 Marcus Giles" footer linking to the About page.
 
 ## Data files written by GitHub Actions (never ship these in a zip, never overwrite)
-`snow-depths.json`, `lifts.json`, `places.json`, `apres-geo.json`, `avalanche.json`, `weather-*.json`, `pistes-*.json` (including `pistes-elevation.json` and `pistes-lines-<area>.json`, the drawn piste lines for the live map). Jobs live in `scripts/update-*.mjs` with workflows in `.github/workflows/`. Commit steps retry on push conflicts.
+`rates.json`, `snow-depths.json`, `lifts.json`, `places.json`, `apres-geo.json`, `avalanche.json`, `weather-*.json`, `pistes-*.json` (including `pistes-elevation.json` and `pistes-lines-<area>.json`, the drawn piste lines for the live map). Jobs live in `scripts/update-*.mjs` with workflows in `.github/workflows/`. Commit steps retry on push conflicts.
 
 ## Rules from the owner
 - Do not invent data. Flag anything unverified (coordinates, phone numbers, regions, licences).
@@ -565,3 +565,15 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The SOS box, "I'm here" messages, GPS accuracy and the games are always metric.
 - Kept as `units` inside `stans-route-opts`, so it is in the private backup without a worker change. route.html rewrites that whole object: keep carrying `units` along there.
 - Closing the box loads the page again if something changed. The Route page stops that (`stans-units` event) and redoes its route instead.
+
+## Costs (Dec 2026, v287)
+- Marcus asked for it: a "secured tab" for sharing a trip's costs, split by family (3, 3 and 1 people = shares 3/3/1). `costs.html` (page), `costs.js` (sums and this phone's copy, also runs in node), "Shared trip costs" in the worker, `rates.json` (job "Update rates", European Central Bank). `#Costs`, `#Expenses`.
+- Secured means the server checks every request: nickname of this phone, own PIN, and a place in that trip. The tab shows only for nicknames the server has confirmed. Never put trips or costs in `/results`, `/admin`, an email or the repo.
+- Each cost is its own KV key, so people adding at the same time can't overwrite each other. Metadata holds the whole cost (max 1024 bytes, checked). Keep it that way: KV has no locks.
+- Money is whole pence. `split` always adds up exactly, `settle` finds the fewest payments. A cost keeps its shares (`w`) and its amount in pounds, so later changes to families or rates never change it. Changing the pennies rule in `split` would change old balances.
+- Balances are in pounds only. Currencies: GBP, EUR, CHF.
+- A place in a trip is tied to the nickname's PIN (`tagOf`), like the private backup, so somebody who gets a freed nickname can't get in. Changing nickname, deleting and coming back move, rest and restore the places (`moveCosts`, `restPlaces`).
+- The person who made the trip can change everything; others only their own costs. People taken off a trip stay in the record (`x`, `gone`), because costs name them; taking someone off or removing access also changes the join link.
+- Phone: `stans-costs` (copy and unsent costs), `stans-costs-join` (an opened link, until it is used), `stans-costs-cur`. None of them may go in `PREFS`. Unsent costs are sent from any page (`sendCosts` in app.js). Version clashes are never settled silently: the person chooses.
+- `data-online` on a button = greyed out without a signal.
+- Everything of a trip is erased a year after it was made (`COSTS.days`). About, the PIN box and the delete box say what is kept: keep them in step.

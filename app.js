@@ -170,7 +170,7 @@
     drink: "drink.html", bars: "drink.html", apres: "drink.html",
     lingo: "language.html", language: "language.html", phrases: "language.html",
     fun: "fun.html", kids: "fun.html", challenges: "fun.html", passport: "fun.html?s=pass", pistepassport: "fun.html?s=pass", profilepicture: "fun.html?s=pic", games: "fun.html?s=games", allgames: "fun.html?s=games",
-    plan: "itinerary.html", itinerary: "itinerary.html",
+    costs: "costs.html", expenses: "costs.html", plan: "itinerary.html", itinerary: "itinerary.html",
     lunchbookings: "itinerary.html?s=lunch", lunches: "itinerary.html?s=lunch", tripinfo: "itinerary.html?s=info",
     settings: "index.html", about: "about.html", home: "index.html"
   };
@@ -324,6 +324,8 @@
     }
     document.body.append(ov); (input || q("No")).focus({ preventScroll: true });
   });
+
+  Stan.askBox = askBox;      // for costs.html
 
   // ---------- Talking to the results server about nicknames ----------
   let srvUrl = null;
@@ -522,7 +524,7 @@
     if (sameNick(nick, "stan")) return adminPass(nick);
     const ok = await askBox({ id: "pinAsk", pin: true, label: "New PIN, 4 digits", again: "Same PIN again", title: again ? "Change your PIN" : "Choose a PIN", yes: "Save PIN", no: again ? "Cancel" : "Later",
       note: `Your PIN proves that \u201C${Stan.titleCase(nick)}\u201D is yours. It stops anyone else taking your nickname and changing your results, and lets you bring it, your ticks and your settings to a new phone.${again ? "" : " Until you choose one, your nickname can't be moved to another phone."}`,
-      fine: "<b>What we save:</b> only your nickname, PIN, picture (if you make one) and Fun statistics (region, points, Carv score, level, pistes, badges and streak), just for fun. With your own PIN, also a private copy of which pistes and challenges you've ticked and when, and your settings, so your PIN can bring them to a new phone. It all saves by itself. Everyone using Ski with Stan can see your Fun statistics and your best score of the day in each game, unless you turn that off with the ⚙️ button. Other people never see the private copy. Stan, the person who runs this app, is emailed each new or changed nickname and each deleted account (never the PIN), and may have to let new people in first. We never ask for personal information such as your real name, email or phone number, and your location is never sent to our server. <a href=\"about.html#s-privacy\">Privacy</a><br><br>Don't use the PIN of your phone or bank card. If you forget it, set a new one on this phone with the ⚙️ button.",
+      fine: "<b>What we save:</b> only your nickname, PIN, picture (if you make one) and Fun statistics (region, points, Carv score, level, pistes, badges and streak), just for fun. With your own PIN, also a private copy of which pistes and challenges you've ticked and when, and your settings, so your PIN can bring them to a new phone. It all saves by itself. Everyone using Ski with Stan can see your Fun statistics and your best score of the day in each game, unless you turn that off with the ⚙️ button. Other people never see the private copy. If you use Costs, also the trip's names and costs, which only the people in that trip can see in the app. Stan, the person who runs this app, is emailed each new or changed nickname and each deleted account (never the PIN), and may have to let new people in first. We never ask for personal information such as your real name, email or phone number, and your location is never sent to our server. <a href=\"about.html#s-privacy\">Privacy</a><br><br>Don't use the PIN of your phone or bank card. If you forget it, set a new one on this phone with the ⚙️ button.",
       submit: async (v, v2) => {
         if (!PIN_OK.test(v)) return { err: "Use exactly 4 digits." };
         if (PIN_EASY.test(v)) return { err: "That one is too easy to guess. Try another." };
@@ -840,7 +842,7 @@
   const forgetNick = (until, pin) => {
     const { nick, token } = Stan.nickId();
     stopVisit(); try { sessionStorage.removeItem("stans-pin-later"); } catch (_) {}      // don't ask for a new nickname straight away
-    try { localStorage.removeItem(PIC_KEY); if (until && nick) localStorage.setItem(GONE_KEY, JSON.stringify({ nick, until, pin: !!pin })); else if (nick) localStorage.removeItem(BACKUP_KEY); } catch (_) {}
+    try { localStorage.removeItem(PIC_KEY); if (until && nick) localStorage.setItem(GONE_KEY, JSON.stringify({ nick, until, pin: !!pin })); else if (nick) localStorage.removeItem(BACKUP_KEY); localStorage.removeItem("stans-costs"); } catch (_) {}
     forgetSaved();
     eachGame((s) => { delete s.as; Object.values(s.days || {}).forEach((d) => { delete d.sent; d.local = true; }); });      // game scores stay here, but aren't sent again by themselves
     Stan.setNickId((until && nick) || goneNick() ? { token } : {});
@@ -862,7 +864,7 @@
         : rest ? `${who} disappears from Results and the games straight away. You can change your mind until ${last} and find everything as it was. After that your nickname, PIN, picture, results, game scores and backup are erased for good.`
         : `This deletes ${who}, its PIN and picture, all its saved results in every region, the backup of your ticks and settings, and your game scores from the server. Anything saved under earlier nicknames from this phone goes too. It can't be undone.`,
       fine: asked ? "" : rest ? (pin ? "<b>To come back:</b> tap the ⚙️ button, then Profile, on this phone. On another phone, enter your nickname and PIN." : "<b>You have no PIN</b>, so only this phone can bring your account back. To be able to use another phone, keep it for now and choose a PIN first.")
-          + "<br><br>Nobody else can take your nickname in that time. Earlier nicknames from this phone are deleted with it. Your ticks, points and settings stay on this phone, and your points are shared again if you pick a new nickname. Stan, the person who runs this app, is emailed when an account is deleted."
+          + "<br><br>Nobody else can take your nickname in that time. Earlier nicknames from this phone are deleted with it. Costs you added to a shared trip stay there for the others. Your ticks, points and settings stay on this phone, and your points are shared again if you pick a new nickname. Stan, the person who runs this app, is emailed when an account is deleted."
         : "Your ticks, points and settings stay on this phone, but there will be no copy to bring back if you lose it. To clear your ticks and points as well, use Clear saved data afterwards. Stan, the person who runs this app, is emailed when an account is deleted.",
       submit: async () => {
         const { status, j } = await ask("/me", { nick }, "DELETE", 15000);
@@ -1159,13 +1161,22 @@
     }
   }
 
+  // Trip costs added without a signal are sent from whatever page is open next. costs.js does it; other pages load it only when something is waiting.
+  const sendCosts = () => {
+    if (page === "costs" || window.Costs || !navigator.onLine || Stan.nickId().pinned !== true) return;
+    let q = {}; try { q = JSON.parse(localStorage.getItem("stans-costs") || "{}").q || {}; } catch (_) {}
+    if (!Object.values(q).some((x) => !x.bad)) return;
+    const s = document.createElement("script"); s.src = "costs.js"; s.onload = async () => { const n = await window.Costs.flush(); if (n) Stan.toast(n === 1 ? "Your cost has been sent ✔" : `${n} costs have been sent ✔`); }; document.head.append(s);
+  };
+  addEventListener("load", () => setTimeout(sendCosts, 3000)); addEventListener("online", () => setTimeout(sendCosts, 3000));
+
   // ---------- Automatic offline saving ----------
   // Puts a region's map, route, places, snow and weather files in the same cache sw.js reads, without needing each page opened first.
   const SAVE_EVERY = 3 * 36e5;
   const savedAt = (id) => { try { return +localStorage.getItem("stans-saved-at:" + id) || 0; } catch (_) { return 0; } };
   const saveRegion = async (id) => {
     if (!window.caches) return false;
-    const files = ["lifts.json", "lift-status.json", "places.json", "avalanche.json", "snow-depths.json", "apres-geo.json", `pistes-${id}.json`, `pistes-lines-${id}.json`, `weather-${id}.json`,
+    const files = ["rates.json", "lifts.json", "lift-status.json", "places.json", "avalanche.json", "snow-depths.json", "apres-geo.json", `pistes-${id}.json`, `pistes-lines-${id}.json`, `weather-${id}.json`,
       ...((((window.ResortData || {}).AREAS || {})[id] || {}).map || {}).save || []];      // a picture map that isn't part of the app's own download
     try {
       const cache = await caches.open("stans-ski-data");
@@ -1396,6 +1407,7 @@
     $("#clearBtn").addEventListener("click", async () => {
       if (!confirm("Clear saved data? Your region, your display choices and which games you have played without logging in are kept. Your nickname is cleared from this phone, so Stan will ask for it again."
         + (Stan.nick() ? "\n\nThis doesn't delete your account: your nickname and results stay on the server, and you'll need your PIN to get it back, with your backup if you had chosen a PIN. Ticks that aren't backed up are lost. To remove them, cancel and tap Delete my account first." : "")
+        + (() => { try { const n = Object.keys(JSON.parse(localStorage.getItem("stans-costs") || "{}").q || {}).length; return n ? `\n\n${n === 1 ? "One change" : n + " changes"} in Costs ${n === 1 ? "hasn't" : "haven't"} been sent yet and would be lost.` : ""; } catch (_) { return ""; } })()
         + (goneNick() ? `\n\n${Stan.titleCase(goneNick().nick)} is deleted but can still be brought back until ${dayText(goneNick().until)}. ${goneNick().pin ? "After this you need its PIN for that." : "It has no PIN, so after this it can't be brought back."}` : ""))) return;
       const KEEP = ["stans-area", "stans-area-geo", "stans-lang", "stans-theme-mode", "stans-snow-mode", "stans-voice", "stans-guest"];
       try { Object.keys(localStorage).filter((k) => k.indexOf("stans-") === 0 && KEEP.indexOf(k) < 0).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
@@ -1428,6 +1440,7 @@
     const NEEDS = "This needs a signal", CAMS = "Webcams need a signal", UNSAVED = "Not saved on this phone yet. Open the app once with a signal.";
     const NET = [
       ['a[href^="webcam.html"], a[href="livemap.html?cams=1"], #cbtn, [data-menu="cams"], .cam-media:not([data-loaded])', CAMS],
+      ["[data-online]", NEEDS],      // costs.html
       ['a[href="fun.html?s=res"]', "Results need a signal. Your own best is on each game's page."],
       ["#clearBtn", "Not while you're offline: the app needs a signal to load again."],
       ['a[href="admin.html"], #offBtn, #bakBtn, #pinBtn, #delBtn, #backBtn, #getBackup, #srvRemove, #resRefresh, #planPw, #pin, #reload, #mail, #tbtn, body[data-page="cams"] #refreshBtn, body[data-page="snow"] #refreshBtn', NEEDS],
@@ -1527,6 +1540,10 @@
     const nav = tabbar.querySelector("nav"), t = nav.querySelector('[href="admin.html"]'), on = Stan.isAdmin();
     if (on && !t) nav.insertAdjacentHTML("beforeend", `<a class="tab" href="admin.html" ${page === "admin" ? 'aria-current="page"' : ""}>${tabIcon("M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM9 12l2.2 2.2L15.5 10")}<span>Admin</span></a>`);
     else if (!on && t) t.remove();
+    // Costs is only for people whose nickname the server knows, so nobody else gets the tab. Who may see which trip is up to the server.
+    const c = nav.querySelector('[href="costs.html"]'), its = page === "costs" || (!!Stan.nick() && typeof Stan.nickId().pinned === "boolean");
+    if (its && !c) nav.querySelector('[data-menu="snow"]').insertAdjacentHTML("beforebegin", `<a class="tab" href="costs.html" ${page === "costs" ? 'aria-current="page"' : ""}>${tabIcon("M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6")}<span>Costs</span></a>`);
+    else if (!its && c) c.remove();
     nav.classList.toggle("tabs-many", nav.children.length > 8);
   };
   paintAdmin(); addEventListener("stans-nick", paintAdmin);

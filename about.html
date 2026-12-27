@@ -23,7 +23,7 @@
 
     <section class="card">
       <b>What is this?</b>
-      <p style="margin:8px 0 0">A pocket guide for a ski holiday: snow, weather, avalanche ratings, webcams, lifts, maps, routes, places to eat and drink, handy phrases, and some fun on the way. It covers Via Lattea, Arlberg, Silvretta Montafon, Ötztal, Silvretta Arena, Les 3 Vallées and Sierra Nevada. Tap the region's name under a page title to switch.</p>
+      <p style="margin:8px 0 0">A pocket guide for a ski holiday: snow, weather, avalanche ratings, webcams, lifts, maps, routes, places to eat and drink, handy phrases, shared trip costs, and some fun on the way. It covers Via Lattea, Arlberg, Silvretta Montafon, Ötztal, Silvretta Arena, Les 3 Vallées and Sierra Nevada. Tap the region's name under a page title to switch.</p>
     </section>
 
     <h2 class="about-part">How it works</h2>
@@ -76,11 +76,21 @@
         </ul>
       </details>
       <details class="about-more">
+        <summary>Costs</summary>
+        <ul class="about-list">
+          <li><b>What it does:</b> keeps track of who paid what on a trip and works out who owes whom. It never moves money.</li>
+          <li><b>Shares</b> count one for each person ticked, added up for each family. You can change them for any cost. Odd pennies are spread so that it always adds up.</li>
+          <li><b>Euros and Swiss francs</b> are turned into pounds with the European Central Bank's reference rate of that day, or the last one before it. It is for information only and your card's rate will differ, so you can type in what you were really charged.</li>
+          <li><b>Changes:</b> only the person who added a cost and the person who made the trip can change or delete it. Everyone in the trip sees who changed what.</li>
+        </ul>
+      </details>
+      <details class="about-more">
         <summary>Saving and offline</summary>
         <ul class="about-list">
           <li><b>Your region's files</b> (lifts, pistes, places, snow, weather and avalanche danger) are saved on your phone by themselves. "Save all regions now" under ⚙️ > Offline and saved data does it for every region.</li>
           <li><b>With little or no signal</b> you see the last saved copy, and the app says so. A saved forecast is used for up to two days. Buttons that need a signal are greyed out.</li>
           <li><b>Points, scores and your private backup</b> are saved by themselves too, later if there is no signal. Privacy, below, says what is sent and how to stop it.</li>
+          <li><b>Costs</b> you add without a signal wait on your phone and are sent later. Until then the others can't see them.</li>
           <li><b>The trip plan</b> (Via Lattea only) is for people with a nickname. It also needs the trip password, unless Stan has switched that off.</li>
         </ul>
       </details>
@@ -104,11 +114,12 @@
       <b>Privacy</b>
       <p style="margin:8px 0 0">Here, "Stan" means the real person who runs Ski with Stan, not just the cartoon. "Stan's server" is where nicknames and results are kept.</p>
       <ul class="about-list">
-        <li><b>No adverts, no tracking.</b> A nickname is optional: "Log in" at the top only means choosing one, or moving yours here with its PIN. Only the trip plan, the results lists, the private backup and playing a game more than once need one.</li>
+        <li><b>No adverts, no tracking.</b> A nickname is optional: "Log in" at the top only means choosing one, or moving yours here with its PIN. Only the trip plan, trip costs, the results lists, the private backup and playing a game more than once need one.</li>
         <li><b>Your location never goes to Stan's server.</b> It works on your phone. If the saved lists have nothing near you, it is sent to OpenStreetMap search services to look up what's nearby.</li>
         <li><b>Everyone using Ski with Stan can see</b> your nickname and picture, your Fun points and what goes with them (region, Carv score, pistes ticked, streak), and your best game scores. These are sent by themselves. To stop sending new ones, turn off "Share my scores" under ⚙️ > Profile.</li>
         <li><b>Only you get your backup</b> of ticks and settings. It is kept if you have chosen your own PIN, and updates by itself.</li>
-        <li><b>Stan can see</b> every nickname and what is stored on the server, including the backups. PINs are stored scrambled. Stan is emailed about new, changed and deleted nicknames.</li>
+        <li><b>Only the people in a trip</b> can see its costs in the app, and only with a nickname and PIN of their own.</li>
+        <li><b>Stan can see</b> every nickname and what is stored on the server, including the backups and trip costs. PINs are stored scrambled. Stan is emailed about new, changed and deleted nicknames.</li>
         <li><b>To delete your account:</b> ⚙️ > Profile > "Delete my account". It is hidden at once and erased after 30 days, and you can change your mind until then.</li>
         <li><b>Other companies</b> supply forecasts, webcams, map backgrounds and hosting, and can see your phone's internet address, as any website can.</li>
       </ul>
@@ -131,7 +142,8 @@
           <li><b>Your game scores:</b> the best of each day in each game, with one more number, such as missed gates. They expire after about 40 days. How you played is never sent.</li>
           <li><b>"Share my scores"</b> covers points and games. With it off, new ones stay on your phone. Points already shared stay in Results until you delete your account. Turning it on again, or adding a nickname, also sends your best game scores from the last two weeks.</li>
           <li><b>Your private backup,</b> only with your own PIN and also when you don't share scores: which pistes and challenges you ticked in every region and when, and your settings (region and village, theme, snow effect, Lingo language and voice, map and route choices, last lift times you set, the hidden map notice and the Carv switch). It is only sent to the phone that has your nickname.</li>
-          <li><b>Never:</b> your real name, email, phone number, position, recent routes, or the trip plan's password.</li>
+          <li><b>Trips in Costs:</b> the trip's name, the names typed in for the people and families, who has joined under which nickname, and each cost with its amounts, date, who paid, who it was for, and who added or changed it. Kept for a year after the trip was made, then erased by itself. The person who made the trip can delete it sooner.</li>
+          <li><b>Never:</b> your email, phone number, position, recent routes, or the trip plan's password. Your real name is there only if somebody types it in Costs, so use first names or nicknames.</li>
         </ul>
       </details>
       <details class="about-more">
@@ -139,16 +151,18 @@
         <ul class="about-list">
           <li><b>Straight away</b> your results, scores and picture are hidden from everyone (it can take a minute or so) and the trip plan is closed to you. Nobody else can take your nickname. Stan is emailed the nickname, any earlier ones, the time and the date it will be erased, and can still see the nickname and date in the Admin tab.</li>
           <li><b>For 30 days</b> you can bring it all back under Profile on the same phone, or on another phone with your nickname and PIN. Without a PIN of your own, only the same phone can.</li>
-          <li><b>After that</b> your nickname, PIN, picture, results, scores, backup and phone's code are erased by themselves, with any earlier nicknames from the same phone. Emails already sent to Stan are not. To have it done sooner, ask Stan.</li>
+          <li><b>Trip costs</b> you added stay in the trip for the others, with the name used for you there. If you made the trip, delete it first if you want it gone.</li>
+          <li><b>After that</b> your nickname, PIN, picture, results, scores, backup, places in trips and phone's code are erased by themselves, with any earlier nicknames from the same phone. Emails already sent to Stan are not. To have it done sooner, ask Stan.</li>
           <li><b>On your phone</b> your ticks, points, scores and settings stay, and your points are shared again if you pick a new nickname. "Clear saved data" removes the ticks, points and scores, but doesn't delete your account.</li>
         </ul>
       </details>
       <details class="about-more">
         <summary>Your phone, shared links and the trip plan</summary>
         <ul class="about-list">
-          <li><b>Kept on your phone:</b> your choices, recent routes, ticks, points, scores and the saved files. They only leave it as described here.</li>
+          <li><b>Kept on your phone:</b> your choices, recent routes, ticks, points, scores, a copy of your trips' costs and the saved files. They only leave it as described here.</li>
           <li><b>Sharing a route</b> sends the region and the names of the start and destination, never your position.</li>
           <li><b>"Meet here"</b> sends the region, the place's name and position, the day and the time. Your own position is in it only if you choose where you are as the meeting place. The link isn't kept on Stan's server. Your phone keeps the last meeting place until 3 hours after the time, or until you remove it.</li>
+          <li><b>A Costs join link</b> lets anyone who has it, with a nickname and PIN, join that trip as somebody on its list. The person who made the trip can replace it with a new one.</li>
           <li><b>"Share location"</b> on Home sends your position, only to whoever you choose.</li>
           <li><b>The trip plan</b> is stored encrypted. The password is never sent anywhere. Your phone keeps the unlocking key until you tap Clear saved data. If Stan switches the password off, the server gives the key to any phone with a nickname that opens the plan, and your phone keeps it until the password is switched on again.</li>
         </ul>
@@ -174,6 +188,7 @@
         <li><b>Terrain</b> by OpenTopoMap, CC-BY-SA 3.0, from OpenStreetMap data and SRTM heights.</li>
         <li><b>Avalanche ratings</b> through <a href="https://avalanche.report/" target="_blank" rel="noopener noreferrer">avalanche.report</a>: AINEVA (Piedmont), the Vorarlberg and Tyrol avalanche services, SLF (Samnaun) and Météo-France (Vanoise).</li>
         <li><b>Tree-lined runs</b> from <a href="https://esa-worldcover.org/" target="_blank" rel="noopener noreferrer">ESA WorldCover</a> 2021, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</li>
+        <li><b>Exchange rates</b> from the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">European Central Bank</a>.</li>
         <li><b>Heights</b> from OpenTopoData (EU-DEM) and Open-Meteo.</li>
         <li><b>Snow reports:</b> SkiWeather and Snow-Forecast. <b>Restaurant notes:</b> Monsguide and Gambero Rosso.</li>
         <li><b>Piste map pictures:</b> Sestriere © Via Lattea (Vialattea SpA). Arlberg © Ski Arlberg. Montafon © Silvretta Montafon. Sölden © Bergbahnen Sölden, winter 2026/27, panorama by Prof. Franz Stummvoll, shown unaltered. Ischgl © Silvretta Arena Ischgl / Samnaun, from 2023 or earlier. Sierra Nevada © Cetursa Sierra Nevada, S.A., updated 1 December 2026.</li>
