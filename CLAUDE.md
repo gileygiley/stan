@@ -571,7 +571,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Secured means the server checks every request: nickname of this phone, own PIN, and a place in that trip. The tab shows only for nicknames the server has confirmed. Never put trips or costs in `/results`, `/admin`, an email or the repo.
 - Each cost is its own KV key, so people adding at the same time can't overwrite each other. Metadata holds the whole cost (max 1024 bytes, checked). Keep it that way: KV has no locks.
 - Money is whole pence. `split` always adds up exactly, `settle` finds the fewest payments. A cost keeps its shares (`w`) and its amount in pounds, so later changes to families or rates never change it. Changing the pennies rule in `split` would change old balances.
-- Balances are in pounds only. Currencies: GBP, EUR, CHF.
+- Balances shows where everyone stands first, then To settle up (Marcus, v296). Balances are in pounds only. Currencies: GBP, EUR, CHF.
 - A place in a trip is tied to the nickname's PIN (`tagOf`), like the private backup, so somebody who gets a freed nickname can't get in. Changing nickname, deleting and coming back move, rest and restore the places (`moveCosts`, `restPlaces`).
 - The person who made the trip can change everything; others only their own costs. People taken off a trip stay in the record (`x`, `gone`), because costs name them; taking someone off or removing access also changes the join link.
 - Phone: `stans-costs` (copy and unsent costs), `stans-costs-join` (an opened link, until it is used), `stans-costs-cur`. None of them may go in `PREFS`. Unsent costs are sent from any page (`sendCosts` in app.js). Version clashes are never settled silently: the person chooses.

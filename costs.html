@@ -114,11 +114,11 @@
       const stand = (i, n) => { const you = them(i) === "You"; return !n ? "all square" : n < 0 ? `${you ? "owe" : "owes"} ${money(-n)}` : `${you ? "are" : "is"} owed ${money(n)}`; };
       function drawBal() {
         const b = C.balances(T.g, L), nets = Object.fromEntries(Object.entries(b).map(([k, x]) => [k, x.net])), pays = C.settle(nets), show = T.g.filter((g) => !g.x || b[g.i].paid || b[g.i].share || b[g.i].sent || b[g.i].got);
-        return `<section class="card"><h2>To settle up</h2>${pays.length ? `<p class="muted">${pays.length === 1 ? "One payment clears everything." : `${pays.length} payments clear everything, the fewest possible.`} The app only keeps track: pay each other however you like.</p>
+        return `<section class="card"><h2>Where everyone stands</h2>${show.map((g) => { const x = b[g.i]; return `<div class="cost-bal"><div><b>${esc(them(g.i))}</b><b class="${x.net < 0 ? "neg" : x.net > 0 ? "pos" : ""}">${stand(g.i, x.net)}</b></div>
+            <small>Paid ${money(x.paid)}, share ${money(x.share)}${x.sent ? `, gave ${money(x.sent)}` : ""}${x.got ? `, got ${money(x.got)}` : ""}</small></div>`; }).join("")}</section>
+          <section class="card"><h2>To settle up</h2>${pays.length ? `<p class="muted">${pays.length === 1 ? "One payment clears everything." : `${pays.length} payments clear everything, the fewest possible.`} The app only keeps track: pay each other however you like.</p>
           ${pays.map((p) => `<div class="cost-pay"><span><b>${esc(them(p.f))}</b> to <b>${esc(them(p.t))}</b></span><b class="amt">${money(p.g)}</b><button class="btn btn-sm" type="button" data-pay="${p.f}|${p.t}|${p.g}">Mark as paid</button></div>`).join("")}` : '<p class="muted">Nobody owes anybody anything.</p>'}
-          <button class="btn btn-block" type="button" data-do="pay" style="margin-top:12px">Record another payment</button></section>
-          <section class="card"><h2>Where everyone stands</h2>${show.map((g) => { const x = b[g.i]; return `<div class="cost-bal"><div><b>${esc(them(g.i))}</b><b class="${x.net < 0 ? "neg" : x.net > 0 ? "pos" : ""}">${stand(g.i, x.net)}</b></div>
-            <small>Paid ${money(x.paid)}, share ${money(x.share)}${x.sent ? `, gave ${money(x.sent)}` : ""}${x.got ? `, got ${money(x.got)}` : ""}</small></div>`; }).join("")}</section>`;
+          <button class="btn btn-block" type="button" data-do="pay" style="margin-top:12px">Record another payment</button></section>`;
       }
 
       // ---------- People ----------
