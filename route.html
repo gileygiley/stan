@@ -858,6 +858,7 @@
       };
       if (tl.late.length) bad.push(one(tl.late[0], true) + (tl.late.length > 1 ? ` ${tl.late.length - 1} more lift${tl.late.length > 2 ? "s" : ""} after it would be shut too.` : "") + (tl.depart + tl.worst.spare > 9 * 60 + 30 ? ` You'd need to leave by about ${T(Math.floor((tl.depart + tl.worst.spare) / 5) * 5)}.` : ""));
       else if (tl.tight.length) { const w = tl.tight.reduce((a, b) => (b.spare < a.spare ? b : a)); warn.push(one(w, false)); }
+      r.legs.forEach((l) => { const n = l.kind === "lift" && RC.liftNote(area.id, l.name); if (n && !warn.includes(n)) warn.push(n); });
       const may = tl.lifts.filter((x) => x.maybe).map((x) => x.leg.name);
       if (may.length) warn.push(`${andList(may)} may not be running: the resort only opens ${new Set(may).size > 1 ? "them" : "it"} when it decides to. Check before you rely on ${new Set(may).size > 1 ? "them" : "it"}.`);
       const snow = RC.snowOnRoute(r, area.villages, depths, resortNow().day), thin = snow.filter((x) => x.thin);

@@ -141,7 +141,7 @@
       (climb && climb > 0 ? `<div class="fine">${Stan.units.height(climb)} climb${guess ? " · names are nearby places" : ""}</div>` : guess ? '<div class="fine">Names are nearby places, not official station names</div>' : "");
   }
   function card(l) {
-    const T = TYPES[l.type], st = status(l);
+    const T = TYPES[l.type], st = status(l), note = RouteChecks.liftNote(AREA.id, l.name);
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}&travelmode=walking`;
     return `<article class="place">
       <div class="place-top">
@@ -154,6 +154,7 @@
         <div class="place-dist" title="Straight-line distance"><b>${fmtDist(l.d)}</b><small>from ${me.real ? "you" : esc(CENTRE.label)}</small></div>
       </div>
       ${st.html}
+      ${note ? `<p style="margin:8px 0 0;font-weight:700">🎫 ${esc(note)}</p>` : ""}
       <div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 Directions</a><button class="btn btn-sm" type="button" data-meet="${esc(l.id)}">🤝 Meet here</button></div>
     </article>`;
   }

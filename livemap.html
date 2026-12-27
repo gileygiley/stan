@@ -147,6 +147,7 @@
   <script src="meet.js"></script>
   <script src="app.js"></script>
   <script src="sos.js"></script>
+  <script src="route-checks.js"></script>
   <script src="cam-pics.js"></script>
   <script>
   (() => {
@@ -579,9 +580,10 @@
       const r = l.raw, fe = (r.from && r.from.e) ? ` (${Stan.units.height(r.from.e)})` : "", te = (r.to && r.to.e) ? ` (${Stan.units.height(r.to.e)})` : "";
       const same = r.from && r.to && r.from.n && r.from.n === r.to.n;   // OpenStreetMap sometimes gives both ends the lift's own name
       const route = (r.from && r.from.n) || (r.to && r.to.n) ? `<p>⬆ ${esc(same ? "Lower station" : (r.from && r.from.n) || "Lower station")}${fe} → ${esc(same ? "Upper station" : (r.to && r.to.n) || "Upper station")}${te}</p>` : "";
+      const note = RouteChecks.liftNote(Stan.area.id, r.name);
       const climb = r.from && r.to && r.from.e && r.to.e && r.to.e > r.from.e ? ` · ${Stan.units.height(r.to.e - r.from.e)} climb` : "";
       const dist = pos && !away ? `<p>${fmtDist(distTo(l))} from you</p>` : "";
-      card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;background:${l.col}"></i>${esc(l.label)}${(r.bits || []).length ? " · " + esc(r.bits.join(" · ")) : ""}${climb}</p>${route}${r.hours ? `<p>🕘 ${esc(r.hours)}</p>` : `<p class="fine">Opening times not listed.</p>`}${dist}<a class="btn btn-primary btn-sm" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=walking">🧭 Directions</a> <button type="button" class="btn btn-sm" data-meet="lift" style="margin-top:8px">🤝 Meet here</button>`;
+      card.innerHTML = `<h2>${esc(l.name)}</h2><p style="font-weight:800"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;background:${l.col}"></i>${esc(l.label)}${(r.bits || []).length ? " · " + esc(r.bits.join(" · ")) : ""}${climb}</p>${route}${r.hours ? `<p>🕘 ${esc(r.hours)}</p>` : `<p class="fine">Opening times not listed.</p>`}${note ? `<p style="font-weight:700">🎫 ${esc(note)}</p>` : ""}${dist}<a class="btn btn-primary btn-sm" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=walking">🧭 Directions</a> <button type="button" class="btn btn-sm" data-meet="lift" style="margin-top:8px">🤝 Meet here</button>`;
       card.hidden = false;
     }
 

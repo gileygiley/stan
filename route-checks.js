@@ -237,6 +237,10 @@
     });
   }
 
-  const api = { TIMES, ALIAS, THIN_CM, DEPTH_DAYS, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
+  // What a skier should know before riding a lift, by OpenStreetMap lift name. Lift 47 is Gimont on the official piste map and leaflet; no official page was found for what it does to the pass.
+  const NOTES = { sestriere: { "Gimont": "Riding Gimont (lift 47) activates the one-day pass for France. Save it for the day you want to ski there." } };
+  const liftNote = (area, name) => (NOTES[area] || {})[name] || "";
+
+  const api = { liftNote, TIMES, ALIAS, THIN_CM, DEPTH_DAYS, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RouteChecks = api;
 })(typeof self !== "undefined" ? self : this);

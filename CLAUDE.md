@@ -151,6 +151,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Weather warnings (`alertsFor` in snow-data.js) start with their day, "Tomorrow around 09:00: ..." (v279). Marcus: today or tomorrow, not weekdays, because people lose track of days on holiday; and nothing about tomorrow until today's ski day has ended (v280). That is 17:00 resort time (`DAY_ENDS`, Claude's choice). Each day is judged by itself, from 07:00 to 17:00, storms and ice for the whole day. Only the date is saved: `alertsHtml` and `redate` choose what shows and write the word, also on a page left open. Never save the word itself.
 - "Tight" = under 15 min to spare plus a tenth of the time already spent. "Thin" = under 20 cm at a height the route skis. Each piece of piste counts towards its nearest village.
 - The leaflet gives Rafuyel a last ride down of 16:45, which supports the `downOk` rule above.
+- Notes about a lift (`NOTES` in route-checks.js, v305) show on its Lifts card, on the live map and as a warning on any route that rides it. The first came from Marcus: lift 47 (Gimont) activates the one-day pass for France. No official page saying so was found.
 
 ## Ötztal and Silvretta Arena (Dec 2026)
 - Ids are `solden` (Ötztal, default Sölden) and `ischgl` (Silvretta Arena, default Ischgl). Silvretta Arena is Ischgl and Samnaun; Silvretta Montafon is a different resort.
