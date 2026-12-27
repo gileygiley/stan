@@ -1100,6 +1100,20 @@
       if (r.pin === false) await Stan.setPin(); else if (moved) await Stan.restoreBackup(); else if (r.pin === undefined) stop("stans-nick-later");      // a server that doesn't know PINs: enough for this visit
     } finally { reserving = false; }
   };
+  // For costs.html: the server says this nickname belongs to another phone now. Moves it back with its PIN, or lets them pick another. Every change fires `stans-nick`.
+  Stan.regainNick = async () => {
+    if (reserving) return; reserving = true;
+    try {
+      const nick = Stan.nick(), r = await reserveNick(nick); if (!nick || Stan.nick() !== nick) return;
+      if (r.st === "ok") { keepNick(nick, r); return; }
+      if (r.st === "wait") { await nowWaiting(nick); return; }
+      if (r.st === "no") { await turnedAway(nick); return; }
+      if (r.st === "later") { Stan.toast("No answer from Stan's server. Try again in a minute."); return; }
+      const c = r.st === "taken" ? await Stan.claimNick(nick, r.pin, r.until) : "other";
+      if (c === "other") { await Stan.chooseNick({ title: "Pick another nickname", note: "What should I call you on this phone?", no: "Not now" }); return; }
+      await claimed(nick, c); if (Stan.nickId().pinned === true) await Stan.restoreBackup();
+    } finally { reserving = false; }
+  };
   Stan.checkPin = () => { if (!pinLater()) return Stan.setPin(); };
   addEventListener("online", () => setTimeout(async () => { await reserveLater(); settleNick(); checkAsk(); }, 1500));
   // The opening question. "Not now" is remembered for this visit only. Not asked on About (it holds the privacy notes) or the plan editor.

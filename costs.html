@@ -315,6 +315,7 @@
           : card("Log in to see costs", `${lead}Trip costs are private, so you need a nickname with your own PIN.`, "Log in", () => Stan.logIn());
         if (id.pinned === undefined) return card("Checking your nickname", "This needs a signal the first time.");
         if (id.pinned !== true) return card("Choose a PIN first", `${lead}Trip costs are private, so your nickname needs its own PIN.`, "Choose a PIN", () => Stan.setPin(), true);
+        if (err === "nick" || (joining && joining.w === "nick")) return card(`${esc(Stan.titleCase(nick))} is on another phone now`, `${lead}A nickname works on one phone at a time. If it's yours, use its PIN to move it here. If this phone is somebody else's, choose a different nickname for it.`, "Sort out the nickname", () => Stan.regainNick(), true);
         if (p) return joinCard(p);
         if (T) return false;
         if (err && err !== "ok") return card("Costs couldn't be loaded", say(err), "Try again", () => update(true));

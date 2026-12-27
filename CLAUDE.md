@@ -578,6 +578,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - `data-online` on a button = greyed out without a signal.
 - Everything of a trip is erased a year after it was made (`COSTS.days`). About, the PIN box and the delete box say what is kept: keep them in step.
 - New trip form (v288): Marcus couldn't see where to type the family name or whether names had to be existing nicknames. So it opens with "Your family" (family name and members) and has separate "+ Family" and "+ One person" buttons. Names are ordinary first names; a nickname is linked only when someone opens the join link. A family with a name but fewer than two members is refused, because every name is a share.
+- "This phone doesn't have that nickname any more" (Marcus, first try with a second phone, v291): a nickname works on one phone, so using it on a second one with its PIN takes it off the first, which didn't notice. Costs now says so and offers `Stan.regainNick` (move it back with the PIN, or pick another). Everyone in a trip needs their own nickname.
 
 ## Back in games (Dec 2026, v289)
 - Marcus: "Remove swipe to pause from games". Android's swipe in from the screen edge is its Back button, and a web page can't tell the two apart or switch the swipe off. So Back does nothing while a game is being played (`onPop` puts the history entry back when `veil.hidden`), and only closes the game when a card is showing (start, paused, finished). The pause button, SOS, and leaving the app still pause.
