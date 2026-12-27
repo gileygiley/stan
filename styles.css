@@ -763,7 +763,9 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-adds[hidden] { display: none; }
 #costForm .busy, #costOne .busy, #costPay .busy { opacity: .6; }
 .cost-pic { display: block; width: 100%; height: auto; border-radius: 14px; }
-.cost-next { margin: 8px 0 0; }
+/* Marcus asked for dark red at the heading size; on the dark theme it has to be brighter to be readable */
+.cost-next { margin: 8px 0; font-size: 1.25rem; font-weight: 900; line-height: 1.2; letter-spacing: -.01em; color: #f4564c; }
+:root[data-theme="light"] .cost-next { color: #a31515; }
 .cost-ico { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .cost-ico button { min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--card-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .cost-ico button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, var(--card-2)); }
