@@ -246,7 +246,7 @@
   // satellite tree map (10 m) and our own piste lines: trees on both sides for at least 60% of the run. Sierra Nevada came out at 0%, so it has none.
   // Marked green, blue and red pistes only. Montafon has one because the others found are around separate ski areas or share a number with another run.
   const TREE_RUNS = {
-    sestriere: "Gran Pista (red) at Sauze d'Oulx, or La Vallon (blue) and Celvan (green) at Montgenèvre",
+    sestriere: "Gran Pista (red) at Sauze d'Oulx, or La Vallon (blue) at Montgenèvre",
     lech: "208 Waldabfahrt (red) at Oberlech, or the Rendl valley run (red) at St. Anton",
     montafon: "20d (blue) at St. Gallenkirch",
     solden: "7a, 8 and 10 (all blue) above Sölden, or 9 (blue) at Hochoetz by bus",

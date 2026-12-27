@@ -163,6 +163,7 @@
     livemap: "livemap.html",
     pistemap: "map.html?pic=1", picturemap: "map.html?pic=1", picture: "map.html?pic=1",
     map: "map.html", maps: "map.html",
+    pistes: "pistes.html", pisteguide: "pistes.html", runs: "pistes.html",
     lifts: "lifts.html", liftstatus: "lifts.html",
     snow: "snow.html", snowreport: "snow.html", snownow: "snow.html", forecast: "snow.html?s=forecast", snowfall: "snow.html?s=forecast", snowdepth: "snow.html", wheretoski: "snow.html?s=ski",
     webcams: "webcam.html", webcam: "webcam.html", cams: "webcam.html", webcammap: "livemap.html?cams=1", cammap: "livemap.html?cams=1",
@@ -1242,6 +1243,7 @@
 
   // ---------- App bar + bottom tab bar ----------
   const IC = {
+    pistes: "M12 3l7 16H5zM10 11c4 1.500 0 3 4 5",
     lifts: "M2 6l20 3M7 7.5v5h5v-4M16 8.5v5h5v-4", map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
     route: "M6 18a2 2 0 100-.01M18 6a2 2 0 100-.01M8 17c7 0 1-9 8-10.5", eat: "M6 3v7a2 2 0 002 2v9M10 3v7a2 2 0 01-2 2M8 3v6M17 21V3c-2.2 1.4-3.5 4-3.5 7.5H17",
     drink: "M4 4h16l-8 9zM12 13v7M8 20h8", plan: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"
@@ -1257,8 +1259,8 @@
     { id: "snow", label: "Snow", menuLabel: "Snow and weather", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5", pages: ["snow"],
       items: [{ href: "snow.html", label: "Now", icon: "M14 14.500V5a2 2 0 00-4 0v9.500a4 4 0 104 0zM12 9v8" }, { href: "snow.html?s=forecast", label: "Forecast", icon: IC.plan },
         { href: "snow.html?s=ski", label: "Where to ski", icon: "M2 19l7-12 4 6 2-3 7 9zM17 6.500a2 2 0 100-4 2 2 0 000 4z" }] },
-    { id: "nav", label: "Maps", menuLabel: "Maps and lifts", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", pages: ["lifts", "map"],
-      items: [{ href: "lifts.html", label: "Lifts", icon: IC.lifts }, { href: "map.html", label: "Map", icon: IC.map, also: ["livemap.html"] }, { href: "route.html", label: "Route", icon: IC.route }] },
+    { id: "nav", label: "Maps", menuLabel: "Maps and lifts", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", pages: ["lifts", "map", "pistes"],
+      items: [{ href: "lifts.html", label: "Lifts", icon: IC.lifts }, { href: "pistes.html", label: "Pistes", icon: IC.pistes }, { href: "map.html", label: "Map", icon: IC.map, also: ["livemap.html"] }, { href: "route.html", label: "Route", icon: IC.route }] },
     { id: "fuel", label: "Fuel", menuLabel: "Food and drink", icon: IC.eat, pages: ["eat", "drink"],
       items: [{ href: "eat.html", label: "Eat", icon: IC.eat }, { href: "drink.html", label: "Drink", icon: IC.drink }] },
     { id: "cams", label: "Cams", icon: CAM, ...(camTowns ? { menuLabel: "Webcams", pages: ["cams"], items: camTowns } : { href: "webcam.html" }) },
@@ -1478,7 +1480,7 @@
     ];
     // Pages that work from saved files: greyed out only while those files aren't on this phone
     const map = area.map || {}, need = [
-      ['a[href^="route.html"]', ["route.html", "lifts.json", `pistes-lines-${area.id}.json`]], ['a[href="lifts.html"]', ["lifts.json"]],
+      ['a[href^="route.html"]', ["route.html", "lifts.json", `pistes-lines-${area.id}.json`]], ['a[href="lifts.html"]', ["lifts.json"]], ['a[href="pistes.html"]', ["pistes.html", `pistes-lines-${area.id}.json`]],
       ['a[href="eat.html"], a[href="drink.html"]', ["places.json"]], ['a[href="map.html"]', [map.data || "lifts.json"]], ['a[href="livemap.html"]', ["livemap.html", "lifts.json"]]];
     let off = false, down = false, weak = false, missing = [], queued = 0;
     const has = (f) => caches.match(f, { ignoreSearch: true }).then(Boolean, () => false);

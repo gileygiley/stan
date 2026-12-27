@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071426" />
+  <title>Ski with Stan — Pistes</title>
+  <script src="theme.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="stan.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .pg-list { list-style: none; margin: 0; padding: 0; }
+    .pg-list > li { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    .pg-list > li:first-child { border-top: 0; padding-top: 4px; }
+    .pg-list > li:last-child { padding-bottom: 0; }
+    .pg-top { display: flex; align-items: center; gap: 10px; }
+    .pg-top b { font-size: 1.08rem; font-weight: 900; min-width: 0; }
+    .pg-dots { flex: none; display: flex; gap: 3px; }
+    .pg-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+    .pg-list p { margin: 6px 0 0; line-height: 1.45; }
+    .pg-list .fine { margin-top: 4px; }
+    #who button { flex: 1 1 auto; padding: 4px 3px; font-size: clamp(.74rem, 3.5vw, .98rem); }
+  </style>
+</head>
+<body data-page="pistes">
+  <main class="app">
+    <div class="map-top" style="margin:4px 0 10px">
+      <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
+      <h1>Pistes</h1>
+      <div class="muted" style="font-weight:700">What each run is like · <span data-region></span></div>
+    </div>
+
+    <div id="towns" class="chips" role="group" aria-label="Village"></div>
+    <div class="seg" id="who" role="group" aria-label="Who it suits"></div>
+    <div id="out" aria-live="polite"><section class="card"><div class="skel" style="height:96px"></div></section></div>
+
+    <p class="fine" style="margin-top:6px">Descriptions are Stan's short summaries of ski guides, resort pages and skiers' reviews, linked under each one. Everything else comes from the piste's colour and from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors, so heights are approximate and a colour or name can differ from the signs. Always follow the signs. Snow and ice can make any run harder. Ski routes aren't listed.</p>
+  </main>
+
+  <script src="resorts.js"></script>
+  <script src="app.js"></script>
+  <script src="sos.js"></script>
+  <script src="piste-guide.js"></script>
+  <script>
+    (() => {
+      const { $, esc } = Stan, AREA = Stan.area, U = Stan.units, towns = AREA.villages;
+      const HEX = { g: "#22b35e", b: "#2f8bff", r: "#ff4040", k: "#14181d" }, NAME = { g: "green", b: "blue", r: "red", k: "black" };
+      const WHO = [["", "All"], ["b", "Beginner"], ["i", "Intermediate"], ["a", "Advanced"]];
+      let guide = null, who = "", town = "";
+      try { town = localStorage.getItem("stans-resort") || ""; } catch (_) {}
+      const asked = new URLSearchParams(location.search).get("v"); if (asked) town = asked;
+      if (!towns.some((v) => v.id === town)) town = towns[0].id;
+
+      const press = (box, list, now, pick) => box.replaceChildren(...list.map(([id, label]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", id === now); if (box.id === "towns") b.className = "chip";
+        b.addEventListener("click", () => { Stan.buzz(10); pick(id); box.children[list.findIndex((x) => x[0] === id)]?.focus({ preventScroll: true }); });
+        return b;
+      }));
+      const links = (ids) => (ids || []).map((id) => guide.src[id]).filter(Boolean).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(" · ");
+      const cap = (s) => s[0].toUpperCase() + s.slice(1);
+      const shades = (p) => cap(NAME[p.cols[0]]) + (p.cols.length > 1 ? `, with ${p.cols.slice(1).map((c) => NAME[c]).join(" and ")} parts` : "");
+      const row = (p) => `<li><div class="pg-top"><span class="pg-dots" aria-hidden="true">${p.cols.map((c) => `<i style="background:${HEX[c]}"></i>`).join("")}</span><b>${esc(p.title)}</b></div>
+        <p class="fine">${shades(p)}${p.hi ? ` · ${U.heightN(p.hi)} down to ${U.height(p.lo)}` : ""}${p.note || !p.feel ? "" : ` · ${p.feel}`}</p>
+        ${p.note ? `<p>${esc(U.text(p.note.text))}</p>` : ""}
+        <p><b>Best for:</b> ${esc(cap(p.who))}</p>
+        ${p.note ? `<p class="fine">From ${links(p.note.src)}</p>` : ""}</li>`;
+
+      function paint() {
+        press($("#towns"), towns.map((v) => [v.id, v.name]), town, (id) => { town = id; try { localStorage.setItem("stans-resort", id); } catch (_) {} paint(); });
+        $("#towns").querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+        press($("#who"), WHO, who, (id) => { who = id; paint(); });
+        if (!guide) return;
+        const v = towns.find((x) => x.id === town), all = guide.pistes.filter((p) => p.v === town), list = all.filter((p) => !who || p.level.includes(who));
+        const told = list.filter((p) => p.note), rest = list.filter((p) => !p.note), about = guide.villages[town];
+        const count = (n) => `${n} piste${n === 1 ? "" : "s"}`, suits = who ? ` for ${{ b: "beginners", i: "intermediates", a: "advanced skiers" }[who]}` : "";
+        $("#out").innerHTML = `<section class="card"><h2>${esc(v.name)}</h2>
+            ${about ? `<p style="margin:8px 0 0;line-height:1.45">${esc(about[0])}</p><p class="fine" style="margin:6px 0 0">From ${links(about[1])}</p>` : ""}
+            <p class="fine" style="margin:8px 0 0">${all.length ? `${list.length ? count(list.length) : "No pistes"}${suits}${who ? ` out of ${all.length}` : ""}.` : "No pistes are mapped nearest to this village."}${towns.length > 1 ? " Pistes are listed under the village they belong to or are nearest to." : ""}</p></section>`
+          + (told.length ? `<section class="card"><h2 style="margin-bottom:8px">What guides and skiers say</h2><ul class="pg-list">${told.map(row).join("")}</ul></section>` : "")
+          + (rest.length ? `<section class="card"><h2>${told.length ? "Other pistes" : "From the map"}</h2><p class="fine" style="margin:6px 0 10px">I found no reviews of these, so this goes by their colour and how steep the map says they are.</p><ul class="pg-list">${rest.map(row).join("")}</ul></section>` : "");
+      }
+
+      async function load() {
+        paint();
+        try {
+          const [lines, notes] = await Promise.all([Stan.fetchText(`pistes-lines-${AREA.id}.json`).then(JSON.parse), Stan.fetchText("piste-notes.json").then(JSON.parse).catch(() => ({}))]);
+          guide = PisteGuide.build(AREA, lines.runs, notes[AREA.id], ResortData.zoneOf); paint();
+        } catch (_) {
+          $("#out").innerHTML = `<section class="card"><p class="muted" style="margin:0">The piste list couldn't be loaded. Try again when you have a signal.</p></section>`;
+        }
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -590,3 +590,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 ## Back in games (Dec 2026, v289)
 - Marcus: "Remove swipe to pause from games". Android's swipe in from the screen edge is its Back button, and a web page can't tell the two apart or switch the swipe off. So Back does nothing while a game is being played (`onPop` puts the history entry back when `veil.hidden`), and only closes the game when a card is showing (start, paused, finished). The pause button, SOS, and leaving the app still pause.
+
+## Piste guide (Dec 2026, v303)
+- Maps > Pistes (`pistes.html`, `#Pistes`, `?v=<village id>`): Marcus asked for all pistes by village with short summaries from reviews and who they suit, as a sub tab of Maps. `piste-guide.js` (browser and node) joins `pistes-lines-<region>.json` with `piste-notes.json`; the format is explained at the top of the first.
+- Summaries are Claude's own words from ski guides, resort pages and skiers' reviews, with links to the sources. Never write one without a source and never copy text. A piste without a review says so and goes by its colour and steepness.
+- OpenStreetMap has pistes of other ski areas within 10 km (Bardonecchia and Serre Chevalier near Via Lattea). `out` in the notes leaves them out here. The Fun passport still counts them. Celvan was one of them and was wrongly recommended in `TREE_RUNS` until v303.
+- After changing the notes or the map data, check that every key still exists: `PisteGuide.build(...).unused` must be empty.
