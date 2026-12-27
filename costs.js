@@ -7,7 +7,7 @@
   "use strict";
   const CUR = { GBP: "£", EUR: "€", CHF: "CHF " }, MAX = 10000000;      // 100,000.00
   // Emoticons for an expense: the word is what is saved, so never change one. New ones can be added without a server update; an app copy that doesn't know one shows nothing.
-  const ICONS = { beer: ["🍺", "Beers"], pub: ["🍺🍔", "Beers and food"], shots: ["🥃", "Shots"], wine: ["🍷", "Wine"], fries: ["🍟", "Fries"], burger: ["🍔", "Burger"], pizza: ["🍕", "Pizza"], skis: ["🎿", "Skis"], mountain: ["🏔️", "Mountain"], clothes: ["🧥", "Clothing"],
+  const ICONS = { beer: ["🍺", "Beers"], pub: ["🍺🍔", "Beers and food"], shots: ["🥃", "Shots"], wine: ["🍷", "Wine"], fries: ["🍟", "Fries"], burger: ["🍔", "Burger"], pizza: ["🍕", "Pizza"], sandwich: ["🥪", "Sandwich"], skis: ["🎿", "Skis"], mountain: ["🏔️", "Mountain"], clothes: ["🧥", "Clothing"],
     coffee: ["☕", "Hot drinks"], meal: ["🍽️", "Meal"], shop: ["🛒", "Groceries"], pass: ["🎟️", "Lift pass"], taxi: ["🚕", "Taxi"], fuel: ["⛽", "Fuel"], hotel: ["🏨", "Hotel"] };
   const icon = (s) => (Object.hasOwn(ICONS, s || "") ? ICONS[s][0] : "");
 
