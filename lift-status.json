@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T08:49:40.230Z",
+ "updated": "2026-12-27T11:45:12.249Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -18,10 +18,10 @@
      "c": "16:00"
     },
     {
-     "n": "Angerlift",
+     "n": "Albonagratbahn",
      "s": "open",
-     "o": "09:00",
-     "c": "12:45"
+     "o": "08:50",
+     "c": "16:00"
     },
     {
      "n": "Arlenmähderbahn",
@@ -228,10 +228,10 @@
      "c": "16:00"
     },
     {
-     "n": "Albonagratbahn",
+     "n": "Angerlift",
      "s": "closed",
-     "o": "08:50",
-     "c": "16:00"
+     "o": "09:00",
+     "c": "12:45"
     },
     {
      "n": "Auenfeldjet",
