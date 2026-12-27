@@ -763,6 +763,7 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-adds[hidden] { display: none; }
 #costForm .busy, #costOne .busy, #costPay .busy { opacity: .6; }
 .cost-pic { display: block; width: 100%; height: auto; border-radius: 14px; }
+.cost-next { margin: 8px 0 0; }
 .cost-ico { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .cost-ico button { min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--card-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .cost-ico button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, var(--card-2)); }

@@ -71,6 +71,9 @@
     return b;
   };
 
+  // The groups that owe the most right now: usually one, more when they owe the same, none when nobody owes anything
+  const nextToPay = (groups, b) => { const most = Math.min(0, ...groups.map((g) => (b[g.i] ? b[g.i].net : 0))); return most ? groups.filter((g) => b[g.i] && b[g.i].net === most).map((g) => g.i) : []; };
+
   // The fewest payments that bring everybody to 0: [{ f: from, t: to, g: pence }].
   // Groups whose balances cancel out among themselves need one payment less each, so it looks for as many of those as possible. Beyond 14 groups that takes too long,
   // and the plain way is used: largest debt to largest credit, never more than one payment fewer than there are groups.
@@ -102,7 +105,7 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, ICONS, icon, favourites, money, parse, rateOn, toPence, split, balances, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, favourites, money, parse, rateOn, toPence, split, balances, nextToPay, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------

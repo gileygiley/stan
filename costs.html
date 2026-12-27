@@ -92,6 +92,8 @@
       }
 
       // ---------- Expenses ----------
+      // Whoever owes the most pays next, which brings everybody closer to even. Nothing when nobody owes anything.
+      const nextLine = (b) => { const who = C.nextToPay(live(), b).map((i) => esc(them(i))); return who.length ? `<p class="cost-next"><b>${who.length > 1 ? `${who.slice(0, -1).join(", ")} or ${who[who.length - 1]}` : who[0]}</b> should pay the next expense.</p>` : ""; };
       function drawList() {
         const nets = C.balances(T.g, L), mine = (nets[myGroup()] || { net: 0 }).net, on = L.filter((e) => !e.del), gone = L.filter((e) => e.del);
         const spent = on.filter((e) => e.k === "e"), all = spent.reduce((s, e) => s + e.g, 0);
@@ -99,10 +101,11 @@
         const top = !on.length ? "No costs yet" : mine > 0 ? `${who ? esc(who) + " are" : "You're"} owed ${money(mine)}` : mine < 0 ? `${who ? esc(who) + " owe" : "You owe"} ${money(-mine)}` : "You're all square";
         const byDay = {}; for (const e of on) (byDay[e.d] = byDay[e.d] || []).push(e);
         const days = Object.keys(byDay).sort().reverse();
-        return `<section class="card cost-top"><h2 class="${mine < 0 ? "neg" : mine > 0 ? "pos" : ""}">${top}</h2><p class="muted">${on.length ? `The trip has cost ${money(all)} so far, for everybody together.` : "Add the first one, and Costs works out who owes what."}</p>
-          <button class="btn btn-primary btn-block" type="button" data-do="add">+ Add an expense</button>${on.length ? '<button class="btn btn-block" type="button" data-do="sheet" style="margin-top:8px">Export to a spreadsheet</button>' : ""}</section>
+        return `<section class="card cost-top"><h2 class="${mine < 0 ? "neg" : mine > 0 ? "pos" : ""}">${top}</h2>${nextLine(nets)}<p class="muted">${on.length ? `The trip has cost ${money(all)} so far, for everybody together.` : "Add the first one, and Costs works out who owes what."}</p>
+          <button class="btn btn-primary btn-block" type="button" data-do="add">+ Add an expense</button></section>
           ${days.map((d) => `<h3 class="cost-day">${dayText(d)}</h3>${byDay[d].sort((a, b) => (b.t || Infinity) - (a.t || Infinity)).map(row).join("")}`).join("")}
-          ${gone.length ? `<details class="about-more"><summary>Deleted (${gone.length})</summary>${gone.sort((a, b) => (a.d < b.d ? 1 : -1)).map(row).join("")}</details>` : ""}`;
+          ${gone.length ? `<details class="about-more"><summary>Deleted (${gone.length})</summary>${gone.sort((a, b) => (a.d < b.d ? 1 : -1)).map(row).join("")}</details>` : ""}
+          ${on.length ? '<button class="btn btn-block" type="button" data-do="sheet" style="margin-top:16px">Export to a spreadsheet</button>' : ""}`;
       }
       function row(e) {
         const my = C.split(e.g, e.w, e.i)[myGroup()], pay = e.k === "p";
@@ -116,7 +119,7 @@
       function drawBal() {
         const b = C.balances(T.g, L), nets = Object.fromEntries(Object.entries(b).map(([k, x]) => [k, x.net])), pays = C.settle(nets), show = T.g.filter((g) => !g.x || b[g.i].paid || b[g.i].share || b[g.i].sent || b[g.i].got);
         return `<section class="card"><h2>Where everyone stands</h2>${show.map((g) => { const x = b[g.i]; return `<div class="cost-bal"><div><b>${esc(them(g.i))}</b><b class="${x.net < 0 ? "neg" : x.net > 0 ? "pos" : ""}">${stand(g.i, x.net)}</b></div>
-            <small>Paid ${money(x.paid)}, share ${money(x.share)}${x.sent ? `, gave ${money(x.sent)}` : ""}${x.got ? `, got ${money(x.got)}` : ""}</small></div>`; }).join("")}</section>
+            <small>Paid ${money(x.paid)}, share ${money(x.share)}${x.sent ? `, gave ${money(x.sent)}` : ""}${x.got ? `, got ${money(x.got)}` : ""}</small></div>`; }).join("")}${nextLine(b)}</section>
           <section class="card"><h2>To settle up</h2>${pays.length ? `<p class="muted">${pays.length === 1 ? "One payment clears everything." : `${pays.length} payments clear everything, the fewest possible.`} The app only keeps track: pay each other however you like.</p>
           ${pays.map((p) => `<div class="cost-pay"><span><b>${esc(them(p.f))}</b> to <b>${esc(them(p.t))}</b></span><b class="amt">${money(p.g)}</b><button class="btn btn-sm" type="button" data-pay="${p.f}|${p.t}|${p.g}">Mark as paid</button></div>`).join("")}` : '<p class="muted">Nobody owes anybody anything.</p>'}
           <button class="btn btn-block" type="button" data-do="pay" style="margin-top:12px">Record another payment</button></section>`;
