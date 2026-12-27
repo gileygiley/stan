@@ -39,6 +39,11 @@
         <a class="btn btn-block" href="plan-edit.html" style="margin-top:10px">✏️ Edit itinerary</a>
       </section>
       <section class="card">
+        <b>Trips in Costs</b>
+        <p class="fine" id="tripSays" role="status" style="margin:4px 0 0">Loading…</p>
+        <div class="mini-list" id="trips" style="margin-top:10px"></div>
+      </section>
+      <section class="card">
         <b>New Year's Day</b>
         <p class="fine" style="margin:4px 0 0">Stan's fireworks play on each phone the first time Home is opened on 1 January. A preview doesn't use that up.</p>
         <a class="btn btn-block" href="index.html?newyear=1" style="margin-top:10px">🎆 Preview fireworks</a>
@@ -85,6 +90,27 @@
         else if (status === 409 || status === 403) { $("#notAdmin p").textContent = "The nickname Stan belongs to another phone now."; Stan.setNick(Stan.nick(), { pinned: undefined }); }
         else if (status === 404) say("The results server needs its latest update before it can list nicknames.");
         else say("Couldn't load the list. Check your signal and tap Refresh.");
+      }
+      // Trips in Costs: only their names, so that Stan can delete one without being in it
+      let trun = 0;
+      async function loadTrips() {
+        const me = ++trun, says = $("#tripSays"); says.textContent = "Loading…";
+        const { status, j } = await Stan.adminTrips(); if (me !== trun) return;
+        const ok = status === 200 && Array.isArray(j.all);
+        if (ok || status === 403 || status === 409) $("#trips").innerHTML = "";
+        says.textContent = ok ? (j.all.length ? "Only you can delete a trip. You see its name here, not its costs." : "No trips yet. A new one can take a minute to appear.")
+          : status === 404 ? "The results server needs its latest update before it can list trips."
+          : status === 403 && j.error === "pin needed" ? "Choose an admin password first (below)."
+          : status === 403 || status === 409 ? "Only for the phone that has the nickname Stan, with its own password." : "Couldn't load the trips. Check your signal and tap Refresh list.";
+        if (ok) $("#trips").innerHTML = j.all.map((t) => `<div class="mini-row" style="justify-content:space-between;gap:10px"><span style="min-width:0;overflow-wrap:anywhere"><span style="font-weight:800">${esc(t.n)}</span><br><small class="muted">Made ${new Date(+t.t || 0).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${+t.joined || 0} joined</small></span><button class="btn btn-sm btn-danger" type="button" data-trip="${esc(t.i)}" data-name="${esc(t.n)}" aria-label="Delete ${esc(t.n)}" style="flex:none">Delete</button></div>`).join("");
+      }
+      async function dropTrip(btn) {
+        const { trip, name } = btn.dataset;
+        const gone = await Stan.askBox({ id: "tripDrop", danger: true, title: "Delete this trip?", note: `This erases “${name}” with all its costs, for everybody in it. It can't be undone.`, yes: "Yes, delete it for everyone", no: "Keep it",
+          submit: async () => { const { status, j } = await Stan.adminDropTrip(trip); return status === 200 || (status === 404 && j.error === "trip") ? { value: true } : { err: "Couldn't delete it. Check your signal and try again." }; } });
+        if (!gone) return;
+        trun++; btn.closest(".mini-row").remove(); Stan.toast("The trip has been deleted");
+        if (!$("#trips").children.length) $("#tripSays").textContent = "No trips left.";
       }
       // Vetting: the switch, and who has asked. Every answer of /admin holds both. `vet` is missing on servers from before it.
       const regionOf = (id) => { try { return ResortData.get(id).name; } catch (e) { return ""; } };
@@ -165,18 +191,19 @@
       function paint() {
         const on = Stan.isAdmin();
         $("#admin").hidden = !on; $("#notAdmin").hidden = on;
-        if (!on) { run++; $("#list").innerHTML = $("#asks").innerHTML = ""; $("#planLock").replaceChildren(); }
-        else if (was !== true) load();
+        if (!on) { run++; trun++; $("#list").innerHTML = $("#asks").innerHTML = $("#trips").innerHTML = ""; $("#planLock").replaceChildren(); }
+        else if (was !== true) { load(); loadTrips(); }
         was = on;
       }
-      $("#reload").addEventListener("click", () => { Stan.buzz(8); load(); });
+      $("#reload").addEventListener("click", () => { Stan.buzz(8); load(); loadTrips(); });
+      $("#trips").addEventListener("click", (e) => { const b = e.target.closest("button[data-trip]"); if (b) { Stan.buzz(8); dropTrip(b); } });
       $("#vet").addEventListener("click", () => { Stan.buzz(10); const on = $("#vet").getAttribute("aria-checked") !== "true"; change(() => Stan.adminVet(on)); });
       $("#asks").addEventListener("click", (e) => { const b = e.target.closest("button[data-st]"); if (!b) return; Stan.buzz(8); change(() => Stan.adminDecide(b.dataset.nick, b.dataset.st)); });
       $("#planPw").addEventListener("click", () => { Stan.buzz(10); tapPlan(); });
       $("#mail").addEventListener("click", () => { Stan.buzz(8); testMail(); });
       $("#pin").addEventListener("click", () => Stan.setPin());
       addEventListener("stans-nick", paint);
-      addEventListener("stans-nick", () => { if (Stan.isAdmin() && !$("#pin").hidden) load(); });      // a password was just saved, here or in the app's own question
+      addEventListener("stans-nick", () => { if (Stan.isAdmin() && !$("#pin").hidden) { load(); loadTrips(); } });      // a password was just saved, here or in the app's own question
       paint();
     })();
   </script>

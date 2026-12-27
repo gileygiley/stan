@@ -257,6 +257,7 @@ const planOpen = async (env) => { const x = await load(env, "plan"); return x &&
 
 // ---------- Shared trip costs (the Costs tab, v287) ----------
 // Private to the people in a trip: every request needs the nickname's own phone, a PIN of its own and a place in that trip. Never part of /results or /admin.
+// The one exception is the nickname Stan, who can list the names of all trips (`trips`) and is the only one who can delete a trip (`drop`).
 // "c:<trip>" = the trip { i, n: name, k: secret part of the join link, own: person who made it, g: [{ i, n, p: [[person id, name], ...], x: taken off }], gone: [[person id, name]] taken off, t, until, u }.
 // "c:<trip>:m:<nickname>" = { n: nickname, p: the person they are, h: ties it to the nickname's PIN (see tagOf), u }. "y:<nickname>:<trip>" = { n: name of the trip }, to find someone's trips again.
 // "c:<trip>:e:<cost>" = one cost, with who added and changed it (fields: costs.js in the app). One key each, so people adding costs at the same time never overwrite each other.
@@ -331,6 +332,13 @@ async function costs(env, b, name, rec, src) {
   const no = (error, status = 403, more = {}) => [{ error, ...more }, status], tag = await tagOf(rec), yKey = (id) => `y:${name}:${id}`;
   if (!tag) return no("pin needed");
   if (b.act === "mine") return [{ ok: true, trips: await Promise.all((await placesOf(env, name, rec)).map(async ([i]) => ({ i, n: ((await load(env, "c:" + i)) || {}).n || "" }))) }];
+  // For the Admin tab: every trip somebody is in, by name only. Never the people or the costs.
+  if (b.act === "trips") {
+    if (name !== ADMIN) return no("stan");
+    const joined = {}; for (const k of (await everyOne(env, "y:")).keys()) { const i = k.slice(k.lastIndexOf(":") + 1); joined[i] = (joined[i] || 0) + 1; }
+    const list = await Promise.all(Object.keys(joined).map(async (i) => { const t = await load(env, "c:" + i); return t && { i, n: t.n, t: t.t, joined: joined[i] }; }));
+    return [{ ok: true, all: list.filter(Boolean).sort((x, y) => y.t - x.t) }];
+  }
   const id = String(b.trip || ""), key = "c:" + id; if (!TRIP_ID.test(id)) return no("trip", 404);
   let t = await load(env, key), all = new Map(), people = [], me = null;
   if (b.act === "new") {
@@ -346,6 +354,12 @@ async function costs(env, b, name, rec, src) {
     return whole(true);
   }
   if (!t) return no("trip", 404);
+  if (b.act === "drop") {      // only Stan, and any trip: Stan needn't be in it. The trip itself goes last, so if anything fails on the way it can be asked again.
+    if (name !== ADMIN) return no("stan");
+    const keys = [...(await everyOne(env, key + ":")).keys()], pre = key + ":m:";
+    for (const k of [...keys, ...keys.filter((k) => k.startsWith(pre)).map((k) => `y:${k.slice(pre.length)}:${id}`), key]) await drop(env, k);
+    return [{ ok: true }];
+  }
   // Saving a cost only needs the list to see who runs the trip and how many there are, so an older one will do. The rest shows what is in it.
   all = await everyOne(env, key + ":", b.act === "put" ? 600000 : 4000); people = [...all].filter(([k]) => k.startsWith(key + ":m:")).map(([k, m]) => ({ at: k.slice(key.length + 3), ...m }));
   const place = await load(env, `${key}:m:${name}`), live = t.g.filter((g) => !g.x);
@@ -408,10 +422,6 @@ async function costs(env, b, name, rec, src) {
     if (out.length) t = await putKept(env, key, { ...t, k: linkKey() }, t.until, false);      // or they could walk back in with the old link
     for (const m of out) { await drop(env, `${key}:m:${m.at}`); await drop(env, `y:${m.at}:${id}`); people.splice(people.indexOf(m), 1); }
     return whole(true);
-  }
-  if (b.act === "drop" && me.p === t.own) {
-    for (const k of [...all.keys(), ...people.map((m) => `y:${m.at}:${id}`), key]) await drop(env, k);
-    return [{ ok: true }];
   }
   return no("act", 400);
 }

@@ -493,6 +493,7 @@ body[data-page="home"] .brand { font-size: 1.9rem; }
 /* The region's name under a page title. The padding makes it 44 px tall to tap without moving anything. */
 .region-tap { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; margin: -11px -8px; padding: 11px 8px; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 800; line-height: inherit; white-space: nowrap; cursor: pointer; }
 .region-tap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.region-tap#tripName { white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .hero-name .flag { align-self: center; width: 33px; height: 26px; }
 .hero-name .region-tap { color: inherit; font-weight: 900; margin: -8px; padding: 8px; }
 

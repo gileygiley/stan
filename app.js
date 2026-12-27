@@ -374,6 +374,8 @@
   Stan.adminVet = (on) => ask("/admin", { nick: Stan.nick(), vet: on });      // vetting of new users on or off
   Stan.adminDecide = (nick, st) => ask("/admin", { nick: Stan.nick(), decide: { nick, st } });      // "yes" lets someone in, "no" turns them away
   Stan.adminPlan = (key) => ask("/admin", { nick: Stan.nick(), plan: key });      // the plan's key = anyone with a nickname can read it without the password, false = password needed
+  Stan.adminTrips = () => ask("/costs", { nick: Stan.nick(), act: "trips" });      // the names of all trips in Costs, never what is in them
+  Stan.adminDropTrip = (id) => ask("/costs", { nick: Stan.nick(), act: "drop", trip: id });      // erases a trip for everybody
   Stan.planKey = () => ask("/plan", { nick: Stan.nick() });      // the plan's key while Marcus has switched the password off, for plan-lock.js
   Stan.askPlanOpen = (vet) => askBox({ id: "planOff", danger: true, title: "Switch the password off?", yes: "Yes, no password", no: "Keep the password",
     note: `Anyone with a nickname can then read your dates away, flights and hotel.${vet ? "" : " Vet new users is off, so anyone with the link to Ski with Stan can pick a nickname."}`, fine: "You can switch the password back on, but that can't take back what people have already seen or copied.", submit: async () => ({ value: true }) });

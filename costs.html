@@ -77,7 +77,7 @@
       }
       const WHY = {
         net: "No answer from Stan's server. Check your signal and try again.", old: "Stan's server needs its latest update before Costs works.", busy: "Stan's server is busy. Try again in a while.", settling: "The last change is still settling in. Try again in a minute.",
-        link: "That link doesn't work any more. Ask for a new one.", trip: "That trip has been deleted.", member: "You're no longer in that trip.", owner: "Only the person who made the trip can do that.",
+        link: "That link doesn't work any more. Ask for a new one.", trip: "That trip has been deleted.", member: "You're no longer in that trip.", owner: "Only the person who made the trip can do that.", stan: "Only Stan can delete a trip.",
         "person taken": "Someone has already joined as that person.", person: "That person isn't in the trip any more.", full: "There's no room for more.", groups: "Check the names and try again.", "pin needed": "Choose a PIN first.", nick: "This phone doesn't have that nickname any more.", taken: "Try again."
       };
       const say = (w) => WHY[w] || WHY.net;
@@ -131,7 +131,8 @@
           ${live().map((g) => `<section class="card">${g.p.length > 1 ? `<h2>${esc(g.n)}</h2>` : ""}${g.p.map(rowOf).join("")}</section>`).join("")}
           <section class="card"><h2>This trip</h2><p class="fine">Only the people who have joined can open it in the app. Stan, who runs the server, could see it there. Everything is erased by itself on ${new Date(T.until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.</p>
           <button class="btn btn-block" type="button" data-do="new" data-online>+ New trip</button>
-          ${T.me === T.own ? '<button class="btn btn-block" type="button" data-do="relink" data-online>Make a new join link</button><button class="btn btn-block" type="button" data-do="drop" data-online>Delete this trip</button>' : '<button class="btn btn-block" type="button" data-do="leave" data-online>Leave this trip</button>'}</section>`;
+          ${T.me === T.own ? '<button class="btn btn-block" type="button" data-do="relink" data-online>Make a new join link</button>' : '<button class="btn btn-block" type="button" data-do="leave" data-online>Leave this trip</button>'}
+          ${Stan.isAdmin() ? '<button class="btn btn-danger btn-block" type="button" data-do="drop" data-online>Delete this trip</button>' : '<p class="fine">Only Stan can delete a trip.</p>'}</section>`;
       }
 
       // ---------- One cost ----------
