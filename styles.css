@@ -589,7 +589,7 @@ body[data-page="home"] .brand { font-size: 1.9rem; }
 @keyframes dlhit { 0% { box-shadow: 0 0 0 3px var(--accent, #35d0ff); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .deeplink-hit { animation: none; outline: 2px solid var(--accent, #35d0ff); outline-offset: 2px; } }
 
-/* Nav and Fuel are buttons that open a small menu above the tab bar */
+/* Maps and Fuel are buttons that open a small menu above the tab bar */
 button.tab { border: 0; background: transparent; font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; padding: 0; }
 .tab:focus-visible, .tabmenu-item:focus-visible { outline: 3px solid var(--accent, #35d0ff); outline-offset: 2px; }
 .tabmenu { position: fixed; inset: 0; z-index: 29; }

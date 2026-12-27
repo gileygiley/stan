@@ -1249,7 +1249,7 @@
   // The Cams tab lists the region's villages. With only one village there is nothing to choose, so it stays a plain link.
   const PIN = "M12 21c4-5 6.500-8 6.500-11.500a6.500 6.500 0 00-13 0C5.500 13 8 16 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z", CAM = "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z";
   const camTowns = area && area.villages.length > 1 ? [{ href: "webcam.html?s=all", label: "All", icon: CAM }, { href: "livemap.html?cams=1", label: "Map", icon: IC.map }, ...area.villages.map((v) => ({ href: "webcam.html?s=" + v.id, label: v.name, icon: PIN }))] : null;
-  // Tabs. "Plan", "Snow", "Nav", "Fuel", "Cams" and "Fun" open a small menu of their own pages, so the bar stays short enough to read.
+  // Tabs. "Plan", "Snow", "Maps", "Fuel", "Cams" and "Fun" open a small menu of their own pages, so the bar stays short enough to read.
   const TABS_ALL = [
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
     { id: "plan", label: "Plan", menuLabel: "Trip plan", icon: IC.plan, pages: ["plan"],
@@ -1257,7 +1257,7 @@
     { id: "snow", label: "Snow", menuLabel: "Snow and weather", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5", pages: ["snow"],
       items: [{ href: "snow.html", label: "Now", icon: "M14 14.500V5a2 2 0 00-4 0v9.500a4 4 0 104 0zM12 9v8" }, { href: "snow.html?s=forecast", label: "Forecast", icon: IC.plan },
         { href: "snow.html?s=ski", label: "Where to ski", icon: "M2 19l7-12 4 6 2-3 7 9zM17 6.500a2 2 0 100-4 2 2 0 000 4z" }] },
-    { id: "nav", label: "Nav", menuLabel: "Navigation", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", pages: ["lifts", "map"],
+    { id: "nav", label: "Maps", menuLabel: "Maps and lifts", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", pages: ["lifts", "map"],
       items: [{ href: "lifts.html", label: "Lifts", icon: IC.lifts }, { href: "map.html", label: "Map", icon: IC.map, also: ["livemap.html"] }, { href: "route.html", label: "Route", icon: IC.route }] },
     { id: "fuel", label: "Fuel", menuLabel: "Food and drink", icon: IC.eat, pages: ["eat", "drink"],
       items: [{ href: "eat.html", label: "Eat", icon: IC.eat }, { href: "drink.html", label: "Drink", icon: IC.drink }] },
@@ -1577,7 +1577,7 @@
     nav.classList.toggle("tabs-many", nav.children.length > 8);
   };
   paintAdmin(); addEventListener("stans-nick", paintAdmin);
-  // The little menu above the bar for Plan, Snow, Nav, Fuel, Cams and Fun
+  // The little menu above the bar for Plan, Snow, Maps, Fuel, Cams and Fun
   const menu = document.createElement("div");
   menu.className = "tabmenu"; menu.hidden = true;
   // An item with items of its own (Fun > Games) opens a second box in the same place, with a way back
