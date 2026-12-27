@@ -750,3 +750,20 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-box .nick-field::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
 .cost-name { display: flex; gap: 8px; margin: 8px 0; }
 .cost-name .nick-field { min-width: 0; }
+.cost-rcs { display: flex; flex-wrap: wrap; gap: 10px; }
+.cost-rc { display: grid; gap: 6px; width: 88px; align-content: start; }
+.cost-rc .pic { width: 88px; height: 88px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card-2); color: var(--text); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.cost-rc .pic img { width: calc(100% + 8px); height: calc(100% + 8px); margin: -4px; object-fit: cover; display: block; }
+.cost-rc small { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.cost-rc small.neg { color: var(--nick-err); }
+.cost-rc .btn { padding-inline: 4px; }
+.cost-box .cost-adds .btn { display: flex; align-items: center; justify-content: center; margin: 0; color: inherit; font-size: .92rem; position: relative; overflow: hidden; text-align: center; }
+.cost-box .cost-adds input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.cost-adds .btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cost-adds[hidden] { display: none; }
+#costForm .busy, #costOne .busy, #costPay .busy { opacity: .6; }
+.cost-pic { display: block; width: 100%; height: auto; border-radius: 14px; }
+.cost-ico { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.cost-ico button { min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--card-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.cost-ico button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, var(--card-2)); }
+.cost-ico .two { font-size: 1rem; letter-spacing: -1px; }

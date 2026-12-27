@@ -10,14 +10,14 @@ const num = (v, max) => { v = Math.floor(Number(v)); return Number.isFinite(v) ?
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
 const PIN_RE = /^\d{4}$/, EASY_RE = /^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)$/;
-const PATHS = ["/save", "/reserve", "/pin", "/claim", "/backup", "/restore", "/slalom", "/scores", "/pic"];      // /costs, /plan and /admin have their own place
+const PATHS = ["/save", "/reserve", "/pin", "/claim", "/backup", "/restore", "/slalom", "/scores", "/pic"];      // /costs, /receipt, /plan and /admin have their own place
 // Stan's nickname opens the Admin tab, so it moves to another phone with a password instead of a 4-digit PIN (`lp` in its record: it has one).
 const passOk = (s) => s.length >= 10 && s.length <= 64;
 const MAX_BODY = 200000;      // characters; a full passport for every region is well under half of this
 
 // ---------- Limits, so one script can't fill the server or use up the free plan ----------
 // Counted for each internet connection in this server's memory only, never stored. Cloudflare runs several copies of the server, so these are a brake, not a wall;
-// what matters most (new nicknames, emails) is also counted for everybody together, under "day" = { d: date, n: new nicknames and requests for one, m: emails }.
+// what matters most (new nicknames, emails) is also counted for everybody together, under "day" = { d: date, n: new nicknames and requests for one, m: emails, f: receipts }.
 // The numbers leave room for a chalet full of people on one Wi-Fi. A phone that is told "busy" keeps everything and tries again later.
 const MAX = { minute: 120, writes: 600, reads: 3000, fresh: 15, day: 60, mails: 40, lists: 300 };
 const hits = new Map();
@@ -33,12 +33,12 @@ function sourceOf(req) {
   const [a, b] = ip.toLowerCase().split("::"), x = a ? a.split(":") : [], y = b ? b.split(":") : [];
   return (b === undefined ? x : [...x, ...Array(Math.max(0, 8 - x.length - y.length)).fill("0"), ...y]).slice(0, 4).map((s) => s.replace(/^0+(?=.)/, "")).join(":");
 }
-let today = { d: "", n: 0, m: 0 };
+let today = { d: "", n: 0, m: 0, f: 0 };
 // Counts one more of `what` today. False = that was enough for today.
 async function tally(env, what, max) {
   const kv = await env.RESULTS.get("day", "json"), d = isoDay(Date.now());
-  if (today.d !== d) today = { d, n: 0, m: 0 };
-  if (kv && kv.d === d) for (const k of ["n", "m"]) today[k] = Math.max(today[k], kv[k] || 0);
+  if (today.d !== d) today = { d, n: 0, m: 0, f: 0 };
+  if (kv && kv.d === d) for (const k of ["n", "m", "f"]) today[k] = Math.max(today[k], kv[k] || 0);
   if (today[what] >= max) return false;
   today[what]++;
   try { await env.RESULTS.put("day", JSON.stringify(today), { expirationTtl: 2 * 86400 }); } catch (e) { /* one write a second for each key: this copy remembers it anyway */ }
@@ -262,6 +262,7 @@ const planOpen = async (env) => { const x = await load(env, "plan"); return x &&
 // "c:<trip>:m:<nickname>" = { n: nickname, p: the person they are, h: ties it to the nickname's PIN (see tagOf), u }. "y:<nickname>:<trip>" = { n: name of the trip }, to find someone's trips again.
 // "c:<trip>:e:<cost>" = one cost, with who added and changed it (fields: costs.js in the app). One key each, so people adding costs at the same time never overwrite each other.
 // Costs and people are also in their key's metadata, so one list call reads a whole trip. Metadata holds at most 1024 bytes.
+// "r:<trip>:<cost>:<receipt>" = a receipt (v293): the photo or PDF itself, see Receipts below. The cost names its receipts in `r`: [[id, "j" photo | "p" PDF, size in KB]].
 // Everything of a trip is erased `COSTS.days` after it was made.
 const COSTS = { days: 365, trips: 20, items: 700, groups: 20, people: 40, max: 10000000 };
 const TRIP_ID = /^[a-f0-9]{16}$/, PART_ID = /^[a-z]\d{1,3}$/;
@@ -292,9 +293,58 @@ function cleanCost(t, e) {
   const has = (i) => t.g.some((g) => g.i === i), w = isObj(e.w) ? Object.entries(e.w) : [], n = words(e.n, 60);
   if (!has(e.f) || !w.length || w.some(([i, v]) => !has(i) || typeof v !== "number" || !wholeIn(v * 2, 198)) || (e.k === "e" ? !n : w.length > 1 || w[0][0] === e.f)) return null;
   const all = new Set([...t.g.flatMap((g) => g.p), ...(t.gone || [])].map(([i]) => i));
-  return { i: e.i, k: e.k, d: e.d, n, a: e.a, c: e.c, g: e.g, ...(e.x === true && e.c !== "GBP" ? { x: true } : {}), f: e.f, w: Object.fromEntries(w), m: [...new Set(Array.isArray(e.m) ? e.m : [])].filter((i) => all.has(i)), ...(e.del === true ? { del: true } : {}) };
+  return { i: e.i, k: e.k, d: e.d, n, a: e.a, c: e.c, g: e.g, ...(e.x === true && e.c !== "GBP" ? { x: true } : {}), f: e.f, w: Object.fromEntries(w), m: [...new Set(Array.isArray(e.m) ? e.m : [])].filter((i) => all.has(i)), ...(e.del === true ? { del: true } : {}), ...(e.k === "e" && /^[a-z]{2,8}$/.test(e.s) ? { s: e.s } : {}),
+    ...(Array.isArray(e.r) ? { r: e.r.filter((x) => Array.isArray(x) && FILE_ID.test(x[0]) && ["j", "p"].includes(x[1]) && wholeIn(x[2], FILES.kb)).slice(0, FILES.each).map((x) => x.slice(0, 3)) } : {}) };
 }
 const bytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
+
+// ---------- Receipts: photos and PDFs with a cost ----------
+// Only for people in the trip, like the costs. The cost is saved first and names its receipts, so who may add or remove one is settled by who may change the cost.
+// They share KV's free 1 GB with everything else on this server, so there is a limit for each trip, for a day and for all of them together.
+const FILES = { kb: 2048, each: 3, trip: 300, all: 700 * 1024, day: 300 }, FILE_ID = /^[a-f0-9]{12}$/;
+let stock = { at: 0, kb: 0, n: {} };
+async function filesOf(env, pre) {
+  const all = []; let cursor;
+  do { countList(); const l = await env.RESULTS.list({ prefix: pre, limit: 1000, ...(cursor ? { cursor } : {}) }); all.push(...l.keys); cursor = l.list_complete ? "" : l.cursor; } while (cursor);
+  return all;
+}
+async function roomFor(env, trip, kb) {
+  if (Date.now() - stock.at > freshFor(600000)) {
+    const s = { at: Date.now(), kb: 0, n: {} };
+    for (const k of await filesOf(env, "r:")) { const t = k.name.split(":")[1]; s.kb += (k.metadata || {}).kb || 0; s.n[t] = (s.n[t] || 0) + 1; }
+    stock = s;
+  }
+  if (stock.kb + kb > FILES.all || (stock.n[trip] || 0) >= FILES.trip) return false;
+  stock.kb += kb; stock.n[trip] = (stock.n[trip] || 0) + 1; return true;
+}
+// b = { act: "put" | "get", trip, cost, id }, file = its bytes. Answers [answer, status], or { file, type } for "get".
+async function receipt(env, b, name, rec, file) {
+  const no = (error, status = 403) => [{ error }, status], tag = await tagOf(rec); if (!tag) return no("pin needed");
+  const trip = String(b.trip || ""), cost = String(b.cost || ""), id = String(b.id || ""); if (!TRIP_ID.test(trip) || !TRIP_ID.test(cost) || !FILE_ID.test(id)) return no("trip", 404);
+  const t = await load(env, "c:" + trip); if (!t) return no("trip", 404);
+  const me = await load(env, `c:${trip}:m:${name}`); if (!me || me.h !== tag) return no("member");
+  const key = `r:${trip}:${cost}:${id}`;
+  if (b.act === "get") {
+    const x = await env.RESULTS.get(key, "arrayBuffer"); if (!x) return no("file", 404);
+    return { file: x, type: new Uint8Array(x)[0] === 0x25 ? "application/pdf" : "image/jpeg" };
+  }
+  if (b.act !== "put") return no("act", 400);
+  const e = await load(env, `c:${trip}:e:${cost}`), r = e && (e.r || []).find((x) => x[0] === id);
+  if (!r) return no("settling", 503);                                          // the cost that names it hasn't reached this copy of the server yet
+  const people = [...(await everyOne(env, "c:" + trip + ":", 600000))].filter(([k]) => k.startsWith(`c:${trip}:m:`)).map(([, m]) => m);
+  if (e.b !== me.p && !runs(t, me, people)) return no("not yours");
+  const is = (s) => [...s].every((c, i) => file[i] === c.charCodeAt(0)), kb = Math.ceil(file.length / 1024);
+  if (kb !== r[2] || !is(r[1] === "p" ? "%PDF-" : "\xff\xd8\xff")) return no("file", 400);      // only what the app makes itself, never a web page or a program
+  if (!(await roomFor(env, trip, kb))) return no("full", 507);
+  if (!(await tally(env, "f", FILES.day))) return no("busy", 429);
+  await env.RESULTS.put(key, file, { ...lasts(t.until), metadata: { kb } });
+  return [{ ok: true }];
+}
+// The person who made the trip runs it. If their account is gone, everybody in the trip can, or nobody could add people any more. Not in the first minutes, when a list can be behind.
+function runs(t, me, people) {
+  const owner = people.find((m) => m.p === t.own);
+  return !!me && (me.p === t.own || (Date.now() - t.t > 600000 && (!owner || !!owner.off)));
+}
 // The nickname's places in trips: [[trip id, its place]]. Places that belong to an earlier owner of the nickname don't count.
 async function placesOf(env, name, rec) {
   const out = [], tag = await tagOf(rec);
@@ -357,15 +407,16 @@ async function costs(env, b, name, rec, src) {
   if (b.act === "drop") {      // only Stan, and any trip: Stan needn't be in it. The trip itself goes last, so if anything fails on the way it can be asked again.
     if (name !== ADMIN) return no("stan");
     const keys = [...(await everyOne(env, key + ":")).keys()], pre = key + ":m:";
+    for (const k of await filesOf(env, `r:${id}:`)) await env.RESULTS.delete(k.name);
+    stock.at = 0;
     for (const k of [...keys, ...keys.filter((k) => k.startsWith(pre)).map((k) => `y:${k.slice(pre.length)}:${id}`), key]) await drop(env, k);
     return [{ ok: true }];
   }
   // Saving a cost only needs the list to see who runs the trip and how many there are, so an older one will do. The rest shows what is in it.
   all = await everyOne(env, key + ":", b.act === "put" ? 600000 : 4000); people = [...all].filter(([k]) => k.startsWith(key + ":m:")).map(([k, m]) => ({ at: k.slice(key.length + 3), ...m }));
   const place = await load(env, `${key}:m:${name}`), live = t.g.filter((g) => !g.x);
-  // The person who made the trip runs it. If their account is gone, everybody in the trip can, or nobody could add people any more. Not in the first minutes, when a list can be behind.
   me = place && place.h === tag ? place : null;
-  const owner = people.find((m) => m.p === t.own), old = Date.now() - t.t > 600000, boss = !!me && (me.p === t.own || (old && (!owner || !!owner.off)));
+  const owner = people.find((m) => m.p === t.own), old = Date.now() - t.t > 600000, boss = runs(t, me, people);
   const ownFree = (!!place && place.p === t.own) || (old && !owner);            // after their nickname was freed by hand, whoever made the trip joins as themselves again
   const taken = () => people.filter((m) => m.at !== name).map((m) => m.p);
   function whole(run) {
@@ -396,10 +447,13 @@ async function costs(env, b, name, rec, src) {
     if (cur && cur.u < base) return no("settling", 503);
     if (!cur && [...all.keys()].filter((k) => k.startsWith(key + ":e:")).length >= COSTS.items) return no("full", 507);
     const x = { ...e, b: cur ? cur.b : me.p, t: cur ? cur.t : Date.now(), u: cur ? cur.u : 0 };
+    if (cur && cur.r && !e.r) x.r = cur.r;                                        // an app copy from before receipts leaves them out
     if (cur) x.h = [...(cur.h || []), [me.p, Math.floor(Date.now() / 1000), !!cur.del === !!e.del ? "e" : e.del ? "d" : "r", cur.g]].slice(-6);
     while (x.h && x.h.length > 1 && bytes(x) > 1000) x.h.shift();
     if (bytes(x) > 1000) return no("cost", 400);
-    return [{ ok: true, e: await putKept(env, eKey, x, t.until) }];
+    const kept = await putKept(env, eKey, x, t.until);
+    for (const [i] of (cur && cur.r) || []) if (!(x.r || []).some((y) => y[0] === i)) await env.RESULTS.delete(`r:${id}:${e.i}:${i}`);
+    return [{ ok: true, e: kept }];
   }
   if (b.act === "leave") {
     if (me.p === t.own) return no("owner");
@@ -703,14 +757,25 @@ const H = {
     }
 
     // Shared trip costs, only for a phone that owns its nickname and has a PIN. `at`: see notYet below.
-    if (req.method === "POST" && path === "/costs") {
-      let b; try { b = await body(); if (!isObj(b)) throw 0; } catch (e) { return out({ error: "bad json" }, 400); }
+    // /receipt has a line of JSON and then the file itself, so that the server needn't unpack it. It answers "get" with the file.
+    if (req.method === "POST" && (path === "/costs" || path === "/receipt")) {
+      let b, file; try {
+        if (path === "/costs") b = await body();
+        else {
+          if (Number(req.headers.get("Content-Length")) > FILES.kb * 1024 + 2000) return out({ error: "too big" }, 413);
+          const all = new Uint8Array(await req.arrayBuffer()), n = all.indexOf(10); if (n < 0 || n > 2000 || all.length - n - 1 > FILES.kb * 1024) return out({ error: "too big" }, 413);
+          b = JSON.parse(new TextDecoder().decode(all.subarray(0, n))); file = all.slice(n + 1);
+        }
+        if (!isObj(b)) throw 0;
+      } catch (e) { return out({ error: "bad json" }, 400); }
       const nick = String(b.nick || "").trim().replace(/\s+/g, " "), token = String(b.token || ""), name = nick.toLowerCase();
       const rec = NICK_RE.test(nick) && token.length >= 16 && token.length <= 80 ? await load(env, "u:" + name) : null, at = Number(b.at) || 0;
       if (at && settling(at) && (!rec || (rec.u || 0) < at)) return out({ error: "settling" }, 503);
       const th = await sha(token); if (rec && rec.off && rec.th === th) return out({ error: "inactive", until: rec.until, pin: !!rec.ph }, 409);
       if (!awake(rec, th)) return out({ error: "nick" }, 403);
-      return out(...(await costs(env, b, name, rec, src)));
+      if (path === "/costs") return out(...(await costs(env, b, name, rec, src)));
+      const r = await receipt(env, b, name, rec, file);
+      return Array.isArray(r) ? out(...r) : new Response(r.file, { headers: { ...cors, "Content-Type": r.type, "X-Content-Type-Options": "nosniff", "Content-Disposition": "attachment" } });
     }
 
     // Everybody's scores in one game: /scores?game=jump. The slalom also answers at /slalom, where it was before there were more games.

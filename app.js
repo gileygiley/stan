@@ -350,6 +350,19 @@
     } catch (_) { return { status: 0, j: {} }; } finally { clearTimeout(timer); }
   };
   Stan.server = ask;      // for scores.js
+  // Receipts in Costs, for costs.js: a line of JSON, then the file. Answers { status, j }, or { status, file } with the bytes of a receipt.
+  Stan.serverFile = async (more, file) => {
+    if (!navigator.onLine) return { status: 0, j: {} };
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+      const nick = Stan.nick(), at = Stan.moving(nick).at, url = await serverUrl(); if (!url) return { status: 0, j: {} };
+      const head = JSON.stringify({ nick, token: Stan.nickId().token, ...(at ? { at } : {}), ...more }) + "\n";
+      const r = await fetch(url + "/receipt", { method: "POST", cache: "no-store", signal: ctrl.signal, body: new Blob(file ? [head, file] : [head]) });
+      if (r.ok && !file) return { status: r.status, file: await r.arrayBuffer() };
+      return { status: r.status, j: await r.json().catch(() => ({})) };
+    } catch (_) { return { status: 0, j: {} }; } finally { clearTimeout(timer); }
+  };
+  const dropReceipts = () => { try { indexedDB.deleteDatabase("stans-receipts"); } catch (_) {} };      // this phone's copies (costs.js)
   // Holds the nickname for this phone. Answers {st: "ok" | "taken" | "wait" | "no" | "held" | "later", saved, pin}. "wait" = Marcus has to let this phone in first, "no" = turned away,
   // "held" = someone else has asked for this nickname, "later" = it couldn't be done now. `pin` is missing from servers that don't know PINs.
   const reserveNick = async (nick) => {
@@ -526,7 +539,7 @@
     if (sameNick(nick, "stan")) return adminPass(nick);
     const ok = await askBox({ id: "pinAsk", pin: true, label: "New PIN, 4 digits", again: "Same PIN again", title: again ? "Change your PIN" : "Choose a PIN", yes: "Save PIN", no: again ? "Cancel" : "Later",
       note: `Your PIN proves that \u201C${Stan.titleCase(nick)}\u201D is yours. It stops anyone else taking your nickname and changing your results, and lets you bring it, your ticks and your settings to a new phone.${again ? "" : " Until you choose one, your nickname can't be moved to another phone."}`,
-      fine: "<b>What we save:</b> only your nickname, PIN, picture (if you make one) and Fun statistics (region, points, Carv score, level, pistes, badges and streak), just for fun. With your own PIN, also a private copy of which pistes and challenges you've ticked and when, and your settings, so your PIN can bring them to a new phone. It all saves by itself. Everyone using Ski with Stan can see your Fun statistics and your best score of the day in each game, unless you turn that off with the ⚙️ button. Other people never see the private copy. If you use Costs, also the trip's names and costs, which only the people in that trip can see in the app. Stan, the person who runs this app, is emailed each new or changed nickname and each deleted account (never the PIN), and may have to let new people in first. We never ask for personal information such as your real name, email or phone number, and your location is never sent to our server. <a href=\"about.html#s-privacy\">Privacy</a><br><br>Don't use the PIN of your phone or bank card. If you forget it, set a new one on this phone with the ⚙️ button.",
+      fine: "<b>What we save:</b> only your nickname, PIN, picture (if you make one) and Fun statistics (region, points, Carv score, level, pistes, badges and streak), just for fun. With your own PIN, also a private copy of which pistes and challenges you've ticked and when, and your settings, so your PIN can bring them to a new phone. It all saves by itself. Everyone using Ski with Stan can see your Fun statistics and your best score of the day in each game, unless you turn that off with the ⚙️ button. Other people never see the private copy. If you use Costs, also the trip's names, costs and receipts, which only the people in that trip can see in the app. Stan, the person who runs this app, is emailed each new or changed nickname and each deleted account (never the PIN), and may have to let new people in first. We never ask for personal information such as your real name, email or phone number, and your location is never sent to our server. <a href=\"about.html#s-privacy\">Privacy</a><br><br>Don't use the PIN of your phone or bank card. If you forget it, set a new one on this phone with the ⚙️ button.",
       submit: async (v, v2) => {
         if (!PIN_OK.test(v)) return { err: "Use exactly 4 digits." };
         if (PIN_EASY.test(v)) return { err: "That one is too easy to guess. Try another." };
@@ -845,7 +858,7 @@
     const { nick, token } = Stan.nickId();
     stopVisit(); try { sessionStorage.removeItem("stans-pin-later"); } catch (_) {}      // don't ask for a new nickname straight away
     try { localStorage.removeItem(PIC_KEY); if (until && nick) localStorage.setItem(GONE_KEY, JSON.stringify({ nick, until, pin: !!pin })); else if (nick) localStorage.removeItem(BACKUP_KEY); localStorage.removeItem("stans-costs"); } catch (_) {}
-    forgetSaved();
+    forgetSaved(); dropReceipts();
     eachGame((s) => { delete s.as; Object.values(s.days || {}).forEach((d) => { delete d.sent; d.local = true; }); });      // game scores stay here, but aren't sent again by themselves
     Stan.setNickId((until && nick) || goneNick() ? { token } : {});
   };
@@ -1180,7 +1193,7 @@
   // Trip costs added without a signal are sent from whatever page is open next. costs.js does it; other pages load it only when something is waiting.
   const sendCosts = () => {
     if (page === "costs" || window.Costs || !navigator.onLine || Stan.nickId().pinned !== true) return;
-    let q = {}; try { q = JSON.parse(localStorage.getItem("stans-costs") || "{}").q || {}; } catch (_) {}
+    let q = {}; try { const c = JSON.parse(localStorage.getItem("stans-costs") || "{}"); q = { ...c.q, ...c.f }; } catch (_) {}
     if (!Object.values(q).some((x) => !x.bad)) return;
     const s = document.createElement("script"); s.src = "costs.js"; s.onload = async () => { const n = await window.Costs.flush(); if (n) Stan.toast(n === 1 ? "Your cost has been sent ✔" : `${n} costs have been sent ✔`); }; document.head.append(s);
   };
@@ -1423,10 +1436,11 @@
     $("#clearBtn").addEventListener("click", async () => {
       if (!confirm("Clear saved data? Your region, your display choices and which games you have played without logging in are kept. Your nickname is cleared from this phone, so Stan will ask for it again."
         + (Stan.nick() ? "\n\nThis doesn't delete your account: your nickname and results stay on the server, and you'll need your PIN to get it back, with your backup if you had chosen a PIN. Ticks that aren't backed up are lost. To remove them, cancel and tap Delete my account first." : "")
-        + (() => { try { const n = Object.keys(JSON.parse(localStorage.getItem("stans-costs") || "{}").q || {}).length; return n ? `\n\n${n === 1 ? "One change" : n + " changes"} in Costs ${n === 1 ? "hasn't" : "haven't"} been sent yet and would be lost.` : ""; } catch (_) { return ""; } })()
+        + (() => { try { const c = JSON.parse(localStorage.getItem("stans-costs") || "{}"), n = Object.keys({ ...c.q, ...c.f }).length; return n ? `\n\n${n === 1 ? "One change" : n + " changes"} in Costs ${n === 1 ? "hasn't" : "haven't"} been sent yet and would be lost.` : ""; } catch (_) { return ""; } })()
         + (goneNick() ? `\n\n${Stan.titleCase(goneNick().nick)} is deleted but can still be brought back until ${dayText(goneNick().until)}. ${goneNick().pin ? "After this you need its PIN for that." : "It has no PIN, so after this it can't be brought back."}` : ""))) return;
       const KEEP = ["stans-area", "stans-area-geo", "stans-lang", "stans-theme-mode", "stans-snow-mode", "stans-voice", "stans-guest"];
       try { Object.keys(localStorage).filter((k) => k.indexOf("stans-") === 0 && KEEP.indexOf(k) < 0).forEach((k) => localStorage.removeItem(k)); } catch (_) {}
+      dropReceipts();
       try { if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k))); } catch (_) {}
       // Remove the offline worker too, so the reload installs it again and the pages are saved again.
       try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.unregister(); } catch (_) {}

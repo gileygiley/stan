@@ -1,11 +1,15 @@
 // Shared trip costs: the sums, and this phone's copy of them. Used by costs.html, by app.js (sends what is still waiting, from any page) and by node for testing.
 // Money is always in whole pence, cents or rappen, never in fractions of a pound. A cost is
 //   { i: id, k: "e" cost | "p" payment between two groups, d: day, n: what it was, a: amount, c: currency, g: the same in pence, x: true = pence typed by hand,
-//     f: group that paid, w: { group: shares }, m: [people included], b: person who added it, u: time saved by the server, del: true = deleted, h: [[person, time, what, pence before]] }.
+//     s: its emoticon, a word from ICONS, r: receipts [[id, "j" photo | "p" PDF, size in KB]], f: group that paid, w: { group: shares }, m: [people included], b: person who added it, u: time saved by the server, del: true = deleted, h: [[person, time, what, pence before]] }.
 // `w` is kept with every cost, so moving somebody to another family later never changes what was already split.
 (function (root, make) { const x = make(); if (typeof module === "object" && module.exports) module.exports = x; else root.Costs = x; })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const CUR = { GBP: "£", EUR: "€", CHF: "CHF " }, MAX = 10000000;      // 100,000.00
+  // Emoticons for an expense: the word is what is saved, so never change one. New ones can be added without a server update; an app copy that doesn't know one shows nothing.
+  const ICONS = { beer: ["🍺", "Beers"], pub: ["🍺🍔", "Beers and food"], shots: ["🥃", "Shots"], wine: ["🍷", "Wine"], fries: ["🍟", "Fries"], burger: ["🍔", "Burger"], pizza: ["🍕", "Pizza"], skis: ["🎿", "Skis"], mountain: ["🏔️", "Mountain"], clothes: ["🧥", "Clothing"],
+    coffee: ["☕", "Hot drinks"], meal: ["🍽️", "Meal"], shop: ["🛒", "Groceries"], pass: ["🎟️", "Lift pass"], taxi: ["🚕", "Taxi"], fuel: ["⛽", "Fuel"], hotel: ["🏨", "Hotel"] };
+  const icon = (s) => (Object.hasOwn(ICONS, s || "") ? ICONS[s][0] : "");
 
   // ---------- Money ----------
   const money = (n, c = "GBP") => (n < 0 ? "−" : "") + CUR[c] + (Math.abs(n) / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ",");
@@ -88,15 +92,16 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, money, parse, rateOn, toPence, split, balances, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, money, parse, rateOn, toPence, split, balances, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------
   // `stans-costs` = { as: nickname in lower case, at: when the list of trips was last asked for, cur: open trip, trips: { id: { i, n, g, own, t, until, k, me, boss, m, e: { cost id: cost }, at, joined } }, q: { cost id: { t: trip, e: cost, base, bad } } }.
   // `q` = saved here but not on the server yet. `base` = the server's time stamp of the version that was changed, 0 = new. `bad` = refused, with the reason.
+  // `f` = { receipt id: { t: trip, c: cost, bad } }: receipts still to be sent. `kept` = [[receipt id, trip]], the receipts this phone holds, newest last. The files themselves are in IndexedDB.
   // Only the server decides who is in a trip; this copy is there for reading and adding without a signal.
   const KEY = "stans-costs", EV = "stans-costs";
-  const read = () => { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} return { trips: {}, q: {}, ...(s && typeof s === "object" ? s : {}) }; };
+  const read = () => { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {} return { trips: {}, q: {}, f: {}, kept: [], ...(s && typeof s === "object" ? s : {}) }; };
   // Always read again just before writing: another window or an answer may have changed it meanwhile
   const change = (f) => { const s = read(), r = f(s); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) { return false; } dispatchEvent(new Event(EV)); return r === undefined ? true : r; };
   const ready = () => !!Stan.nick() && Stan.nickId().pinned === true;
@@ -119,17 +124,43 @@
   // The nickname on this phone changed: the trips are asked for again under the new one. What is waiting stays.
   const settleAs = () => { const n = Stan.nick().toLowerCase(), s = read(); if (n && s.as !== n) change((x) => { if (x.as) { x.trips = {}; } x.as = n; x.at = 0; }); };
   // Answers a word for what went wrong, "" when all is well
-  const why = ({ status, j }) => (status === 200 && j.ok ? "" : status === 404 && j.error !== "trip" ? "old" : status === 0 ? "net" : j.error || "net");
+  const why = ({ status, j }) => (status === 200 && j.ok ? "" : status === 404 && j.error !== "trip" && j.error !== "file" ? "old" : status === 0 ? "net" : j.error || "net");
 
   const refresh = async (id) => {
     const nick = Stan.nick(), r = await ask("get", { trip: id }), w = why(r); if (Stan.nick() !== nick) return "net";
     if (!w) { change((s) => keep(s, r.j)); return ""; }
     if (w === "member" || w === "trip") {      // taken out of the trip, or it is gone. Just after joining the server may not know yet.
       const t = read().trips[id]; if (t && t.joined && Date.now() - t.joined < 180000) return "net";
-      change((s) => { delete s.trips[id]; if (s.cur === id) delete s.cur; });
+      change((s) => { forget(s, id); }); tidy();
     }
     return w;
   };
+  const forget = (s, id) => { delete s.trips[id]; for (const k in s.f) if (s.f[k].t === id) delete s.f[k]; if (s.cur === id) delete s.cur; };
+
+  // ---------- Receipts on this phone ----------
+  // Photos and PDFs are too big for localStorage, so they are in IndexedDB: { id, trip, type, buf }. Those that wait to be sent, and the last KEPT others, to see them without a signal.
+  const KEPT = 60; let dbp = null;
+  const db = () => (dbp = dbp || new Promise((ok, no) => {
+    const r = indexedDB.open("stans-receipts", 1); r.onupgradeneeded = () => r.result.createObjectStore("files", { keyPath: "id" }); r.onerror = () => no(r.error);
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; d.onclose = () => { dbp = null; }; ok(d); };
+  }).catch((e) => { dbp = null; throw e; }));
+  const inDb = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("files", mode), r = f(t.objectStore("files")); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); };
+  const fileHere = (id) => inDb("readonly", (s) => s.get(id)).catch(() => null);
+  const keepFile = async (x) => { await inDb("readwrite", (s) => s.put(x)); change((s) => { s.kept = [...s.kept.filter(([i]) => i !== x.id), [x.id, x.trip]]; }); };
+  const tidy = () => {
+    const gone = []; change((s) => {
+      const stay = s.kept.filter(([i, t]) => s.f[i] || s.trips[t]), spare = stay.filter(([i]) => !s.f[i]).slice(0, -KEPT).map(([i]) => i);
+      gone.push(...s.kept.map(([i]) => i).filter((i) => spare.includes(i) || !stay.some(([j]) => j === i))); if (gone.length) s.kept = s.kept.filter(([i]) => !gone.includes(i));
+    });
+    if (gone.length) inDb("readwrite", (s) => { let r; for (const i of gone) r = s.delete(i); return r; }).catch(() => {});
+  };
+  // The receipt, from this phone or else from the server: { type, buf }, or { w: what went wrong } ("file" = whoever added it hasn't sent it yet)
+  const file = async (trip, cost, id, type) => {
+    const x = await fileHere(id); if (x) return x;
+    const r = await Stan.serverFile({ act: "get", trip, cost, id }); if (!r.file) return { w: why(r) };
+    const y = { id, trip, type, buf: r.file }; try { await keepFile(y); tidy(); } catch (_) {} return y;
+  };
+
   // Which trips this nickname is in: for a new phone, and now and then
   const mine = async (force) => {
     settleAs(); if (!force && Date.now() - (read().at || 0) < 12 * 36e5) return "";
@@ -138,18 +169,20 @@
     return "";
   };
 
-  // Sends what is waiting, one at a time. Answers how many went.
-  let busy = false;
+  // Sends what is waiting, one at a time: the costs, then their receipts. Answers how many costs went.
+  let busy = false, again = 0;
+  const later = () => { if (!again) again = setTimeout(() => { again = 0; flush(); }, 30000); };
   const flush = async () => {
     if (busy || !ready() || !navigator.onLine) return 0; busy = true; settleAs(); let n = 0;
     try {
       const tried = new Set();
       for (;;) {
-        const next = Object.entries(read().q).find(([k, q]) => !q.bad && !tried.has(k)); if (!next) break;
+        const next = Object.entries(read().q).find(([k, q]) => !q.bad && !tried.has(k));
+        if (!next) { if (await sendFile(tried)) continue; break; }      // after each receipt it looks again for costs added meanwhile
         const [k, q] = next, sent = JSON.stringify(q.e), nick = Stan.nick(); tried.add(k);
         const { wait, bad, ...e } = q.e, r = await ask("put", { trip: q.t, e, base: q.base }), w = why(r); if (Stan.nick() !== nick) break;
         if (w === "net" || w === "old" || w === "busy" || w === "inactive" || w === "nick" || w === "pin needed") break;      // nothing wrong with the cost itself: later
-        const got = r.j.e;
+        const got = r.j.e; if (w === "settling") later();
         change((s) => {
           const t = s.trips[q.t], now = s.q[k];
           if (w === "settling" || (w === "member" && t && t.joined && Date.now() - t.joined < 180000)) return;
@@ -158,24 +191,41 @@
           if (w) { now.bad = w; return; }      // "changed", "not yours", "member", "trip", "cost", "full"
           // Changed again while it was on its way, or the server already had an earlier version of it: once more, on top of that one
           if (JSON.stringify(now.e) !== sent || (r.j.had && !same(got, e))) { now.base = got.u; tried.delete(k); return; }
-          delete s.q[k]; n++;
+          delete s.q[k]; tried.delete(k); n++;
         });
       }
     } finally { busy = false; }
     return n;
   };
-  const same = (a, b) => ["k", "d", "n", "a", "c", "g", "f"].every((k) => a[k] === b[k]) && !!a.del === !!b.del && !!a.x === !!b.x && JSON.stringify(Object.entries(a.w).sort()) === JSON.stringify(Object.entries(b.w).sort());
+  // Sends one receipt. False = none left that can go now.
+  const sendFile = async (tried) => {
+    const s = read(), next = Object.entries(s.f).find(([k, x]) => !x.bad && !tried.has(k) && !s.q[x.c] && s.trips[x.t] && s.trips[x.t].e && s.trips[x.t].e[x.c]); if (!next) return false;
+    const [k, x] = next, nick = Stan.nick(), r = (s.trips[x.t].e[x.c].r || []).find(([i]) => i === k), done = () => change((y) => { delete y.f[k]; }); tried.add(k);
+    const f = r && (await fileHere(k)); if (!f) { done(); return true; }      // taken off the cost again, or no longer on this phone
+    const w = why(await Stan.serverFile({ act: "put", trip: x.t, cost: x.c, id: k }, f.buf)); if (Stan.nick() !== nick) return false;
+    if (!w) { done(); tidy(); return true; }
+    if (w === "settling" || w === "member") { if (w === "settling") later(); return true; }
+    if (["net", "old", "busy", "inactive", "nick", "pin needed"].includes(w)) return false;
+    change((y) => { if (y.f[k]) y.f[k].bad = w; }); return true;
+  };
+  const same = (a, b) => JSON.stringify(a.r || []) === JSON.stringify(b.r || []) && ["k", "d", "n", "a", "c", "g", "f", "s"].every((k) => a[k] === b[k]) && !!a.del === !!b.del && !!a.x === !!b.x && JSON.stringify(Object.entries(a.w).sort()) === JSON.stringify(Object.entries(b.w).sort());
   // Saves a cost on this phone and sends it as soon as it can. False = the phone has no room left.
-  const save = (trip, e) => {
+  const save = (trip, e, files = []) => {
     const { wait, bad, ...x } = e, ok = change((s) => {
+      for (const i of files) s.f[i] = { t: trip, c: x.i };
       const q = s.q[x.i], t = s.trips[trip], old = t && t.e[x.i];
       s.q[x.i] = { t: trip, e: x, base: q && !q.bad ? q.base : old ? old.u : 0 };
     });
     if (ok) flush(); return ok;
   };
+  // The same with new receipts [{ id, type, buf }]. They are put on the phone first, so a cost never names one that isn't there.
+  const saveWith = async (trip, e, files) => {
+    try { for (const { id, type, buf } of files) await keepFile({ id, trip, type, buf }); } catch (_) { return false; }
+    return save(trip, e, files.map((x) => x.id));
+  };
   const waiting = () => Object.values(read().q).length;
   addEventListener("online", () => setTimeout(flush, 1500));
   addEventListener("stans-net", () => { if (!Stan.isOffline()) setTimeout(flush, 1500); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
-  return { ...api, EV, read, change, ready, ask, newId, listOf, keep, why, refresh, mine, flush, save, waiting, settleAs };
+  return { ...api, EV, read, change, ready, ask, newId, listOf, keep, why, refresh, mine, flush, save, saveWith, file, forget, tidy, waiting, settleAs };
 });

@@ -98,7 +98,7 @@
         const { status, j } = await Stan.adminTrips(); if (me !== trun) return;
         const ok = status === 200 && Array.isArray(j.all);
         if (ok || status === 403 || status === 409) $("#trips").innerHTML = "";
-        says.textContent = ok ? (j.all.length ? "Only you can delete a trip. You see its name here, not its costs." : "No trips yet. A new one can take a minute to appear.")
+        says.textContent = ok ? (j.all.length ? "Only you can delete a trip. You see its name here, not its costs or receipts." : "No trips yet. A new one can take a minute to appear.")
           : status === 404 ? "The results server needs its latest update before it can list trips."
           : status === 403 && j.error === "pin needed" ? "Choose an admin password first (below)."
           : status === 403 || status === 409 ? "Only for the phone that has the nickname Stan, with its own password." : "Couldn't load the trips. Check your signal and tap Refresh list.";
@@ -106,7 +106,7 @@
       }
       async function dropTrip(btn) {
         const { trip, name } = btn.dataset;
-        const gone = await Stan.askBox({ id: "tripDrop", danger: true, title: "Delete this trip?", note: `This erases “${name}” with all its costs, for everybody in it. It can't be undone.`, yes: "Yes, delete it for everyone", no: "Keep it",
+        const gone = await Stan.askBox({ id: "tripDrop", danger: true, title: "Delete this trip?", note: `This erases “${name}” with all its costs and receipts, for everybody in it. It can't be undone.`, yes: "Yes, delete it for everyone", no: "Keep it",
           submit: async () => { const { status, j } = await Stan.adminDropTrip(trip); return status === 200 || (status === 404 && j.error === "trip") ? { value: true } : { err: "Couldn't delete it. Check your signal and try again." }; } });
         if (!gone) return;
         trun++; btn.closest(".mini-row").remove(); Stan.toast("The trip has been deleted");

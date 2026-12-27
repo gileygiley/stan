@@ -69,7 +69,7 @@
         ov.id = id; ov.className = "modal-backdrop open cost-box"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", id + "T");
         ov.innerHTML = `<div class="modal"><h2 id="${id}T" tabindex="-1">${esc(title)}</h2>${html}<button class="btn btn-block" data-shut type="button">${shut}</button></div>`;
         const close = () => { removeEventListener("keydown", key); ov.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
-        const key = (e) => { if (e.key === "Escape" && !document.querySelector(".modal-backdrop.open ~ .modal-backdrop.open")) close(); };
+        const key = (e) => { if (e.key === "Escape" && [...document.querySelectorAll(".modal-backdrop.open")].pop() === ov) close(); };
         addEventListener("keydown", key);
         ov.addEventListener("click", (e) => { if ((outside && e.target === ov) || e.target.closest("[data-shut]")) close(); });
         document.body.append(ov); ov.querySelector("h2").focus({ preventScroll: true });
@@ -106,7 +106,7 @@
       function row(e) {
         const my = C.split(e.g, e.w, e.i)[myGroup()], pay = e.k === "p";
         const sub = pay ? "Payment" : `${esc(them(e.f))} paid`, share = pay ? "" : my ? `your share ${money(my)}` : "you're not in this one";
-        return `<button type="button" class="cost-row${e.del ? " gone" : ""}" data-cost="${esc(e.i)}"><span class="l"><b>${pay ? `${esc(them(e.f))} → ${esc(them(Object.keys(e.w)[0]))}` : esc(e.n)}</b><small>${sub}${share ? ", " + share : ""}</small>${e.bad ? '<small class="neg">Not saved: tap to sort it out</small>' : e.wait ? "<small>⏳ Not sent yet</small>" : ""}</span>
+        return `<button type="button" class="cost-row${e.del ? " gone" : ""}" data-cost="${esc(e.i)}"><span class="l"><b>${pay ? `${esc(them(e.f))} → ${esc(them(Object.keys(e.w)[0]))}` : `${C.icon(e.s)} ${esc(e.n)}`.trim()}${e.r && e.r.length ? ' <span role="img" aria-label="with receipt">📎</span>' : ""}</b><small>${sub}${share ? ", " + share : ""}</small>${e.bad ? '<small class="neg">Not saved: tap to sort it out</small>' : e.wait ? "<small>⏳ Not sent yet</small>" : ""}</span>
           <span class="r"><b>${money(e.g)}</b>${e.c !== "GBP" ? `<small>${money(e.a, e.c)}</small>` : ""}</span></button>`;
       }
 
@@ -135,27 +135,96 @@
           ${Stan.isAdmin() ? '<button class="btn btn-danger btn-block" type="button" data-do="drop" data-online>Delete this trip</button>' : '<p class="fine">Only Stan can delete a trip.</p>'}</section>`;
       }
 
+      // ---------- Receipts ----------
+      // Photos are made smaller here, which also takes out where and when they were taken. PDFs go as they are.
+      const FILE_MAX = 2048 * 1024, newFile = (type, buf) => ({ id: C.newId().slice(0, 12), type, buf, kb: Math.ceil(buf.byteLength / 1024) });
+      async function readFile(f) {
+        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+          if (f.size > FILE_MAX) throw "That PDF is over 2 MB. Take a screenshot or a photo of it instead.";
+          const buf = await f.arrayBuffer(); if (new TextDecoder().decode(buf.slice(0, 5)) !== "%PDF-") throw "That PDF can't be read. Take a photo of it instead.";
+          return newFile("p", buf);
+        }
+        const url = URL.createObjectURL(f), img = new Image();
+        try {
+          img.src = url; await img.decode().catch(() => { throw "That photo can't be read. Try a screenshot of it."; });
+          const W = img.naturalWidth, H = img.naturalHeight, long = Math.max(W, H); let blob = null, side = Math.min(long, long > 2.5 * Math.min(W, H) ? 2800 : 1900);      // a long till receipt keeps more, to stay readable
+          for (const q of [0.75, 0.62, 0.5, 0.5, 0.5]) {
+            const c = document.createElement("canvas"), k = side / long; c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+            const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+            blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", q)); if (!blob) throw "That photo can't be read. Try a screenshot of it.";
+            if (blob.size <= 350 * 1024) break; if (q === 0.5) side *= 0.8;
+          }
+          return newFile("j", await blob.arrayBuffer());
+        } finally { URL.revokeObjectURL(url); }
+      }
+      // Draws a cost's receipts in `host`. `list` = [[id, type, KB]], `can` = add and remove. `set(list, new file)` is told of every change; `ask` = ask before removing.
+      function receipts(host, { trip, cost, list, can, set, ask }) {
+        const fresh = new Map(), urls = []; let busy = false;
+        host.innerHTML = `<h3>Receipts</h3><div class="cost-rcs"></div>${can ? `<div class="cost-adds"><label class="btn">📷 Take photo<input type="file" accept="image/*" capture="environment"></label><label class="btn">📎 Photo or PDF<input type="file" accept="image/*,application/pdf"></label></div>
+          <p class="fine">Up to three. Everybody in the trip can see them, so cover anything private, such as a card number.</p>` : ""}<p class="neg" role="alert"></p>`;
+        const box = host.querySelector(".cost-rcs"), err = (t) => { host.querySelector("[role=alert]").textContent = t; };
+        const get = async ([id, type]) => fresh.get(id) || C.file(trip, cost, id, type);
+        const NOT = { file: "Not sent from their phone yet", net: "Needs a signal", old: "The server needs an update" };
+        const urlOf = (x) => { const u = URL.createObjectURL(new Blob([x.buf], { type: x.type === "p" ? "application/pdf" : "image/jpeg" })); urls.push(u); return u; };
+        const thumb = async (r) => {
+          const x = await get(r), el = box.querySelector(`[data-rc="${r[0]}"]`); if (!el) return;
+          if (x.w) { el.textContent = NOT[x.w] || say(x.w); return; }
+          el.innerHTML = '<img alt="">'; el.firstChild.src = urlOf(x);
+        };
+        const paint = () => {
+          urls.splice(0).forEach((u) => URL.revokeObjectURL(u)); const wait = C.read().f; host.hidden = !can && !list.length;
+          box.innerHTML = list.map(([id, type], i) => `<div class="cost-rc"><button type="button" class="pic" data-rc="${esc(id)}" aria-label="Open receipt ${i + 1}">${type === "p" ? "📄<br>PDF" : "…"}</button>
+            ${wait[id] ? `<small${wait[id].bad ? ' class="neg"' : ""}>${wait[id].bad ? (wait[id].bad === "full" ? "Not sent: Stan's server has no room" : "Not sent: the server refused it") : "⏳ Not sent yet"}</small>` : ""}
+            ${can ? `<button type="button" class="btn btn-sm" data-rm="${esc(id)}" aria-label="Remove receipt ${i + 1}">Remove</button>` : ""}</div>`).join("");
+          host.querySelectorAll(".cost-adds").forEach((x) => { x.hidden = list.length > 2; });
+          for (const r of list) if (r[1] === "j") thumb(r);
+        };
+        host.addEventListener("change", async (ev) => {
+          const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; ev.stopPropagation(); if (!f || busy || list.length > 2) return;
+          busy = true; err(""); host.classList.add("busy");
+          try { const x = await readFile(f); if (!host.isConnected) return; fresh.set(x.id, x); const to = [...list, [x.id, x.type, x.kb]]; if ((await set(to, x)) === false) throw "This phone has no room left to save it."; list = to; paint(); }
+          catch (e) { err(typeof e === "string" ? e : "That file can't be read. Try another one."); }
+          finally { busy = false; host.classList.remove("busy"); }
+        });
+        host.addEventListener("click", async (ev) => {
+          const o = ev.target.closest("[data-rc]"), rm = ev.target.closest("[data-rm]"); if (!o && !rm) return; ev.stopPropagation(); Stan.buzz(8);
+          if (o) {
+            const r = list.find(([id]) => id === o.dataset.rc), x = await get(r); if (!x || x.w) { err(NOT[x && x.w] || say(x && x.w)); return; } err("");
+            const u = urlOf(x);
+            if (r[1] === "p") { const a = document.createElement("a"); a.href = u; a.download = "receipt.pdf"; a.click(); Stan.toast("The PDF is in your downloads"); }
+            else sheet("costPic", "Receipt", `<img class="cost-pic" alt="Photo of the receipt" src="${u}">`);
+            return;
+          }
+          if (ask && !(await Stan.askBox({ id: "costRm", danger: true, title: "Remove this receipt?", note: "It's erased for everybody in the trip. It can't be undone.", yes: "Yes, remove it", no: "Keep it", submit: async () => ({ value: true }) }))) return;
+          const to = list.filter(([id]) => id !== rm.dataset.rm); if ((await set(to)) === false) return err("This phone has no room left to save it."); list = to; fresh.delete(rm.dataset.rm); paint();
+        });
+        paint();
+        return { list: () => list, files: () => list.map(([id]) => fresh.get(id)).filter(Boolean) };
+      }
+
       // ---------- One cost ----------
-      const logText = ([p, t, w, g], i, h) => `${{ e: "Changed", d: "Deleted", r: "Put back" }[w] || "Changed"} by ${esc(person(p))}, ${new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${w === "e" ? ` (was ${money(g)})` : ""}`;
+      const logText = ([p, t, w, g], next) => `${{ e: "Changed", d: "Deleted", r: "Put back" }[w] || "Changed"} by ${esc(person(p))}, ${new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${w === "e" && g !== next ? ` (was ${money(g)})` : ""}`;
       function openCost(id) {
         const e = L.find((x) => x.i === id); if (!e) return;
         const pay = e.k === "p", s = C.split(e.g, e.w, e.i), r = e.a / e.g, can = mayEdit(e);
         const now1 = T.e[e.i], trouble = !e.bad ? "" : `<p class="neg" style="font-weight:800">${e.bad === "changed" ? "Someone else changed this while you did, so your version hasn't been saved." + (now1 ? ` Theirs is: ${esc(now1.n || "Payment")}, ${money(now1.g)}${now1.del ? ", deleted" : ""}.` : "") : e.bad === "not yours" ? "Only the person who added this and the person who runs the trip can change it, so your version hasn't been saved." : "Stan's server didn't accept this: " + esc(say(e.bad))}</p>
           ${e.bad !== "not yours" ? '<button class="btn btn-primary btn-block" type="button" data-a="mine">Save my version</button>' : ""}<button class="btn btn-block" type="button" data-a="theirs">Discard my version</button>`;
-        const b = sheet("costOne", pay ? "Payment" : e.n, `${trouble}<p class="cost-big">${money(e.g)}</p>
+        const b = sheet("costOne", pay ? "Payment" : `${C.icon(e.s)} ${e.n}`.trim(), `${trouble}<p class="cost-big">${money(e.g)}</p>
           ${e.c !== "GBP" ? `<p class="muted">${money(e.a, e.c)}, ${e.x ? "pounds typed in by hand" : "at the European Central Bank's rate"} (£1 = ${money(Math.round(r * 100), e.c)})</p>` : ""}
           <p class="muted">${pay ? `${esc(them(e.f))} paid ${esc(them(Object.keys(e.w)[0]))}` : `Paid by ${esc(them(e.f))}`} on ${dayText(e.d, { weekday: "long", day: "numeric", month: "long" })}${e.del ? ". Deleted, so it isn't counted." : ""}</p>
           ${pay ? "" : `<h3>Split</h3>${Object.keys(e.w).map((k) => { const p = (group(k).p || []).filter(([i]) => (e.m || []).includes(i)).map(([, n]) => n); return `<div class="cost-bal"><div><b>${esc(them(k))}</b><b>${money(s[k])}</b></div><small>${plural(e.w[k], "share", "shares")}${p.length && group(k).p.length > 1 ? ": " + esc(p.join(", ")) : ""}</small></div>`; }).join("")}`}
-          <p class="fine">Added by ${esc(person(e.b || T.me))}${(e.h || []).map((x) => "<br>" + logText(x)).join("")}</p>
+          <div id="coR"></div><p class="fine">Added by ${esc(person(e.b || T.me))}${(e.h || []).map((x, i, h) => "<br>" + logText(x, h[i + 1] ? h[i + 1][3] : e.g)).join("")}</p>
           ${e.bad ? "" : can ? (e.del ? '<button class="btn btn-primary btn-block" type="button" data-a="back">Put it back</button>' : `${pay ? "" : '<button class="btn btn-primary btn-block" type="button" data-a="edit">Edit</button>'}<button class="btn btn-block" type="button" data-a="del">Delete</button>`) : `<p class="fine">Only ${esc([...new Set([person(e.b), person(T.own)])].join(" and "))} can change this.</p>`}`);
+        const trip = T.i, fresh = () => C.listOf(C.read(), trip).find((x) => x.i === id) || e;      // as it is now: receipts are saved while this box is open
+        receipts(b.q("#coR"), { trip, cost: id, list: e.r || [], can: can && !e.del && !e.bad, ask: true, set: (r, file) => C.saveWith(trip, { ...fresh(), r }, file ? [file] : []) });
         b.el.addEventListener("click", (ev) => {
           const a = ev.target.closest("[data-a]"); if (!a) return; Stan.buzz(10);
-          const act = a.dataset.a, trip = T.i, { wait, bad, ...x } = e; b.close();
-          if (act === "edit") formCost(e);
+          const act = a.dataset.a, { wait, bad, ...x } = fresh(); b.close();
+          if (act === "edit") formCost({ ...x });
           else if (act === "del") { C.save(trip, { ...x, del: true }); Stan.toast("Deleted. You'll find it at the bottom of the list."); }
           else if (act === "back") { const { del, ...y } = x; C.save(trip, y); Stan.toast("Put back ✔"); }
           else if (act === "theirs") C.change((s) => { delete s.q[e.i]; });
-          else if (act === "mine") { C.change((s) => { const q = s.q[e.i], t = s.trips[trip]; if (q) { delete q.bad; q.base = t && t.e[e.i] ? t.e[e.i].u : 0; } }); C.flush(); }
+          else if (act === "mine") { C.change((s) => { const q = s.q[e.i], t = s.trips[trip]; if (q) { const theirs = (t && t.e[e.i] && t.e[e.i].r) || []; q.e.r = [...theirs, ...(q.e.r || []).filter(([i]) => s.f[i] && !theirs.some(([j]) => j === i))].slice(0, 3); delete q.bad; q.base = t && t.e[e.i] ? t.e[e.i].u : 0; } }); C.flush(); }
         });
       }
 
@@ -163,10 +232,11 @@
       const curs = () => ["GBP", "EUR", "CHF"], curWas = () => { try { const c = localStorage.getItem("stans-costs-cur"); return curs().includes(c) ? c : "EUR"; } catch (_) { return "EUR"; } };
       function formCost(old) {
         const trip = T.i, id = old ? old.i : C.newId(), groups = T.g.filter((g) => !g.x || (old && (old.w[g.i] || old.f === g.i)));
-        const f = { c: old ? old.c : curWas(), d: old ? old.d : today(), f: old ? old.f : myGroup(), m: new Set(old ? old.m : live().flatMap((g) => g.p.map(([i]) => i))), own: {}, x: !!(old && old.x), g: old ? old.g : null };
+        const f = { c: old ? old.c : curWas(), d: old ? old.d : today(), f: old ? old.f : myGroup(), m: new Set(old ? old.m : live().flatMap((g) => g.p.map(([i]) => i))), own: {}, s: (old && old.s) || "", x: !!(old && old.x), g: old ? old.g : null };
         if (old) { const w = C.sharesOf(groups, [...f.m]); for (const g of groups) if ((w[g.i] || 0) !== (old.w[g.i] || 0)) f.own[g.i] = old.w[g.i] || 0; }
         const b = sheet("costForm", old ? "Edit expense" : "Add an expense", `
           <label for="cfN">What was it for?</label><input id="cfN" class="nick-field" maxlength="60" autocomplete="off" autocapitalize="sentences" placeholder="Dinner, taxi, ski hire…" value="${esc(old ? old.n : "")}">
+          <h3 id="cfIt">Emoticon (optional)</h3><div class="cost-ico" role="group" aria-labelledby="cfIt">${Object.entries(C.ICONS).map(([k, [e, t]]) => `<button type="button" data-ico="${k}"${k === "pub" ? ' class="two"' : ""} aria-label="${t}" title="${t}" aria-pressed="${!!old && old.s === k}">${e}</button>`).join("")}</div>
           <label for="cfA">Amount</label><div class="cost-amt"><input id="cfA" class="nick-field" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${old ? (old.a / 100).toFixed(2) : ""}">
           <div class="seg" role="group" aria-label="Currency">${curs().map((c) => `<button type="button" data-c="${c}" aria-label="${{ GBP: "Pounds", EUR: "Euros", CHF: "Swiss francs" }[c]}">${C.CUR[c].trim()}</button>`).join("")}</div></div>
           <div id="cfP"><label for="cfG">In pounds</label><input id="cfG" class="nick-field" inputmode="decimal" autocomplete="off" aria-describedby="cfR"><p class="fine" id="cfR"></p></div>
@@ -174,8 +244,9 @@
           <label for="cfF">Who paid?</label><select id="cfF" class="nick-field">${groups.map((g) => `<option value="${g.i}">${esc(them(g.i))}</option>`).join("")}</select>
           <h3>Who was it for?</h3><div class="row"><button class="btn btn-sm" type="button" data-all="1">Everyone</button><button class="btn btn-sm" type="button" data-all="0">Nobody</button></div>
           <div id="cfW"></div><p class="fine">One share for each person ticked, children too. Use − and + if someone should pay more or less.</p>
+          <div id="cfRc"></div>
           <p class="neg" id="cfE" role="alert"></p><button class="btn btn-primary btn-block" type="button" id="cfS">Save</button>`, { shut: "Cancel", outside: false });
-        const q = b.q; q("#cfF").value = f.f;
+        const q = b.q, rc = receipts(q("#cfRc"), { trip, cost: id, list: (old && old.r) || [], can: true, set: () => true }); q("#cfF").value = f.f;
         const w = () => { const s = C.sharesOf(groups, [...f.m]); for (const k in f.own) { if (f.own[k] > 0) s[k] = f.own[k]; else delete s[k]; } return s; };
         const cents = () => C.parse(q("#cfA").value);
         // Pounds: worked out from the bank's rate until somebody types what their card really charged
@@ -199,13 +270,14 @@
         q("#cfD").addEventListener("change", () => { f.d = q("#cfD").value; upd(true); });
         b.el.addEventListener("click", (ev) => {
           const t = ev.target.closest("button"); if (!t) return; const D = t.dataset; let foc = "";
-          if (D.c) { if (D.c !== f.c) { f.c = D.c; f.x = false; upd(true); } }
+          if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; b.el.querySelectorAll("[data-ico]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.ico === f.s))); }      // a second tap takes it off
+          else if (D.c) { if (D.c !== f.c) { f.c = D.c; f.x = false; upd(true); } }
           else if (D.p) { const g = groups.find((x) => x.p.some(([i]) => i === D.p)); if (!f.m.delete(D.p)) f.m.add(D.p); delete f.own[g.i]; foc = `[data-p="${D.p}"]`; paint(); }
           else if (D.all) { f.m = new Set(D.all === "1" ? groups.filter((g) => !g.x).flatMap((g) => g.p.map(([i]) => i)) : []); f.own = {}; paint(); }
           else if (D.less || D.more) { const k = D.less || D.more; f.own[k] = Math.max(0, Math.min(99, (w()[k] || 0) + (D.more ? 0.5 : -0.5))); foc = `[data-${D.less ? "less" : "more"}="${k}"]`; paint(); }
           if (foc && q(foc)) q(foc).focus({ preventScroll: true });
         });
-        q("#cfS").addEventListener("click", () => {
+        q("#cfS").addEventListener("click", async () => {
           const n = q("#cfN").value.trim().replace(/\s+/g, " "), a = cents(), sh = w(), bad = (t, el) => { q("#cfE").textContent = t; if (el) q(el).focus(); };
           if (!n) return bad("Say what it was for.", "#cfN");
           if (!a) return bad("Enter an amount, such as 42.50.", "#cfA");
@@ -213,9 +285,9 @@
           if (!f.g) return bad("Enter the amount in pounds as well.", "#cfG");
           if (!Object.keys(sh).length) return bad("Tick at least one person it was for.");
           const e = { ...(old || { i: id, k: "e" }), n, a, c: f.c, g: f.g, d: f.d, f: q("#cfF").value, w: sh, m: [...f.m].filter((i) => !groups.some((g) => g.p.some(([j]) => j === i)) || sh[groups.find((g) => g.p.some(([j]) => j === i)).i]) };
-          delete e.x; if (f.x) e.x = true;
+          delete e.x; if (f.x) e.x = true; e.r = rc.list(); delete e.s; if (f.s) e.s = f.s;
           try { localStorage.setItem("stans-costs-cur", f.c); } catch (_) {}
-          if (!C.save(trip, e)) return bad("This phone has no room left to save it.");
+          q("#cfS").disabled = true; const ok = await C.saveWith(trip, e, rc.files()); q("#cfS").disabled = false; if (!ok) return bad("This phone has no room left to save it.");
           Stan.buzz(15); b.close(); Stan.toast(Stan.isOffline() ? "Saved on this phone. It's sent when there's a signal." : "Saved ✔");
         });
         upd(!old); if (!old) q("#cfN").focus({ preventScroll: true }); else if (f.c !== "GBP") q("#cfG").value = (f.g / 100).toFixed(2);
@@ -227,12 +299,14 @@
         const b = sheet("costPay", "Record a payment", `<p class="muted">For money that has already changed hands. This doesn't pay anybody.</p>
           <label for="cpF">Who paid?</label><select id="cpF" class="nick-field">${opts}</select><label for="cpT">Who got it?</label><select id="cpT" class="nick-field">${opts}</select>
           <label for="cpA">Amount in pounds</label><input id="cpA" class="nick-field" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${g ? (g / 100).toFixed(2) : ""}">
-          <label for="cpD">Date</label><input id="cpD" class="nick-field" type="date" value="${today()}"><p class="neg" id="cpE" role="alert"></p><button class="btn btn-primary btn-block" type="button" id="cpS">Save payment</button>`, { shut: "Cancel", outside: false });
+          <label for="cpD">Date</label><input id="cpD" class="nick-field" type="date" value="${today()}"><div id="cpR"></div><p class="neg" id="cpE" role="alert"></p><button class="btn btn-primary btn-block" type="button" id="cpS">Save payment</button>`, { shut: "Cancel", outside: false });
         b.q("#cpF").value = from || me; b.q("#cpT").value = to || (other || {}).i;
-        b.q("#cpS").addEventListener("click", () => {
+        const id = C.newId(), rc = receipts(b.q("#cpR"), { trip, cost: id, list: [], can: true, set: () => true });
+        b.q("#cpS").addEventListener("click", async () => {
           const f = b.q("#cpF").value, t = b.q("#cpT").value, a = C.parse(b.q("#cpA").value), d = b.q("#cpD").value, bad = (x) => { b.q("#cpE").textContent = x; };
           if (!t || f === t) return bad("Pick two different families or people."); if (!a) return bad("Enter an amount, such as 42.50."); if (!d) return bad("Pick a date.");
-          if (!C.save(trip, { i: C.newId(), k: "p", d, n: "", a, c: "GBP", g: a, f, w: { [t]: 1 }, m: [] })) return bad("This phone has no room left to save it.");
+          b.q("#cpS").disabled = true; const ok = await C.saveWith(trip, { i: id, k: "p", d, n: "", a, c: "GBP", g: a, f, w: { [t]: 1 }, m: [], r: rc.list() }, rc.files()); b.q("#cpS").disabled = false;
+          if (!ok) return bad("This phone has no room left to save it.");
           Stan.buzz(15); b.close(); Stan.toast("Payment recorded ✔");
         });
       }
@@ -298,10 +372,10 @@
       const DO = {
         add: () => formCost(), pay: () => formPay(), share: shareLink, edit: () => formTrip(true), new: () => formTrip(),
         relink: async () => { if (await sure("Make a new join link?", "The old link stops working. People who have already joined stay in the trip.", "Yes, make a new link", "Keep the old one", "link")) Stan.toast("New link ready. Share it with whoever still has to join."); },
-        drop: async () => { const id = T.i; if (await sure("Delete this trip?", `This erases “${T.n}” with all its costs, for everybody in it. It can't be undone.`, "Yes, delete it for everyone", "Keep it", "drop")) { away(id); Stan.toast("The trip has been deleted"); } },
+        drop: async () => { const id = T.i; if (await sure("Delete this trip?", `This erases “${T.n}” with all its costs and receipts, for everybody in it. It can't be undone.`, "Yes, delete it for everyone", "Keep it", "drop")) { away(id); Stan.toast("The trip has been deleted"); } },
         leave: async () => { const id = T.i; if (await sure("Leave this trip?", "You won't see its costs any more. What you added stays there for the others. To come back you need the join link.", "Yes, leave it", "Stay", "leave")) { away(id); Stan.toast("You've left the trip"); } }
       };
-      const away = (id) => C.change((s) => { delete s.trips[id]; for (const k in s.q) if (s.q[k].t === id) delete s.q[k]; if (s.cur === id) delete s.cur; });
+      const away = (id) => { C.change((s) => { C.forget(s, id); for (const k in s.q) if (s.q[k].t === id) delete s.q[k]; }); C.tidy(); };
 
       // ---------- Getting in: nickname, PIN, then a trip ----------
       const card = (title, text, button, tap, online) => {
