@@ -82,7 +82,7 @@
     <div class="map-top" style="margin:4px 0 10px">
       <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
       <h1 id="kdTitle">Challenges</h1>
-      <div id="areaLine" class="muted" style="font-weight:700">Fun · <span data-region></span></div>
+      <div id="areaLine" class="muted" style="font-weight:700"><span id="kdMenu">Fun</span> · <span data-region></span></div>
     </div>
 
     <section class="card" id="lvCard">
@@ -634,7 +634,7 @@
         $("#kdChal").hidden = s !== "chal"; $("#kdPass").hidden = s !== "pass"; $("#kdRes").hidden = s !== "res";
         const url = s === "chal" ? "fun.html" : "fun.html?s=" + s;
         $("#kdTitle").textContent = { chal: "Challenges", pass: "Passport", res: "Results" }[s] || GAMES.title(s);
-        Stan.markMenu(url);
+        $("#kdMenu").textContent = s === "pass" ? "Maps" : "Fun"; Stan.markMenu(url);
         $("#lvCard").hidden = s === "games";      // Marcus: not on the games homepage
         $("#saveMsg").hidden = GAMES.has(s);      // the games have a line of their own
         document.querySelector(".kd-safe").hidden = s === "res" || s === "games";      // Marcus: not on Results or the games homepage
