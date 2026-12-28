@@ -23,7 +23,9 @@ window.StanGames = (() => {
   const cups = (c) => `<span class="sl-cups" role="img" aria-label="${c[0]} gold, ${c[1]} silver, ${c[2]} bronze">${["g", "s", "b"].map((k, j) => `<i class="${k}${c[j] ? "" : " z"}">${c[j]}</i>`).join("")}</span>`;
   // Most gold first, then silver, then bronze. Equal medals share a place (`pos`).
   const byMedals = (a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1] || b.c[2] - a.c[2];
-  const placed = (all) => { all.sort((a, b) => byMedals(a, b) || a.nick.localeCompare(b.nick)); all.forEach((r, k) => { r.pos = k && !byMedals(all[k - 1], r) ? all[k - 1].pos : k + 1; }); return all; };
+  // Overall goes by points instead (Marcus): gold 3, silver 2, bronze 1. Equal points: the better medals first.
+  const worth = (c) => c[0] * 3 + c[1] * 2 + c[2], byPoints = (a, b) => worth(b.c) - worth(a.c) || byMedals(a, b);
+  const placed = (all, by = byMedals) => { all.sort((a, b) => by(a, b) || a.nick.localeCompare(b.nick)); all.forEach((r, k) => { r.pos = k && !by(all[k - 1], r) ? all[k - 1].pos : k + 1; }); return all; };
   const put = (el, html) => { if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } };
 
   function game(cfg, box, { onResults }) {
@@ -243,10 +245,10 @@ window.StanGames = (() => {
     function overall() {
       if (!el || when !== "all") return; const to = list();
       const gs = listed().map((x) => ({ g: all.get(x.id), label: x.label })), lost = gs.filter((x) => !x.g.loaded()), by = new Map(), me = Stan.nick();
-      let html = seg() + `<p class="fine" style="margin:8px 0 0">Medals from all ${gs.length} games added up. Most gold wins, then silver, then bronze.</p>`;
+      let html = seg() + `<p class="fine" style="margin:8px 0 0">Medals from all ${gs.length} games added up. Gold is worth 3 points, silver 2 and bronze 1.</p>`;
       if (busy && lost.length) return put(to, html + none("Loading medals…", ""));
       for (const { g } of gs) for (const r of g.medals()) { const k = r.nick.toLowerCase(), x = by.get(k) || { nick: r.nick, c: [0, 0, 0] }; r.c.forEach((n, i) => { x.c[i] += n; }); x.me = x.me || g.isMe(r.nick); x.pic = x.pic || g.picOf(r.nick); by.set(k, x); }
-      const rows = placed([...by.values()]), mine = rows.find((r) => r.me), top = rows.slice(0, 10), row = (r) => rank(r.pos, r.nick, r.pic, r.me, plural(r.c[0] + r.c[1] + r.c[2], "medal"), cups(r.c));
+      const rows = placed([...by.values()], byPoints), mine = rows.find((r) => r.me), top = rows.slice(0, 10), row = (r) => rank(r.pos, r.nick, r.pic, r.me, plural(worth(r.c), "point"), cups(r.c));
       html += top.map(row).join("");
       if (mine && !top.includes(mine)) html += `<p class="fine" style="margin:8px 0 0;text-align:center" aria-hidden="true">•••</p>` + row(mine);
       if (rows.length && !mine && me) html += rank("–", me, undefined, true, "No medals yet", cups([0, 0, 0]));
