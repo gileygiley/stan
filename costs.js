@@ -12,6 +12,10 @@
     brekkie: ["🥐", "Breakfast"], sandwich: ["🥪", "Sandwich"], salad: ["🥗", "Salad"], soup: ["🍲", "Soup or stew"], pasta: ["🍝", "Pasta"], pizza: ["🍕", "Pizza"], burger: ["🍔", "Burger"], hotdog: ["🌭", "Hot dog"], fries: ["🍟", "Fries"], steak: ["🥩", "Steak"], cheese: ["🧀", "Cheese"], meal: ["🍽️", "Meal"],
     choc: ["🍫", "Chocolate bar"], cake: ["🍰", "Cake"], icecream: ["🍦", "Ice cream"], pretzel: ["🥨", "Snacks"], shop: ["🛒", "Groceries"],
     skis: ["🎿", "Skis"], mountain: ["🏔️", "Mountain"], pass: ["🎟️", "Lift pass"], clothes: ["🧥", "Clothing"], taxi: ["🚕", "Taxi"], fuel: ["⛽", "Fuel"], hotel: ["🏨", "Hotel"] };
+  // The family of each emoticon: what an expense is called when nothing was typed (Marcus)
+  const KINDS = { Drinks: "beer beers shots wine fizz cocktail soft coffee", "Food and drinks": "pub", Food: "brekkie sandwich salad soup pasta pizza burger hotdog fries steak cheese meal", Snacks: "choc cake icecream pretzel", Groceries: "shop",
+    Skiing: "skis mountain pass", Clothing: "clothes", Travel: "taxi fuel", Accommodation: "hotel" };
+  const kind = (s) => (icon(s) ? Object.keys(KINDS).find((k) => KINDS[k].split(" ").includes(s)) || ICONS[s][1] : "");
   const icon = (s) => (Object.hasOwn(ICONS, s || "") ? ICONS[s][0] : "");
 
   // All emoticons, those used on most expenses first. Between equal ones a mixed handful comes first, so the row isn't all drinks before anything has been used.
@@ -105,7 +109,7 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, ICONS, icon, favourites, money, parse, rateOn, toPence, split, balances, nextToPay, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, kind, favourites, money, parse, rateOn, toPence, split, balances, nextToPay, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------

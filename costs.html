@@ -292,7 +292,7 @@
             <div class="stp"><button type="button" class="btn btn-sm" data-less="${g.i}" aria-label="Half a share less for ${esc(gName(g.i))}">−</button><span>${plural(sh[g.i] || 0, "share", "shares")}</span><button type="button" class="btn btn-sm" data-more="${g.i}" aria-label="Half a share more for ${esc(gName(g.i))}">+</button></div></div>`).join("");
         };
         // Emoticons: one row with the most used ones and an arrow at its end that opens the others. The one chosen last is always in that row.
-        const fav = C.favourites(Object.keys(S.trips).flatMap((t) => C.listOf(S, t))); let pin = f.s, icoOpen = false;
+        const fav = C.favourites(Object.keys(S.trips).flatMap((t) => C.listOf(S, t))); let pin = f.s, icoOpen = false, filled = "";
         const icons = (open) => {
           icoOpen = open; const el = q("#cfI"), n = Math.max(1, getComputedStyle(el).gridTemplateColumns.split(" ").length - 1), top = fav.slice(0, n);
           if (C.icon(pin) && !top.includes(pin)) top[n - 1] = pin;
@@ -307,7 +307,7 @@
         q("#cfD").addEventListener("change", () => { f.d = q("#cfD").value; upd(true); });
         b.el.addEventListener("click", (ev) => {
           const t = ev.target.closest("button"); if (!t) return; const D = t.dataset; let foc = "";
-          if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; pin = D.ico; icons(false); foc = `[data-ico="${D.ico}"]`; }      // a second tap takes it off
+          if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; pin = D.ico; icons(false); const n = q("#cfN"); if (!n.value.trim() || n.value === filled) n.value = filled = C.kind(f.s); foc = `[data-ico="${D.ico}"]`; }      // a second tap takes it off. An empty "what was it for" gets the family, "Drinks" for a beer; typed words are never touched
           else if ("icoMore" in D) { icons(!icoOpen); foc = "[data-ico-more]"; }
           else if (D.c) { if (D.c !== f.c) { f.c = D.c; f.x = false; upd(true); } }
           else if (D.p) { const g = groups.find((x) => x.p.some(([i]) => i === D.p)); if (!f.m.delete(D.p)) f.m.add(D.p); delete f.own[g.i]; foc = `[data-p="${D.p}"]`; paint(); }
