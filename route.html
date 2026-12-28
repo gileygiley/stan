@@ -848,7 +848,7 @@
       if (homeMode && !stay) box.scrollIntoView({ block: "start" });
     }
     // What to say about times, closed lifts and snow. Plain text, so the page, the print and the PDF all use the same words.
-    function checks(r, tl) {
+    function checks(r, tl, dest) {
       const bad = [], warn = [], T = RC.hhmm;
       if (r.closed) bad.push(`Blocked for now: ${andList(r.closed)} ${new Set(r.closed).size > 1 ? "were" : "was"} listed as closed in the lift report for ${RC.dShort(report.date)}, and I found no way round.`);
       const one = (x, late) => {
@@ -863,6 +863,9 @@
       if (may.length) warn.push(`${andList(may)} may not be running: the resort only opens ${new Set(may).size > 1 ? "them" : "it"} when it decides to. Check before you rely on ${new Set(may).size > 1 ? "them" : "it"}.`);
       const snow = RC.snowOnRoute(r, area.villages, depths, resortNow().day), thin = snow.filter((x) => x.thin);
       const range = (x) => { const v = x.used.map((k) => x[k]).filter((n) => n != null), a = Math.min(...v), b = Math.max(...v); return a === b ? Stan.units.snow(a) : `${Stan.units.snowN(a)} to ${Stan.units.snow(b)}`; };
+      const shut = snow.filter((x) => x.shut), end = dest && area.villages.find((v) => v.name === dest.name);
+      if (end && RC.isShut((depths || {})[end.id]) && !shut.some((x) => x.id === end.id)) shut.push(end);      // going there, even if the route skis none of its pistes
+      if (shut.length) bad.push(`No recent snow depth was found for ${andList(shut.map((x) => x.name))}, so Stan assumes there is no snow and ${shut.length > 1 ? "they are" : "it is"} closed. Check the official report before you set off.`);
       if (thin.length) warn.push(`Thin snow reported near ${andList(thin.map((x) => `${x.name} (${range(x)}${x.date ? " on " + RC.dShort(x.date) : ""})`))}. Expect stones or bare patches, and check the pistes are open.`);
       return { bad, warn, snow, when: `Leave ${T(tl.depart)}${dep.word}, arrive about ${T(tl.arrive)}` };
     }
@@ -888,7 +891,7 @@
       box.innerHTML = `<b>Snow on this route</b>` + snow.map((x) => {
         const n = x.date ? RC.daysBetween(x.date, today) : null;
         const part = [["lower", "low"], ["mid", "middle"], ["upper", "top"]].filter(([k]) => x[k] != null).map(([k, w]) => `${Stan.units.snow(x[k])} ${w}`).join(" · ");
-        return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : ""}<span>${x.none ? (x.old ? `No recent depth report (the last one is from ${RC.dShort(x.old)}).` : "No reported depth.") : esc(part) + "."}${x.none ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
+        return `<div class="rt-snow"><b>${esc(x.name)}</b>${x.thin ? `<span class="rt-chip warn" style="display:inline-block">thin</span>` : x.shut ? `<span class="rt-chip warn" style="display:inline-block">closed?</span>` : ""}<span>${x.shut ? `No recent depth found${x.old ? ` (the last one is from ${RC.dShort(x.old)})` : ""}. Assumed no snow and closed.` : x.none ? (x.old ? `No recent depth report (the last one is from ${RC.dShort(x.old)}).` : "No reported depth.") : esc(part) + "."}${x.none || x.shut ? "" : x.date ? ` Reported ${RC.dShort(x.date)}${n === 1 ? ", yesterday" : n > 1 ? `, ${n} days ago` : ""}.` : " Date not given."}</span></div>`;
       }).join("") + `<p class="fine" style="margin:8px 0 0">Depths reported for each village's slopes, not for each piste. A piste counts towards its nearest village, which is a rough match.</p>`;
     }
     function render(r, startName, dest, start) {
@@ -896,7 +899,7 @@
       r = Object.assign({}, r, { warnings: steep() ? r.warnings.filter((w) => !/^This route includes a black piste/.test(w)) : r.warnings, legs: r.legs.map((l) => (l.kind === "piste" ? Object.assign({}, l, { name: pisteLabel(l) }) : l)) });   // piste label setting; everything downstream reads l.name
       const legs = r.legs.filter((l, i) => !(l.kind === "walk" && l.lenM < 30 && r.legs.length > 1));
       const total = mins(r.secs + 0);
-      const tl = RC.timeline(r, dep.min, timesOf, TT.through), C$ = checks(r, tl);
+      const tl = RC.timeline(r, dep.min, timesOf, TT.through), C$ = checks(r, tl, dest);
       r.warnings = C$.bad.concat(C$.warn, r.warnings);              // print and PDF read these too
       const warnBox = (w) => { const b = C$.bad.includes(w); return `<div class="rt-warn${b ? " bad" : ""}">${b ? "🛑" : "⚠️"} ${esc(w)}${b && r.quickest != null && w === C$.bad[C$.bad.length - 1] ? `<button type="button" class="rt-link" data-quick>The quickest route makes it, arriving about ${RC.hhmm(r.quickest)}. Show it</button>` : ""}</div>`; };
       const stepOf = (l) => tl.lifts.find((x) => x.leg === l);

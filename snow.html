@@ -31,7 +31,7 @@
       </span>
     </div>
     <div id="tiles" class="tiles"><div class="card"><div class="skel" style="height:96px"></div></div></div>
-    <p class="fine" style="margin:14px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). Snow depths come from SkiWeather.eu and Snow-Forecast.com, refreshed several times a day. Check the official report for what is open.</p>
+    <p class="fine" style="margin:14px 0 0">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). Snow depths come from SkiWeather.eu, Snow-Forecast.com, Ski Arlberg and Adnkronos Meteo (iski.cc), refreshed several times a day. Check the official report for what is open.</p>
 
     <template id="officialTpl">
     <section class="card">
@@ -116,7 +116,7 @@
       }
       const U = Stan.units;
       const LEVEL = { lower: "low", mid: "mid", upper: "top" };
-      const depthLine = (x) => x.depth ? `${x.thin ? "⚠️ " : ""}Depth ${x.depth.at.map(([k, cm], i, l) => `${i === l.length - 1 ? U.snow(cm) : U.snowN(cm)} ${LEVEL[k]}`).join(", ")} · ${esc(new Date(x.depth.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}${x.depth.unsure ? " · unsure" : ""}` : "No recent depth report";
+      const depthLine = (x) => x.depth ? `${x.thin ? "⚠️ " : ""}Depth ${x.depth.at.map(([k, cm], i, l) => `${i === l.length - 1 ? U.snow(cm) : U.snowN(cm)} ${LEVEL[k]}`).join(", ")} · ${esc(new Date(x.depth.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}${x.depth.unsure ? " · unsure" : ""}` : x.shut ? "⚠️ No recent depth: assumed no snow and closed" : "No recent depth report";
       function pickCard(r) {
         const head = PICK_HEAD, p = r && r.pick;
         if (!p) return `<section class="card">${head}<p class="muted" style="margin:0">Stan can't compare the resorts right now, because there is no recent forecast for them. Try again when you have a signal.</p></section>`;
@@ -125,7 +125,7 @@
           <p class="fine" style="margin:0 0 10px">${r.day}, ${esc(day)}, ${String(r.from).padStart(2, "0")}:00 to 16:00</p>
           <div class="bubble"><b class="pick-title">${esc(p.title)}</b>${esc(U.text(p.text))}</div>
           <ol class="pick-list">${p.list.map((x) => `<li${x.top ? ' class="top"' : ""}><span class="i" aria-hidden="true">${x.icon}</span><span><b>${esc(x.name)}${x.bus ? " (by bus)" : ""}</b><small>${U.tempN(x.temp)}° · gusts ${U.wind(x.gust)} · ${x.snow >= 1 ? `${U.snow(Math.round(x.snow))} to fall` : x.rain >= 2 ? "rain" : `${x.sun} h sun`}</small><small>${depthLine(x)}</small></span>${x.top ? '<span class="star" role="img" aria-label="Stan\'s pick">⭐</span>' : ""}</li>`).join("")}</ol>
-          <p class="fine" style="margin:10px 0 0">Best first, by the forecast (wind, rain, fog, falling snow, sun and temperature) at mid mountain and the top, and by the last reported snow depth. Under ${U.snow(40)} counts against a resort. Depths more than three days old aren't counted.${p.list.some((x) => x.depth && x.depth.unsure) ? " Unsure means the figure jumped, so the lower one counts." : ""} It doesn't look at open lifts or avalanche danger, so check those too${r.day === "Today" ? ", and that you can get back before the lifts close" : ""}.</p></section>`;
+          <p class="fine" style="margin:10px 0 0">Best first, by the forecast (wind, rain, fog, falling snow, sun and temperature) at mid mountain and the top, and by the last reported snow depth. Under ${U.snow(40)} counts against a resort. Depths more than three days old aren't counted, and a resort without a newer one is assumed to have no snow and to be closed.${p.list.some((x) => x.depth && x.depth.unsure) ? " Unsure means the figure jumped, so the lower one counts." : ""} It doesn't look at open lifts or avalanche danger, so check those too${r.day === "Today" ? ", and that you can get back before the lifts close" : ""}.</p></section>`;
       }
       section(new URLSearchParams(location.search).get("s"));
 
@@ -163,8 +163,14 @@
       function depthCard(d, rep) {
         if (!rep) return `<section class="card"><h2 style="margin-bottom:6px">Snow depth</h2>
           <p class="muted" style="margin:0">No resort-reported depth for ${esc(d.name)} yet. Check the <a href="#Official">official reports</a> for what's on the ground.</p></section>`;
-        const el = rep.elev || [];
+        const other = rep.shared && SnowData.RESORTS.find((r) => r.id === rep.shared), el = (!other && rep.elev) || [];
         const dShort = (iso) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "earlier");
+        if (rep.shut) {
+          const was = [["lower", "lower"], ["mid", "mid"], ["upper", "upper"]].filter(([k]) => rep[k] != null), when = was.map(([k]) => (rep.asOf && rep.asOf[k]) || rep.reported).filter(Boolean).sort().pop();
+          return `<section class="card"><div class="card-title"><h2>Snow depth</h2><span class="badge">⚠️ Assumed closed</span></div>
+            <p style="margin:0 0 8px"><b>No recent snow depth was found for ${esc(d.name || (SnowData.RESORTS.find((r) => r.id === resortId) || {}).name)}, so Stan assumes there is no snow and it's closed.</b></p>
+            <p class="muted" style="margin:0">${was.length && when ? `The last figures are from ${esc(dShort(when))}: ${was.map(([k, w]) => `${U.snow(rep[k])} ${w}`).join(", ")}. ` : ""}This is a guess, not a report. Check the <a href="#Official">official reports</a> for what is open.</p></section>`;
+        }
         const KEY = { Lower: "lower", Mid: "mid", Upper: "upper" }, notes = {}, stales = {};
         for (const n of Object.keys(KEY)) {
           const k = KEY[n], u = rep.unreliable && rep.unreliable[k], s = rep.stale && rep.stale[k];
@@ -191,7 +197,7 @@
               <div class="lv-depth">${U.snowN(v)}<small style="font-size:.6em"> ${U.now.snow}</small></div>
               ${notes[n] || ""}
             </div>`).join("")}</div>
-          <p class="fine" style="margin:12px 0 0">Source report dated ${when} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day.${anyStale ? " Stale means the source gave no figure for that level, so the last real reading is shown." : ""}${anyUnreliable ? " Unreliable means the figure moved 40% or more from the previous one, so treat both with caution until a later report confirms it." : ""}${checkedTxt} Lower/upper are the resort's own measuring points.</p>
+          <p class="fine" style="margin:12px 0 0">${other ? `This is the report for ${esc(other.name)}, which belongs to the same resort. ` : ""}${rep.undated ? `Read on ${when} (the source gives no date)` : `Source report dated ${when}`} via <a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.source)}</a>. Resort figures, usually updated once a day.${anyStale ? " Stale means the source gave no figure for that level, so the last real reading is shown." : ""}${anyUnreliable ? " Unreliable means the figure moved 40% or more from the previous one, so treat both with caution until a later report confirms it." : ""}${checkedTxt} Lower/upper are the resort's own measuring points.</p>
         </section>`;
       }
 
@@ -340,7 +346,7 @@
             </div>
           </section>`,
           depth: depthCard(d, rep),
-          sun: sunCard(d),
+          sun: (rep && rep.shut ? `<section class="card"><p style="margin:0">⚠️ No recent snow depth was found for ${esc((SnowData.RESORTS.find((r) => r.id === resortId) || {}).name)}, so Stan assumes there is no snow and it's closed.</p></section>` : "") + sunCard(d),
           forecast: `
           <section class="card">
             <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>

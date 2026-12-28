@@ -522,14 +522,23 @@
   }
 
   // Resort-reported depths, saved by scripts/update-snow.mjs. Same-origin, so it works offline via the service worker.
+  // `shut` on a village: no source had a recent depth, so it is taken to have no snow and to be closed. Only believed while the sources were asked in the last 36 hours:
+  // an old saved copy, or a job that has stopped, says nothing about the resort.
+  const SHUT_MS = 36 * 36e5, isShut = (r) => !!(r && r.shut && r.tried && Date.now() - Date.parse(r.tried) < SHUT_MS);
   async function depthFile() {
-    try { const res = await fetch("snow-depths.json", { cache: "no-store" }); return res.ok ? await res.json() : null; } catch (_) { return null; }
+    try {
+      const res = await fetch("snow-depths.json", { cache: "no-store" });
+      if (!res.ok) return null;
+      const j = await res.json();
+      for (const r of Object.values(j.resorts || {})) if (r.shut && !isShut(r)) delete r.shut;
+      return j;
+    } catch (_) { return null; }
   }
   async function report(id) {
     try {
       const j = await depthFile();
       const r = j.resorts && j.resorts[id];
-      if (!r || (r.lower == null && r.upper == null)) return null;
+      if (!r || (r.lower == null && r.upper == null && !r.shut)) return null;
       return { ...r, source: r.source || j.source, fetched: j.updated };
     } catch (_) { return null; }
   }

@@ -210,6 +210,8 @@
     return { dark: slack < 0, state: tl.late.length || slack < -SHUT_SLACK ? "late" : by <= tl.depart ? "go" : "ok", by, latest: tl.depart + tl.worst.spare, ride: tl.late[0] || (slack < -SHUT_SLACK ? null : ride) };
   }
 
+  const isShut = (D) => !!(D && D.shut && D.tried && Date.now() - Date.parse(D.tried) < 36 * 36e5);   // no source had a recent depth: taken to have no snow and to be closed. The same rule as in snow-data.js
+
   // Reported snow for the villages whose slopes the route skis. Each piece of piste counts towards the nearest village (pistes carry no resort tag, so this is rough).
   // depths: the `resorts` part of snow-depths.json. -> [{ id, name, m, lower, mid, upper, elev, date, thin, used: ["lower", ...], old }], in route order. today = "YYYY-MM-DD" in the resort. old = the date of the newest figure left out for its age, when none is left
   function snowOnRoute(route, villages, depths, today) {
@@ -233,7 +235,7 @@
       const aged = (k) => !!today && has(k) && !!at(k) && daysBetween(at(k), today) > DEPTH_DAYS, n = (k) => (has(k) && !aged(k) ? D[k] : null);
       const used = LV.filter((k) => (o.bands[k] || 0) >= 100), vals = LV.map(n);
       const dates = LV.filter((k) => n(k) != null).map(at).filter(Boolean).sort(), none = vals.every((x) => x == null);
-      return { id: o.id, name: o.name, m: Math.round(o.m), lower: vals[0], mid: vals[1], upper: vals[2], elev: (D && D.elev) || null, date: dates[0] || null, source: (D && D.source) || "", used, thin: used.some((k) => n(k) != null && n(k) < THIN_CM), none, old: (none && LV.filter(aged).map(at).sort().pop()) || null };
+      return { id: o.id, name: o.name, m: Math.round(o.m), lower: vals[0], mid: vals[1], upper: vals[2], elev: (D && D.elev) || null, date: dates[0] || null, source: (D && D.source) || "", used, shut: isShut(D), thin: used.some((k) => n(k) != null && n(k) < THIN_CM), none, old: (none && LV.filter(aged).map(at).sort().pop()) || null };
     });
   }
 
@@ -241,6 +243,6 @@
   const NOTES = { sestriere: { "Gimont": "Riding Gimont (lift 47) activates the one-day pass for France. Save it for the day you want to ski there." } };
   const liftNote = (area, name) => (NOTES[area] || {})[name] || "";
 
-  const api = { liftNote, TIMES, ALIAS, THIN_CM, DEPTH_DAYS, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
+  const api = { isShut, liftNote, TIMES, ALIAS, THIN_CM, DEPTH_DAYS, REPORT_CLOSED_DAYS, norm, toMin, hhmm, addDays, daysBetween, dShort, reported, liftTimes, timeline, setOff, snowOnRoute };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RouteChecks = api;
 })(typeof self !== "undefined" ? self : this);

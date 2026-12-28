@@ -70,7 +70,8 @@
       sun: hours.filter((x) => x[1][0] <= 1).length, fog: count(isFog), rain: count(isRain), storm: count(isStorm), snowy: count(isSnow),
       snow: hours.reduce((s, x) => s + (x[1][3] || 0), 0), fresh: day.fresh
     };
-    r.depth = depth(rep, today);
+    r.shut = !!(rep && rep.shut);      // no recent depth from any source: taken to have no snow and to be closed (set by scripts/update-snow.mjs)
+    r.depth = r.shut ? null : depth(rep, today);
     r.cost = r.depth ? r.depth.cost : 0;
     r.weather = mean(hours.flatMap((x) => x.slice(1).map(trouble))) - Math.min(0.5, day.fresh / 20);
     r.score = r.weather + r.cost;
@@ -80,6 +81,7 @@
   }
 
   const names = (l, word) => (l.length < 2 ? l.map((x) => x.name).join("") : l.slice(0, -1).map((x) => x.name).join(", ") + ` ${word} ` + l[l.length - 1].name);
+  const thinOne = (x) => !!x.depth && x.depth.min < THIN;
   const hrs = (n) => `${n} hour${n === 1 ? "" : "s"}`;
 
   // What the good ones have over the rest, most important first. Judged by the weakest of the good ones, so it is true for each of them.
@@ -108,10 +110,15 @@
   // villages: [{id, name}], data: {id: summarise(...)}, depths: the `resorts` part of snow-depths.json or null, today: "YYYY-MM-DD" in the resort.
   // Answers {title, text, list: [{..., top}]} or null when fewer than two can be compared.
   function pick(villages, data, date, from, depths, today) {
-    const list = villages.map((v) => (data[v.id] && data[v.id][date] ? rate(v, data[v.id][date], from, depths && depths[v.id], today) : null)).filter(Boolean).sort((a, b) => a.score - b.score);
-    if (list.length < 2) return null;
+    const all = villages.map((v) => (data[v.id] && data[v.id][date] ? rate(v, data[v.id][date], from, depths && depths[v.id], today) : null)).filter(Boolean).sort((a, b) => a.score - b.score);
+    if (all.length < 2) return null;
+    // Resorts taken to be closed are never recommended or compared with. They stand at the bottom of the list.
+    const list = all.filter((x) => !x.shut), shut = all.filter((x) => x.shut), last = shut.map((x) => ({ ...x, thin: false, top: false }));
+    const left = shut.length ? ` ${shut.length > 3 ? `${shut.length} resorts are` : names(shut, "and") + (shut.length > 1 ? " are" : " is")} left out: no recent snow depth was found, so Stan assumes no snow and closed.` : "";
+    if (!list.length) return { title: "Nowhere to recommend", text: "No recent snow depth was found for any resort here, so Stan assumes there is no snow and they are closed. Check the official reports.", poor: false, list: last };
+    if (list.length < 2) return { title: list[0].name, text: "It's the only resort here with a recent snow depth report." + (thinOne(list[0]) ? " Snow is reported thin, so expect stones or bare patches." : "") + (list[0].gust >= 60 ? ` Gusts could reach ${list[0].gust} km/h, so some lifts may close.` : "") + left, poor: false, list: [{ ...list[0], thin: thinOne(list[0]), top: true }, ...last] };
     const good = list.filter((x) => x.score - list[0].score < ALIKE), rest = list.slice(good.length);
-    const poor = list.every((x) => x.weather >= POOR), thin = (x) => !!x.depth && x.depth.min < THIN, blind = list.every((x) => !x.depth);
+    const poor = list.every((x) => x.weather >= POOR), thin = thinOne, blind = list.every((x) => !x.depth);
     const why = rest.length ? reasons(good, rest) : [], because = why.length ? why.slice(0, -1).join(", ") + (why.length > 1 ? " and " : "") + why[why.length - 1] : poor ? "slightly better overall" : blind ? "the best mix of wind, sky and temperature" : "the best mix of weather and snow cover";
     const gust = Math.max(...good.map((x) => x.gust)), wet = good.some((x) => x.rain);
     let title, text;
@@ -134,7 +141,7 @@
     else if (unknown.length && rest.length) text += ` There's no recent snow depth report for ${unknown.length > 3 ? "some of them" : names(unknown, "or")}, so check the cover first.`;
     const bus = good.filter((x) => x.bus);
     if (rest.length && good.length <= 3 && bus.length) text += ` You need the bus for ${names(bus, "and")}.`;
-    return { title, text, poor, list: list.map((x, i) => ({ ...x, thin: thin(x), top: !!rest.length && i < good.length })) };
+    return { title, text: text + left, poor, list: [...list.map((x, i) => ({ ...x, thin: thin(x), top: !!rest.length && i < good.length })), ...last] };
   }
 
   return { summarise, pick, FIRST, LAST };
