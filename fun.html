@@ -69,6 +69,9 @@
     .kd-tick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
     .kd-tick .box { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--accent); font-weight: 900; }
     .kd-tick[aria-pressed="true"] .box { background: var(--accent); color: var(--accent-ink); }
+    #pasteOv .modal { max-height: 92vh; overflow: auto; }
+    #pasteText { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 1rem; resize: vertical; }
+    #pasteText:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .kd-tick small { margin-left: auto; color: var(--muted); font-weight: 700; white-space: nowrap; }
     .kd-safe { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,180,84,.16); border: 1px solid rgba(255,180,84,.5); font-weight: 700; line-height: 1.35; }
     #kdPass[hidden], #kdChal[hidden] { display: none; }
@@ -115,6 +118,7 @@
         <b data-hdr style="display:block;margin-top:14px">Badges</b>
         <div id="badges" class="kd-badges"></div>
       </div>
+      <button type="button" id="pasteBtn" class="btn btn-block" style="margin-top:12px" hidden>📋 Paste a list of pistes</button>
       <div id="passList"></div>
       <button type="button" id="getBackup" class="btn btn-block" style="margin-top:12px" hidden>☁️ Get my backup</button>
       <button type="button" class="btn btn-block kd-reset" data-reset="pass" style="margin-top:12px">↺ Reset passport</button>
@@ -153,10 +157,31 @@
     </div>
   </div>
 
+  <div id="pasteOv" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="modal">
+      <h2 id="pasteTitle" style="margin:0 0 6px">Paste a list of pistes</h2>
+      <div id="pasteIn">
+        <p id="pasteWhat" style="margin:0 0 10px"></p>
+        <textarea id="pasteText" rows="6" maxlength="20000" spellcheck="false" aria-label="Your list of pistes" placeholder="Piste 3, 27 alta, Kandahar Agnelli"></textarea>
+        <p id="pasteErr" role="alert" style="margin:8px 0 0;font-weight:700;color:var(--nick-err)" hidden></p>
+        <button id="pasteFind" class="btn btn-primary btn-block" type="button" style="margin-top:10px">Find the pistes</button>
+      </div>
+      <div id="pasteOut" hidden>
+        <p id="pasteSum" style="margin:0 0 10px;font-weight:700"></p>
+        <ul id="pasteList" class="kd-list" style="padding:0"></ul>
+        <p id="pasteMiss" class="fine" style="margin:10px 0 0"></p>
+        <button id="pasteYes" class="btn btn-primary btn-block" type="button" style="margin-top:12px"></button>
+        <button id="pasteBack" class="btn btn-block" type="button" style="margin-top:10px">Change the list</button>
+      </div>
+      <button id="pasteNo" class="btn btn-block" type="button" style="margin-top:10px">Cancel</button>
+    </div>
+  </div>
+
   <script src="resorts.js"></script>
   <script src="server-config.js"></script>
   <script src="avatar.js"></script>
   <script src="app.js"></script>
+  <script src="piste-paste.js"></script>
   <script src="scores.js"></script>
   <script src="slalom.js"></script>
   <script src="slalom-fun.js"></script>
@@ -210,8 +235,10 @@
           // Separate ski areas in one region each start from piste 1, so they get their own entries (`zones` in resorts.js; the first zone keeps the plain key)
           const m0 = (r.p || [])[Math.floor(((r.p || []).length - 1) / 2)], zone = m0 && AREA.zones ? ResortData.zoneOf(AREA, m0[0], m0[1]) : "";
           if (zone && zone !== AREA.zones[0].id) key = zone + ":" + key;
-          const e = by.get(key) || { key, num, name: "", len: 0, byCol: {}, sl: 0, sy: 0, sx: 0 };
+          const e = by.get(key) || { key, num, name: "", len: 0, byCol: {}, sl: 0, sy: 0, sx: 0, zone, names: [], codes: [] };
           if (!e.name && nm) e.name = nm;
+          if (nm0 && !e.names.includes(nm0)) e.names.push(nm0);                 // for piste-paste.js: every name, and codes such as "KA"
+          const code = String(r.f || "").trim(); if (/^[a-z]/i.test(code) && !e.codes.includes(code)) e.codes.push(code);
           const L = lenM(r.p); e.len += L; e.byCol[r.c] = (e.byCol[r.c] || 0) + L;
           const mid = (r.p || [])[Math.floor(((r.p || []).length - 1) / 2)]; if (mid) { const w = L || 1; e.sl += w; e.sy += mid[0] * w; e.sx += mid[1] * w; }   // length-weighted middle, to find the nearest village
           by.set(key, e);
@@ -434,7 +461,7 @@
       }
       let openCols = new Set();
       function paintPass() {
-        const mine = myPass();
+        const mine = myPass(); $("#pasteBtn").hidden = !PISTES.length;
         if (!PISTES.length) {
           $("#passSub").textContent = "No piste list is saved for " + AREA.name + " yet, so there's nothing to tick. Ask the grown-up to run “Update pistes” in GitHub. Daily challenges still work.";
           $("#passCols").innerHTML = ""; $("#passList").innerHTML = "";
@@ -497,6 +524,53 @@
         RESET[w].run(); Stan.pointsReset(AREA.id, w === "chal"); save(); openCols = new Set();
         closeOv(); paintChal(); paintPass(); paintLevel();
         Stan.buzz(20); Stan.toast(w === "chal" ? "Challenges reset" : "Passport reset");
+      });
+
+      // ---------- paste a list of pistes, for example from Carv (Marcus asked for it) ----------
+      // Finding is up to piste-paste.js. The skier sees what was found and chooses before anything is ticked, and a tick is never taken off.
+      const pov = $("#pasteOv"); let picks = [];
+      const pasteStep = (out) => { $("#pasteIn").hidden = out; $("#pasteOut").hidden = !out; $("#pasteErr").hidden = true; pov.querySelector(".modal").scrollTop = 0; };
+      const closePaste = () => { pov.classList.remove("open"); $("#pasteBtn").focus({ preventScroll: true }); };
+      const paintPicks = () => {
+        $("#pasteList").innerHTML = picks.map((x, i) => `<li><button type="button" class="kd-tick" data-i="${i}" aria-pressed="${x.on}"><span class="box" aria-hidden="true">${x.on ? "✓" : ""}</span><span>${COL[x.p.c][1]} ${esc(pBoth(x.p))}</span>${x.sure ? "" : `<small>${esc(vName(x.p.v))}</small>`}</button></li>`).join("");
+        const n = picks.filter((x) => x.on).length;
+        $("#pasteYes").textContent = n ? `Tick ${n} ${n === 1 ? "piste" : "pistes"}` : "Tick pistes"; $("#pasteYes").disabled = !n;
+      };
+      $("#pasteBtn").addEventListener("click", () => {
+        Stan.buzz(8); $("#pasteText").value = ""; pasteStep(false);
+        $("#pasteWhat").textContent = `Paste the pistes you skied in ${AREA.name}, for example the day's list from Carv. Stan finds them, and you choose which to tick. The text stays on this phone.`;
+        pov.classList.add("open"); $("#pasteText").focus({ preventScroll: true });
+      });
+      $("#pasteFind").addEventListener("click", () => {
+        const text = $("#pasteText").value, fail = (t) => { $("#pasteErr").textContent = t; $("#pasteErr").hidden = false; };
+        if (!text.trim()) return fail("Paste or type your pistes first.");
+        const zoneOf = (v) => (AREA.zones ? ResortData.zoneOf(AREA, v.lat, v.lon) || "" : "");
+        const { found, missed } = PistePaste.read(text, PISTES, (AREA.villages || []).map((v) => ({ id: v.id, name: v.name, zone: zoneOf(v) })));
+        if (!found.length) return fail(`No pistes from ${AREA.name} found in that text. If you skied somewhere else, change the ski region first.`);
+        const had = found.filter((x) => myPass()[x.p.key]).length;
+        picks = found.filter((x) => !myPass()[x.p.key]).sort((a, b) => sortP(a.p, b.p)).map((x) => ({ ...x, on: x.sure }));
+        const unsure = picks.some((x) => !x.sure);
+        $("#pasteSum").textContent = (picks.length ? `Found ${picks.length} new ${picks.length === 1 ? "piste" : "pistes"}.` : "All of these are ticked already ✔")
+          + (picks.length && had ? ` ${had} more ${had === 1 ? "is" : "are"} ticked already.` : "") + (unsure ? " Some are in more than one place: tap the ones you skied." : "");
+        $("#pasteMiss").textContent = missed.length ? "Not in the passport: " + missed.join(", ") + "." : ""; $("#pasteMiss").hidden = !missed.length;
+        $("#pasteYes").hidden = !picks.length; paintPicks(); pasteStep(true); ($("#pasteYes").hidden ? $("#pasteNo") : $("#pasteYes")).focus({ preventScroll: true });
+      });
+      $("#pasteList").addEventListener("click", (e) => {
+        const b = e.target.closest(".kd-tick"); if (!b) return; const x = picks[+b.dataset.i]; x.on = !x.on; Stan.buzz(8); paintPicks();
+        $("#pasteList").querySelector(`[data-i="${b.dataset.i}"]`).focus({ preventScroll: true });
+      });
+      $("#pasteBack").addEventListener("click", () => { pasteStep(false); $("#pasteText").focus({ preventScroll: true }); });
+      $("#pasteNo").addEventListener("click", closePaste);
+      pov.addEventListener("click", (e) => { if (e.target === pov) closePaste(); });
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && pov.classList.contains("open")) closePaste(); });
+      $("#pasteYes").addEventListener("click", () => {
+        const mine = myPass(), before = levelIdx(), earned = () => BADGES.filter((x) => x[3](counts())).length, had = earned(), on = picks.filter((x) => x.on);
+        for (const x of on) if (!mine[x.p.key]) mine[x.p.key] = Date.now();
+        save(); closePaste(); paintPass(); paintLevel(); Stan.buzz(20);
+        const n = earned() - had;
+        Stan.toast(`${on.length} ${on.length === 1 ? "piste" : "pistes"} ticked ✔` + (n > 0 ? ` ${n === 1 ? "New badge" : n + " new badges"}! 🏅` : ""));
+        if (n > 0) { try { Stan.confetti(innerWidth / 2, innerHeight / 3, 90); } catch (x) {} }
+        celebrate(before);
       });
 
       // ---------- results ----------
