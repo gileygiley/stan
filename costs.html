@@ -34,7 +34,7 @@
     function costLink() {
       const m = /^#join=([a-f0-9]{16})\.([a-f0-9]{32})$/.exec(location.hash); if (!m) return;
       try { localStorage.setItem("stans-costs-join", JSON.stringify({ t: m[1], k: m[2] })); } catch (_) { return; }
-      history.replaceState(null, "", location.pathname + location.search);
+      history.replaceState(history.state, "", location.pathname + location.search);
     }
     costLink();
   </script>
@@ -65,16 +65,34 @@
       const them = (i) => (i === myGroup() ? (group(i).p.length > 1 ? `${gName(i)} (you)` : "You") : gName(i));
 
       // ---------- A box, like the others in the app: Escape and the last button close it ----------
+      // Swiping back (or the Back button) closes the box on top instead of leaving the page (Marcus). Every open box has
+      // its own step in the browser's history; `match` makes the two agree again after a box was opened or closed.
+      const boxes = [], deep = () => (history.state && history.state.costBox) || 0; let stepping = false;
+      const match = () => {
+        if (stepping) return;                                                  // the answer to history.go comes later, as a popstate
+        if (deep() > boxes.length) { stepping = true; history.go(boxes.length - deep()); }
+        else while (deep() < boxes.length) history.pushState({ costBox: deep() + 1 }, "");
+      };
+      addEventListener("popstate", () => {
+        if (stepping) { stepping = false; match(); return; }
+        const top = [...document.querySelectorAll(".modal-backdrop.open")].pop();
+        if (boxes.length > deep() && top && !boxes.some((b) => b.el === top)) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));      // a question of app.js on top of ours: only that one closes
+        else while (boxes.length > deep()) boxes[boxes.length - 1].close();
+        match();
+      });
+      match();      // the page was loaded again while a box was open
       function sheet(id, title, html, { shut = "Close", outside = true } = {}) {
         const from = document.activeElement, ov = document.createElement("div");
         ov.id = id; ov.className = "modal-backdrop open cost-box"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", id + "T");
         ov.innerHTML = `<div class="modal"><h2 id="${id}T" tabindex="-1">${esc(title)}</h2>${html}<button class="btn btn-block" data-shut type="button">${shut}</button></div>`;
-        const close = () => { removeEventListener("keydown", key); ov.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+        const me = { el: ov, q: (s) => ov.querySelector(s) };
+        const close = me.close = () => { removeEventListener("keydown", key); if (boxes.includes(me)) { boxes.splice(boxes.indexOf(me), 1); setTimeout(match); } ov.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
         const key = (e) => { if (e.key === "Escape" && [...document.querySelectorAll(".modal-backdrop.open")].pop() === ov) close(); };
         addEventListener("keydown", key);
         ov.addEventListener("click", (e) => { if ((outside && e.target === ov) || e.target.closest("[data-shut]")) close(); });
         document.body.append(ov); ov.querySelector("h2").focus({ preventScroll: true });
-        return { el: ov, q: (s) => ov.querySelector(s), close };
+        boxes.push(me); match();
+        return me;
       }
       const WHY = {
         net: "No answer from Stan's server. Check your signal and try again.", old: "Stan's server needs its latest update before Costs works.", busy: "Stan's server is busy. Try again in a while.", settling: "The last change is still settling in. Try again in a minute.",
