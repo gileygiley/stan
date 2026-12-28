@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T09:07:50.079Z",
+ "updated": "2026-12-28T15:55:01.617Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -12,28 +12,10 @@
      "c": "16:00"
     },
     {
-     "n": "Albonabahn II",
-     "s": "open",
-     "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonagratbahn",
-     "s": "open",
-     "o": "08:50",
-     "c": "16:00"
-    },
-    {
      "n": "Angerlift",
      "s": "open",
      "o": "09:00",
      "c": "12:45"
-    },
-    {
-     "n": "Arlenmähderbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
     },
     {
      "n": "Fangbahn",
@@ -58,6 +40,12 @@
      "s": "open",
      "o": "08:45",
      "c": "16:15"
+    },
+    {
+     "n": "Kapallbahn",
+     "s": "open",
+     "o": "08:50",
+     "c": "16:00"
     },
     {
      "n": "Kindlisfeldlift",
@@ -114,12 +102,6 @@
      "c": "16:30"
     },
     {
-     "n": "Osthangbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Rauzlift",
      "s": "open",
      "o": "08:30",
@@ -150,19 +132,7 @@
      "c": "16:10"
     },
     {
-     "n": "Schindlergratbahn",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Tanzbödenbahn",
+     "n": "Schöngrabenlift",
      "s": "open",
      "o": "09:00",
      "c": "16:10"
@@ -186,34 +156,58 @@
      "c": "12:00"
     },
     {
-     "n": "Valfagehrbahn",
-     "s": "open",
-     "o": "08:30",
-     "c": "16:20"
-    },
-    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
      "c": "12:00"
     },
     {
-     "n": "Zammermoosbahn",
-     "s": "open",
-     "o": "09:00",
+     "n": "Albonabahn II",
+     "s": "closed",
+     "o": "08:30",
      "c": "16:00"
     },
     {
-     "n": "Kapallbahn",
+     "n": "Albonagratbahn",
      "s": "closed",
      "o": "08:50",
      "c": "16:00"
     },
     {
-     "n": "Schöngrabenlift",
+     "n": "Arlenmähderbahn",
      "s": "closed",
      "o": "09:00",
      "c": "16:10"
+    },
+    {
+     "n": "Osthangbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Schindlergratbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "St. Christophbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Tanzbödenbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Valfagehrbahn",
+     "s": "closed",
+     "o": "08:30",
+     "c": "16:20"
     },
     {
      "n": "Vallugabahn I",
@@ -232,6 +226,12 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:15"
+    },
+    {
+     "n": "Zammermoosbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
     },
     {
      "n": "Auenfeldjet",
