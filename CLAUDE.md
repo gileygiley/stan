@@ -161,7 +161,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Gurgl's map is only linked (its site states no terms of use). Silvretta Arena's picture (`map-ischgl.json`, `piste-map-ischgl.jpg`) comes from a PDF Marcus supplied, made in September 2023; no terms seen. All its lifts match `lifts.json`. Replace it when a newer one turns up. A region without `map.data` shows the middle pill as "Official".
 - Emergency numbers and sources are in `resorts.js`. No patrol number found for Gurgl or Vent; 1414 and 140 work only in their own country.
 - Lift times: Ischgl and Samnaun are complete. Sölden publishes times for only some lifts, so the rest are assumed. The Ischgl daily status page isn't read automatically.
-- Snow: Hochgurgl and Vent have only SkiWeather, which showed no depths in Dec 2026.
+- Snow: Hochgurgl and Vent have only SkiWeather.
 - By hand, "Update lifts" and "Update pistes" accept a list of regions (`solden,ischgl`), which is much quicker when the map servers are slow.
 - The results server (`worker/`) must be redeployed before Fun results can be saved for these two regions.
 - `route: { endWalk: 350 }` (these two regions only): `findRoute` first looks for a route whose first and last walks are at most that long, then falls back to the usual 900/1000 m (and only then to a village's `gate`). Without it the finder walked 730 m down to Hochsölden rather than ski the red run. The older regions don't use it, so their routes are unchanged.
@@ -353,7 +353,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 ## Best for weather and snow (Dec 2026, v192, snow depth v213)
 - First card under Snow > Where to ski (Marcus asked for it), also `#WhereToSki` and `#BestResort`. `resort-pick.js` (browser and node, no page access) scores each village of the region for lift hours at mid mountain and the top: wind, storm, fog, rain, falling snow, cloud, temperature, with a little credit for fresh snow. The weights, `ALIKE` (0.4) and `POOR` (2.5) are Claude's judgement.
-- Snow depth (v213, Marcus agreed): the last reported figures for mid mountain and the top (bottom and top if mid is missing). Under 40 cm costs points, steeply under 20 (thin, as on the route page); above 40 more depth counts for nothing. Figures more than 3 days old (v276, Marcus agreed; `DEPTH_DAYS` does the same for routes, so change both) by their own `asOf` date (never `reported`, which the source keeps moving on) aren't counted and the card says so. A figure that jumped counts as the lower of the two. The cut-offs are Claude's choice.
+- Snow depth (v213, Marcus agreed): the last reported figures for mid mountain and the top (bottom and top if mid is missing). Under 40 cm costs points, steeply under 20 (thin, as on the route page); above 40 more depth counts for nothing. Figures more than 3 days old (v276, Marcus agreed; `DEPTH_DAYS` does the same for routes, so change both; `RECENT_DAYS` in update-snow.mjs too) by their own `asOf` date (never `reported`, which the source keeps moving on) aren't counted and the card says so. A figure that jumped counts as the lower of the two. The cut-offs are Claude's choice.
 - "Poor weather everywhere" goes by the weather alone (`weather`), the order by weather plus depth (`score`).
 - Never let it say lifts are open or the snow is safe. Resorts within `ALIKE` are recommended together, or "Little between them". From `POOR` on it says the weather is poor everywhere.
 - Every reason must be true for all the resorts recommended (`reasons` uses the weakest of them).
@@ -459,7 +459,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Piste maps are links only: the site states no terms of use for the pictures.
 - Webcams (v243): previews come from snow-online.de and, for six cameras, from the sharing pictures (`og:image`) of webcam-hd.com's public camera pages. Marcus first thought those failed, then saw them load: they are big and slow (only the "mega" size is published, don't guess others). So the card says "Still loading, slow camera…" after 8 seconds, and a refresh keeps the old picture until the new one has arrived (`got` in webcam.html). Skaping and lesmenuires.com put the time in the file name (or need the resort's own key, never use those), so those cameras have no `preview`, and in every region such cameras are links under "Live view only".
 - The Olympe gondola from Brides-les-Bains is several lines in OpenStreetMap, two of them called "Olympe 2". `dedupe` in update-lifts.mjs keeps both when they meet end to end. With both, all 72 village pairs connect on green, blue and red (24 Dec 2026).
-- La Tania's snow depth comes from Snow-Forecast only, and Brides-les-Bains has none.
+- Brides-les-Bains has no snow depth of its own (see "No recent snow depth means closed").
 - The results server was redeployed with this region on 24 Dec 2026 (Marcus).
 
 ## Region flags (Dec 2026)
@@ -600,3 +600,12 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - After changing the notes or the map data, check that every key still exists: `PisteGuide.build(...).unused` must be empty.
 - All seven regions since v304. `parts` in the notes is for ski areas inside a region that number their pistes separately (Golm and Hochjoch, Rendl and Sonnenkopf).
 - Marcus: "Include piste numbers wherever you can as well as names". Titles are "Name (number)". Sierra Nevada's codes (Z-1, B-26) are not in OpenStreetMap: they are read off the official list (`piste-map-sierranevada-key.jpg`) into `codes`. Letter codes in the map data (KN, S 12) are shown unless two pistes share one. The official Via Lattea map gives a piste a number or a name, never both, so nothing is missing there: don't invent any.
+
+## No recent snow depth means closed (Dec 2026, v308)
+- Marcus: check more sources, and "if you still cannot find a depth assume the resort has no snow and it's closed". `update-snow.mjs` asks SkiWeather, Snow-Forecast, then `MORE`, until one gives a figure of the last 3 days. Before v308 a page that read "n/a" stopped the search.
+- `MORE`: Adnkronos Meteo (iski.cc data, one page for all of Piedmont) for the Italian villages; Ski Arlberg's own report (no date, so `undated`: the day it was read); `like` = the report of another village of the same resort (Schruns uses Gaschurn's, La Tania Courchevel's), shown as such (`shared`).
+- Not used because their terms or their server refuse it: Meteored, OnTheSnow/Skiinfo, bergfex, vialattea.it. Don't add them.
+- Nothing found = `shut: "assumed"` on the village, with `tried`. Snow > Now says "Assumed closed", the comparison never recommends it, and routes over its pistes or to it get a red warning. The route is still shown, because it is a guess and the map's lifts carry no village. Always call it an assumption, never a report.
+- `shut` is only believed for 36 hours after `tried` (`isShut` in snow-data.js and route-checks.js: change both), so an old saved copy or a stopped job never makes resorts look closed.
+- On 28 Dec 2026 only Pragelato (Adnkronos has "N/D") and Brides-les-Bains (a town below the slopes, no source) were assumed closed.
+- A figure from another source, or an old one, is no longer something a new figure can have "jumped" from.
