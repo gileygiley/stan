@@ -328,7 +328,7 @@
               </div>
             </div>
             <div class="bubble" style="margin-top:14px">${esc(SnowData.personal(SnowData.vibe(d), Stan.nickShown()))}</div>
-            ${d.tip ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)} <span class="fine">(resort time)</span></span></div>` : ""}
+            ${d.tip && !(rep && rep.shut) ? `<div class="mini-row" style="margin-top:10px"><b style="min-width:0">🕘 Tip</b><span>${esc(d.tip.text)} <span class="fine">(resort time)</span></span></div>` : ""}
             <div class="stat-row" style="margin-top:12px">
               <div class="stat"><b>${U.windN(d.now.wind)}</b><span>${U.windU()} wind</span></div>
               <div class="stat"><b>${U.windN(d.now.gust)}</b><span>${U.windU()} gusts</span></div>
