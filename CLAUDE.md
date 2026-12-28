@@ -421,7 +421,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The app is called "Ski with Stan" (or "the app") in everything people read (Marcus, v221). "Stan" alone is only the character, or the person who runs it; "Stan's server" and "Stan's games" stay.
 
 ## Overall medals (Dec 2026, v226)
-- Results > Games has Today, Medals (one game) and Overall (Marcus asked for it): medals of all games added up, the first ten, and your own row with its real place when that is lower, or "No medals yet". Since v309 it goes by points, gold 3, silver 2, bronze 1 (Marcus chose it; `byPoints`); equal points: the better medals first. Each game's own Medals table still puts most gold first. Equal medals share a place in both.
+- Results > Games has Today, Medals (one game) and Overall (Marcus asked for it): medals of all games added up, the first ten, and your own row with its real place when that is lower, or "No medals yet". Most gold first, then silver, then bronze, as the IOC does; equal medals share a place, also in each game's own table. Points (3, 2, 1) were tried in v309 and Marcus had them taken out again the same day: keep the IOC order.
 - App only (`overall()` in scores.js): the server answers one game at a time, so opening Overall asks for each game not loaded in the last 10 minutes. Keep that limit, every question can cost one of KV's 1,000 lists a day. A new game counts by itself once it is in `Stan.GAMES`.
 - If a game couldn't be loaded, the list says which one is missing. As everywhere, Stan shows only on Stan's own phone.
 
