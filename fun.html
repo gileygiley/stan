@@ -300,7 +300,7 @@
       // Ids are what a day's ticks are stored under, so don't reuse one for something else.
       const POOL = {
         easy: [
-          { id: "e-newgb", text: "Ski a green or blue piste you haven't skied before", sub: "Tick it in the Piste Passport", pts: 10, g: "new" },
+          { id: "e-newgb", text: "Ski a green or blue piste you haven't skied before", sub: "Tick it in the Piste Passport, under Maps", pts: 10, g: "new" },
           { id: "e-lift", text: "Ride a chairlift or gondola and tell Stan what the view was like", sub: "", pts: 10 },
           { id: "e-choc", text: "Hot chocolate stop at a mountain hut 🍫", sub: "Warm hands count as training", pts: 10, g: "hut" },
           { id: "e-sign", text: "Find three different piste signs and read the numbers out loud", sub: "", pts: 10 },
@@ -322,8 +322,8 @@
           { id: "e-colours", text: "Spot something red, something yellow and something blue from a lift", sub: "", pts: 10 }
         ],
         medium: [
-          { id: "m-newbr", text: "Ski a blue or red piste you haven't skied before", sub: "Tick it in the Piste Passport", pts: 20, g: "new" },
-          { id: "m-three", text: "Ski three different pistes today", sub: "Tick them in the Piste Passport", pts: 20, g: "count" },
+          { id: "m-newbr", text: "Ski a blue or red piste you haven't skied before", sub: "Tick it in the Piste Passport, under Maps", pts: 20, g: "new" },
+          { id: "m-three", text: "Ski three different pistes today", sub: "Tick them in the Piste Passport, under Maps", pts: 20, g: "count" },
           { id: "m-lifts", text: "Ride three different lifts", sub: "", pts: 20, g: "lifts" },
           { id: "m-early", text: "First lift of the morning, first tracks on a groomed piste", sub: "With your group, if they're up for it", pts: 20 },
           { id: "m-twice", text: "Ski the same piste twice and make the second run smoother", sub: "", pts: 20, g: "twice" },
@@ -346,7 +346,7 @@
         hard: [
           { id: "h-newred", text: "Ski a red you haven't skied yet", sub: "Only if it feels right for you today", pts: 30, g: "new" },
           { id: "h-long", text: "Go the distance: ski one long piste, over 1 km, in one go", sub: "Take breaks when you need to", pts: 30, g: "long" },
-          { id: "h-five", text: "Ski five different pistes in one day", sub: "Tick them in the Piste Passport", pts: 30, g: "count" },
+          { id: "h-five", text: "Ski five different pistes in one day", sub: "Tick them in the Piste Passport, under Maps", pts: 30, g: "count" },
           { id: "h-mix", text: "Ski a blue and a red in the same morning and tell Stan which was your favourite", sub: "", pts: 30, g: "colour" },
           { id: "h-lifts5", text: "Ride five different lifts in one day", sub: "", pts: 30, g: "lifts" },
           { id: "h-again", text: "Ski a red twice and make the second run calmer and smoother", sub: "Only if reds feel right for you today", pts: 30, g: "twice" },
@@ -354,7 +354,7 @@
           { id: "h-twenty", text: "Link twenty smooth, round turns without a break", sub: "On a piste that feels easy for you", pts: 30, g: "turns" },
           { id: "h-trip", text: "Plan a trip to another part of the ski area and back, then ski it", sub: "Check the last lifts before you go", pts: 30, g: "plan" },
           { id: "h-full", text: "Ski in the morning and the afternoon, with a proper lunch break between", sub: "Stop early if your legs are tired", pts: 30 },
-          { id: "h-new3", text: "Ski three pistes you've never skied before", sub: "Tick them in the Piste Passport", pts: 30, g: "new" },
+          { id: "h-new3", text: "Ski three pistes you've never skied before", sub: "Tick them in the Piste Passport, under Maps", pts: 30, g: "new" },
           { id: "h-tip", text: "Take a lesson, or ask a good skier for a tip, and use it all day", sub: "", pts: 30 },
           { id: "h-seven", text: "Ski seven different pistes in one day", sub: "At your own pace, with breaks", pts: 30, g: "count" },
           { id: "h-down", text: "Ski from a high lift all the way down to a village", sub: "Open pistes at your level. Riding a lift down is fine too", pts: 30, g: "long" },
@@ -643,7 +643,7 @@
         GAMES.show(s);
       }
       const section = (s) => (["pass", "res"].includes(s) || GAMES.has(s) ? s : "chal");
-      // The sections are picked in the Fun tab's pop-up menu (app.js), which asks here first so the page doesn't reload
+      // The sections are picked in the pop-up menus of Fun and Maps (Passport) (app.js), which asks here first so the page doesn't reload
       Stan.openSection = (href) => {
         const m = /^fun\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
         show(section(m[1])); scrollTo({ top: 0, behavior: "instant" }); return true;

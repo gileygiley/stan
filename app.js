@@ -717,8 +717,8 @@
     const { status, j } = await ask("/restore", { nick }), tell = (t) => { if (say) Stan.toast(t); };
     if (status === 404) return tell("The results server needs an update before it can do this.");
     if (status === 409) return tell("Another phone has this nickname now.");
-    if (status !== 200) return Stan.toast("Couldn't get your backup. Try Get my backup in the Piste Passport later.");
-    if (j.st === "wait") return Stan.toast("Your backup isn't ready yet. Try Get my backup in the Piste Passport in a few minutes.");
+    if (status !== 200) return Stan.toast("Couldn't get your backup. Try Get my backup in the Piste Passport (under Maps) later.");
+    if (j.st === "wait") return Stan.toast("Your backup isn't ready yet. Try Get my backup in the Piste Passport (under Maps) in a few minutes.");
     if (j.st !== "ok") return tell("There's no backup for " + Stan.titleCase(nick) + " yet.");
     const t = await takeBackup(j); if (!t) return Stan.toast("Couldn't store your backup on this phone.");
     if (t.prefs) { Stan.toast("Your settings are back. Reloading…"); reloadSoon(); }
@@ -1260,13 +1260,14 @@
       items: [{ href: "snow.html", label: "Now", icon: "M14 14.500V5a2 2 0 00-4 0v9.500a4 4 0 104 0zM12 9v8" }, { href: "snow.html?s=forecast", label: "Forecast", icon: IC.plan },
         { href: "snow.html?s=ski", label: "Where to ski", icon: "M2 19l7-12 4 6 2-3 7 9zM17 6.500a2 2 0 100-4 2 2 0 000 4z" }] },
     { id: "nav", label: "Maps", menuLabel: "Maps and lifts", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", pages: ["lifts", "map", "pistes"],
-      items: [{ href: "lifts.html", label: "Lifts", icon: IC.lifts }, { href: "pistes.html", label: "Pistes", icon: IC.pistes }, { href: "map.html", label: "Map", icon: IC.map, also: ["livemap.html"] }, { href: "route.html", label: "Route", icon: IC.route }] },
+      items: [{ href: "lifts.html", label: "Lifts", icon: IC.lifts }, { href: "pistes.html", label: "Pistes", icon: IC.pistes }, { href: "fun.html?s=pass", label: "Passport", icon: "M5 3h14v18H5zM12 7a3 3 0 100 6 3 3 0 000-6zM9 17h6" },
+        { href: "map.html", label: "Map", icon: IC.map, also: ["livemap.html"] }, { href: "route.html", label: "Route", icon: IC.route }] },
     { id: "fuel", label: "Fuel", menuLabel: "Food and drink", icon: IC.eat, pages: ["eat", "drink"],
       items: [{ href: "eat.html", label: "Eat", icon: IC.eat }, { href: "drink.html", label: "Drink", icon: IC.drink }] },
     { id: "cams", label: "Cams", icon: CAM, ...(camTowns ? { menuLabel: "Webcams", pages: ["cams"], items: camTowns } : { href: "webcam.html" }) },
     { id: "lingo", href: "language.html", label: "Lingo", icon: "M4 5h16v11H9l-5 4z" },
     { id: "kids", label: "Fun", menuLabel: "Fun", icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", pages: ["kids"],
-      items: [{ href: "fun.html", label: "Challenges", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 12h.01" }, { href: "fun.html?s=pass", label: "Passport", icon: "M5 3h14v18H5zM12 7a3 3 0 100 6 3 3 0 000-6zM9 17h6" },
+      items: [{ href: "fun.html", label: "Challenges", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 12h.01" },
         { id: "games", label: "Games", icon: "M7 8h10a5 5 0 015 5v1a3 3 0 01-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 012 14v-1a5 5 0 015-5zM7 9.8v3M5.5 11.3h3M16.5 11.3h.01",
           items: [{ href: "fun.html?s=games", label: "All games", icon: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" }, ...Stan.GAMES.map((g) => ({ href: gameHref(g), label: g.label, icon: g.icon }))] },
         { href: "fun.html?s=pic", label: "Profile picture", icon: "M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c0-4 3.6-6 8-6s8 2 8 6" },
@@ -1614,8 +1615,14 @@
     if (it.getAttribute("href") === "fun.html?s=pic") { e.preventDefault(); closeMenu(true); Stan.openPic(); return; }      // a box, so it opens over whatever page this is
     if (Stan.openSection && Stan.openSection(it.getAttribute("href"))) { e.preventDefault(); closeMenu(true); }      // a section of the page that is already open (fun.html, itinerary.html, snow.html, webcam.html)
   });
-  Stan.markMenu = (href) => menu.querySelectorAll('[data-for="plan"] .tabmenu-item, [data-for="snow"] .tabmenu-item, [data-for="cams"] .tabmenu-item, [data-for="kids"] .tabmenu-item, [data-for="games"] .tabmenu-item').forEach((a) => {
+  Stan.markMenu = (href) => {
+    menu.querySelectorAll('[data-for="plan"] .tabmenu-item, [data-for="snow"] .tabmenu-item, [data-for="cams"] .tabmenu-item, [data-for="kids"] .tabmenu-item, [data-for="games"] .tabmenu-item, [data-for="nav"] [href^="fun.html"]').forEach((a) => {
     if (a.getAttribute("href") === href || (a.dataset.sub === "games" && (href === "fun.html?s=games" || Stan.GAMES.some((g) => gameHref(g) === href)))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    // The Passport is a section of the Fun page but sits in the Maps menu (Marcus asked), so there the Maps tab is the lit one
+    if (page === "kids") for (const [id, on] of [["nav", href === "fun.html?s=pass"], ["kids", href !== "fun.html?s=pass"]]) {
+      const b = tabbar.querySelector(`[data-menu="${id}"]`); if (b) { if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+    }
+  };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && openId) closeMenu(true); });
   addEventListener("pageshow", () => closeMenu());
   applyTheme();

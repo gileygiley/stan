@@ -611,7 +611,8 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - A figure from another source, or an old one, is no longer something a new figure can have "jumped" from.
 
 ## Paste a list of pistes (Dec 2026, v313)
-- Marcus pasted the day's pistes from Carv and asked for this as an option in the app. Fun > Passport > "Paste a list of pistes" (`#pasteOv` in fun.html); `piste-paste.js` (browser and node) finds the pistes in the text by number, name or map code.
+- Marcus moved the Passport from the Fun menu to the Maps menu (v314), after Pistes. It is still a section of the Fun page (`fun.html?s=pass`, same links and storage); `Stan.markMenu` lights the Maps tab while it is open. Every older "Fun > Passport" means Maps > Passport.
+- Marcus pasted the day's pistes from Carv and asked for this as an option in the app. Maps > Passport > "Paste a list of pistes" (`#pasteOv` in fun.html); `piste-paste.js` (browser and node) finds the pistes in the text by number, name or map code.
 - The text stays on the phone. What was found is always shown before anything is ticked, ticks are only added, and names that aren't in the passport are listed, never guessed. A number that exists in several ski areas of a region goes by the last village named in the text; without one, all are offered unticked.
 - It searches the chosen region only. "Jolly" at Sestriere is only a lift in the map data, so it isn't found.
 - Carv's wording was seen once (28 Dec 2026). If it changes, `VERB` and the splitting in `read` are what to look at.
