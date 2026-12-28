@@ -34,7 +34,6 @@
     .mp-acc { position: absolute; border-radius: 50%; border: 2px dashed rgba(255,255,255,.75); background: rgba(255,59,48,.12); pointer-events: none; transform: translate(-50%, -50%); }
     .mp-cp { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; }
     .mp-cp .d { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #ff2fd0; border: 2px solid #fff; }
-    .mp-cp .l { position: absolute; left: 10px; top: -9px; white-space: nowrap; font-weight: 800; font-size: 11px; background: rgba(0,0,0,.7); color: #fff; padding: 1px 6px; border-radius: 6px; }
     .mp-cp.unused .d { background: #888; }
     .mp-load { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; background: rgba(7,20,38,.6); }
     .mp-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
@@ -48,8 +47,6 @@
     .mp-bar .btn[aria-pressed="true"] { background: var(--accent, #35d0ff); color: var(--accent-ink, #04202e); }
     .mp-info { font-size: .85rem; line-height: 1.45; }
     .mp-info code { font-weight: 800; }
-    .mp-tbl { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 6px; }
-    .mp-tbl td, .mp-tbl th { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line, rgba(255,255,255,.15)); }
   </style>
 </head>
 <body data-page="map">
@@ -101,7 +98,7 @@
     <button id="dbgBtn" class="btn btn-block btn-sm" type="button" aria-pressed="false">🔧 Show calibration points</button>
 
     <section class="card mp-info" style="margin-top:14px" aria-label="About this map">
-      The printed map is an illustration, not a survey, so the red dot can be about <b id="errKm" data-units>1 km</b> out. The dashed circle shows that uncertainty. It will get more accurate once lift stations from <code>lifts.json</code> are used as extra reference points.
+      The printed map is an illustration, not a survey, so the red dot is lined up with the lift stations around you. It is most exact near a lift and less so in between, where it can be a few hundred metres out. The dashed circle shows that.
       <div id="dbgBox" hidden></div>
     </section>
 
@@ -153,61 +150,34 @@
     let T = null;                       // fitted transform
     let pos = null;                     // { lat, lon }
     let sc = 1, tx = 0, ty = 0, minSc = 0.2, maxSc = 1.6;
-    let pin = null, acc = null, showDbg = false, placing = false;
+    let pin = null, acc = null, showDbg = false;
 
-    // ---------- geometry: GPS <-> map pixels (least-squares affine fit) ----------
+    // ---------- geometry: GPS -> map pixels ----------
+    // The printed map is an illustration: every slope is drawn at its own scale and angle, so one formula for the whole picture
+    // was up to a kilometre out. Instead each position gets its own straight-line fit, in which the lift stations nearest to it
+    // count by far the most (moving least squares, weight 1/distance^4). At a lift station it lands on that station's dot.
     const LAT0 = 44.9598, LON0 = 6.8831, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110574;
     const toEN = (lat, lon) => [(lon - LON0) * KX, (lat - LAT0) * KY];
-    const fromEN = (e, n) => [LAT0 + n / KY, LON0 + e / KX];
-    function solve3(A, b) {             // 3x3 Gaussian elimination
-      const m = A.map((r, i) => [...r, b[i]]);
-      for (let c = 0; c < 3; c++) {
-        let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
-        if (Math.abs(m[p][c]) < 1e-9) return null;
-        [m[c], m[p]] = [m[p], m[c]];
-        for (let r = 0; r < 3; r++) if (r !== c) { const f = m[r][c] / m[c][c]; for (let k = c; k < 4; k++) m[r][k] -= f * m[c][k]; }
-      }
-      return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
-    }
+    const SOFT = 50 * 50;               // metres squared: keeps the weight finite on top of a station
+    const RING = 30;                    // radius of the dashed circle in map pixels, about as far as pistes drawn from GPS miss the printed ones
     function fit(points) {
-      const use = points.filter((p) => p.fit !== false);
-      if (use.length < 3) return null;
-      const AtA = [[0,0,0],[0,0,0],[0,0,0]], Atx = [0,0,0], Aty = [0,0,0];
-      use.forEach((p) => { const [e, n] = toEN(p.lat, p.lon), r = [e, n, 1];
-        for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) AtA[i][j] += r[i] * r[j]; Atx[i] += r[i] * p.x; Aty[i] += r[i] * p.y; } });
-      const cx = solve3(AtA, Atx), cy = solve3(AtA, Aty);
-      if (!cx || !cy) return null;
-      const det = cx[0] * cy[1] - cx[1] * cy[0];
-      if (Math.abs(det) < 1e-12) return null;
-      const t = { cx, cy, det, res: [] };
-      // How far the plain straight-line formula misses each control point (then corrected for below)
-      use.forEach((p) => { const [x, y] = affine(t, p.lat, p.lon); t.res.push({ x: p.x, y: p.y, rx: p.x - x, ry: p.y - y, ax: x, ay: y }); });
-      return t;
+      const use = points.filter((p) => p.fit !== false).map((p) => { const [e, n] = toEN(p.lat, p.lon); return { e, n, x: p.x, y: p.y }; });
+      return use.length < 3 ? null : use;
     }
-    const affine = (t, lat, lon) => { const [e, n] = toEN(lat, lon); return [t.cx[0] * e + t.cx[1] * n + t.cx[2], t.cy[0] * e + t.cy[1] * n + t.cy[2]]; };
-    // The printed map is an illustration that bends in places, so after the straight-line fit the leftover error at each
-    // control point is blended in by distance (inverse distance squared). Every control point therefore lands exactly on its place.
-    function correction(x, y) {
-      let sw = 0, sx = 0, sy = 0;
-      for (const r of T.res) {
-        const d2 = (x - r.ax) ** 2 + (y - r.ay) ** 2;
-        if (d2 < 1) return [r.rx, r.ry];
-        const w = 1 / d2; sw += w; sx += w * r.rx; sy += w * r.ry;
-      }
-      return [sx / sw, sy / sw];
+    function toPx(lat, lon) {
+      const [e, n] = toEN(lat, lon);
+      let sw = 0, me = 0, mn = 0, mx = 0, my = 0;
+      const w = T.map((p) => { const v = 1 / ((p.e - e) ** 2 + (p.n - n) ** 2 + SOFT) ** 2; sw += v; me += v * p.e; mn += v * p.n; mx += v * p.x; my += v * p.y; return v; });
+      me /= sw; mn /= sw; mx /= sw; my /= sw;
+      let ee = 0, en = 0, nn = 0, ex = 0, nx = 0, ey = 0, ny = 0;
+      T.forEach((p, i) => {
+        const v = w[i] / sw, a = p.e - me, b = p.n - mn, x = p.x - mx, y = p.y - my;
+        ee += v * a * a; en += v * a * b; nn += v * b * b; ex += v * a * x; nx += v * b * x; ey += v * a * y; ny += v * b * y;
+      });
+      ee += SOFT * 0.05; nn += SOFT * 0.05;                          // steady when the nearest stations are all in one line
+      const det = ee * nn - en * en, de = e - me, dn = n - mn;
+      return [mx + (de * (ex * nn - nx * en) + dn * (nx * ee - ex * en)) / det, my + (de * (ey * nn - ny * en) + dn * (ny * ee - ey * en)) / det];
     }
-    const toPx = (lat, lon) => { const [x, y] = affine(T, lat, lon), [cx, cy] = correction(x, y); return [x + cx, y + cy]; };
-    const dENfromPx = (dx, dy) => [(dx * T.cy[1] - T.cx[1] * dy) / T.det, (T.cx[0] * dy - T.cy[0] * dx) / T.det];
-    const toLL = (x, y) => {                                         // inverse: start from the straight-line answer, then nudge until it matches
-      const [e0, n0] = dENfromPx(x - T.cx[2], y - T.cy[2]);
-      let e = e0, n = n0;
-      for (let k = 0; k < 8; k++) {
-        const [la, lo] = fromEN(e, n), [px, py] = toPx(la, lo), [de, dn] = dENfromPx(x - px, y - py);
-        e += de; n += dn; if (Math.abs(de) + Math.abs(dn) < 0.5) break;
-      }
-      return fromEN(e, n);
-    };
-    const mPerPx = () => 1 / Math.sqrt(Math.abs(T.det));  // average ground metres per map pixel
 
     // ---------- pan / zoom ----------
     function apply() {
@@ -253,15 +223,10 @@
       }
     });
     const up = (e) => {
-      const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId);
+      ptrs.delete(e.pointerId);
       if (ptrs.size < 2) pinch = null;
       if (ptrs.size === 0) {
         view.classList.remove("grabbing");
-        if (was && drag && moved < 6 && placing && e.type === "pointerup") {          // a tap in "tap to place" mode
-          const r = view.getBoundingClientRect();
-          const ix = (e.clientX - r.left - tx) / sc, iy = (e.clientY - r.top - ty) / sc;
-          const [la, lo] = toLL(ix, iy); stopLive(); mode = "manual"; $("#gpsBtn").setAttribute("aria-pressed", "false"); show(la, lo, { why: "Placed by tapping the map" });
-        }
         drag = null;
       }
     };
@@ -291,8 +256,7 @@
       if (!T) return;
       const [x, y] = toPx(lat, lon);
       if (showRing) {
-        const r = 1000 / mPerPx();                                     // about 1 km of uncertainty, in map pixels
-        acc = document.createElement("div"); acc.className = "mp-acc"; acc.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px`; stage.append(acc);
+        acc = document.createElement("div"); acc.className = "mp-acc"; acc.style.cssText = `left:${x}px;top:${y}px;width:${RING * 2}px;height:${RING * 2}px`; stage.append(acc);
       }
       pin = document.createElement("div"); pin.className = "mp-pin" + (alt ? " alt" : ""); pin.style.cssText = `left:${x}px;top:${y}px`;
       pin.innerHTML = '<span class="pulse"></span><span class="dot"></span><span class="tag">' + esc(tag) + '</span>';
@@ -354,14 +318,11 @@
       stage.querySelectorAll(".mp-cp").forEach((n) => n.remove());
       const box = $("#dbgBox"); box.hidden = !showDbg;
       if (!showDbg || !M || !T) return;
-      let rows = "";
       M.points.forEach((p) => {
-        const [px, py] = toPx(p.lat, p.lon), [ax, ay] = affine(T, p.lat, p.lon), err = Math.hypot(px - p.x, py - p.y) * mPerPx() / 1000, raw = Math.hypot(ax - p.x, ay - p.y) * mPerPx() / 1000;
-        const el = document.createElement("div"); el.className = "mp-cp" + (p.fit === false ? " unused" : ""); el.style.cssText = `left:${p.x}px;top:${p.y}px`;
-        el.innerHTML = `<span class="d"></span><span class="l">${esc(p.name)}</span>`; stage.append(el);
-        rows += `<tr><td>${esc(p.name)}</td><td>${p.fit === false ? "not used" : "used"}</td><td>${raw.toFixed(2)} km</td><td>${err.toFixed(2)} km</td></tr>`;
+        const el = document.createElement("div"); el.className = "mp-cp" + (p.fit === false ? " unused" : ""); el.style.cssText = `left:${p.x}px;top:${p.y}px`; el.title = p.name;
+        el.innerHTML = `<span class="d"></span>`; stage.append(el);
       });
-      box.innerHTML = `<table class="mp-tbl"><tr><th>Point</th><th>In fit?</th><th>Straight-line miss</th><th>After bend fix</th></tr>${rows}</table><div class="fine" style="margin-top:6px">Pink dots are where each place was picked on the picture. “Straight-line miss” is how far a plain formula puts it from there; the bend fix then pulls it back. Scale ≈ ${Math.round(mPerPx())} m per pixel.</div>`;
+      box.innerHTML = `<div class="fine" style="margin-top:6px">The ${M.points.length} pink dots are the lift stations that tie the picture to GPS.</div>`;
       apply();
     }
 
@@ -373,8 +334,6 @@
         $("#gpsBtn").hidden = false;
         T = fit(M.points);
         if (!T) throw new Error("Not enough calibration points");
-        const errs = T.res.map((r) => Math.hypot(r.rx, r.ry) * mPerPx() / 1000);
-        $("#errKm").textContent = "about " + Stan.units.dist(1000 * Math.max(1, Math.round(Math.max(...errs) * 10) / 10));
       } else {
         $("#posForm").closest("section").hidden = true; $("#dbgBtn").hidden = true; msg.hidden = true;
         $("#mapKind").textContent = /small|preview/i.test(M.note || "") ? " · preview picture" : "";
