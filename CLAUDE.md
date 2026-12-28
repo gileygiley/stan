@@ -616,3 +616,4 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The text stays on the phone. What was found is always shown before anything is ticked, ticks are only added, and names that aren't in the passport are listed, never guessed. A number that exists in several ski areas of a region goes by the last village named in the text; without one, all are offered unticked.
 - It searches the chosen region only. "Jolly" at Sestriere is only a lift in the map data, so it isn't found.
 - Carv's wording was seen once (28 Dec 2026). If it changes, `VERB` and the splitting in `read` are what to look at.
+- Fun > Results > Passport (v316, Marcus asked): everyone ranked by the number of different pistes ticked, in the chosen region only; ties share a place. It uses `pistes` in `/results`, so no server change. As everywhere, Stan shows only on Stan's own phone.

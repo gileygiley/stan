@@ -69,6 +69,7 @@
     .kd-tick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
     .kd-tick .box { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--accent); font-weight: 900; }
     .kd-tick[aria-pressed="true"] .box { background: var(--accent); color: var(--accent-ink); }
+    #resSeg button { padding: 4px 0; font-size: .92rem; white-space: nowrap; }
     #pasteOv .modal { max-height: 92vh; overflow: auto; }
     #pasteText { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 1rem; resize: vertical; }
     #pasteText:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -127,11 +128,12 @@
     <section id="kdRes" hidden>
       <div class="card">
         <b data-hdr>Everyone's saved results</b>
-        <p class="fine" id="resSub" style="margin:4px 0 0">Everyone's Fun points and best game scores of the day. Each phone reports its own, so they run on trust.</p>
+        <p class="fine" id="resSub" style="margin:4px 0 0">Everyone's Fun points, pistes ticked in the Passport and best game scores of the day. Each phone reports its own, so they run on trust.</p>
         <button type="button" id="resRefresh" class="btn btn-block" style="margin-top:10px">↻ Refresh results</button>
       </div>
       <div id="resSeg" class="seg" role="group" aria-label="Which score" style="margin-top:12px">
         <button type="button" data-v="pts" aria-pressed="true">Points</button>
+        <button type="button" data-v="pass" aria-pressed="false">Passport</button>
         <button type="button" data-v="carv" aria-pressed="false" hidden>Carv</button>
         <button type="button" data-v="games" aria-pressed="false">Games</button>
       </div>
@@ -612,6 +614,14 @@
         const ALL = [...RES.filter((r) => !isOwn(r) || !own.some((o) => o.area === r.area)), ...own.map((o) => ({ ...RES.find((r) => isOwn(r) && r.area === o.area), ...o }))]
           .filter((r) => r.points > 0 || r.carv > 0).sort((a, b) => b.points - a.points || b.pistes - a.pistes);
         const list = Stan.isAdmin() ? ALL : ALL.filter((r) => String(r.nick).toLowerCase() !== "stan");      // Stan's own row is shown only to Stan; positions are counted without it
+        if (resView === "pass") {      // Marcus: ranked by pistes skied, in the chosen region only
+          const rows = ALL.filter((r) => r.area === AREA.id && +r.pistes > 0 && (Stan.isAdmin() || String(r.nick).toLowerCase() !== "stan")).sort((a, b) => b.pistes - a.pistes || String(a.nick).localeCompare(String(b.nick)));
+          const all = PISTES.length, says = `Different pistes ticked in the Passport in ${AREA.name}${all ? `, out of ${all}` : ""}. The same piste twice counts once.`;
+          $("#resList").innerHTML = rows.length ? `<p class="fine" style="margin:10px 0 0">${esc(says)}</p>` + rows.map((r) => { const n = +r.pistes, me = isSaved(id) && isOwn(r), share = all ? Math.min(100, Math.round((n / all) * 100)) : 0;
+            return `<div class="kd-rank${me ? " me" : ""}"><span class="pos">${rows.findIndex((x) => +x.pistes === n) + 1}</span>${Stan.picSee(r.nick, r.pic, me)}<div class="who"><b>${esc(Stan.titleCase(r.nick))}${me ? " (you)" : ""}</b>${all ? `<span class="fine">${share || "Under 1"}% of ${esc(AREA.name)}</span>` : ""}</div><span class="pts">${n}<span class="fine"> ${n === 1 ? "piste" : "pistes"}</span></span></div>`; }).join("")
+            : `<section class="card"><b>No pistes ticked in ${esc(AREA.name)} yet</b><p class="fine" style="margin:4px 0 0">Tick the ones you've skied under Maps > Passport and you show here by yourself.</p></section>`;
+          return;
+        }
         const carvRows = list.filter((r) => r.carv > 0).sort((a, b) => b.carv - a.carv), isC = resView === "carv" && (carvOn() || carvRows.length > 0);
         document.querySelectorAll("#resSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === (isC ? "carv" : "pts") ? "true" : "false"));
         if (isC && !carvRows.length) { $("#resList").innerHTML = '<section class="card"><b>No Carv scores yet</b><p class="fine" style="margin:4px 0 0">Tick a Carv challenge and your score shows here by itself.</p></section>'; return; }
@@ -658,7 +668,7 @@
         fetch("lifts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       ]).then(([pj, lj]) => {
         dataIn = true;
-        PISTES = buildPistes(pj && pj.runs);
+        PISTES = buildPistes(pj && pj.runs); if (resView === "pass") paintRes();
         LIFTS = ((lj && lj.areas && lj.areas[AREA.id] && lj.areas[AREA.id].items) || []).filter((l) => l && l.name);
         paintChal(); paintPass(); paintLevel();
       });
