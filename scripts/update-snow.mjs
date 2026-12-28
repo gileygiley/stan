@@ -1,5 +1,6 @@
 // Reads snow depths and saves them to snow-depths.json. Run by .github/workflows/snow.yml.
-// Primary source: SkiWeather.eu. Fallback: Snow-Forecast.com. If neither can be read, the previous values are kept.
+// Sources, in this order, until one gives a figure of the last few days: SkiWeather.eu, Snow-Forecast.com, then the ones in MORE below.
+// If none does, the village is marked `shut: "assumed"`: the app then takes it to have no snow and to be closed (Marcus, Dec 2026). The old values stay in the file, with their dates.
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +13,19 @@ const { AREAS, ORDER } = createRequire(import.meta.url)("../resorts.js");
 const VILLAGES = ORDER.flatMap((k) => AREAS[k].villages);
 export const SKIWEATHER_IDS = Object.fromEntries(VILLAGES.filter((v) => v.skiweather).map((v) => [v.id, v.skiweather]));
 export const RESORTS = Object.fromEntries(VILLAGES.filter((v) => v.snowForecast).map((v) => [v.id, v.snowForecast]));
-for (const v of VILLAGES) if (!(v.id in RESORTS) && !(v.id in SKIWEATHER_IDS)) console.log(`note: ${v.id} has no snow source configured`);
+// Further sources. `like`: another village here that belongs to the same resort, whose report counts for both.
+// Not used, because their terms forbid it: Meteored (no bots) and OnTheSnow/Skiinfo (personal use only). bergfex refuses bots, and vialattea.it answers them with 403.
+const PIEDMONT = "https://meteo.adnkronos.com/meteo/neve-montagna/piemonte", ARLBERG = (page) => `https://www.skiarlberg.at/en/${page}/live-info/snow-avalanche-report`;
+const piedmont = (name) => ({ name: "Adnkronos Meteo", url: PIEDMONT, parse: (html) => parsePiedmont(html, name) });
+const arlberg = (page) => ({ name: "Ski Arlberg", url: ARLBERG(page), parse: parseSkiArlberg });
+export const MORE = {
+  sestriere: [piedmont("Sestriere")], sauze: [piedmont("Sauze d'Oulx")], sansicario: [piedmont("Sansicario")], cesana: [piedmont("Cesana Torinese")], claviere: [piedmont("Claviere")], pragelato: [piedmont("Pragelato")],
+  lech: [arlberg("lech-zuers")], zurs: [arlberg("lech-zuers")], warth: [arlberg("warth-schroecken")],
+  stanton: [arlberg("st-anton")], stchristoph: [arlberg("st-anton")], stuben: [arlberg("st-anton")],      // the official report is one for these three
+  schruns: [{ like: "gaschurn" }],         // Hochjoch, above Schruns, is part of Silvretta Montafon, which has one report
+  latania: [{ like: "courchevel" }]        // La Tania is one of Courchevel's villages
+};
+export const RECENT_DAYS = 3;      // the same as DEPTH_DAYS in route-checks.js and RECENT in resort-pick.js
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 const textOf = (html) => html
@@ -88,6 +101,30 @@ export function parseSkiWeather(html) {
   return { lower: val(got.lower), mid: val(got.mid), upper: val(got.upper), elev: e ? [+e[1], +e[2], +e[3]] : null, na, reported: findDate(sec) || findDate(t) };
 }
 
+// Ski Arlberg's own report: "Snow depth Valley 90 cm Mountain 115 cm". It gives no date, so the figures count for the day they were read (`undated`).
+export function parseSkiArlberg(html) {
+  const m = textOf(html).match(/Snow depth\s+Valley\s+(\d{1,3})\s*cm\s+Mountain\s+(\d{1,3})\s*cm/i);
+  return m ? { lower: +m[1], mid: null, upper: +m[2], reported: null, undated: true } : null;
+}
+
+// One table for all of Piedmont, a row for each resort: name, "90cm - 20cm" (top, then bottom), snow quality, open lifts. "0cm - 0cm" with quality "N/D" means that nothing was reported, not that there is no snow.
+export function parsePiedmont(html, name) {
+  const t = textOf(html).replace(/&#0?39;|&rsquo;|&#8217;|’/g, "'"), IT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  const m = t.match(new RegExp("(?:^|\\s)" + name + "\\s+(\\d{1,3})\\s*cm\\s*-\\s*(\\d{1,3})\\s*cm\\s+(\\S+)", "i"));
+  const d = t.match(/(?:luned|marted|mercoled|gioved|venerd|sabato|domenica)\S*\s+(\d{1,2})\s+([a-z]{3,})\s+(\d{4})/i), mon = d ? IT.indexOf(d[2].slice(0, 3).toLowerCase()) + 1 : 0;
+  if (!m || !mon) return null;
+  const none = /^n\/?d$/i.test(m[3]) || (+m[1] === 0 && +m[2] === 0);
+  return { lower: none ? null : +m[2], mid: null, upper: none ? null : +m[1], reported: `${d[3]}-${String(mon).padStart(2, "0")}-${d[1].padStart(2, "0")}` };
+}
+
+const LEVELS = ["lower", "mid", "upper"];
+const dayOf = (now) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+const recent = (date, now) => !!date && (Date.parse(dayOf(now)) - Date.parse(date)) / 864e5 <= RECENT_DAYS;
+// Does this saved village have a figure of the last few days?
+export const isRecent = (e, now = new Date()) => !!e && LEVELS.some((L) => typeof e[L] === "number" && recent((e.asOf && e.asOf[L]) || e.reported, now));
+// A page's answer is good enough when it has a figure and isn't old. Without a date it counts as today's, as in mergeReport.
+export const isGood = (r, now = new Date()) => LEVELS.some((L) => r[L] != null) && (!r.reported || recent(r.reported, now));
+
 // ---- Keeping, ageing and sanity-checking what we have ----
 // Rule 1: a level that reads n/a keeps its last real value and is marked stale.
 // Rule 2: a level that moves 40% or more from the value we had (and at least 5 cm) keeps BOTH values and is marked unreliable,
@@ -101,6 +138,11 @@ export function differs(oldV, newV) {
 }
 export function mergeReport(prev, r, meta, now = new Date()) {
   prev = prev || {};
+  if (isGood(r, now)) {
+    // Fresh figures: what is left of an older or another source's report is not something they can have jumped from, and not worth keeping beside them.
+    const old = prev; prev = { ...old, unreliable: { ...(old.unreliable || {}) } };
+    for (const L of LEVELS) if (((old.via && old.via[L]) || old.source) !== meta.source || !recent((old.asOf && old.asOf[L]) || old.reported, now)) { prev[L] = null; delete prev.unreliable[L]; }
+  }
   const out = { elev: r.elev || prev.elev || null, asOf: {}, via: {}, stale: {}, unreliable: {} };
   for (const L of ["lower", "mid", "upper"]) {
     const nv = r[L], ov = prev[L] ?? null;
@@ -115,7 +157,7 @@ export function mergeReport(prev, r, meta, now = new Date()) {
       continue;
     }
     out[L] = nv;
-    out.asOf[L] = r.reported || now.toISOString().slice(0, 10);
+    out.asOf[L] = r.reported || dayOf(now);
     out.via[L] = meta.source;
     const pend = prev.unreliable && prev.unreliable[L];
     const base = pend ? pend.old : ov;
@@ -146,41 +188,60 @@ async function main() {
   let out = { updated: null, resorts: {} };
   try { out = JSON.parse(await readFile(file, "utf8")); } catch (_) {}
   out.resorts ||= {};
-  for (const k of Object.keys(out.resorts)) if (!(k in RESORTS) && !(k in SKIWEATHER_IDS)) delete out.resorts[k];   // villages removed from the app
+  for (const k of Object.keys(out.resorts)) if (!VILLAGES.some((v) => v.id === k)) delete out.resorts[k];   // villages removed from the app
   let ok = 0;
+  const now = new Date(), pages = new Map(), page = (url) => { if (!pages.has(url)) pages.set(url, getPage(url)); return pages.get(url); };      // several villages can share a page
+  const pause = () => new Promise((r) => setTimeout(r, 1500));      // be polite
+  const f = (r) => LEVELS.map((k) => `${k} ${r[k] == null ? "n/a" : r[k]}`).join(" / ");
 
-  const IDS = [...new Set([...Object.keys(SKIWEATHER_IDS), ...Object.keys(RESORTS)])];
+  // Those that use another village's report come last, so that report has been read by then.
+  const borrows = (id) => (MORE[id] || []).some((x) => x.like), IDS = VILLAGES.map((v) => v.id).sort((a, b) => borrows(a) - borrows(b));
   for (const id of IDS) {
-    const slug = RESORTS[id];
-    const prev = out.resorts[id] || {};
-    const tries = [];
+    const prev = out.resorts[id] || {}, tries = [];
     if (SKIWEATHER_IDS[id]) tries.push({ name: "SkiWeather.eu", url: `${SKIWEATHER}${SKIWEATHER_IDS[id]}`, parse: parseSkiWeather });
-    if (slug) tries.push({ name: "Snow-Forecast.com", url: `${BASE}${slug}/snow-report`, parse: parseReport });
-    let got = false;
+    if (RESORTS[id]) tries.push({ name: "Snow-Forecast.com", url: `${BASE}${RESORTS[id]}/snow-report`, parse: parseReport });
+    tries.push(...(MORE[id] || []));
+    let best = null, read = !tries.length;      // read: at least one page could be read, whatever it said
     for (const src of tries) {
-      try {
-        const body = await getPage(src.url);
-        const r = src.parse(body);
-        if (!r) { const t = textOf(body), i = t.search(/(?:upper|lower)\s+snow/i); throw new Error(`no depths found on page (${body.length} bytes, ${i < 0 ? "starts: " + body.slice(0, 80).replace(/\s+/g, " ") : "reads: " + t.slice(i, i + 120)})`); }
-        const sameSource = prev.source === src.name;
-        const m = mergeReport(prev, r, { source: src.name });
-        // If the page shows no readable date, keep the old one rather than invent one.
-        out.resorts[id] = { lower: m.lower, mid: m.mid, upper: m.upper, elev: m.elev, reported: r.reported || (sameSource ? prev.reported : null) || null,
-          asOf: m.asOf, via: m.via, ...(m.stale ? { stale: m.stale } : {}), ...(m.unreliable ? { unreliable: m.unreliable } : {}),
-          checked: new Date().toISOString(), source: src.name, url: src.url };
-        const f = (k) => (r[k] == null ? "n/a" : r[k]);
-        console.log(`${id}: ${src.name}: lower ${f("lower")} / mid ${f("mid")} / upper ${f("upper")} cm (source date: ${r.reported || "NOT FOUND"})`);
-        if (m.stale) console.log(`${id}:   STALE (n/a on the page, keeping last value): ${Object.keys(m.stale).map((k) => `${k} ${m[k]} cm from ${m.asOf[k] || "?"}`).join(", ")}`);
-        if (m.unreliable) console.log(`${id}:   UNRELIABLE (moved 40%+): ${Object.entries(m.unreliable).map(([k, u]) => `${k} ${u.old} -> ${u.new} cm`).join(", ")}`);
-        got = true; ok++;
-        break;
-      } catch (e) {
-        console.warn(`${id}: ${src.name} failed (${e.message})`);
+      if (src.like) {
+        const o = out.resorts[src.like];
+        if (isRecent(o, now) && !o.shut) best = { like: src.like, entry: o };
+        console.log(`${id}: ${best && best.like ? `uses the report for ${src.like}` : `no recent report for ${src.like} to use`}`);
+      } else {
+        const first = !pages.has(src.url);
+        try {
+          const body = await page(src.url), r = src.parse(body);
+          if (!r) { const t = textOf(body), i = t.search(/(?:upper|lower)\s+snow/i); throw new Error(`no depths found on page (${body.length} bytes, ${i < 0 ? "starts: " + body.slice(0, 80).replace(/\s+/g, " ") : "reads: " + t.slice(i, i + 120)})`); }
+          read = true;
+          console.log(`${id}: ${src.name}: ${f(r)} cm (source date: ${r.reported || "NOT FOUND"})${isGood(r, now) ? "" : ", nothing recent"}`);
+          if (isGood(r, now)) best = { src, r }; else if (!best) best = { src, r, old: true };
+        } catch (e) { console.warn(`${id}: ${src.name} failed (${e.message})`); }
+        if (first) await pause();
       }
-      await new Promise((r) => setTimeout(r, 1500));
+      if (best && !best.old) break;
     }
-    if (!got) console.warn(`${id}: no source worked; keeping previous values`);
-    await new Promise((r) => setTimeout(r, 1500)); // be polite
+
+    let e;
+    const stamp = new Date().toISOString();
+    if (best && best.like) {
+      const { tried, shut, ...o } = best.entry;
+      e = { ...o, shared: best.like, checked: stamp };
+    } else if (best) {
+      const { src, r } = best, m = mergeReport(prev, r, { source: src.name }, now), same = prev.source === src.name;
+      // If the page shows no readable date, keep the old one rather than invent one.
+      e = { lower: m.lower, mid: m.mid, upper: m.upper, elev: m.elev, reported: r.reported || (r.undated ? dayOf(now) : same ? prev.reported : null) || null, ...(r.undated ? { undated: true } : {}),
+        asOf: m.asOf, via: m.via, ...(m.stale ? { stale: m.stale } : {}), ...(m.unreliable ? { unreliable: m.unreliable } : {}), checked: stamp, source: src.name, url: src.url };
+      if (m.stale) console.log(`${id}:   STALE (n/a on the page, keeping last value): ${Object.keys(m.stale).map((k) => `${k} ${m[k]} cm from ${m.asOf[k] || "?"}`).join(", ")}`);
+      if (m.unreliable) console.log(`${id}:   UNRELIABLE (moved 40%+): ${Object.entries(m.unreliable).map(([k, u]) => `${k} ${u.old} -> ${u.new} cm`).join(", ")}`);
+    } else {
+      e = { ...prev, ...(read ? { checked: stamp } : {}) };
+      if (!read) console.warn(`${id}: no source worked; keeping previous values`);
+    }
+    if (read && tries.length) ok++;
+    delete e.shut;
+    if (!isRecent(e, now)) { e.shut = "assumed"; console.log(`${id}:   NO RECENT DEPTH anywhere: taken to have no snow and to be closed`); }
+    e.tried = stamp;      // when all the sources were last asked. The app believes `shut` only while this is recent.
+    out.resorts[id] = e;
   }
 
   if (!ok) { console.error("No resort could be read, so snow-depths.json is unchanged. See the messages above."); process.exitCode = 1; return; }
