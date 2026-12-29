@@ -132,8 +132,8 @@
           ${on.length ? '<button class="btn btn-block" type="button" data-do="sheet" style="margin-top:16px">Export to a spreadsheet</button>' : ""}`;
       }
       function row(e) {
-        const my = C.split(e.g, e.w, e.i)[myGroup()], pay = e.k === "p";
-        const sub = pay ? "Payment" : `${esc(them(e.f))} paid`, share = pay ? "" : my ? `your share ${money(my)}` : "you're not in this one";
+        const my = C.parts(e)[myGroup()], pay = e.k === "p";
+        const sub = pay ? "Payment" : `${esc(them(e.f))} paid`, share = pay ? "" : my || (e.o && e.w[myGroup()]) ? `your share ${money(my || 0)}` : "you're not in this one";
         return `<button type="button" class="cost-row${e.del ? " gone" : ""}" data-cost="${esc(e.i)}"><span class="l"><b>${pay ? `${esc(them(e.f))} → ${esc(them(Object.keys(e.w)[0]))}` : `${C.icon(e.s)} ${esc(e.n)}`.trim()}${e.r && e.r.length ? ' <span role="img" aria-label="with receipt">📎</span>' : ""}</b><small>${sub}${share ? ", " + share : ""}</small>${e.bad ? '<small class="neg">Not saved: tap to sort it out</small>' : e.wait ? "<small>⏳ Not sent yet</small>" : ""}</span>
           <span class="r"><b>${money(e.g)}</b>${e.c !== "GBP" ? `<small>${money(e.a, e.c)}</small>` : ""}</span></button>`;
       }
@@ -234,13 +234,13 @@
       const logText = ([p, t, w, g], next) => `${{ e: "Changed", d: "Deleted", r: "Put back" }[w] || "Changed"} by ${esc(person(p))}, ${new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${w === "e" && g !== next ? ` (was ${money(g)})` : ""}`;
       function openCost(id) {
         const e = L.find((x) => x.i === id); if (!e) return;
-        const pay = e.k === "p", s = C.split(e.g, e.w, e.i), r = e.a / e.g, can = mayEdit(e);
+        const pay = e.k === "p", s = C.parts(e), r = e.a / e.g, can = mayEdit(e);
         const now1 = T.e[e.i], trouble = !e.bad ? "" : `<p class="neg" style="font-weight:800">${e.bad === "changed" ? "Someone else changed this while you did, so your version hasn't been saved." + (now1 ? ` Theirs is: ${esc(now1.n || "Payment")}, ${money(now1.g)}${now1.del ? ", deleted" : ""}.` : "") : e.bad === "not yours" ? "Only the person who added this and the person who runs the trip can change it, so your version hasn't been saved." : "Stan's server didn't accept this: " + esc(say(e.bad))}</p>
           ${e.bad !== "not yours" ? '<button class="btn btn-primary btn-block" type="button" data-a="mine">Save my version</button>' : ""}<button class="btn btn-block" type="button" data-a="theirs">Discard my version</button>`;
         const b = sheet("costOne", pay ? "Payment" : `${C.icon(e.s)} ${e.n}`.trim(), `${trouble}<p class="cost-big">${money(e.g)}</p>
           ${e.c !== "GBP" ? `<p class="muted">${money(e.a, e.c)}, ${e.x ? "pounds typed in by hand" : "at the European Central Bank's rate"} (£1 = ${money(Math.round(r * 100), e.c)})</p>` : ""}
           <p class="muted">${pay ? `${esc(them(e.f))} paid ${esc(them(Object.keys(e.w)[0]))}` : `Paid by ${esc(them(e.f))}`} on ${dayText(e.d, { weekday: "long", day: "numeric", month: "long" })}${e.del ? ". Deleted, so it isn't counted." : ""}</p>
-          ${pay ? "" : `<h3>Split</h3>${Object.keys(e.w).map((k) => { const p = (group(k).p || []).filter(([i]) => (e.m || []).includes(i)).map(([, n]) => n); return `<div class="cost-bal"><div><b>${esc(them(k))}</b><b>${money(s[k])}</b></div><small>${plural(e.w[k], "share", "shares")}${p.length && group(k).p.length > 1 ? ": " + esc(p.join(", ")) : ""}</small></div>`; }).join("")}`}
+          ${pay ? "" : `<h3>Split</h3>${Object.keys(e.w).map((k) => { const p = (group(k).p || []).filter(([i]) => (e.m || []).includes(i)).map(([, n]) => n); if (e.o) return ownText(e, k, s[k]); return `<div class="cost-bal"><div><b>${esc(them(k))}</b><b>${money(s[k])}</b></div><small>${plural(e.w[k], "share", "shares")}${p.length && group(k).p.length > 1 ? ": " + esc(p.join(", ")) : ""}</small></div>`; }).join("")}`}
           <div id="coR"></div><p class="fine">Added by ${esc(person(e.b || T.me))}${(e.h || []).map((x, i, h) => "<br>" + logText(x, h[i + 1] ? h[i + 1][3] : e.g)).join("")}</p>
           ${e.bad ? "" : can ? (e.del ? '<button class="btn btn-primary btn-block" type="button" data-a="back">Put it back</button>' : `${pay ? "" : '<button class="btn btn-primary btn-block" type="button" data-a="edit">Edit</button>'}<button class="btn btn-block" type="button" data-a="del">Delete</button>`) : `<p class="fine">Only ${esc([...new Set([person(e.b), person(T.own)])].join(" and "))} can change this.</p>`}`);
         const trip = T.i, fresh = () => C.listOf(C.read(), trip).find((x) => x.i === id) || e;      // as it is now: receipts are saved while this box is open
@@ -255,6 +255,13 @@
           else if (act === "mine") { C.change((s) => { const q = s.q[e.i], t = s.trips[trip]; if (q) { const theirs = (t && t.e[e.i] && t.e[e.i].r) || []; q.e.r = [...theirs, ...(q.e.r || []).filter(([i]) => s.f[i] && !theirs.some(([j]) => j === i))].slice(0, 3); delete q.bad; q.base = t && t.e[e.i] ? t.e[e.i].u : 0; } }); C.flush(); }
         });
       }
+
+      // A family's part of a cost with set amounts: who had their own amount, and who shared what was left
+      const ownText = (e, k, pence) => {
+        const o = (e.o || {})[k] || {}, m = (n) => money(n, e.c), rest = (group(k).p || []).filter(([i]) => (e.m || []).includes(i) && !(i in o)).map(([, n]) => n), n = e.w[k] - Object.keys(o).length;
+        const l = e.w[k] === 1 && (group(k).p || []).length < 2 ? [] : [...Object.entries(o).map(([i, v]) => `${esc(person(i))}: ${m(v)}`), ...(n > 0 ? [`${esc(rest.length === n ? rest.join(", ") : plural(n, "other", "others"))}: equal part of the rest`] : [])];
+        return `<div class="cost-bal"><div><b>${esc(them(k))}</b><b>${money(pence || 0)}</b></div>${l.map((x) => `<small style="display:block">${x}</small>`).join("")}</div>`;
+      };
 
       // ---------- Adding and changing a cost ----------
       const curs = () => ["GBP", "EUR", "CHF"], curWas = () => { try { const c = localStorage.getItem("stans-costs-cur"); return curs().includes(c) ? c : "EUR"; } catch (_) { return "EUR"; } };
@@ -271,12 +278,46 @@
           <label for="cfD">Date</label><input id="cfD" class="nick-field" type="date" value="${f.d}">
           <label for="cfF">Who paid?</label><select id="cfF" class="nick-field">${groups.map((g) => `<option value="${g.i}">${esc(them(g.i))}</option>`).join("")}</select>
           <h3>Who was it for?</h3><div class="row"><button class="btn btn-sm" type="button" data-all="1">Everyone</button><button class="btn btn-sm" type="button" data-all="0">Nobody</button></div>
-          <div id="cfW"></div><p class="fine">One share for each person ticked, children too. Use − and + if someone should pay more or less.</p>
+          <div class="seg" role="group" aria-label="How to split it" style="margin-top:10px"><button type="button" data-how="eq">Equal shares</button><button type="button" data-how="set">Set amounts</button></div><div id="cfW"></div><p class="cost-left" id="cfL" role="status"></p><p class="fine" id="cfH"></p>
           <div id="cfRc"></div>
           <p class="neg" id="cfE" role="alert"></p><button class="btn btn-primary btn-block" type="button" id="cfS">Save</button>`, { shut: "Cancel", outside: false });
         const q = b.q, rc = receipts(q("#cfRc"), { trip, cost: id, list: (old && old.r) || [], can: true, set: () => true }); q("#cfF").value = f.f;
         const w = () => { const s = C.sharesOf(groups, [...f.m]); for (const k in f.own) { if (f.own[k] > 0) s[k] = f.own[k]; else delete s[k]; } return s; };
         const cents = () => C.parse(q("#cfA").value);
+        // Amounts typed for single people, in the expense's own currency. What is left is split equally between the other people ticked.
+        // People taken off the trip since are still listed when an old cost names them.
+        const typed = {}, inTrip = new Set(groups.flatMap((g) => g.p.map(([i]) => i))); let how = old && old.o ? "set" : "eq";
+        const gone = {}, named = Object.values((old && old.o) || {}).flatMap((o) => Object.keys(o)), loose = ((old && old.m) || []).filter((i) => !inTrip.has(i) && !named.includes(i));
+        for (const g of groups) {
+          const l = gone[g.i] = Object.keys((old && old.o && old.o[g.i]) || {}).filter((i) => !inTrip.has(i));
+          const n = Math.floor((old && old.w[g.i]) || 0) - l.length - g.p.filter(([i]) => f.m.has(i)).length; if (n > 0) l.push(...loose.splice(0, n));      // a cost only says how many of a family took part, not which family somebody who left was in
+        }
+        const folk = (g) => [...g.p, ...gone[g.i].map((i) => [i, person(i)])];
+        for (const o of Object.values((old && old.o) || {})) for (const i in o) typed[i] = (o[i] / 100).toFixed(2);
+        // As it is saved: `w` the people of each group who take part, `o` the amounts typed, `m` everybody ticked
+        const setCost = () => {
+          const s = sums(), x = { w: {}, o: {}, m: s.on };
+          for (const g of groups) for (const [i] of folk(g)) if (s.on.includes(i)) { x.w[g.i] = (x.w[g.i] || 0) + 1; if (i in s.set) (x.o[g.i] = x.o[g.i] || {})[i] = s.set[i]; }
+          if (!Object.keys(x.o).length) delete x.o;
+          return x;
+        };
+        const sums = () => {
+          const a = cents() || 0, on = groups.flatMap((g) => folk(g).map(([i]) => i)).filter((i) => f.m.has(i)), set = {}, bad = new Set(); for (const i of on) { const v = (typed[i] || "").trim(); if (!v) continue; const n = /^0+([.,]0*)?$/.test(v) ? 0 : C.parse(v); if (n === null) bad.add(i); else set[i] = n; }
+          const free = on.filter((i) => !(i in set) && !bad.has(i)), used = Object.values(set).reduce((x, y) => x + y, 0), left = a - used;
+          return { a, on, set, free, used, left, bad };
+        };
+        const setPaint = () => {
+          const s = sums(), m = (n) => money(n, f.c);
+          // The family's part as it will be saved, then what is left of it for each of its people, so the boxes always add up to the family's figure
+          const x = setCost(), fine = s.a && s.left >= 0 && s.on.length, all = fine ? C.parts({ i: id, a: s.a, g: s.a, ...x }) : {};
+          for (const g of groups) {
+            const own = Object.values((x.o || {})[g.i] || {}).reduce((t, v) => t + v, 0), n = fine ? all[g.i] || 0 : own, e = b.el.querySelector(`[data-sum="${g.i}"]`); if (e) e.textContent = n ? m(n) : "";
+            const free = folk(g).map(([i]) => i).filter((i) => s.free.includes(i)), part = fine && n > own ? C.split(n - own, Object.fromEntries(free.map((i) => [i, 1])), id) : {};
+            for (const [i] of folk(g)) { const el = b.el.querySelector(`[data-amt="${i}"]`); if (el) { el.placeholder = ((part[i] || 0) / 100).toFixed(2); el.setAttribute("aria-invalid", String(s.bad.has(i))); } }
+          }
+          const L = q("#cfL"), k = s.free.length, over = s.left < 0, off = !k && s.left > 0, odd = s.bad.size; L.classList.toggle("neg", !!s.a && !!(over || off || odd));
+          L.textContent = !s.a ? "Enter the amount above first." : !s.on.length ? "Tick at least one person." : odd ? "One of the amounts isn't a number." : over ? `That's ${m(-s.left)} more than the total.` : off ? `${m(s.left)} isn't anybody's yet.` : !s.used ? `${m(s.a)} split between ${plural(k, "person", "people")}.` : k && !s.left ? `Adds up exactly, so there's nothing left for the other ${k > 1 ? k : "one"}.` : k ? `${m(s.used)} set. ${m(s.left)} left, split between ${plural(k, "person", "people")}.` : "Adds up exactly.";
+        };
         // Pounds: worked out from the bank's rate until somebody types what their card really charged
         const pounds = (redo) => {
           const a = cents(), rate = C.rateOn(rates, f.d, f.c); q("#cfP").hidden = f.c === "GBP";
@@ -286,6 +327,12 @@
         };
         const paint = () => {
           b.el.querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.c === f.c)));
+          b.el.querySelectorAll("[data-how]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.how === how)));
+          q("#cfL").hidden = how === "eq"; q("#cfH").textContent = how === "eq" ? "One share for each person ticked, children too. Use − and + if someone should pay more or less." : "Type an amount for anyone who had their own. Leave the others empty: the grey figures are their equal part of what's left.";
+          if (how === "set") {
+            q("#cfW").innerHTML = groups.map((g) => `<div class="cost-grp"><div class="h"><b>${esc(them(g.i))}</b><b data-sum="${g.i}"></b></div>${folk(g).map(([i, n]) => `<div class="cost-one"><button type="button" class="chip" data-p="${i}" aria-pressed="${f.m.has(i)}">${f.m.has(i) ? "✓ " : ""}${esc(n)}</button>${f.m.has(i) ? `<input class="nick-field" data-amt="${i}" inputmode="decimal" autocomplete="off" aria-label="Amount for ${esc(n)}" value="${esc(typed[i] || "")}">` : '<span class="muted">Not included</span>'}</div>`).join("")}</div>`).join("");
+            return setPaint();
+          }
           const sh = w(), s = f.g ? C.split(f.g, sh, id) : {};
           q("#cfW").innerHTML = groups.map((g) => `<div class="cost-grp"><div class="h"><b>${esc(them(g.i))}</b><b>${s[g.i] ? money(s[g.i]) : ""}</b></div>
             <div class="ppl">${g.p.map(([i, n]) => `<button type="button" class="chip" data-p="${i}" aria-pressed="${f.m.has(i)}">${f.m.has(i) ? "✓ " : ""}${esc(n)}</button>`).join("")}</div>
@@ -304,25 +351,29 @@
         q("#cfA").addEventListener("input", () => { f.x = false; upd(true); });
         q("#cfG").addEventListener("input", () => { const v = q("#cfG").value.trim(); f.x = !!v; if (v) { f.g = C.parse(v); upd(false); } else { f.g = null; upd(false); } });
         q("#cfG").addEventListener("change", () => { if (!q("#cfG").value.trim()) upd(true); });
+        q("#cfW").addEventListener("input", (ev) => { const k = ev.target.dataset.amt; if (k) { typed[k] = ev.target.value; setPaint(); } });
         q("#cfD").addEventListener("change", () => { f.d = q("#cfD").value; upd(true); });
         b.el.addEventListener("click", (ev) => {
           const t = ev.target.closest("button"); if (!t) return; const D = t.dataset; let foc = "";
           if (D.ico) { f.s = f.s === D.ico ? "" : D.ico; pin = D.ico; icons(false); const n = q("#cfN"); if (!n.value.trim() || n.value === filled) n.value = filled = C.kind(f.s); foc = `[data-ico="${D.ico}"]`; }      // a second tap takes it off. An empty "what was it for" gets the family, "Drinks" for a beer; typed words are never touched
           else if ("icoMore" in D) { icons(!icoOpen); foc = "[data-ico-more]"; }
           else if (D.c) { if (D.c !== f.c) { f.c = D.c; f.x = false; upd(true); } }
-          else if (D.p) { const g = groups.find((x) => x.p.some(([i]) => i === D.p)); if (!f.m.delete(D.p)) f.m.add(D.p); delete f.own[g.i]; foc = `[data-p="${D.p}"]`; paint(); }
+          else if (D.p) { const g = groups.find((x) => folk(x).some(([i]) => i === D.p)); if (!f.m.delete(D.p)) f.m.add(D.p); delete f.own[g.i]; foc = `[data-p="${D.p}"]`; paint(); }
+          else if (D.how) { how = D.how; foc = `[data-how="${how}"]`; paint(); }
           else if (D.all) { f.m = new Set(D.all === "1" ? groups.filter((g) => !g.x).flatMap((g) => g.p.map(([i]) => i)) : []); f.own = {}; paint(); }
           else if (D.less || D.more) { const k = D.less || D.more; f.own[k] = Math.max(0, Math.min(99, (w()[k] || 0) + (D.more ? 0.5 : -0.5))); foc = `[data-${D.less ? "less" : "more"}="${k}"]`; paint(); }
           if (foc && q(foc)) q(foc).focus({ preventScroll: true });
         });
         q("#cfS").addEventListener("click", async () => {
-          const n = q("#cfN").value.trim().replace(/\s+/g, " "), a = cents(), sh = w(), bad = (t, el) => { q("#cfE").textContent = t; if (el) q(el).focus(); };
+          const n = q("#cfN").value.trim().replace(/\s+/g, " "), a = cents(), byAmt = how === "set", sh = byAmt ? setCost().w : w(), bad = (t, el) => { q("#cfE").textContent = t; if (el) q(el).focus(); };
           if (!n) return bad("Say what it was for.", "#cfN");
           if (!a) return bad("Enter an amount, such as 42.50.", "#cfA");
           if (!f.d) return bad("Pick a date.", "#cfD");
           if (!f.g) return bad("Enter the amount in pounds as well.", "#cfG");
           if (!Object.keys(sh).length) return bad("Tick at least one person it was for.");
+          if (byAmt) { const s = sums(), odd = [...s.bad][0]; if (odd) return bad(`Check the amount for ${person(odd)}.`, `[data-amt="${odd}"]`); if (s.left < 0 || (s.left > 0 && !s.free.length)) return bad(`The amounts don't add up to the total. ${q("#cfL").textContent}`); }
           const e = { ...(old || { i: id, k: "e" }), n, a, c: f.c, g: f.g, d: f.d, f: q("#cfF").value, w: sh, m: [...f.m].filter((i) => !groups.some((g) => g.p.some(([j]) => j === i)) || sh[groups.find((g) => g.p.some(([j]) => j === i)).i]) };
+          delete e.o; if (byAmt) { const x = setCost(); e.m = x.m; if (x.o) e.o = x.o; }
           delete e.x; if (f.x) e.x = true; e.r = rc.list(); delete e.s; if (f.s) e.s = f.s;
           try { localStorage.setItem("stans-costs-cur", f.c); } catch (_) {}
           q("#cfS").disabled = true; const ok = await C.saveWith(trip, e, rc.files()); q("#cfS").disabled = false; if (!ok) return bad("This phone has no room left to save it.");

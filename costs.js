@@ -1,7 +1,7 @@
 // Shared trip costs: the sums, and this phone's copy of them. Used by costs.html, by app.js (sends what is still waiting, from any page) and by node for testing.
 // Money is always in whole pence, cents or rappen, never in fractions of a pound. A cost is
 //   { i: id, k: "e" cost | "p" payment between two groups, d: day, n: what it was, a: amount, c: currency, g: the same in pence, x: true = pence typed by hand,
-//     s: its emoticon, a word from ICONS, r: receipts [[id, "j" photo | "p" PDF, size in KB]], f: group that paid, w: { group: shares }, m: [people included], b: person who added it, u: time saved by the server, del: true = deleted, h: [[person, time, what, pence before]] }.
+//     s: its emoticon, a word from ICONS, r: receipts [[id, "j" photo | "p" PDF, size in KB]], f: group that paid, w: { group: shares }, m: [people included], o: { group: { person: amount } } = amounts typed for single people, in currency c, b: person who added it, u: time saved by the server, del: true = deleted, h: [[person, time, what, pence before]] }.
 // `w` is kept with every cost, so moving somebody to another family later never changes what was already split.
 (function (root, make) { const x = make(); if (typeof module === "object" && module.exports) module.exports = x; else root.Costs = x; })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
@@ -62,13 +62,23 @@
     return Object.fromEntries(rows.map((r) => [r.k, r.n]));
   };
 
+  // What each group's part of a cost is, in pence. Without `o` it goes by shares. With it, `w` is how many people of a group take part: those in `o` pay
+  // their own amount and what is left is split equally between the others. Worked out in the cost's own currency first, then its pounds are divided the same way.
+  const parts = (e) => {
+    if (!e.o) return split(e.g, e.w, e.i);
+    const own = {}, free = {}; let left = e.a;
+    for (const k in e.w) { const v = Object.values(e.o[k] || {}); own[k] = v.reduce((s, x) => s + x, 0); left -= own[k]; free[k] = Math.max(0, e.w[k] - v.length); }
+    const rest = left > 0 ? split(left, free, e.i) : {};
+    return split(e.g, Object.fromEntries(Object.keys(e.w).map((k) => [k, own[k] + (rest[k] || 0)])), e.i);
+  };
+
   // { group: { paid, share, sent, got, net } }. net above 0 = is owed money. All nets together are always 0.
   const balances = (groups, list) => {
     const b = Object.fromEntries(groups.map((g) => [g.i, { paid: 0, share: 0, sent: 0, got: 0, net: 0 }]));
     const of = (k) => (b[k] = b[k] || { paid: 0, share: 0, sent: 0, got: 0, net: 0 });
     for (const e of list) {
       if (e.del) continue;
-      const pay = e.k === "p", s = split(e.g, e.w, e.i);
+      const pay = e.k === "p", s = parts(e);
       of(e.f)[pay ? "sent" : "paid"] += e.g; of(e.f).net += e.g;
       for (const k in s) { of(k)[pay ? "got" : "share"] += s[k]; of(k).net -= s[k]; }
     }
@@ -109,7 +119,7 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, ICONS, icon, kind, favourites, money, parse, rateOn, toPence, split, balances, nextToPay, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, kind, favourites, money, parse, rateOn, toPence, split, parts, balances, nextToPay, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------
@@ -225,7 +235,7 @@
     if (["net", "old", "busy", "inactive", "nick", "pin needed"].includes(w)) return false;
     change((y) => { if (y.f[k]) y.f[k].bad = w; }); return true;
   };
-  const same = (a, b) => JSON.stringify(a.r || []) === JSON.stringify(b.r || []) && ["k", "d", "n", "a", "c", "g", "f", "s"].every((k) => a[k] === b[k]) && !!a.del === !!b.del && !!a.x === !!b.x && JSON.stringify(Object.entries(a.w).sort()) === JSON.stringify(Object.entries(b.w).sort());
+  const same = (a, b) => JSON.stringify(a.r || []) === JSON.stringify(b.r || []) && ["k", "d", "n", "a", "c", "g", "f", "s"].every((k) => a[k] === b[k]) && !!a.del === !!b.del && !!a.x === !!b.x && JSON.stringify(Object.entries(a.w).sort()) === JSON.stringify(Object.entries(b.w).sort()) && JSON.stringify(a.o || 0) === JSON.stringify(b.o || 0);
   // Saves a cost on this phone and sends it as soon as it can. False = the phone has no room left.
   const save = (trip, e, files = []) => {
     const { wait, bad, ...x } = e, ok = change((s) => {

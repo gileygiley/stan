@@ -287,13 +287,28 @@ function cleanGroups(list, old = []) {
   return out.length <= 60 ? out : null;
 }
 // A cost or payment as sent by a phone, or null when something about it can't be right
+// Amounts typed for single people, { group: { person: amount } }. undefined = none, null = can't be right. Everybody in it is counted in the shares of the group too.
+function ownParts(e, w, all) {
+  if (e.o === undefined || e.k !== "e") return undefined;
+  if (!isObj(e.o)) return null;
+  const o = {}, seen = new Set(), n = Object.fromEntries(w); let sum = 0, people = 0;
+  if (w.some(([, v]) => !Number.isInteger(v))) return null;
+  for (const [g, x] of Object.entries(e.o)) {
+    const l = isObj(x) ? Object.entries(x) : []; if (!l.length || !Object.hasOwn(n, g) || l.length > n[g]) return null;
+    for (const [i, v] of l) { if (!all.has(i) || seen.has(i) || (v !== 0 && !wholeIn(v, COSTS.max))) return null; seen.add(i); sum += v; people++; }
+    o[g] = Object.fromEntries(l);
+  }
+  if (!people) return undefined;
+  return sum > e.a || (sum < e.a && people >= w.reduce((s, [, v]) => s + v, 0)) ? null : o;
+}
 function cleanCost(t, e) {
   if (!isObj(e) || !TRIP_ID.test(e.i) || !["e", "p"].includes(e.k) || !(dayT(e.d) > Date.now() - 800 * DAY && dayT(e.d) < Date.now() + 400 * DAY)) return null;
   if (!wholeIn(e.a, COSTS.max) || !wholeIn(e.g, COSTS.max) || !["GBP", "EUR", "CHF"].includes(e.c) || (e.c === "GBP" && e.a !== e.g)) return null;
   const has = (i) => t.g.some((g) => g.i === i), w = isObj(e.w) ? Object.entries(e.w) : [], n = words(e.n, 60);
   if (!has(e.f) || !w.length || w.some(([i, v]) => !has(i) || typeof v !== "number" || !wholeIn(v * 2, 198)) || (e.k === "e" ? !n : w.length > 1 || w[0][0] === e.f)) return null;
   const all = new Set([...t.g.flatMap((g) => g.p), ...(t.gone || [])].map(([i]) => i));
-  return { i: e.i, k: e.k, d: e.d, n, a: e.a, c: e.c, g: e.g, ...(e.x === true && e.c !== "GBP" ? { x: true } : {}), f: e.f, w: Object.fromEntries(w), m: [...new Set(Array.isArray(e.m) ? e.m : [])].filter((i) => all.has(i)), ...(e.del === true ? { del: true } : {}), ...(e.k === "e" && /^[a-z]{2,8}$/.test(e.s) ? { s: e.s } : {}),
+  const o = ownParts(e, w, all); if (o === null) return null;
+  return { i: e.i, k: e.k, d: e.d, n, a: e.a, c: e.c, g: e.g, ...(e.x === true && e.c !== "GBP" ? { x: true } : {}), f: e.f, w: Object.fromEntries(w), m: [...new Set(Array.isArray(e.m) ? e.m : [])].filter((i) => all.has(i)), ...(o ? { o } : {}), ...(e.del === true ? { del: true } : {}), ...(e.k === "e" && /^[a-z]{2,8}$/.test(e.s) ? { s: e.s } : {}),
     ...(Array.isArray(e.r) ? { r: e.r.filter((x) => Array.isArray(x) && FILE_ID.test(x[0]) && ["j", "p"].includes(x[1]) && wholeIn(x[2], FILES.kb)).slice(0, FILES.each).map((x) => x.slice(0, 3)) } : {}) };
 }
 const bytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;

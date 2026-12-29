@@ -1,4 +1,5 @@
 [
+  { "v": 319, "t": "Costs: set an amount for some people on an expense, and the rest is split between the others.", "nick": true },
   { "v": 318, "t": "The update message at the top of the screen tells you what has changed." },
   { "v": 316, "t": "Fun > Results has a Passport list: who has ticked the most pistes." },
   { "v": 314, "t": "Passport has moved from the Fun menu to Maps." },

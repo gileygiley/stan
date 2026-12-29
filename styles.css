@@ -745,6 +745,11 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-grp .stp { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 800; }
 .cost-grp .stp span { min-width: 5.4em; text-align: center; }
 .cost-grp > .h { align-items: center; }
+.cost-one { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 10px; align-items: center; margin-top: 8px; }
+.cost-one .chip { justify-self: start; }
+.cost-one .nick-field { margin: 0; text-align: right; font-weight: 800; }
+.cost-one .muted { text-align: right; font-size: .86rem; }
+.cost-box .cost-left { margin: 12px 0 4px; font-weight: 900; }
 .cost-adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .cost-adds .btn { padding-inline: 8px; }
 .cost-box .nick-field::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }

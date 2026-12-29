@@ -44,10 +44,10 @@
     const group = (i) => (T.g.find((g) => g.i === i) || { n: "Someone" }).n, who = new Map([...(T.gone || []), ...T.g.flatMap((g) => g.p)]), person = (i) => who.get(i) || (i ? "Someone" : who.get(T.me) || "");
     const head = (...n) => n.map((x) => [HEAD, x]), wait = (e) => [TEXT, e.wait || e.bad ? "Not sent yet" : ""];
     const total = (rows, v) => [TOTAL, { sum: [2, rows], v }], sum = (l, f) => l.reduce((s, e) => s + f(e), 0);
-    const cut = new Map(exp.map((e) => [e, C.split(e.g, e.w, e.i)]));
+    const cut = new Map(exp.map((e) => [e, C.parts(e)]));
 
     const one = [[...head("Date", "What", "Paid by", "Amount", "Currency", "In pounds", "Who it was for"), ...gs.map((g) => [HEAD, `Share: ${g.n}`]), ...head("Added by", "Receipts", "Note")],
-      ...exp.map((e) => [[DAY, e.d], [TEXT, e.n], [TEXT, group(e.f)], [NUM, e.a], [TEXT, e.c], [GBP, e.g], [TEXT, (e.m || []).map(person).join(", ")], ...gs.map((g) => { const s = cut.get(e)[g.i]; return s ? [GBP, s] : null; }), [TEXT, person(e.b)], e.r && e.r.length ? [COUNT, e.r.length] : null, wait(e)])];
+      ...exp.map((e) => [[DAY, e.d], [TEXT, e.n], [TEXT, group(e.f)], [NUM, e.a], [TEXT, e.c], [GBP, e.g], [TEXT, (e.m || []).map((i) => { const o = Object.values(e.o || {}).find((x) => i in x); return person(i) + (o ? ` (${(o[i] / 100).toFixed(2)})` : ""); }).join(", ")], ...gs.map((g) => { const s = cut.get(e)[g.i]; return s ? [GBP, s] : null; }), [TEXT, person(e.b)], e.r && e.r.length ? [COUNT, e.r.length] : null, wait(e)])];
     if (exp.length) { const n = one.length; one.push([[BOLD, "Total"], null, null, null, null, total(n, sum(exp, (e) => e.g)), null, ...gs.map((g) => total(n, sum(exp, (e) => cut.get(e)[g.i] || 0)))]); }
     const two = [head("Date", "From", "To", "Amount", "Currency", "In pounds", "Added by", "Receipts", "Note"),
       ...pay.map((e) => [[DAY, e.d], [TEXT, group(e.f)], [TEXT, group(Object.keys(e.w)[0])], [NUM, e.a], [TEXT, e.c], [GBP, e.g], [TEXT, person(e.b)], e.r && e.r.length ? [COUNT, e.r.length] : null, wait(e)])];
