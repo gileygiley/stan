@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T07:24:22.810Z",
+ "updated": "2026-12-29T08:59:35.569Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -28,6 +28,12 @@
      "s": "open",
      "o": "09:00",
      "c": "12:45"
+    },
+    {
+     "n": "Arlenmähderbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
     },
     {
      "n": "Fangbahn",
@@ -114,6 +120,12 @@
      "c": "16:30"
     },
     {
+     "n": "Osthangbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Rauzlift",
      "s": "open",
      "o": "08:30",
@@ -144,7 +156,25 @@
      "c": "16:10"
     },
     {
+     "n": "Schindlergratbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
      "n": "Schöngrabenlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "St. Christophbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Tanzbödenbahn",
      "s": "open",
      "o": "09:00",
      "c": "16:10"
@@ -174,62 +204,32 @@
      "c": "16:20"
     },
     {
+     "n": "Vallugabahn I",
+     "s": "open",
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
      "c": "12:00"
     },
     {
-     "n": "Arlenmähderbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Osthangbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Schindlergratbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Tanzbödenbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Vallugabahn I",
-     "s": "closed",
-     "o": "08:55",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugabahn II",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugalift",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Zammermoosbahn",
-     "s": "closed",
+     "s": "open",
      "o": "09:00",
      "c": "16:00"
     },
