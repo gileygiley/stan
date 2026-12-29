@@ -58,11 +58,10 @@
 
   // Version after the copyright, e.g. " v1.2.03" for 203: the cache number in sw.js, so there is only one number to bump per release.
   // The last two digits come last, whatever is before them goes in the middle (1206 is v1.12.06).
+  const appVersion = () => fetch("sw.js").then((r) => (r.ok ? r.text() : "")).then((t) => +(t.match(/stans-ski-v(\d+)/) || [])[1] || 0).catch(() => 0);
+  const versionText = (n) => `v1.${Math.floor(n / 100)}.${String(n % 100).padStart(2, "0")}`;
   function showVersion(el = document) {
-    fetch("sw.js").then((r) => r.ok ? r.text() : "").then((t) => {
-      const m = t.match(/stans-ski-v(\d+)/);
-      if (m) el.querySelectorAll(".app-version").forEach((s) => { s.textContent = ` v1.${Math.floor(m[1] / 100)}.${String(m[1] % 100).padStart(2, "0")}`; });
-    }).catch(() => {});
+    appVersion().then((n) => { if (n) el.querySelectorAll(".app-version").forEach((s) => { s.textContent = " " + versionText(n); }); });
   }
 
   // ---------- Chosen ski area (set on first launch or in Settings) ----------
@@ -1894,15 +1893,48 @@
       try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (_) {}
     });
     // A new version has just been installed while this page still runs the old one: offer a refresh (never forced, so nothing typed is lost).
+    // It says what has changed since the version this phone last knew about (`stans-version`), from whats-new.json. An update that
+    // arrived without the message being seen (app closed, or in the background) stays on the list for the next time.
+    const SEEN = "stans-version", FIRST = 3;
+    const seen = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (_) { return 0; } };
+    const setSeen = (n) => { try { localStorage.setItem(SEEN, String(n)); } catch (_) {} };
+    const started = appVersion().then((n) => { if (n && !seen()) setSeen(n); return n; });     // asked while the old version is still in charge
+    let from = 0;                                                                              // kept for this page, so a second update adds to the list
+    async function tellUpdated() {
+      const running = await started;
+      from = from || seen() || running;
+      const [to, all] = await Promise.all([appVersion(), fetch("whats-new.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
+      const known = typeof Stan.nickId().pinned === "boolean";
+      const news = !from || !Array.isArray(all) ? [] : all.filter((n) => n.v > from && n.v <= to && (!n.area || (Stan.area && n.area === Stan.area.id)) && (!n.nick || known));
+      let bar = $("#updBar");
+      if (!bar) {
+        bar = document.createElement("section");
+        bar.id = "updBar"; bar.className = "upd"; bar.setAttribute("role", "status");
+        document.body.append(bar);
+      }
+      bar.innerHTML = `<h2>Ski with Stan has been updated</h2>${news.length ? `<p class="fine">New since ${versionText(from)}:</p><ul></ul>` : ""}
+        <div class="upd-btns"><button class="btn btn-primary" type="button" data-go>Refresh</button><button class="btn" type="button" data-later>Later</button></div>`;
+      const ul = bar.querySelector("ul");
+      const add = (n) => { const li = document.createElement("li"); li.textContent = n.t; ul.append(li); };
+      if (ul) {
+        const some = news.length > FIRST + 1 ? FIRST : news.length;      // never a button for just one more
+        news.slice(0, some).forEach(add);
+        if (some < news.length) {
+          const more = document.createElement("button");
+          more.type = "button"; more.className = "upd-more"; more.textContent = `Show ${news.length - some} more`;
+          more.addEventListener("click", () => { more.remove(); news.slice(some).forEach(add); ul.tabIndex = 0; ul.focus(); });
+          ul.after(more);
+        }
+      }
+      bar.querySelector("[data-go]").addEventListener("click", () => location.reload());
+      bar.querySelector("[data-later]").addEventListener("click", () => { bar.remove(); from = 0; });
+      const told = () => { if (document.hidden || !to) return; setSeen(to); document.removeEventListener("visibilitychange", told); };
+      document.addEventListener("visibilitychange", told); told();
+    }
     let had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!had) { had = true; return; }      // first install, nothing old to replace
-      if ($("#updBar")) return;
-      const b = document.createElement("button");
-      b.id = "updBar"; b.type = "button"; b.textContent = "Ski with Stan has been updated. Tap to refresh";
-      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:90;width:max-content;max-width:94vw;min-height:44px;padding:6px 14px;border:0;border-radius:22px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:.82rem;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.3);text-wrap:balance;cursor:pointer";
-      b.addEventListener("click", () => location.reload());
-      document.body.append(b);
+      tellUpdated();
     });
   }
 })();

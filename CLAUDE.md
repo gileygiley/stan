@@ -617,3 +617,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - It searches the chosen region only. "Jolly" at Sestriere is only a lift in the map data, so it isn't found.
 - Carv's wording was seen once (28 Dec 2026). If it changes, `VERB` and the splitting in `read` are what to look at.
 - Fun > Results > Passport (v316, Marcus asked): everyone ranked by the number of different pistes ticked, in the chosen region only; ties share a place. It uses `pistes` in `/results`, so no server change. As everywhere, Stan shows only on Stan's own phone.
+
+## What's new when updating (Dec 2026, v317)
+- Marcus: when the app asks for a refresh, give a short summary of the changes since the version that phone was using. `tellUpdated` in app.js, the texts in `whats-new.json`.
+- **Every release that people will notice needs a line at the top of `whats-new.json`** with its version number (`v`), one short plain sentence, written for the family. `area` = only for that region, `nick` = only for people with a confirmed nickname. Leave out Admin, notes, plan updates (never say what changed in the plan), security problems and surprises. When a later release changes or undoes something, change or remove the old line. If a version number was taken by another release, correct `v` too.
+- The phone keeps the last version it was told about in `stans-version`. An update nobody saw announced stays on the list for the next message. Three lines show, the rest are behind "Show N more". A release without a line shows only the heading and buttons.
+- The message stands above the tab bar, so it never covers SOS, and under menus and boxes.
