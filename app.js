@@ -1912,8 +1912,7 @@
         bar.id = "updBar"; bar.className = "upd"; bar.setAttribute("role", "status");
         document.body.append(bar);
       }
-      bar.innerHTML = `<h2>Ski with Stan has been updated</h2>${news.length ? `<p class="fine">New since ${versionText(from)}:</p><ul></ul>` : ""}
-        <div class="upd-btns"><button class="btn btn-primary" type="button" data-go>Refresh</button><button class="btn" type="button" data-later>Later</button></div>`;
+      bar.innerHTML = `<button class="upd-go" type="button">Ski with Stan has been updated. Tap to refresh</button><button class="upd-x" type="button" aria-label="Later">✕</button>${news.length ? `<p>New since ${versionText(from)}:</p><ul></ul>` : ""}`;
       const ul = bar.querySelector("ul");
       const add = (n) => { const li = document.createElement("li"); li.textContent = n.t; ul.append(li); };
       if (ul) {
@@ -1926,8 +1925,11 @@
           ul.after(more);
         }
       }
-      bar.querySelector("[data-go]").addEventListener("click", () => location.reload());
-      bar.querySelector("[data-later]").addEventListener("click", () => { bar.remove(); from = 0; });
+      // A tap anywhere on it refreshes, except on the cross and "Show more"
+      bar.onclick = (e) => {
+        if (e.target.closest(".upd-x")) { bar.remove(); from = 0; }
+        else if (!e.target.closest(".upd-more")) location.reload();
+      };
       const told = () => { if (document.hidden || !to) return; setSeen(to); document.removeEventListener("visibilitychange", told); };
       document.addEventListener("visibilitychange", told); told();
     }

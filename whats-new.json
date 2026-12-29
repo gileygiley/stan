@@ -1,5 +1,5 @@
 [
-  { "v": 317, "t": "When the app updates, Stan tells you what has changed." },
+  { "v": 318, "t": "The update message at the top of the screen tells you what has changed." },
   { "v": 316, "t": "Fun > Results has a Passport list: who has ticked the most pistes." },
   { "v": 314, "t": "Passport has moved from the Fun menu to Maps." },
   { "v": 313, "t": "Passport: paste a list of pistes, for example from Carv, to tick them all at once." },

@@ -775,13 +775,14 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 .cost-ico .more[aria-expanded="true"] svg { transform: rotate(180deg); }
 .cost-ico .two { font-size: 1rem; letter-spacing: -1px; }
 
-/* "Ski with Stan has been updated": above the tab bar, so it never covers SOS; under its menus and every box */
-.upd { position: fixed; left: 50%; bottom: calc(92px + var(--safe-bottom)); transform: translateX(-50%); z-index: 28; width: min(calc(100vw - 32px), 440px); max-height: 60vh; max-height: 60dvh;
-  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--card-solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 6px 24px rgba(0, 10, 30, .4); }
-.upd h2, .upd p { margin: 0; }
-.upd h2 { font-size: 1.08rem; }
-.upd ul { margin: 0; padding-left: 18px; overflow-y: auto; min-height: 0; font-size: .9rem; line-height: 1.35; }
-.upd li + li { margin-top: 5px; }
-.upd-more { align-self: flex-start; flex: none; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .88rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
-.upd-btns { display: flex; gap: 8px; flex: none; }
-.upd-btns .btn { flex: 1; min-height: 44px; }
+/* "Ski with Stan has been updated": at the top, just under the SOS button so it never covers it; under menus and every box */
+.upd { position: fixed; left: 50%; top: calc(var(--safe-top) + 62px); transform: translateX(-50%); z-index: 28; width: min(calc(100vw - 32px), 440px); max-height: 60vh; max-height: 60dvh;
+  display: grid; grid-template-columns: minmax(0, 1fr) 44px; grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 4px 4px 4px 16px; background: var(--accent); color: var(--accent-ink); border-radius: 22px; box-shadow: 0 4px 16px rgba(0, 10, 30, .4); cursor: pointer; }
+.upd button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.upd .upd-go { font-size: .9rem; line-height: 1.25; text-wrap: balance; }
+.upd .upd-x { font-size: 1.05rem; text-align: center; }
+.upd p, .upd ul, .upd .upd-more { grid-column: 1 / -1; }
+.upd p { margin: 0; font-size: .8rem; font-weight: 700; }
+.upd ul { margin: 4px 0 10px; padding: 0 12px 0 18px; overflow-y: auto; min-height: 0; font-size: .86rem; font-weight: 600; line-height: 1.35; }
+.upd li + li { margin-top: 4px; }
+.upd .upd-more { justify-self: start; margin-top: -10px; font-size: .84rem; text-decoration: underline; }
