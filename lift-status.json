@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T11:46:08.671Z",
+ "updated": "2026-12-30T15:54:52.529Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -312,6 +312,18 @@
      "c": "16:00"
     },
     {
+     "n": "Rüfikopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
+     "n": "Rüfikopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
      "n": "Schafalplift",
      "s": "open",
      "o": "09:15",
@@ -340,6 +352,12 @@
      "s": "open",
      "o": "09:15",
      "c": "16:05"
+    },
+    {
+     "n": "Seekopfbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
     },
     {
      "n": "Steinmähderbahn",
@@ -400,6 +418,12 @@
      "s": "open",
      "o": "09:00",
      "c": "16:30"
+    },
+    {
+     "n": "Zürserseebahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
     },
     {
      "n": "Dorfbahn Warth",
