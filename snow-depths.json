@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T06:06:45.581Z",
+  "updated": "2026-12-30T10:02:07.406Z",
   "resorts": {
     "sestriere": {
       "lower": 25,
@@ -10,21 +10,21 @@
         2344,
         2654
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:05:23.023Z",
+      "checked": "2026-12-30T10:00:40.579Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sestriere/1103",
-      "tried": "2026-12-30T06:05:23.023Z"
+      "tried": "2026-12-30T10:00:40.579Z"
     },
     "sauze": {
       "lower": 20,
@@ -35,21 +35,21 @@
         2097,
         2654
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:05:25.207Z",
+      "checked": "2026-12-30T10:00:42.852Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sauze-doulx/1045",
-      "tried": "2026-12-30T06:05:25.207Z"
+      "tried": "2026-12-30T10:00:42.852Z"
     },
     "sansicario": {
       "lower": 20,
@@ -69,10 +69,10 @@
         "lower": "Adnkronos Meteo",
         "upper": "Adnkronos Meteo"
       },
-      "checked": "2026-12-30T06:05:32.441Z",
+      "checked": "2026-12-30T10:00:50.300Z",
       "source": "Adnkronos Meteo",
       "url": "https://meteo.adnkronos.com/meteo/neve-montagna/piemonte",
-      "tried": "2026-12-30T06:05:32.441Z"
+      "tried": "2026-12-30T10:00:50.300Z"
     },
     "pragelato": {
       "lower": 4,
@@ -83,7 +83,7 @@
         2021,
         2510
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
         "lower": "2026-12-20",
         "mid": "2026-12-20",
@@ -99,16 +99,16 @@
         "mid": true,
         "upper": true
       },
-      "checked": "2026-12-30T06:05:47.363Z",
+      "checked": "2026-12-30T10:01:06.024Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/pragelato/2019",
       "shut": "assumed",
-      "tried": "2026-12-30T06:05:47.363Z"
+      "tried": "2026-12-30T10:01:06.024Z"
     },
     "claviere": {
-      "lower": 20,
+      "lower": 25,
       "mid": null,
-      "upper": 90,
+      "upper": 120,
       "elev": [
         1744,
         1997,
@@ -123,10 +123,10 @@
         "lower": "Adnkronos Meteo",
         "upper": "Adnkronos Meteo"
       },
-      "checked": "2026-12-30T06:05:41.110Z",
+      "checked": "2026-12-30T10:00:59.168Z",
       "source": "Adnkronos Meteo",
       "url": "https://meteo.adnkronos.com/meteo/neve-montagna/piemonte",
-      "tried": "2026-12-30T06:05:41.110Z"
+      "tried": "2026-12-30T10:00:59.168Z"
     },
     "cesana": {
       "lower": 20,
@@ -146,10 +146,10 @@
         "lower": "Adnkronos Meteo",
         "upper": "Adnkronos Meteo"
       },
-      "checked": "2026-12-30T06:05:36.687Z",
+      "checked": "2026-12-30T10:00:54.724Z",
       "source": "Adnkronos Meteo",
       "url": "https://meteo.adnkronos.com/meteo/neve-montagna/piemonte",
-      "tried": "2026-12-30T06:05:36.687Z"
+      "tried": "2026-12-30T10:00:54.724Z"
     },
     "montgenevre": {
       "lower": 90,
@@ -160,71 +160,71 @@
         2211,
         2577
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:05:43.041Z",
+      "checked": "2026-12-30T10:01:01.480Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/montgenevre/777",
-      "tried": "2026-12-30T06:05:43.041Z"
+      "tried": "2026-12-30T10:01:01.480Z"
     },
     "lech": {
       "lower": 60,
-      "mid": 117,
-      "upper": 155,
+      "mid": 114,
+      "upper": 150,
       "elev": [
         1437,
         1878,
         2320
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:05:49.229Z",
+      "checked": "2026-12-30T10:01:08.081Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/lech-am-arlberg/643",
-      "tried": "2026-12-30T06:05:49.229Z"
+      "tried": "2026-12-30T10:01:08.081Z"
     },
     "zurs": {
       "lower": 60,
-      "mid": 118,
-      "upper": 157,
+      "mid": 114,
+      "upper": 150,
       "elev": [
         1710,
         2063,
         2417
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:05:51.202Z",
+      "checked": "2026-12-30T10:01:10.312Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/zurs-am-arlberg/3669",
-      "tried": "2026-12-30T06:05:51.202Z"
+      "tried": "2026-12-30T10:01:10.312Z"
     },
     "ischgl": {
       "lower": 30,
@@ -235,21 +235,21 @@
         2125,
         2873
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:20.820Z",
+      "checked": "2026-12-30T10:01:40.806Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/ischgl-im-paznauntal/517",
-      "tried": "2026-12-30T06:06:20.820Z"
+      "tried": "2026-12-30T10:01:40.806Z"
     },
     "samnaun": {
       "lower": 50,
@@ -260,71 +260,71 @@
         2270,
         2754
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:22.911Z",
+      "checked": "2026-12-30T10:01:43.038Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/samnaun/1019",
-      "tried": "2026-12-30T06:06:22.911Z"
+      "tried": "2026-12-30T10:01:43.038Z"
     },
     "gaschurn": {
       "lower": 5,
-      "mid": 74,
-      "upper": 120,
+      "mid": 68,
+      "upper": 110,
       "elev": [
         972,
         1561,
         2151
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:01.436Z",
+      "checked": "2026-12-30T10:01:20.887Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/gaschurn/2716",
-      "tried": "2026-12-30T06:06:01.436Z"
+      "tried": "2026-12-30T10:01:20.887Z"
     },
     "stgallenkirch": {
       "lower": 5,
-      "mid": 74,
-      "upper": 120,
+      "mid": 68,
+      "upper": 110,
       "elev": [
         817,
         1610,
         2403
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:03.525Z",
+      "checked": "2026-12-30T10:01:23.051Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/sankt-gallenkirch/2538",
-      "tried": "2026-12-30T06:06:03.525Z"
+      "tried": "2026-12-30T10:01:23.051Z"
     },
     "gargellen": {
       "lower": 60,
@@ -335,122 +335,122 @@
         1862,
         2268
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:05.635Z",
+      "checked": "2026-12-30T10:01:25.210Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/gargellen/367",
-      "tried": "2026-12-30T06:06:05.635Z"
+      "tried": "2026-12-30T10:01:25.210Z"
     },
     "solden": {
       "lower": 20,
-      "mid": 103,
-      "upper": 158,
+      "mid": 101,
+      "upper": 155,
       "elev": [
         1381,
         2331,
         3281
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:07.576Z",
+      "checked": "2026-12-30T10:01:27.374Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/solden/1126",
-      "tried": "2026-12-30T06:06:07.576Z"
+      "tried": "2026-12-30T10:01:27.374Z"
     },
     "hochsolden": {
       "lower": 20,
-      "mid": 104,
-      "upper": 160,
+      "mid": 101,
+      "upper": 155,
       "elev": [
         2080,
         2680,
         3281
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:09.550Z",
+      "checked": "2026-12-30T10:01:29.536Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/hochsolden/3314",
-      "tried": "2026-12-30T06:06:09.550Z"
+      "tried": "2026-12-30T10:01:29.536Z"
     },
     "schruns": {
       "lower": 5,
-      "mid": 74,
-      "upper": 120,
+      "mid": 68,
+      "upper": 110,
       "elev": [
         972,
         1561,
         2151
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:43.250Z",
+      "checked": "2026-12-30T10:02:05.097Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/gaschurn/2716",
       "shared": "gaschurn",
-      "tried": "2026-12-30T06:06:43.250Z"
+      "tried": "2026-12-30T10:02:05.097Z"
     },
     "hochgurgl": {
       "lower": 110,
-      "mid": 128,
-      "upper": 140,
+      "mid": 127,
+      "upper": 138,
       "elev": [
         2128,
         2566,
         3005
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:14.258Z",
+      "checked": "2026-12-30T10:01:34.120Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/hochgurgl/3765",
-      "tried": "2026-12-30T06:06:14.258Z"
+      "tried": "2026-12-30T10:01:34.120Z"
     },
     "vent": {
       "lower": 60,
@@ -461,21 +461,21 @@
         2280,
         2663
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:16.486Z",
+      "checked": "2026-12-30T10:01:36.383Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/vent-im-otztal/2603",
-      "tried": "2026-12-30T06:06:16.486Z"
+      "tried": "2026-12-30T10:01:36.383Z"
     },
     "stanton": {
       "lower": 60,
@@ -491,29 +491,29 @@
         "lower": "Snow-Forecast.com",
         "upper": "Snow-Forecast.com"
       },
-      "checked": "2026-12-30T06:05:53.566Z",
+      "checked": "2026-12-30T10:01:12.699Z",
       "source": "Snow-Forecast.com",
       "url": "https://www.snow-forecast.com/resorts/St-Anton/snow-report",
-      "tried": "2026-12-30T06:05:53.566Z"
+      "tried": "2026-12-30T10:01:12.699Z"
     },
     "obergurgl": {
-      "lower": 66,
+      "lower": 64,
       "mid": null,
-      "upper": 138,
+      "upper": 136,
       "elev": null,
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "Snow-Forecast.com",
         "upper": "Snow-Forecast.com"
       },
-      "checked": "2026-12-30T06:06:12.081Z",
+      "checked": "2026-12-30T10:01:31.911Z",
       "source": "Snow-Forecast.com",
       "url": "https://www.snow-forecast.com/resorts/Obergurgl/snow-report",
-      "tried": "2026-12-30T06:06:12.081Z"
+      "tried": "2026-12-30T10:01:31.911Z"
     },
     "oetz": {
       "lower": 5,
@@ -529,29 +529,29 @@
         "lower": "Snow-Forecast.com",
         "upper": "Snow-Forecast.com"
       },
-      "checked": "2026-12-30T06:06:18.834Z",
+      "checked": "2026-12-30T10:01:38.746Z",
       "source": "Snow-Forecast.com",
       "url": "https://www.snow-forecast.com/resorts/Oetz/snow-report",
-      "tried": "2026-12-30T06:06:18.834Z"
+      "tried": "2026-12-30T10:01:38.746Z"
     },
     "pradollano": {
       "lower": 20,
       "mid": null,
       "upper": 40,
       "elev": null,
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "Snow-Forecast.com",
         "upper": "Snow-Forecast.com"
       },
-      "checked": "2026-12-30T06:06:38.998Z",
+      "checked": "2026-12-30T10:02:00.568Z",
       "source": "Snow-Forecast.com",
       "url": "https://www.snow-forecast.com/resorts/Sierra-Nevada/snow-report",
-      "tried": "2026-12-30T06:06:38.998Z"
+      "tried": "2026-12-30T10:02:00.568Z"
     },
     "meribel": {
       "lower": 50,
@@ -562,21 +562,21 @@
         1873,
         2296
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:25.029Z",
+      "checked": "2026-12-30T10:01:45.266Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/meribel/751",
-      "tried": "2026-12-30T06:06:25.029Z"
+      "tried": "2026-12-30T10:01:45.266Z"
     },
     "mottaret": {
       "lower": 50,
@@ -587,7 +587,7 @@
         2490,
         3230
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
         "lower": "2026-12-29",
         "mid": "2026-12-29",
@@ -598,10 +598,15 @@
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:27.011Z",
+      "stale": {
+        "lower": true,
+        "mid": true,
+        "upper": true
+      },
+      "checked": "2026-12-30T10:01:47.596Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/mottaret/4466",
-      "tried": "2026-12-30T06:06:27.011Z"
+      "tried": "2026-12-30T10:01:47.596Z"
     },
     "courchevel": {
       "lower": 59,
@@ -612,71 +617,71 @@
         2269,
         2688
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:28.954Z",
+      "checked": "2026-12-30T10:01:49.835Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/courchevel/225",
-      "tried": "2026-12-30T06:06:28.954Z"
+      "tried": "2026-12-30T10:01:49.835Z"
     },
     "stmartin": {
-      "lower": 11,
-      "mid": 52,
-      "upper": 80,
+      "lower": 7,
+      "mid": 49,
+      "upper": 77,
       "elev": [
         1422,
         1908,
         2395
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:30.930Z",
+      "checked": "2026-12-30T10:01:51.992Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/saint-martin-de-belleville/1005",
-      "tried": "2026-12-30T06:06:30.930Z"
+      "tried": "2026-12-30T10:01:51.992Z"
     },
     "menuires": {
-      "lower": 32,
-      "mid": 61,
-      "upper": 80,
+      "lower": 33,
+      "mid": 57,
+      "upper": 77,
       "elev": [
         1800,
         2284,
         2769
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:32.913Z",
+      "checked": "2026-12-30T10:01:53.918Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/les-menuires/658",
-      "tried": "2026-12-30T06:06:32.913Z"
+      "tried": "2026-12-30T10:01:53.918Z"
     },
     "valthorens": {
       "lower": 100,
@@ -687,46 +692,46 @@
         2718,
         3148
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:34.847Z",
+      "checked": "2026-12-30T10:01:56.170Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/val-thorens/1266",
-      "tried": "2026-12-30T06:06:34.847Z"
+      "tried": "2026-12-30T10:01:56.170Z"
     },
     "orelle": {
       "lower": 65,
-      "mid": 107,
-      "upper": 135,
+      "mid": 122,
+      "upper": 160,
       "elev": [
         942,
         2073,
         3204
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:36.968Z",
+      "checked": "2026-12-30T10:01:58.438Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/orelle/2364",
-      "tried": "2026-12-30T06:06:36.968Z"
+      "tried": "2026-12-30T10:01:58.438Z"
     },
     "latania": {
       "lower": 59,
@@ -737,22 +742,22 @@
         2269,
         2688
       ],
-      "reported": "2026-12-29",
+      "reported": "2026-12-30",
       "asOf": {
-        "lower": "2026-12-29",
-        "mid": "2026-12-29",
-        "upper": "2026-12-29"
+        "lower": "2026-12-30",
+        "mid": "2026-12-30",
+        "upper": "2026-12-30"
       },
       "via": {
         "lower": "SkiWeather.eu",
         "mid": "SkiWeather.eu",
         "upper": "SkiWeather.eu"
       },
-      "checked": "2026-12-30T06:06:45.580Z",
+      "checked": "2026-12-30T10:02:07.406Z",
       "source": "SkiWeather.eu",
       "url": "https://skiweather.eu/snowcondition/courchevel/225",
       "shared": "courchevel",
-      "tried": "2026-12-30T06:06:45.580Z"
+      "tried": "2026-12-30T10:02:07.406Z"
     },
     "stchristoph": {
       "lower": 50,
@@ -769,10 +774,10 @@
         "lower": "Ski Arlberg",
         "upper": "Ski Arlberg"
       },
-      "checked": "2026-12-30T06:05:55.820Z",
+      "checked": "2026-12-30T10:01:15.081Z",
       "source": "Ski Arlberg",
       "url": "https://www.skiarlberg.at/en/st-anton/live-info/snow-avalanche-report",
-      "tried": "2026-12-30T06:05:55.820Z"
+      "tried": "2026-12-30T10:01:15.081Z"
     },
     "stuben": {
       "lower": 50,
@@ -789,10 +794,10 @@
         "lower": "Ski Arlberg",
         "upper": "Ski Arlberg"
       },
-      "checked": "2026-12-30T06:05:55.822Z",
+      "checked": "2026-12-30T10:01:15.083Z",
       "source": "Ski Arlberg",
       "url": "https://www.skiarlberg.at/en/st-anton/live-info/snow-avalanche-report",
-      "tried": "2026-12-30T06:05:55.822Z"
+      "tried": "2026-12-30T10:01:15.083Z"
     },
     "warth": {
       "lower": 95,
@@ -809,14 +814,14 @@
         "lower": "Ski Arlberg",
         "upper": "Ski Arlberg"
       },
-      "checked": "2026-12-30T06:05:59.384Z",
+      "checked": "2026-12-30T10:01:18.609Z",
       "source": "Ski Arlberg",
       "url": "https://www.skiarlberg.at/en/warth-schroecken/live-info/snow-avalanche-report",
-      "tried": "2026-12-30T06:05:59.384Z"
+      "tried": "2026-12-30T10:01:18.609Z"
     },
     "brides": {
-      "checked": "2026-12-30T06:06:36.968Z",
-      "tried": "2026-12-30T06:06:36.968Z",
+      "checked": "2026-12-30T10:01:58.438Z",
+      "tried": "2026-12-30T10:01:58.438Z",
       "shut": "assumed"
     }
   }
