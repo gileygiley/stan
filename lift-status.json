@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T07:10:59.110Z",
+ "updated": "2026-12-30T08:19:17.367Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -310,18 +310,6 @@
      "s": "open",
      "o": "09:00",
      "c": "16:00"
-    },
-    {
-     "n": "Rüfikopfbahn I",
-     "s": "open",
-     "o": "09:00",
-     "c": "15:50"
-    },
-    {
-     "n": "Rüfikopfbahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "15:50"
     },
     {
      "n": "Schafalplift",
