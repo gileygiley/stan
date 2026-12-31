@@ -17,7 +17,7 @@
   <main class="app">
     <div class="map-top" style="margin:4px 0 10px">
       <a data-sos class="btn btn-sos map-sos" href="tel:112" aria-label="SOS: emergency call and your position">SOS</a>
-      <h1 id="planTitle">Itinerary</h1>
+      <h1>Itinerary</h1>
       <div id="planDates" class="muted" style="font-weight:700"></div>
     </div>
     <div id="lock"></div>
@@ -39,8 +39,6 @@
     <img id="gondolas" src="gondolas.svg" width="460" height="312" alt="Stan looking up at ski lift gondolas that read 2026, with a 7 on its way up" style="width:100%;height:auto;margin-bottom:14px;border-radius:18px" hidden />
     <div id="timeline" class="timeline"></div>
     </section>
-    <section id="secLunch" class="card" hidden></section>
-    <section id="secInfo" class="card" hidden></section>
     </div>
   </main>
 
@@ -107,50 +105,10 @@
           next();
         });
       }
-      function drawInfo() {
-        const tel = (n) => linkHtml({ t: "📞 " + n, tel: n.replace(/\s+/g, "") });
-        const sec = (title, inner) => `<section class="info-sec"><h3>${title}</h3>${inner}</section>`;
-        const parts = [];
-        if (plan.rhythm) parts.push(sec("How each ski day looks", `${plan.intro ? `<p style="margin:0 0 10px;font-weight:700">${esc(plan.intro)}</p>` : ""}<div class="mini-list">${plan.rhythm.map((r) => `<div class="mini-row"><b style="min-width:6.2rem">${esc(r.t)}</b><span>${esc(r.x)}</span></div>`).join("")}</div>`));
-        if (plan.rules) parts.push(sec("Two rules for the week", `<ol style="margin:0;padding-left:20px;line-height:1.5">${plan.rules.map((r) => `<li style="margin-bottom:8px"><b>${esc(r.b)}</b> ${esc(r.x)}</li>`).join("")}</ol>`));
-        if (plan.before) parts.push(sec("Before you go", `<ul style="margin:0;padding-left:20px;line-height:1.5">${plan.before.map((r) => `<li style="margin-bottom:8px"><b>${esc(r.b)}</b> ${esc(r.x)}</li>`).join("")}</ul>`));
-        if (plan.sources) parts.push(`<p class="fine" style="margin:6px 0 0">${esc(plan.sources)}</p>`);
-        $("#secInfo").innerHTML = parts.join("") || `<p class="muted" style="margin:0;font-weight:700">There is no trip info in the plan yet.</p>`;
-      }
-
-      // ---- Lunch bookings: every lunch in the plan, each marked "not booked" unless the plan says booked: true ----
+      // Every lunch is marked "not booked" unless the plan says booked: true
       const flagHtml = (i) => i.booked
         ? `<span class="bookflag booked">✅ Booked${i.bookedNote ? ": " + esc(i.bookedNote) : ""}</span>`
         : `<span class="bookflag unbooked">⚠️ Not booked yet</span>`;
-      function drawLunches() {
-        const rows = days.flatMap((d) => ((plan.days[d.label] || {}).entries || []).filter((e) => e.tag === "Lunch").map((e) => ({ d, e })));
-        if (!rows.length) { $("#secLunch").innerHTML = `<p class="muted" style="margin:0;font-weight:700">There are no lunches in the plan yet.</p>`; return; }
-        const left = rows.filter((r) => !r.e.booked).length;
-        const intro = left === rows.length ? "None of these lunches are booked yet." : left ? `${left} of ${rows.length} lunches are still to book.` : "All of these lunches are booked.";
-        $("#secLunch").innerHTML = `<p style="margin:0 0 14px;font-weight:800">${plan.lunchIntro ? esc(plan.lunchIntro) + " " : ""}${esc(intro)}</p>` +
-          rows.map(({ d, e }) => `<section class="info-sec lunch-card${Stan.dayState(d) === "past" ? " past" : ""}"><div class="lunch-head"><h3>${esc(Stan.dayLabel(d))}</h3>${flagHtml(e)}</div><p class="tl-lines" style="margin:0 0 8px">${lines(e.text)}</p>${e.links && e.links.length ? `<div class="tl-links">${e.links.map(linkHtml).join("")}</div>` : ""}</section>`).join("") +
-          (plan.bookingNote ? `<p class="fine" style="margin:6px 0 0">${esc(plan.bookingNote)}</p>` : "");
-      }
-
-      // ---- The three sections, picked in the Plan tab's pop-up menu (app.js), which asks here first so the page doesn't reload ----
-      const SECTIONS = { days: ["Itinerary", "#secDays"], lunch: ["Lunch bookings", "#secLunch"], info: ["Trip info", "#secInfo"] };
-      function section(s) {
-        if (!SECTIONS[s]) s = "days";
-        for (const k in SECTIONS) $(SECTIONS[k][1]).hidden = k !== s;
-        $("#planTitle").textContent = SECTIONS[s][0];
-        const url = s === "days" ? "itinerary.html" : "itinerary.html?s=" + s;
-        Stan.markMenu(url);
-        return url;
-      }
-      Stan.openSection = (href) => {
-        const m = /^itinerary\.html(?:\?s=(\w+))?$/.exec(href); if (!m) return false;
-        const url = section(m[1]);
-        try { history.replaceState(null, "", url); } catch (_) {}
-        if (plan) toToday();                 // also puts the day in view, which can't be done while the row is hidden
-        scrollTo({ top: 0, behavior: "instant" }); return true;
-      };
-      section(new URLSearchParams(location.search).get("s"));
-
       function pick(d) {
         Stan.buzz(10); selected = d.label; drawChips(); drawDay();
         if (isNewYear(d.label)) Stan.confetti(innerWidth / 2, innerHeight / 3, 80);
@@ -161,7 +119,7 @@
       const page = document.querySelector("main.app");
       page.addEventListener("touchstart", (e) => {
         const t = e.touches[0];
-        from = plan && e.touches.length === 1 && !$("#secDays").hidden && !e.target.closest(".scrollrow, .daychips") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+        from = plan && e.touches.length === 1 && !e.target.closest(".scrollrow, .daychips") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
       }, { passive: true });
       page.addEventListener("touchcancel", () => { from = null; });
       page.addEventListener("touchend", (e) => {
@@ -222,7 +180,7 @@
       let drawnOn = "";                      // the date the page was drawn, so an app left open overnight moves on to the new day
       function toToday() {
         drawnOn = new Date().toDateString(); selected = currentDay().label;
-        drawChips(); drawDay(); drawLunches();
+        drawChips(); drawDay();
       }
       const newDay = () => { if (plan && !document.hidden && drawnOn !== new Date().toDateString()) toToday(); };
       document.addEventListener("visibilitychange", newDay);
@@ -238,7 +196,7 @@
         });
         $("#planDates").textContent = `${days[0].label} – ${days[days.length - 1].label}`;
         $("#planBody").classList.remove("hidden");
-        toToday(); drawInfo();
+        toToday();
       }
       async function load() {
         try { await PlanLock.openOrUnlock($("#lock"), JSON.parse(await Stan.fetchText(PlanLock.FILE)), Stan.planKey, show); }

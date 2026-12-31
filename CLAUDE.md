@@ -109,11 +109,11 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Stan's lines use it through `SnowData.personal` (only the listed openings), the hello on Home and "Level up". Never put it in weather alerts, the SOS box, share links, printed routes or route files.
 
 ## Locked trip plan (Dec 2026)
-- The repo and site are public, so the plan exists only as `itinerary.enc.json` (AES-256-GCM, key from the password by PBKDF2-SHA256, 600,000 rounds). NEVER commit the readable plan, its dates, flights or the password (`.gitignore` blocks `itinerary.json`, `itinerary.txt`, `plan.json`). Trip dates come from the day labels inside the plan ("Mon 1 Jan"), so `app.js` has no `TRIP_DAYS` any more; `lunchIntro` in the plan is the line above the lunches.
+- The repo and site are public, so the plan exists only as `itinerary.enc.json` (AES-256-GCM, key from the password by PBKDF2-SHA256, 600,000 rounds). NEVER commit the readable plan, its dates, flights or the password (`.gitignore` blocks `itinerary.json`, `itinerary.txt`, `plan.json`). Trip dates come from the day labels inside the plan ("Mon 1 Jan"), so `app.js` has no `TRIP_DAYS` any more.
 - `plan-lock.js` (browser and node) does the locking and draws the password card. The phone keeps the derived key, not the password, in localStorage `stans-plan-key` (only Clear saved data removes it; Marcus had the "Lock on this phone" link taken off the Itinerary in v260). Same password = same salt = nobody is asked again; a new password gets a new salt and everyone is asked. Capitals, extra spaces and hyphens in the password don't matter.
 - To edit: `plan-edit.html` (linked from the Admin tab; the page itself still opens by address with the trip password; copy the locked text, paste it over the file on GitHub), or with the password from Marcus `PLAN_PASSWORD="…" node scripts/plan-lock.mjs open|seal /tmp/plan.json`.
 
-- Plan > Itinerary always opens on today (v253, Marcus asked): on loading, when picked in the menu, and when an app left open comes back on a new day. Before the trip it opens on the first day, after it on the last. Days gone by are faded in the day row, the day itself and Lunch bookings, but stay readable and tappable.
+- Plan > Itinerary always opens on today (v253, Marcus asked): on loading, and when an app left open comes back on a new day. Before the trip it opens on the first day, after it on the last. Days gone by are faded in the day row and the day itself, but stay readable and tappable.
 - Swiping left or right anywhere on the Itinerary, except on the row of dates, goes to the next or previous day (Marcus asked). It stops at the first and last day.
 - Flight status (v286, Marcus asked): links on the flight entries to a tracker page and the airport's own board. They are in the locked plan only: never put flight numbers or airports in code, jobs or data files. Showing the status inside the app would need a flight data key on the results server.
 - The New Year banner, confetti and 🎆 in the day row are on 1 January, not New Year's Eve (Marcus asked).
@@ -126,7 +126,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 
 - Map pages (map.html, livemap.html): the view pills, map box (same height) and round buttons (+, −, 📍 My location, then 🏔️ on the live map only) sit at identical positions on both, so nothing jumps when switching. Keep anything of variable height (the position message, the coordinates card) below the map. 📍 is hidden on picture-only regions.
 - Chevrons on sideways rows: app.js wraps every `.chips` and `.daychips` in `.scrollrow` and adds left/right arrow buttons, each shown only while there is more that way (the row fades under it). A new scrolling row gets them by using one of those classes or being added to `ROWS`.
-- Line breaks in an entry's text (CR, LF or both) show as line breaks on the Plan page and under Plan > Lunch bookings (`lines()` + `.tl-lines`).
+- Line breaks in an entry's text (CR, LF or both) show as line breaks on the Plan page (`lines()` + `.tl-lines`).
 
 ## SOS box (Dec 2026)
 - `sos.js` is the one emergency box for Home, lifts, map, livemap and route: any `<a data-sos href="tel:112">` opens it. For where the button is, see "Usability fixes".
@@ -317,9 +317,9 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - The avalanche card on Home keeps its colours offline, only its link is off. "Clear saved data" is off because the app couldn't load again.
 - `sendScores` in app.js sends waiting game scores from every page except Fun, where scores.js does it. Same rules as scores.js: "Share my game scores", `local`, `was` after a nickname change. It waits for `pinned` to be known, so a new nickname is registered (and emailed about) once. If the way scores are stored or sent changes, change both.
 
-## Plan menu (Dec 2026, v182)
-- Plan is a pop-up menu in the tab bar like Maps, Fuel and Fun (Marcus asked for it): Itinerary, Lunch bookings (was the "Lunches" button) and Trip info (was the button of that name; Marcus first said "Day outline", then chose to keep "Trip info"). One page, `itinerary.html`, `?s=lunch` and `?s=info`; `Stan.openSection` there switches without a reload or a second unlock. The nickname check and password card come before all three.
-- Hidden deep links: `#LunchBookings`, `#Lunches`, `#TripInfo`; `#Plan` and `#Itinerary` open the itinerary as before.
+## Plan is one page again (Dec 2026, v322; replaces the Plan menu of v182)
+- Marcus had Lunch bookings and Trip info removed, so Plan is a plain tab that opens the itinerary. Don't add them back. `itinerary.html?s=lunch`, `?s=info`, `#LunchBookings`, `#Lunches` and `#TripInfo` open the itinerary.
+- The lunches on each day stay, with their "Not booked yet" flag. `lunchIntro`, `bookingNote`, `intro`, `rhythm`, `rules`, `before` and `sources` are still inside the locked plan but nothing shows them.
 - A tab with a menu lights up as soon as its menu opens (v183, Marcus asked). The tab of the page underneath then keeps a faint outlined box (v184, also asked) until the menu closes.
 
 ## Route slider and Route page (Dec 2026, v186; replaces "Which way" in the route settings)
@@ -331,7 +331,7 @@ Headless Chrome via Playwright with mocked network (`service_workers="block"`, r
 - Route is no longer in the Live map / Picture buttons (Marcus asked): it has only its Maps menu entry, and the map pages have two buttons. route.html keeps `data-page="map"`, so Maps stays lit.
 
 ## Snow menu (Dec 2026, v187)
-- Snow is a pop-up menu in the tab bar like Plan, Maps, Fuel and Fun (Marcus asked for it): Now (weather, Stan's tip, alerts, then snow depth), Forecast (snowfall, 7 days, then the official reports and forecasts) and Where to ski (Sun and slopes). What goes where is Marcus's choice; Snowfall had its own tab until v230, and `?s=snowfall` now opens Forecast. One page, `snow.html`, `?s=forecast`, `?s=ski`; `Stan.openSection` there switches without a reload, and the chosen village stays.
+- Snow is a pop-up menu in the tab bar like Maps, Fuel and Fun (Marcus asked for it): Now (weather, Stan's tip, alerts, then snow depth), Forecast (snowfall, 7 days, then the official reports and forecasts) and Where to ski (Sun and slopes). What goes where is Marcus's choice; Snowfall had its own tab until v230, and `?s=snowfall` now opens Forecast. One page, `snow.html`, `?s=forecast`, `?s=ski`; `Stan.openSection` there switches without a reload, and the chosen village stays.
 - Links to something in a section that isn't showing (`#Depth`, `#s-snow-depth`) open that section first, through `Stan.reveal` in snow.html. Section links copied before v187 can end in `-2` and still work.
 - Reordering the tiles (↕) is gone, because each section now holds one or two of them. `stans-snow-order` is no longer used or backed up; the worker still accepts it from older copies of the app.
 - The 7-day outlook is stacked, one row a day, with no sideways scrolling (v188, Marcus asked).

@@ -172,7 +172,7 @@
     lingo: "language.html", language: "language.html", phrases: "language.html",
     fun: "fun.html", kids: "fun.html", challenges: "fun.html", passport: "fun.html?s=pass", pistepassport: "fun.html?s=pass", profilepicture: "fun.html?s=pic", games: "fun.html?s=games", allgames: "fun.html?s=games",
     costs: "costs.html", expenses: "costs.html", plan: "itinerary.html", itinerary: "itinerary.html",
-    lunchbookings: "itinerary.html?s=lunch", lunches: "itinerary.html?s=lunch", tripinfo: "itinerary.html?s=info",
+    lunchbookings: "itinerary.html", lunches: "itinerary.html", tripinfo: "itinerary.html",      // sections that are gone: old links open the itinerary
     settings: "index.html", about: "about.html", releasenotes: "releases.html", releases: "releases.html", whatsnew: "releases.html", home: "index.html"
   };
   for (const g of Stan.GAMES) GO[g.id] = GO[hkey(g.label)] = gameHref(g);      // #Slalom and so on
@@ -1251,11 +1251,10 @@
   // The Cams tab lists the region's villages. With only one village there is nothing to choose, so it stays a plain link.
   const PIN = "M12 21c4-5 6.500-8 6.500-11.500a6.500 6.500 0 00-13 0C5.500 13 8 16 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z", CAM = "M3 8h4l2-3h6l2 3h4v11H3zM12 17.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z";
   const camTowns = area && area.villages.length > 1 ? [{ href: "webcam.html?s=all", label: "All", icon: CAM }, { href: "livemap.html?cams=1", label: "Map", icon: IC.map }, ...area.villages.map((v) => ({ href: "webcam.html?s=" + v.id, label: v.name, icon: PIN }))] : null;
-  // Tabs. "Plan", "Snow", "Maps", "Fuel", "Cams" and "Fun" open a small menu of their own pages, so the bar stays short enough to read.
+  // Tabs. "Snow", "Maps", "Fuel", "Cams" and "Fun" open a small menu of their own pages, so the bar stays short enough to read.
   const TABS_ALL = [
     { id: "home", href: "index.html", label: "Home", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
-    { id: "plan", label: "Plan", menuLabel: "Trip plan", icon: IC.plan, pages: ["plan"],
-      items: [{ href: "itinerary.html", label: "Itinerary", icon: IC.plan }, { href: "itinerary.html?s=lunch", label: "Lunch bookings", icon: IC.eat }, { href: "itinerary.html?s=info", label: "Trip info", icon: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5.500M12 7.500h.01" }] },
+    { id: "plan", href: "itinerary.html", label: "Plan", icon: IC.plan },
     { id: "snow", label: "Snow", menuLabel: "Snow and weather", icon: "M12 2v20M4.5 7l15 10M19.5 7l-15 10M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5", pages: ["snow"],
       items: [{ href: "snow.html", label: "Now", icon: "M14 14.500V5a2 2 0 00-4 0v9.500a4 4 0 104 0zM12 9v8" }, { href: "snow.html?s=forecast", label: "Forecast", icon: IC.plan },
         { href: "snow.html?s=ski", label: "Where to ski", icon: "M2 19l7-12 4 6 2-3 7 9zM17 6.500a2 2 0 100-4 2 2 0 000 4z" }] },
@@ -1613,7 +1612,7 @@
     Stan.buzz(8);
     if (it.dataset.sub) { openBox(it.dataset.sub, tabbar.querySelector(`[data-menu="${openId}"]`), it.closest(".tabmenu-box").dataset.for); return; }
     if (it.getAttribute("href") === "fun.html?s=pic") { e.preventDefault(); closeMenu(true); Stan.openPic(); return; }      // a box, so it opens over whatever page this is
-    if (Stan.openSection && Stan.openSection(it.getAttribute("href"))) { e.preventDefault(); closeMenu(true); }      // a section of the page that is already open (fun.html, itinerary.html, snow.html, webcam.html)
+    if (Stan.openSection && Stan.openSection(it.getAttribute("href"))) { e.preventDefault(); closeMenu(true); }      // a section of the page that is already open (fun.html, snow.html, webcam.html)
   });
   Stan.markMenu = (href) => {
     menu.querySelectorAll('[data-for="plan"] .tabmenu-item, [data-for="snow"] .tabmenu-item, [data-for="cams"] .tabmenu-item, [data-for="kids"] .tabmenu-item, [data-for="games"] .tabmenu-item, [data-for="nav"] [href^="fun.html"]').forEach((a) => {
