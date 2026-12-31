@@ -60,6 +60,7 @@
   // The last two digits come last, whatever is before them goes in the middle (1206 is v1.12.06).
   const appVersion = () => fetch("sw.js").then((r) => (r.ok ? r.text() : "")).then((t) => +(t.match(/stans-ski-v(\d+)/) || [])[1] || 0).catch(() => 0);
   const versionText = (n) => `v1.${Math.floor(n / 100)}.${String(n % 100).padStart(2, "0")}`;
+  Stan.versionText = versionText;
   function showVersion(el = document) {
     appVersion().then((n) => { if (n) el.querySelectorAll(".app-version").forEach((s) => { s.textContent = " " + versionText(n); }); });
   }
@@ -172,7 +173,7 @@
     fun: "fun.html", kids: "fun.html", challenges: "fun.html", passport: "fun.html?s=pass", pistepassport: "fun.html?s=pass", profilepicture: "fun.html?s=pic", games: "fun.html?s=games", allgames: "fun.html?s=games",
     costs: "costs.html", expenses: "costs.html", plan: "itinerary.html", itinerary: "itinerary.html",
     lunchbookings: "itinerary.html?s=lunch", lunches: "itinerary.html?s=lunch", tripinfo: "itinerary.html?s=info",
-    settings: "index.html", about: "about.html", home: "index.html"
+    settings: "index.html", about: "about.html", releasenotes: "releases.html", releases: "releases.html", whatsnew: "releases.html", home: "index.html"
   };
   for (const g of Stan.GAMES) GO[g.id] = GO[hkey(g.label)] = gameHref(g);      // #Slalom and so on
   const tile = (id) => `.tile[data-tile="${id}"]`;
@@ -1303,7 +1304,7 @@
       return me;
     };
     const setRow = (id, icon, label, more) => `<button id="${id}" class="set-row" type="button"${more ? ' aria-haspopup="dialog"' : ""}><span class="ic" aria-hidden="true">${icon}</span><span class="tx">${label}</span><span class="val"></span>${more ? '<span class="go" aria-hidden="true">›</span>' : ""}</button>`;
-    const menu = box("cogOv", "Settings", `<div class="set-list">${setRow("regionBtn", "🏔️", "Ski region", true)}${setRow("themeBtn", "🌙", "Day / night")}${setRow("snowBtn", "❄️", "Falling snow")}${setRow("unitsBtn", "📏", "Units", true)}${setRow("meBtn", "👤", "Profile", true)}${setRow("dataBtn", "⬇️", "Offline and saved data", true)}<a class="set-row" href="about.html"><span class="ic" aria-hidden="true">ℹ️</span><span class="tx">About Ski with Stan</span><span class="go" aria-hidden="true">›</span></a></div>`);
+    const menu = box("cogOv", "Settings", `<div class="set-list">${setRow("regionBtn", "🏔️", "Ski region", true)}${setRow("themeBtn", "🌙", "Day / night")}${setRow("snowBtn", "❄️", "Falling snow")}${setRow("unitsBtn", "📏", "Units", true)}${setRow("meBtn", "👤", "Profile", true)}${setRow("dataBtn", "⬇️", "Offline and saved data", true)}<a class="set-row" href="releases.html"><span class="ic" aria-hidden="true">📝</span><span class="tx">Release notes</span><span class="go" aria-hidden="true">›</span></a><a class="set-row" href="about.html"><span class="ic" aria-hidden="true">ℹ️</span><span class="tx">About Ski with Stan</span><span class="go" aria-hidden="true">›</span></a></div>`);
     const cog = $("[data-cog]");
     if (cog) {
       const [icon, ...label] = cog.dataset.cog.split(" ");
@@ -1914,7 +1915,7 @@
       }
       bar.innerHTML = `<button class="upd-go" type="button">Ski with Stan has been updated. Tap to refresh</button><button class="upd-x" type="button" aria-label="Later">✕</button>${news.length ? `<p>New since ${versionText(from)}:</p><ul></ul>` : ""}`;
       const ul = bar.querySelector("ul");
-      const add = (n) => { const li = document.createElement("li"); li.textContent = n.t; ul.append(li); };
+      const add = (n) => { const li = document.createElement("li"); li.textContent = n.t + (n.by ? ` Requested by ${n.by}.` : ""); ul.append(li); };
       if (ul) {
         const some = news.length > FIRST + 1 ? FIRST : news.length;      // never a button for just one more
         news.slice(0, some).forEach(add);
