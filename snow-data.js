@@ -33,7 +33,7 @@
     return "https://api.open-meteo.com/v1/forecast" +
       `?latitude=${lat}&longitude=${lon}&elevation=${r.elev.join(",")}` +
       "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snowfall,is_day" +
-      "&hourly=snowfall,freezing_level_height,temperature_2m,wind_gusts_10m,weather_code" +
+      "&hourly=snowfall,freezing_level_height,temperature_2m,wind_speed_10m,wind_gusts_10m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max" +
       "&timezone=Europe%2FRome&forecast_days=7&past_days=2&wind_speed_unit=kmh";
   }
@@ -59,6 +59,12 @@
       const g = (r.hourly.wind_gusts_10m || []).filter((v, k) => v != null && r.hourly.time[k].startsWith(date));
       return g.length ? Math.round(Math.max(...g)) : null;
     };
+    // Hour by hour for one day, from the same numbers: [hour, weather code, temperature, snow in cm, wind, gust]. A gap is null; forecasts saved before v320 have no wind.
+    const hoursOn = (date) => {
+      const h = r.hourly, at = (name, k, d = 0) => { const v = h[name] && h[name][k]; return v == null ? null : +v.toFixed(d); };
+      return h.time.flatMap((t, k) => (t.startsWith(date) ? [[+t.slice(11, 13), at("weather_code", k), at("temperature_2m", k), at("snowfall", k, 2), at("wind_speed_10m", k), at("wind_gusts_10m", k)]] : []))
+        .filter((x) => x.slice(1).some((v) => v != null));
+    };
     const daily = r.daily.time.slice(d0).map((date, j) => ({
       date,
       code: r.daily.weather_code[d0 + j],
@@ -66,7 +72,8 @@
       min: Math.round(r.daily.temperature_2m_min[d0 + j]),
       snow: Math.round((r.daily.snowfall_sum[d0 + j] || 0) * 10) / 10,
       wind: r.daily.wind_speed_10m_max[d0 + j] == null ? null : Math.round(r.daily.wind_speed_10m_max[d0 + j]),
-      gust: gustOn(date)
+      gust: gustOn(date),
+      hours: hoursOn(date)
     }));
 
     const fl = r.hourly.freezing_level_height ? r.hourly.freezing_level_height[i] : null;
@@ -610,5 +617,7 @@
 
   // How many snowflakes to draw on the cloud for a day's snowfall in cm: 0 = none, 1 = a dusting ... 5 = 20 cm or more.
   const flakes = (cm) => (!(cm > 0) ? 0 : cm < 2 ? 1 : cm < 5 ? 2 : cm < 10 ? 3 : cm < 20 ? 4 : 5);
-  window.SnowData = { flakes, RESORTS, WMO, get, peek, alertsHtml, redate, current: withTip, hourNow, compare, vibe, personal, ago, report, age };
+  // The hours of a day that are still to come: all of them, except today, by the resort's clock
+  const hoursLeft = (x) => { const now = x.date === resortDay(Date.now()) ? hourNow() : 0; return (x.hours || []).filter((h) => h[0] >= now); };
+  window.SnowData = { hoursLeft, flakes, RESORTS, WMO, get, peek, alertsHtml, redate, current: withTip, hourNow, compare, vibe, personal, ago, report, age };
 })();

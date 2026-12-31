@@ -156,7 +156,7 @@
       const dayName = (iso, i) => {
         const dt = new Date(iso + "T12:00:00");
         const wd = i === 0 ? "Today" : dt.toLocaleDateString("en-GB", { weekday: "short" });
-        return `${wd}<small style="display:block;font-weight:600;opacity:.7;font-size:.78em">${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })}</small>`;
+        return `${wd}<i aria-hidden="true"></i><small style="display:block;font-weight:600;opacity:.7;font-size:.78em">${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })}</small>`;
       };
       const fmt = (v) => (v == null ? "–" : v);
 
@@ -207,6 +207,38 @@
         if (!n) { const w = SnowData.WMO(x.code); return `<div class="i" aria-hidden="true">${w.snow ? "☁️" : w.icon}</div>`; }
         return `<div class="i cloudflakes" role="img" aria-label="Snow forecast, about ${U.snow(x.snow)}"><span class="cl">☁️</span><span class="fl">${"❄".repeat(n)}</span></div>`;
       }
+
+      // ---- Hour by hour, under the day that is tapped on the 7-day outlook. One day open at a time; it stays open when the forecast is refreshed. ----
+      let openDay = "";
+      const wetWord = (c) => (c >= 95 ? "storm" : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? "rain" : "dry");
+      function hourTable(x) {
+        const v = SnowData.RESORTS.find((r) => r.id === resortId) || SnowData.RESORTS[0], list = SnowData.hoursLeft(x), S = window.SunGuide;
+        if (!list.length) return '<p class="fine" style="margin:0">There is no hour by hour forecast for this day on this phone yet. Tap ↻ when you have a signal.</p>';
+        const dark = (h) => !!S && S.position(v.lat, v.lon, S.localToMs(Stan.area.tz || "Europe/Rome", x.date, h)).elev < 0;
+        const wind = list.some((h) => h[4] != null);
+        const rows = list.map(([h, code, temp, cm, w, g]) => {
+          const m = code == null ? { icon: "", text: "" } : SnowData.WMO(code), night = dark(h);
+          // As on the day itself: snow is only drawn when some is forecast. No sun in the middle of the night.
+          const icon = m.snow && !(cm > 0) ? "☁️" : night && code <= 1 ? "🌙" : night && code === 2 ? "☁️" : m.icon, n = cm > 0 ? U.snowN(cm) : "–";
+          return `<tr><th scope="row">${String(h).padStart(2, "0")}:00</th><td class="hr-i"><span role="img" aria-label="${esc(m.snow && !(cm > 0) ? "Cloudy" : m.text)}">${icon}</span></td><td>${U.tempN(temp)}°</td><td class="hr-s">${n === "0" ? "&lt;0.1" : n}</td>${wind ? `<td>${U.windN(w)}</td>` : ""}<td${g >= 60 ? ' class="hi"' : ""}>${U.windN(g)}</td></tr>`;
+        }).join("");
+        return `<table class="hours"><caption class="sr-only">Hour by hour</caption><thead><tr><th scope="col">Time</th><th scope="col"><span class="sr-only">Weather</span></th><th scope="col">Temp</th><th scope="col">Snow<small>${U.snowU()}</small></th>${wind ? `<th scope="col">Wind<small>${U.windU()}</small></th>` : ""}<th scope="col">Gusts<small>${U.windU()}</small></th></tr></thead><tbody>${rows}</tbody></table>
+          <p class="fine" style="margin:8px 0 0">Resort time, at ${U.height(v.elev[1] || v.elev[0])}. The further ahead the day, the rougher the hours.</p>`;
+      }
+      const paintHours = () => content.querySelectorAll(".fday").forEach((b) => {
+        const on = b.dataset.date === openDay, p = b.nextElementSibling;
+        b.setAttribute("aria-expanded", String(on)); p.hidden = !on;
+        const x = on && lastRender && lastRender.d.daily.find((y) => y.date === openDay);
+        p.innerHTML = x ? hourTable(x) : "";
+      });
+      content.addEventListener("click", (e) => {
+        const b = e.target.closest(".fday"); if (!b) return;
+        Stan.buzz(10);
+        const was = b.getBoundingClientRect().top;
+        openDay = openDay === b.dataset.date ? "" : b.dataset.date;
+        paintHours();
+        scrollBy({ top: b.getBoundingClientRect().top - was, behavior: "instant" });      // a day closing above must not push the tapped one off the screen
+      });
 
       // ---- Which runs, lifts and mountains are in the sun (from pistes-<area>.json, saved weekly by a GitHub job) ----
       let pistes = null, lastRender = null;
@@ -350,17 +382,18 @@
           forecast: `
           <section class="card">
             <h2 style="margin-bottom:10px">7-day outlook <span class="fine">(mid mountain)</span></h2>
-            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to ${U.snow(5)}, 3 up to ${U.snow(10)}, 4 up to ${U.snow(20)}, 5 more than ${U.snow(20)}. Wind is the strongest of the day, in red when gusts reach ${U.wind(60)}.</div>
+            <div class="fine" style="margin:-4px 0 10px">Snowflakes on the cloud show how much snow: 1 a dusting, 2 up to ${U.snow(5)}, 3 up to ${U.snow(10)}, 4 up to ${U.snow(20)}, 5 more than ${U.snow(20)}. Wind is the strongest of the day, in red when gusts reach ${U.wind(60)}. Tap a day to see it hour by hour.</div>
             <div class="forecast">${d.daily.map((x, i) => `
-              <div class="fday">
+              <div><button type="button" class="fday" data-date="${esc(x.date)}" aria-expanded="false">
                 <div class="d">${dayName(x.date, i)}</div>
                 ${fdayIcon(x)}
                 <div class="t">${U.tempN(x.max)}° / ${U.tempN(x.min)}°</div>
-                <div class="s">${x.snow > 0 ? "❄ " + U.snow(x.snow) : "dry"}</div>
+                <div class="s">${x.snow > 0 ? "❄ " + U.snow(x.snow) : wetWord(x.code)}</div>
                 ${x.wind == null ? "" : `<div class="w">💨 ${U.wind(x.wind)}${x.gust == null ? "" : `, <span${x.gust >= 60 ? ' class="hi"' : ""}>gusts ${U.windN(x.gust)}</span>`}</div>`}
-              </div>`).join("")}</div>
+              </button><div class="fhours" hidden></div></div>`).join("")}</div>
           </section>`
         });
+        paintHours();
         SnowData.redate();
         requestAnimationFrame(() => requestAnimationFrame(() => content.querySelectorAll(".stake i").forEach((el) => { el.style.height = el.dataset.h + "%"; })));
         Stan.setSnow(d.now.snowing ? 110 : d.snow.next24 >= 5 ? 60 : 34, d.now.gust >= 40 ? 40 : 0);
@@ -384,7 +417,7 @@
         if (!cached) say("resort", "Loading…");
         refreshBtn.disabled = true;
         try {
-          const res = await SnowData.get(resortId, fresh || !!cached && Date.now() - cached.t > 20 * 60000);
+          const res = await SnowData.get(resortId, fresh || !!cached && (Date.now() - cached.t > 20 * 60000 || !(cached.data.daily[0] || {}).hours));      // a forecast saved before v320 has no hours
           if (my !== seq) return;
           render(res.data, rep); setStatus(res);
         } catch (_) {

@@ -265,7 +265,22 @@ a { color: inherit; }
 .pick-list .star { position: absolute; top: 8px; right: 10px; }      /* beside the name, so the lines under it keep the full width */
 @media (max-width: 380px) { .pick-list li { padding: 8px 9px; gap: 8px; } .pick-list small { font-size: .78rem; } }
 .forecast { display: grid; gap: 8px; }
-.fday { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.55fr) minmax(0, 1.65fr); align-items: center; gap: 4px; min-height: 60px; padding: 6px 12px; border-radius: 18px; background: var(--card-2); }
+.fday { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.55fr) minmax(0, 1.65fr); align-items: center; gap: 4px; min-height: 60px; padding: 6px 12px; border-radius: 18px; background: var(--card-2); width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fday:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fday .d { white-space: nowrap; }
+.fday .d > i { display: inline-block; width: .42em; height: .42em; margin: 0 0 .2em .45em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: .7; }
+.fday[aria-expanded="true"] .d > i { transform: translateY(.2em) rotate(225deg); }
+.fhours { padding: 10px 6px 4px; }
+.fhours[hidden] { display: none; }
+.hours { width: 100%; border-collapse: collapse; font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hours th, .hours td { padding: 5px 4px; text-align: right; white-space: nowrap; }
+.hours th:first-child { text-align: left; }
+.hours thead th { font-size: .78rem; font-weight: 800; vertical-align: top; }
+.hours thead small { display: block; font-weight: 600; opacity: .75; }
+.hours tbody tr { border-top: 1px solid var(--line); }
+.hours .hr-i { text-align: center; font-size: 1.15rem; padding-block: 2px; }
+.hours .hr-s { color: var(--accent-text); }
+.hours .hi { color: var(--nick-err); font-weight: 900; }
 .fday .d { font-weight: 900; font-size: .95rem; line-height: 1.25; }
 .fday .i { font-size: 1.8rem; text-align: center; }
 .fday .t { font-weight: 800; font-size: .95rem; text-align: center; white-space: nowrap; }
@@ -274,7 +289,7 @@ a { color: inherit; }
 .fday .w { grid-column: 3 / -1; grid-row: 2; font-size: .84rem; font-weight: 700; text-align: right; white-space: nowrap; }
 .fday .w .hi { color: var(--nick-err); font-weight: 900; }
 @media (max-width: 380px) { .fday { padding: 6px 10px; } .fday .d, .fday .t, .fday .s { font-size: .84rem; } }
-@media (max-width: 340px) { .fday { gap: 2px; } .fday .d, .fday .t, .fday .s, .fday .w { font-size: .76rem; } }
+@media (max-width: 340px) { .fday { gap: 2px; } .fday .d, .fday .t, .fday .s, .fday .w { font-size: .76rem; } .fday .d > i { margin-left: .25em; } .hours { font-size: .84rem; } .hours th, .hours td { padding-inline: 2px; } }
 .linkgrid { display: grid; gap: 10px; }
 .linkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--card-2); text-decoration: none; min-height: 60px; }
 .linkrow b { display: block; font-size: .98rem; }

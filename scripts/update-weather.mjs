@@ -10,7 +10,7 @@ function buildUrl(r) {
   return "https://api.open-meteo.com/v1/forecast" +
     `?latitude=${lat}&longitude=${lon}&elevation=${r.elev.join(",")}` +
     "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,snowfall,is_day" +
-    "&hourly=snowfall,freezing_level_height,temperature_2m,wind_gusts_10m,weather_code" +
+    "&hourly=snowfall,freezing_level_height,temperature_2m,wind_speed_10m,wind_gusts_10m,weather_code" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max" +
     "&timezone=Europe%2FRome&forecast_days=7&past_days=2&wind_speed_unit=kmh";
 }
