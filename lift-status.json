@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T11:47:37.890Z",
+ "updated": "2027-01-01T15:52:43.804Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -18,12 +18,6 @@
      "c": "12:45"
     },
     {
-     "n": "Arlenmähderbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
      "n": "Fangbahn",
      "s": "open",
      "o": "08:45",
@@ -36,34 +30,16 @@
      "c": "16:15"
     },
     {
-     "n": "Gampbergbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Gampenbahn",
      "s": "open",
      "o": "08:45",
      "c": "16:15"
     },
     {
-     "n": "Kapallbahn",
-     "s": "open",
-     "o": "08:50",
-     "c": "16:00"
-    },
-    {
      "n": "Kindlisfeldlift",
      "s": "open",
      "o": "08:35",
      "c": "16:40"
-    },
-    {
-     "n": "Maassbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
     },
     {
      "n": "Maienseelift I + II",
@@ -108,58 +84,10 @@
      "c": "16:30"
     },
     {
-     "n": "Osthangbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Rauzlift",
      "s": "open",
      "o": "08:30",
      "c": "16:20"
-    },
-    {
-     "n": "Rendlbahn",
-     "s": "open",
-     "o": "08:45",
-     "c": "16:15"
-    },
-    {
-     "n": "Riffelbahn I",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Salzbödenlift",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Schindlergratbahn",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
-     "n": "Schöngrabenlift",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Tanzbödenbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:10"
     },
     {
      "n": "Übungslift Gampen I",
@@ -180,40 +108,10 @@
      "c": "12:00"
     },
     {
-     "n": "Valfagehrbahn",
-     "s": "open",
-     "o": "08:30",
-     "c": "16:20"
-    },
-    {
-     "n": "Vallugabahn I",
-     "s": "open",
-     "o": "08:55",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugabahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Vallugalift",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
      "c": "12:00"
-    },
-    {
-     "n": "Zammermoosbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
     },
     {
      "n": "Albonabahn II",
@@ -228,7 +126,109 @@
      "c": "16:00"
     },
     {
+     "n": "Arlenmähderbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Gampbergbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Kapallbahn",
+     "s": "closed",
+     "o": "08:50",
+     "c": "16:00"
+    },
+    {
+     "n": "Maassbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Osthangbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Rendlbahn",
+     "s": "closed",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Riffelbahn I",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Riffelbahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Salzbödenlift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Schindlergratbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Schöngrabenlift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "St. Christophbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Tanzbödenbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "Valfagehrbahn",
+     "s": "closed",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
+     "n": "Vallugabahn I",
+     "s": "closed",
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Zammermoosbahn",
      "s": "closed",
      "o": "09:00",
      "c": "16:00"
@@ -252,12 +252,6 @@
      "c": "01:00"
     },
     {
-     "n": "Hasensprungbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Hexenbodenbahn",
      "s": "open",
      "o": "08:45",
@@ -276,76 +270,10 @@
      "c": "16:30"
     },
     {
-     "n": "Madlochbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Muggengratbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Petersbodenbahn",
      "s": "open",
      "o": "08:45",
      "c": "16:30"
-    },
-    {
-     "n": "Rotschrofenbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Rüfikopfbahn I",
-     "s": "open",
-     "o": "09:00",
-     "c": "15:50"
-    },
-    {
-     "n": "Rüfikopfbahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "15:50"
-    },
-    {
-     "n": "Schafalplift",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:05"
-    },
-    {
-     "n": "Schlegelkopfbahn I",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:30"
-    },
-    {
-     "n": "Schlegelkopfbahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Schlosskopfbahn",
-     "s": "open",
-     "o": "08:45",
-     "c": "16:30"
-    },
-    {
-     "n": "Schüttbodenlift",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:05"
-    },
-    {
-     "n": "Seekopfbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
     },
     {
      "n": "Steinmähderbahn",
@@ -358,24 +286,6 @@
      "s": "open",
      "o": "09:00",
      "c": "12:45"
-    },
-    {
-     "n": "Trittalpbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Trittkopfbahn I",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Trittkopfbahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
     },
     {
      "n": "Übungshangbahn",
@@ -396,22 +306,10 @@
      "c": "16:45"
     },
     {
-     "n": "Weibermahdbahn",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
      "n": "Zugerbergbahn",
      "s": "open",
      "o": "09:00",
      "c": "16:30"
-    },
-    {
-     "n": "Zürserseebahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
     },
     {
      "n": "Auenfeldjet",
@@ -426,19 +324,109 @@
      "c": "16:05"
     },
     {
+     "n": "Hasensprungbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Madlochbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Muggengratbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Rotschrofenbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Rüfikopfbahn I",
+     "s": "closed",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
+     "n": "Rüfikopfbahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "15:50"
+    },
+    {
+     "n": "Schafalplift",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:05"
+    },
+    {
+     "n": "Schlegelkopfbahn I",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Schlegelkopfbahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Schlosskopfbahn",
+     "s": "closed",
+     "o": "08:45",
+     "c": "16:30"
+    },
+    {
+     "n": "Schüttbodenlift",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:05"
+    },
+    {
+     "n": "Seekopfbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Trittalpbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Trittkopfbahn I",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Trittkopfbahn II",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Weibermahdbahn",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
+     "n": "Zürserseebahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Dorfbahn Warth",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Jägeralp-Express",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Karhornbahn",
      "s": "open",
      "o": "09:00",
      "c": "16:15"
@@ -484,13 +472,19 @@
      "c": "16:15"
     },
     {
-     "n": "Wartherhorn-Express",
-     "s": "open",
+     "n": "Hochalpbahn",
+     "s": "closed",
      "o": "09:00",
      "c": "16:15"
     },
     {
-     "n": "Hochalpbahn",
+     "n": "Jägeralp-Express",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Karhornbahn",
      "s": "closed",
      "o": "09:00",
      "c": "16:15"
@@ -509,6 +503,12 @@
     },
     {
      "n": "Sonnencruiser",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Wartherhorn-Express",
      "s": "closed",
      "o": "09:00",
      "c": "16:15"
