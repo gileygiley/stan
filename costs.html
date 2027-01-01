@@ -23,7 +23,7 @@
     <div id="gate"></div>
     <div id="costs" hidden>
       <div class="seg" id="seg" role="group" aria-label="Part of Costs">
-        <button type="button" data-s="list">Expenses</button><button type="button" data-s="bal">Balances</button><button type="button" data-s="who">People</button>
+        <button type="button" data-s="list">Expenses</button><button type="button" data-s="bal">Balances</button><button type="button" data-s="sum">Spending</button><button type="button" data-s="who">People</button>
       </div>
       <div id="view"></div>
       <p class="fine cost-state"><span id="state" role="status"></span> <button type="button" class="link-btn" id="again" data-online>Refresh</button></p>
@@ -147,6 +147,21 @@
           <section class="card"><h2>To settle up</h2>${pays.length ? `<p class="muted">${pays.length === 1 ? "One payment clears everything." : `${pays.length} payments clear everything, the fewest possible.`} The app only keeps track: pay each other however you like.</p>
           ${pays.map((p) => `<div class="cost-pay"><span><b>${esc(them(p.f))}</b> to <b>${esc(them(p.t))}</b></span><b class="amt">${money(p.g)}</b><button class="btn btn-sm" type="button" data-pay="${p.f}|${p.t}|${p.g}">Mark as paid</button></div>`).join("")}` : '<p class="muted">Nobody owes anybody anything.</p>'}
           <button class="btn btn-block" type="button" data-do="pay" style="margin-top:12px">Record another payment</button></section>`;
+      }
+
+      // ---------- Spending by category ----------
+      // Each person's own part, whoever paid. The categories are the families of the emoticons (KINDS in costs.js).
+      let whose = "me"; const openCat = new Set();
+      function drawSum() {
+        const fam = (group(myGroup()).p || []).length > 1; if (whose === "fam" && !fam) whose = "me";
+        const l = C.spending(T.g, L, whose === "me" ? { person: T.me } : whose === "fam" ? { group: myGroup() } : {}), all = l.reduce((s, x) => s + x.n, 0), most = Math.max(...l.map((x) => x.n), 1);
+        const pct = (n) => { const p = Math.round(n * 100 / all); return p ? `${p}%` : "under 1%"; };
+        return `<div class="seg" role="group" aria-label="Whose spending">${[["me", "You"], ...(fam ? [["fam", "Family"]] : []), ["all", "Everyone"]].map(([k, n]) => `<button type="button" data-whose="${k}" aria-pressed="${whose === k}">${n}</button>`).join("")}</div>
+          <section class="card cost-top"><h2>${{ me: "You've", fam: `${esc(gName(myGroup()))} have`, all: "Everyone has" }[whose]} spent ${money(all)}</h2>
+          <p class="muted">${!all ? "Nothing yet. Expenses show here by category, such as food and drinks." : { me: "Your own part of the expenses, whoever paid. ", fam: "Your family's part of the expenses, whoever paid. ", all: "All expenses of the trip together. " }[whose] + "Tap a category to see what's in it."}</p>
+          ${l.map((x) => `<details class="cost-cat" data-cat="${esc(x.k)}"${openCat.has(x.k) ? " open" : ""}><summary><span class="h"><b>${esc(x.k)}</b><b>${money(x.n)}</b></span><span class="bar" aria-hidden="true"><i style="width:${(x.n * 100 / most).toFixed(1)}%"></i></span><small>${pct(x.n)}, ${plural(x.l.length, "expense", "expenses")}</small></summary>
+            ${x.l.sort(([a], [b]) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).map(([e, n]) => `<button type="button" data-cost="${esc(e.i)}"><span>${`${C.icon(e.s)} ${esc(e.n)}`.trim()}<small>${dayText(e.d)}</small></span><b>${money(n)}</b></button>`).join("")}</details>`).join("")}
+          ${l.some((x) => x.k === "Other") ? '<p class="fine">Other is expenses without an emoticon. Edit one and pick an emoticon to move it to a category.</p>' : ""}</section>`;
       }
 
       // ---------- People ----------
@@ -527,9 +542,9 @@
         if (shut) return;
         if (!T.g.length) { $("#view").innerHTML = `<section class="card"><p class="muted" style="margin:0">${err && err !== "ok" ? say(err) : "Loading this trip…"}</p></section>`; $("#state").textContent = ""; return; }
         document.querySelectorAll("#seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === sec)));
-        const open = !!document.querySelector("#view details[open]");
-        $("#view").innerHTML = { list: drawList, bal: drawBal, who: drawWho }[sec]();
-        if (open && $("#view details")) $("#view details").open = true;
+        const open = !!document.querySelector("#view .about-more[open]");
+        $("#view").innerHTML = { list: drawList, bal: drawBal, sum: drawSum, who: drawWho }[sec]();
+        if (open && $("#view .about-more")) $("#view .about-more").open = true;
         const n = L.filter((e) => e.wait).length, at = T.at ? new Date(T.at) : null, when = at ? (dayOf(at) === today() ? "" : at.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", ") + at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
         $("#state").textContent = `${n ? plural(n, "change", "changes") + " not sent yet. " : ""}${err && err !== "ok" && err !== "net" ? say(err) + " " : ""}Last updated ${when}.`;
       }
@@ -553,10 +568,11 @@
       $("#again").addEventListener("click", () => { Stan.buzz(8); update("mine"); });
       $("#view").addEventListener("click", async (e) => {
         const b = e.target.closest("button"); if (!b) return; const D = b.dataset; Stan.buzz(8);
-        if (D.do) DO[D.do](); else if (D.cost) openCost(D.cost);
+        if (D.do) DO[D.do](); else if (D.whose) { whose = D.whose; draw(); const x = $(`#view [data-whose="${whose}"]`); if (x) x.focus({ preventScroll: true }); } else if (D.cost) openCost(D.cost);
         else if (D.pay) { const [f, t, g] = D.pay.split("|"); formPay(f, t, +g); }
         else if (D.kick) { if (await sure(`Remove ${person(D.kick)}'s access?`, "They can't open this trip any more, and the old join link stops working. Their name and their costs stay.", "Yes, remove access", "Keep", "kick", { who: D.kick })) Stan.toast("Removed ✔"); }
       });
+      $("#view").addEventListener("toggle", (e) => { const k = e.target.dataset.cat; if (k) openCat[e.target.open ? "add" : "delete"](k); }, true);
       addEventListener(C.EV, draw); addEventListener("storage", (e) => { if (e.key === "stans-costs") draw(); });
       addEventListener("stans-nick", () => { err = ""; joining = null; C.settleAs(); update(true); });
       addEventListener("stans-net", () => { if (!Stan.isOffline()) update(true); else draw(); });

@@ -72,6 +72,30 @@
     return split(e.g, Object.fromEntries(Object.keys(e.w).map((k) => [k, own[k] + (rest[k] || 0)])), e.i);
   };
 
+  // What a cost is for each person of one group, in pence, always adding up to the group's part. Typed amounts count as typed, the rest is equal between the others ticked.
+  // `m` is everybody ticked. A cost doesn't say which family somebody who has left the trip was in, so people of no group now are taken as this one's only as far as its shares go.
+  const personParts = (e, groups, k) => {
+    const sum = parts(e)[k] || 0, g = groups.find((x) => x.i === k); if (!sum || !g) return {};
+    const own = (e.o || {})[k] || {}, now = new Set(groups.flatMap((x) => x.p.map(([i]) => i))), set = Object.keys(own), typed = new Set(Object.values(e.o || {}).flatMap((x) => Object.keys(x)));
+    let free = g.p.map(([i]) => i).filter((i) => (e.m || []).includes(i) && !(i in own));
+    const gone = (e.m || []).filter((i) => !now.has(i) && !typed.has(i)); free.push(...gone.slice(0, Math.max(0, Math.floor(e.w[k]) - set.length - free.length)));
+    if (!free.length && !set.length) free = g.p.map(([i]) => i);      // shares without anybody ticked
+    if (!set.length) return split(sum, Object.fromEntries(free.map((i) => [i, 1])), e.i);
+    const typedSum = set.reduce((s, i) => s + own[i], 0), inCur = parts({ ...e, g: e.a })[k] || 0, rest = free.length ? split(Math.max(0, inCur - typedSum), Object.fromEntries(free.map((i) => [i, 1])), e.i) : {};
+    return split(sum, { ...own, ...rest }, e.i);
+  };
+
+  // Spending by family of emoticon: [{ k: "Food", n: pence, l: [[cost, pence], ...] }], most first and "Other" (no emoticon) last. `of` = { person }, { group } or {} for everybody.
+  const spending = (groups, list, of = {}) => {
+    const by = {}, home = of.person && (groups.find((g) => g.p.some(([i]) => i === of.person)) || {}).i;
+    for (const e of list) {
+      if (e.del || e.k !== "e") continue;
+      const n = of.person ? personParts(e, groups, home)[of.person] : of.group ? parts(e)[of.group] : e.g; if (!n) continue;
+      const k = kind(e.s) || "Other", x = (by[k] = by[k] || { k, n: 0, l: [] }); x.n += n; x.l.push([e, n]);
+    }
+    return Object.values(by).sort((a, b) => (a.k === "Other") - (b.k === "Other") || b.n - a.n || (a.k < b.k ? -1 : 1));
+  };
+
   // { group: { paid, share, sent, got, net } }. net above 0 = is owed money. All nets together are always 0.
   const balances = (groups, list) => {
     const b = Object.fromEntries(groups.map((g) => [g.i, { paid: 0, share: 0, sent: 0, got: 0, net: 0 }]));
@@ -119,7 +143,7 @@
   // Shares for the people ticked: one for each, counted for their family
   const sharesOf = (groups, people) => { const w = {}; for (const g of groups) for (const [i] of g.p) if (people.includes(i)) w[g.i] = (w[g.i] || 0) + 1; return w; };
 
-  const api = { CUR, MAX, ICONS, icon, kind, favourites, money, parse, rateOn, toPence, split, parts, balances, nextToPay, settle, sharesOf };
+  const api = { CUR, MAX, ICONS, icon, kind, favourites, money, parse, rateOn, toPence, split, parts, personParts, spending, balances, nextToPay, settle, sharesOf };
   if (typeof document === "undefined" || typeof Stan === "undefined") return api;
 
   // ---------- This phone's copy ----------

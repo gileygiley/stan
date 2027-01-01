@@ -779,6 +779,19 @@ html.is-offline .toast { z-index: 80; }      /* above the 🏔️ popup, where s
 #costForm .busy, #costOne .busy, #costPay .busy { opacity: .6; }
 .cost-pic { display: block; width: 100%; height: auto; border-radius: 14px; }
 /* Marcus asked for dark red at the heading size; on the dark theme it has to be brighter to be readable */
+#costs #seg button { font-size: clamp(.78rem, 3.9vw, .98rem); padding: 4px 2px; }      /* four words on one line from 320 px */
+.cost-cat { border-top: 1px solid var(--line); }
+.cost-cat summary { list-style: none; cursor: pointer; padding: 10px 0; }
+.cost-cat summary::-webkit-details-marker { display: none; }
+.cost-cat .h { display: flex; justify-content: space-between; gap: 12px; }
+.cost-cat .h b:first-child::after { content: " ▾"; color: var(--muted); }
+.cost-cat[open] .h b:first-child::after { content: " ▴"; }
+.cost-cat .bar { display: block; margin: 6px 0 4px; }
+.cost-cat .bar i { display: block; height: 10px; min-width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.cost-cat small { display: block; color: var(--muted); font-size: .84rem; font-weight: 700; }
+.cost-cat button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 0 6px 12px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.cost-cat button b { flex: none; }
+.cost-cat summary:focus-visible, .cost-cat button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .cost-next { container-type: inline-size; margin: 8px 0; }
 .cost-next p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(.75rem, calc(100cqw / (var(--n) * .56)), 1.25rem); font-weight: 900; line-height: 1.2; letter-spacing: -.01em; color: #f4564c; }
 :root[data-theme="light"] .cost-next p { color: #a31515; }
