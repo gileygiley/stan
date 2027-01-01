@@ -1,10 +1,16 @@
 {
- "updated": "2026-12-31T15:52:56.655Z",
+ "updated": "2027-01-01T07:16:22.296Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "lifts": [
+    {
+     "n": "Albonabahn I",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:00"
+    },
     {
      "n": "Angerlift",
      "s": "open",
@@ -132,12 +138,6 @@
      "c": "12:00"
     },
     {
-     "n": "Albonabahn I",
-     "s": "closed",
-     "o": "08:30",
-     "c": "16:00"
-    },
-    {
      "n": "Albonabahn II",
      "s": "closed",
      "o": "08:30",
@@ -234,12 +234,6 @@
      "c": "16:00"
     },
     {
-     "n": "Auenfeldjet",
-     "s": "open",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
      "n": "Babylift Zürs",
      "s": "open",
      "o": "09:00",
@@ -265,6 +259,12 @@
     },
     {
      "n": "Hinterwieslift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Kriegerhornbahn",
      "s": "open",
      "o": "09:00",
      "c": "16:30"
@@ -300,6 +300,12 @@
      "c": "16:30"
     },
     {
+     "n": "Steinmähderbahn",
+     "s": "open",
+     "o": "09:15",
+     "c": "15:45"
+    },
+    {
      "n": "Superbabylift",
      "s": "open",
      "o": "09:00",
@@ -330,6 +336,18 @@
      "c": "16:00"
     },
     {
+     "n": "Zugerbergbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Auenfeldjet",
+     "s": "closed",
+     "o": "09:15",
+     "c": "16:00"
+    },
+    {
      "n": "Flexenbahn",
      "s": "closed",
      "o": "09:00",
@@ -340,12 +358,6 @@
      "s": "closed",
      "o": "08:45",
      "c": "16:00"
-    },
-    {
-     "n": "Kriegerhornbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:30"
     },
     {
      "n": "Madlochbahn",
@@ -390,12 +402,6 @@
      "c": "16:00"
     },
     {
-     "n": "Steinmähderbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "15:45"
-    },
-    {
      "n": "Trittalpbahn",
      "s": "closed",
      "o": "09:00",
@@ -412,12 +418,6 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:00"
-    },
-    {
-     "n": "Zugerbergbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:30"
     },
     {
      "n": "Zürserseebahn",
