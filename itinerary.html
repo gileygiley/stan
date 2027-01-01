@@ -194,7 +194,7 @@
           entries[d.label.toLowerCase()] = (info.entries || []).map((e) => ({ time: e.time, activity: e.text, links: e.links, cam: e.cam, tag: e.tag, booked: e.booked, bookedNote: e.bookedNote }));
           if (info.title) titles[d.label] = info.title;
         });
-        $("#planDates").textContent = `${days[0].label} – ${days[days.length - 1].label}`;
+        $("#planDates").textContent = [...new Set([days[0].label, days[days.length - 1].label])].join(" – ");      // one day left = one date
         $("#planBody").classList.remove("hidden");
         toToday();
       }
