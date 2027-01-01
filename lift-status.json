@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T08:55:19.549Z",
+ "updated": "2027-01-01T11:47:37.890Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -9,18 +9,6 @@
      "n": "Albonabahn I",
      "s": "open",
      "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonabahn II",
-     "s": "open",
-     "o": "08:30",
-     "c": "16:00"
-    },
-    {
-     "n": "Albonagratbahn",
-     "s": "open",
-     "o": "08:50",
      "c": "16:00"
     },
     {
@@ -144,12 +132,6 @@
      "c": "16:00"
     },
     {
-     "n": "Riffelbahn II",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Salzbödenlift",
      "s": "open",
      "o": "09:00",
@@ -204,6 +186,24 @@
      "c": "16:20"
     },
     {
+     "n": "Vallugabahn I",
+     "s": "open",
+     "o": "08:55",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugabahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Vallugalift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
@@ -216,22 +216,22 @@
      "c": "16:00"
     },
     {
-     "n": "Vallugabahn I",
+     "n": "Albonabahn II",
      "s": "closed",
-     "o": "08:55",
+     "o": "08:30",
      "c": "16:00"
     },
     {
-     "n": "Vallugabahn II",
+     "n": "Albonagratbahn",
      "s": "closed",
-     "o": "09:00",
+     "o": "08:50",
      "c": "16:00"
     },
     {
-     "n": "Vallugalift",
+     "n": "Riffelbahn II",
      "s": "closed",
      "o": "09:00",
-     "c": "16:15"
+     "c": "16:00"
     },
     {
      "n": "Babylift Zürs",
@@ -432,12 +432,6 @@
      "c": "16:15"
     },
     {
-     "n": "Hochalpbahn",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Jägeralp-Express",
      "s": "open",
      "o": "09:00",
@@ -466,12 +460,6 @@
      "c": "16:15"
     },
     {
-     "n": "Salober-Jet",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Ski-Schaukel-Falken (Körbersee)",
      "s": "open",
      "o": "09:00",
@@ -482,18 +470,6 @@
      "s": "open",
      "o": "09:00",
      "c": "16:30"
-    },
-    {
-     "n": "Sonnen-Jet",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Sonnencruiser",
-     "s": "open",
-     "o": "09:00",
-     "c": "16:15"
     },
     {
      "n": "Steffisalp-Express",
@@ -510,6 +486,30 @@
     {
      "n": "Wartherhorn-Express",
      "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Hochalpbahn",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Salober-Jet",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Sonnen-Jet",
+     "s": "closed",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Sonnencruiser",
+     "s": "closed",
      "o": "09:00",
      "c": "16:15"
     }
