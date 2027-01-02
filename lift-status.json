@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T06:58:09.313Z",
+ "updated": "2027-01-02T07:57:07.416Z",
  "areas": {
   "lech": {
    "url": "https://www.skiarlberg.at/en/_affiliates-en/affiliate-cable-cars-lifts-skiarlberg-stanton",
@@ -12,10 +12,22 @@
      "c": "16:00"
     },
     {
+     "n": "Albonabahn II",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:00"
+    },
+    {
      "n": "Angerlift",
      "s": "open",
      "o": "09:00",
      "c": "12:45"
+    },
+    {
+     "n": "Arlenmähderbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
     },
     {
      "n": "Fangbahn",
@@ -30,6 +42,12 @@
      "c": "16:15"
     },
     {
+     "n": "Gampbergbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Gampenbahn",
      "s": "open",
      "o": "08:45",
@@ -40,6 +58,12 @@
      "s": "open",
      "o": "08:35",
      "c": "16:40"
+    },
+    {
+     "n": "Maassbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
     },
     {
      "n": "Maienseelift I + II",
@@ -84,10 +108,46 @@
      "c": "16:30"
     },
     {
+     "n": "Osthangbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
      "n": "Rauzlift",
      "s": "open",
      "o": "08:30",
      "c": "16:20"
+    },
+    {
+     "n": "Rendlbahn",
+     "s": "open",
+     "o": "08:45",
+     "c": "16:15"
+    },
+    {
+     "n": "Riffelbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Salzbödenlift",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
+    },
+    {
+     "n": "St. Christophbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Tanzbödenbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:10"
     },
     {
      "n": "Übungslift Gampen I",
@@ -108,15 +168,21 @@
      "c": "12:00"
     },
     {
+     "n": "Valfagehrbahn",
+     "s": "open",
+     "o": "08:30",
+     "c": "16:20"
+    },
+    {
      "n": "Walchlift",
      "s": "open",
      "o": "09:00",
      "c": "12:00"
     },
     {
-     "n": "Albonabahn II",
-     "s": "closed",
-     "o": "08:30",
+     "n": "Zammermoosbahn",
+     "s": "open",
+     "o": "09:00",
      "c": "16:00"
     },
     {
@@ -126,45 +192,9 @@
      "c": "16:00"
     },
     {
-     "n": "Arlenmähderbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Gampbergbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
      "n": "Kapallbahn",
      "s": "closed",
      "o": "08:50",
-     "c": "16:00"
-    },
-    {
-     "n": "Maassbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Osthangbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Rendlbahn",
-     "s": "closed",
-     "o": "08:45",
-     "c": "16:15"
-    },
-    {
-     "n": "Riffelbahn I",
-     "s": "closed",
-     "o": "09:00",
      "c": "16:00"
     },
     {
@@ -172,12 +202,6 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:00"
-    },
-    {
-     "n": "Salzbödenlift",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
     },
     {
      "n": "Schindlergratbahn",
@@ -190,24 +214,6 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:10"
-    },
-    {
-     "n": "St. Christophbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Tanzbödenbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:10"
-    },
-    {
-     "n": "Valfagehrbahn",
-     "s": "closed",
-     "o": "08:30",
-     "c": "16:20"
     },
     {
      "n": "Vallugabahn I",
@@ -228,9 +234,9 @@
      "c": "16:15"
     },
     {
-     "n": "Zammermoosbahn",
-     "s": "closed",
-     "o": "09:00",
+     "n": "Auenfeldjet",
+     "s": "open",
+     "o": "09:15",
      "c": "16:00"
     },
     {
@@ -252,6 +258,12 @@
      "c": "01:00"
     },
     {
+     "n": "Flexenbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:05"
+    },
+    {
      "n": "Hexenbodenbahn",
      "s": "open",
      "o": "08:45",
@@ -270,7 +282,19 @@
      "c": "16:30"
     },
     {
-     "n": "Petersbodenbahn",
+     "n": "Schlegelkopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:30"
+    },
+    {
+     "n": "Schlegelkopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Schlosskopfbahn",
      "s": "open",
      "o": "08:45",
      "c": "16:30"
@@ -286,6 +310,18 @@
      "s": "open",
      "o": "09:00",
      "c": "12:45"
+    },
+    {
+     "n": "Trittkopfbahn I",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
+    },
+    {
+     "n": "Trittkopfbahn II",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:00"
     },
     {
      "n": "Übungshangbahn",
@@ -306,22 +342,16 @@
      "c": "16:45"
     },
     {
-     "n": "Zugerbergbahn",
+     "n": "Weibermahdbahn",
      "s": "open",
-     "o": "09:00",
-     "c": "16:30"
-    },
-    {
-     "n": "Auenfeldjet",
-     "s": "closed",
      "o": "09:15",
      "c": "16:00"
     },
     {
-     "n": "Flexenbahn",
-     "s": "closed",
+     "n": "Zugerbergbahn",
+     "s": "open",
      "o": "09:00",
-     "c": "16:05"
+     "c": "16:30"
     },
     {
      "n": "Hasensprungbahn",
@@ -340,6 +370,12 @@
      "s": "closed",
      "o": "09:00",
      "c": "16:00"
+    },
+    {
+     "n": "Petersbodenbahn",
+     "s": "closed",
+     "o": "08:45",
+     "c": "16:30"
     },
     {
      "n": "Rotschrofenbahn",
@@ -366,24 +402,6 @@
      "c": "16:05"
     },
     {
-     "n": "Schlegelkopfbahn I",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:30"
-    },
-    {
-     "n": "Schlegelkopfbahn II",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Schlosskopfbahn",
-     "s": "closed",
-     "o": "08:45",
-     "c": "16:30"
-    },
-    {
      "n": "Schüttbodenlift",
      "s": "closed",
      "o": "09:15",
@@ -402,24 +420,6 @@
      "c": "16:15"
     },
     {
-     "n": "Trittkopfbahn I",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Trittkopfbahn II",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:00"
-    },
-    {
-     "n": "Weibermahdbahn",
-     "s": "closed",
-     "o": "09:15",
-     "c": "16:00"
-    },
-    {
      "n": "Zürserseebahn",
      "s": "closed",
      "o": "09:00",
@@ -427,6 +427,24 @@
     },
     {
      "n": "Dorfbahn Warth",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Hochalpbahn",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Jägeralp-Express",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Karhornbahn",
      "s": "open",
      "o": "09:00",
      "c": "16:15"
@@ -448,6 +466,12 @@
      "c": "16:15"
     },
     {
+     "n": "Salober-Jet",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
      "n": "Ski-Schaukel-Falken (Körbersee)",
      "s": "open",
      "o": "09:00",
@@ -458,6 +482,18 @@
      "s": "open",
      "o": "09:00",
      "c": "16:30"
+    },
+    {
+     "n": "Sonnen-Jet",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
+    },
+    {
+     "n": "Sonnencruiser",
+     "s": "open",
+     "o": "09:00",
+     "c": "16:15"
     },
     {
      "n": "Steffisalp-Express",
@@ -472,44 +508,8 @@
      "c": "16:15"
     },
     {
-     "n": "Hochalpbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Jägeralp-Express",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Karhornbahn",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Salober-Jet",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Sonnen-Jet",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
-     "n": "Sonnencruiser",
-     "s": "closed",
-     "o": "09:00",
-     "c": "16:15"
-    },
-    {
      "n": "Wartherhorn-Express",
-     "s": "closed",
+     "s": "open",
      "o": "09:00",
      "c": "16:15"
     }
